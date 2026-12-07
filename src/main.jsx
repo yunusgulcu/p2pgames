@@ -41,7 +41,7 @@ if (!webrtc) {
   );
 }
 
-// errors on the deployed site go to Sentry (manivela/p2pgames), and how fast
+// errors on the deployed site go to Sentry (yunusgulcu/p2pgames), and how fast
 // pages load and answer taps: its loader (Performance on in the project's
 // Client Keys settings) fetches the SDK with tracing at once
 if (import.meta.env.PROD && location.hostname !== "localhost") {
