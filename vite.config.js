@@ -28,7 +28,7 @@ export default defineConfig(({ command }) => ({
     // never onto the site; the upload needs SENTRY_AUTH_TOKEN (set on the
     // Cloudflare Pages project), and without it the build just skips it
     sentryVitePlugin({
-      org: "manivela",
+      org: "yunusgulcu",
       project: "p2pgames",
       authToken: process.env.SENTRY_AUTH_TOKEN,
       // each Cloudflare Pages build is a deploy of its release (the plugin
