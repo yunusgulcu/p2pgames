@@ -26,11 +26,11 @@ demo: <https://p2p.yunusgulcu.com/>
   - a tap on the dice rolls them, and starts the next game once one's won
   - ⋯ has the home on the left for those who play so
   - the back of the case is a checkerboard: American checkers or Turkish dama, picked on the board between games, against each other or a bot
-- play Okey made by [me](https://github.com/Manivela)
+- play Okey
   - 2 to 8 players
   - on a computer, D draws from the middle, T takes the discard and Space calls a tile that fits the table; a wrong call costs no points, but after two warnings each one locks calling until everyone has thrown
   - check [wikipedia](https://en.wikipedia.org/wiki/Okey) for the rules
-- play Go made by [me](https://github.com/Manivela), on a 9×9, 13×13 or 19×19 board, picked beside your bowl
+- play Go, on a 9×9, 13×13 or 19×19 board, picked beside your bowl
   - tap Sit on a name plate to take black or white; a tap on your bowl passes
   - counted as the [Tromp-Taylor rules](https://tromp.github.io/go.html) count: two passes in a row end the game and count it, every stone on the board alive (capture dead stones first: it costs nothing), white 7.5 more for moving second; no suicide, and plain ko
   - after a pass the board shows whose each empty point would count for
@@ -63,4 +63,4 @@ In [TODO.md](TODO.md).
 
 ## License
 
-© Yunus Gülcü. All rights reserved; [ask me](https://github.com/Manivela) if you'd like to use it. Parts made by others keep their own terms: `src/vendor/y-react` (MIT) and the sounds credited in each game.
+© Yunus Gülcü. All rights reserved; [ask me](https://github.com/yunusgulcu) if you'd like to use it. Parts made by others keep their own terms: `src/vendor/y-react` (MIT) and the sounds credited in each game.
