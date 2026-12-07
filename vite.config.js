@@ -48,7 +48,7 @@ export default defineConfig(({ command }) => ({
         // release missed the others, and a "Fixes" in them
         setCommits: process.env.CF_PAGES
           ? {
-              repo: "Manivela/p2pgames",
+              repo: "yunusgulcu/p2pgames",
               commit: process.env.CF_PAGES_COMMIT_SHA,
               ignoreMissing: true,
               // as the plugin's own default: a failure here mustn't skip
