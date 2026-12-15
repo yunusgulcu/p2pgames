@@ -43,8 +43,13 @@ if (!webrtc) {
 
 // errors on the deployed site go to Sentry (yunusgulcu/p2pgames), and how fast
 // pages load and answer taps: its loader (Performance on in the project's
-// Client Keys settings) fetches the SDK with tracing at once
-if (import.meta.env.PROD && location.hostname !== "localhost") {
+// Client Keys settings) fetches the SDK with tracing at once. Not from a
+// build served on this computer (perf/okey.mjs's runs, a preview), at
+// whichever name it's reached by
+if (
+  import.meta.env.PROD &&
+  !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+) {
   // every event tagged with the screen it came from, which Sentry can't tell
   // on its own: the window and the screen in CSS pixels, the pixel ratio and
   // which way it's turned, as they were at load. The loader calls this before

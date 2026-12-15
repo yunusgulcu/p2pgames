@@ -499,53 +499,7 @@ html:has(.fit) {
   pointer-events: none;
 }
 
-.avatar .timer {
-  inset: calc(var(--t) * -0.13);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  -webkit-mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 5px),
-    #000 calc(100% - 4px)
-  );
-  mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 5px),
-    #000 calc(100% - 4px)
-  );
-}
-
-/* each half of the ring a half disc turning into its own half: a
-   transform runs off the main thread, where a conic gradient was drawn
-   again every frame (5% of a core while the others played) */
-.avatar .timer b {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 50%;
-  overflow: hidden;
-}
-
-.avatar .timer b + b {
-  left: 50%;
-}
-
-.avatar .timer b::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #ffd54f;
-  border-radius: 100% 0 0 100% / 50% 0 0 50%;
-  transform-origin: right;
-  animation: left-half var(--wait) linear;
-}
-
-.avatar .timer b + b::before {
-  border-radius: 0 100% 100% 0 / 0 50% 50% 0;
-  transform-origin: left;
-  animation-name: right-half;
-}
+/* the ring round an avatar: timer.float.css */
 
 /* along the ledge under the last line: the tiles reach the rack's top */
 .rack > .timer {
@@ -1893,10 +1847,8 @@ html:has(.fit) {
   }
 }
 
-/* the timer keeps still */
+/* the timer keeps still (the ring round an avatar: timer.float.css) */
 @media (prefers-reduced-motion: reduce) {
-  .avatar .timer,
-  .avatar .timer b::before,
   .rack > .timer {
     animation: none;
   }

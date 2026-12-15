@@ -5,7 +5,14 @@ import { isEqual } from "lodash";
 import { useDoc, useMap } from "../../vendor/y-react";
 import { BUILD } from "../../version";
 import { decodeSave, encodeSave } from "../saveCode";
-import { snapshot, step, summarize, together, VERSION } from "./history";
+import {
+  sameObjects,
+  snapshot,
+  step,
+  summarize,
+  together,
+  VERSION,
+} from "./history";
 
 // This device's record of the games its player sat at (history.js), in
 // IndexedDB: `games` what each game is (its kind, mode, who recorded it,
@@ -224,11 +231,12 @@ async function keep(meta, s) {
 
 // Records game `id` (`state`, of `kind`) on this device as it changes,
 // while this page's player is `seated` at it, `over` once it's finished:
-// `me`, the player; `mode`, how it's played.
-// shortcut: a snapshot every render (~0.15 ms an Okey table on a laptop);
-// run it on the Yjs map's changes instead if it shows in a profile
+// `me`, the player; `mode`, how it's played. A snapshot (the whole game as
+// JSON) only once its objects change: every render, it cost each move's
+// task time and its garbage (Okey/PERF.md).
 export function useRecord(id, state, { kind, mode, me, seated, over }) {
   const last = useRef(null);
+  const seen = useRef(null);
   // the page was hidden since (a phone locked, another app): what it sees
   // next is everything it missed at once, kept as a gap, nothing counted
   // across it (as moves.js flies no tiles for it)
@@ -240,6 +248,8 @@ export function useRecord(id, state, { kind, mode, me, seated, over }) {
   }, []);
   useEffect(() => {
     if (!id || !state || !seated || !stores) return;
+    if (last.current?.id === id && sameObjects(seen.current, state)) return;
+    seen.current = state;
     const now = snapshot(kind, state);
     const same = last.current?.id === id;
     if (same && last.current.h === now.h) return;

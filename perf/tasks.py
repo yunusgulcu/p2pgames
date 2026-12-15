@@ -1,8 +1,10 @@
 # The renderer's long tasks and dropped frames by the phase okey.mjs marked:
 # what a discard costs, the recording's own (DevTools starting and stopping
-# the profiler) left out.
+# the profiler) left out. A change is judged by each phase's median over 2 ms
+# (a move's task, not a frame's), in three runs a side: the total swings 10%
+# run to run.
 #   python3 -I perf/tasks.py <out-dir>/trace.json [min-ms, default 5]
-import json, sys
+import json, statistics, sys
 
 d = json.load(open(sys.argv[1]))
 least = float(sys.argv[2]) if len(sys.argv) > 2 else 5
@@ -33,6 +35,25 @@ tasks = [
     and not ours(e["ts"], e["ts"] + e["dur"])
 ]
 print(f"tasks over {least:g} ms:", [t for t in tasks if t[0] not in ("pre", "load")])
+by = {}
+for p, ms in tasks:
+    by.setdefault(p, []).append(ms)
+print(
+    "median by phase:",
+    {p: round(statistics.median(a), 2) for p, a in by.items() if p not in ("pre", "load")},
+)
+# frames with something new that missed the screen: the gaps below are the
+# main thread's, and miss a frame lost after it (the GPU, the compositor)
+ends = sorted(marks + [(max(e.get("ts", 0) for e in ev), "end")])
+dropped = [e["ts"] for e in ev if e.get("name") == "DroppedFrame"]
+print(
+    "frames dropped:",
+    {
+        p: sum(a <= t < b for t in dropped)
+        for (a, p), (b, _) in zip(ends, ends[1:])
+        if p not in ("pre", "load")
+    },
+)
 frames = sorted(e["ts"] for e in ev if e.get("name") == "FireAnimationFrame")
 print(
     "frames over 20 ms apart:",

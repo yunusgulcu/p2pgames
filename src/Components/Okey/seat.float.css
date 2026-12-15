@@ -1,0 +1,7 @@
+/* A free seat's Sit and bot (placed under it in rack.css) stay over the
+   middle: upright, the middle rises into their room (useHangRise,
+   Board.jsx), and a tap on them reached the middle instead. Under every
+   other float (the layer, Take, the side, flights). */
+.seat .badges:has(button) {
+  z-index: 1;
+}

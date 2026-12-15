@@ -54,6 +54,24 @@ test("upright: the lobby fits, every tap 44px, Sit and bot beside each other", a
   await expect(page).toHaveScreenshot("lobby.png");
 });
 
+// the middle rises into the room under the seats (useHangRise, Board.jsx),
+// and their buttons stay over it (seat.float.css)
+test("upright: a free seat's bot taps in", async ({ page }, info) => {
+  upright(info);
+  await sitDown(page);
+  await page
+    .getByRole("button", { name: /^(Add a bot|Bot ekle)$/ })
+    .first()
+    .click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => window.okey.get().players.filter((p) => p.user?.bot).length,
+      ),
+    )
+    .toBe(1);
+});
+
 test("upright: in play, with melds, and once the round is over", async ({
   page,
 }, info) => {

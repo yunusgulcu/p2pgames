@@ -17,6 +17,8 @@ import "./rack.css";
 import "./draw.css";
 import "./foot.css";
 import "./foot.float.css";
+import "./seat.float.css";
+import "./timer.float.css";
 
 // dev only: outlines() in the console outlines the table's areas
 // (outlines.css), outlines(false) takes them off; kept on this device
@@ -150,6 +152,8 @@ function usePileAside(deal) {
   const [fullIn, setFullIn] = useState(null);
   const aside = !up && (small || fullIn === deal);
   useLayoutEffect(() => {
+    // upright the pile keeps its place: nothing to measure every render
+    if (up) return;
     const table = ref.current;
     const check = () => {
       const t = parseFloat(
@@ -284,6 +288,9 @@ function useSideFit() {
         const over = board.querySelector(".rack > .hands");
         const pull = Math.min(0, r.bottom - floor);
         side.style.marginBottom = over ? "" : `${Math.max(-r.height, pull)}px`;
+        // the hands fit to where the column ends, and theirs, a child's
+        // layout effect, ran before this moved it
+        over?.dispatchEvent(new Event("fit"));
         return;
       }
       if (r.bottom <= floor) return;

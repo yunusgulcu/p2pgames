@@ -16,6 +16,7 @@
     "test:run": "vitest run",
     "check": "vitest run && npm run lint && vite build",
     "test:e2e": "e2e/docker.sh",
+    "bench": "node perf/bench.mjs",
     "lint": "eslint src e2e functions *.js && stylelint \"src/**/*.css\""
   },
   "dependencies": {

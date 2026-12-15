@@ -67,6 +67,31 @@ export function snapshot(kind, state) {
 
 const isObject = (v) => v !== null && typeof v === "object";
 
+// the same objects two levels down (a list's items one more): what Yjs
+// hasn't rewritten keeps its object (readState, Okey/sync.js), so the same
+// game, with no snapshot to take. A list or object rebuilt with the same
+// contents isn't, and is snapshotted as before.
+const sameKeys = (a, b, same) => {
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  const ka = Object.keys(a);
+  return (
+    ka.length === Object.keys(b).length && ka.every((k) => same(a[k], b[k]))
+  );
+};
+const shallow = (a, b) => a === b || sameKeys(a, b, (x, y) => x === y);
+export const sameObjects = (a, b) =>
+  a === b ||
+  sameKeys(
+    a,
+    b,
+    (x, y) =>
+      shallow(x, y) ||
+      (Array.isArray(x) &&
+        Array.isArray(y) &&
+        x.length === y.length &&
+        x.every((v, i) => shallow(v, y[i]))),
+  );
+
 // What changed from `a` to `b`, plain JSON both: [path, value] for each
 // value set, [path] for a key gone; an array shorter by its length
 export function diff(a, b, path = [], out = []) {

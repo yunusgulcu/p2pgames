@@ -1,4 +1,4 @@
-import { assert, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 import { isEqual } from "lodash";
 import * as okey from "../Okey/okey";
 import * as bot from "../Okey/bot";
@@ -14,6 +14,7 @@ import {
   identities,
   patch,
   replay,
+  sameObjects,
   snapshot,
   step,
   summarize,
@@ -441,4 +442,43 @@ test("pages' summaries put together: the most each counted, alike on every page"
   assert.equal(byId.a.title, "caught");
   assert.equal(byId.b.title, "took");
   assert.isNull(byId.c.title);
+});
+
+describe("sameObjects", () => {
+  const hand = [{ id: "red7-0" }, null];
+  const turn = { melds: [], drawn: true };
+  const read = () => ({
+    ...turn,
+    players: [
+      { id: 1, hand },
+      { id: 2, hand: [] },
+    ].map((p) => ({ ...p })),
+  });
+
+  test("is the same game read again: only the outer objects rebuilt", () => {
+    const a = read();
+    a.players[1].hand = hand;
+    const b = read();
+    b.players[1].hand = hand;
+    expect(sameObjects(a, b)).toBe(true);
+  });
+
+  test("isn't, once a value is written anew, even with the same contents", () => {
+    const a = read();
+    const b = { ...read(), melds: [] };
+    expect(sameObjects(a, b)).toBe(false);
+    expect(sameObjects(read(), read())).toBe(false); // each [] its own
+  });
+
+  test("isn't, with a player more or a key less", () => {
+    const a = { players: [1] };
+    expect(sameObjects(a, { players: [1, 2] })).toBe(false);
+    expect(sameObjects({ x: 1, y: 2 }, { x: 1 })).toBe(false);
+  });
+
+  test("takes anything: nothing yet, strings", () => {
+    expect(sameObjects(null, { x: 1 })).toBe(false);
+    expect(sameObjects({ m: "a" }, { m: "b" })).toBe(false);
+    expect(sameObjects({ m: "a" }, { m: "a" })).toBe(true);
+  });
 });

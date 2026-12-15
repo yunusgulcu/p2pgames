@@ -128,6 +128,31 @@ function useWakeLock() {
   }, []);
 }
 
+// The touch backend asks the page what's under the pointer once for every
+// drop target on each move (its connectDropTarget), some 40 at a table in
+// play: the same point in the same move every time, and in Firefox each
+// one a display list built (a sixth of a drag's main thread). So it gets a
+// document that answers once a move.
+let hit = null;
+for (const type of ["mousemove", "touchmove"]) {
+  addEventListener(type, () => (hit = null), { capture: true, passive: true });
+}
+const dndContext = {
+  window,
+  document: new Proxy(document, {
+    get(doc, key) {
+      if (key === "elementFromPoint") {
+        return (x, y) =>
+          hit?.x === x && hit?.y === y
+            ? hit.el
+            : (hit = { x, y, el: doc.elementFromPoint(x, y) }).el;
+      }
+      const value = Reflect.get(doc, key);
+      return typeof value === "function" ? value.bind(doc) : value;
+    },
+  }),
+};
+
 function Okey(props) {
   useWakeLock();
   return (
@@ -138,6 +163,7 @@ function Okey(props) {
         // reaches it, and players on Windows 11 lost copy and paste in every
         // app while at the table
         backend={TouchBackend}
+        context={dndContext}
         options={{
           enableMouseEvents: true,
           ignoreContextMenu: true,

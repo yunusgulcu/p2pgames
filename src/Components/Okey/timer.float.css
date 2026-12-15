@@ -1,0 +1,61 @@
+/* Whose turn it is, round their avatar: a ring filling once in the time
+   they wait before they may discard (--wait, Rack.jsx; the keyframes and
+   your rack's bar in rack.css). It reaches past the avatar, taking no
+   room. Each half of the ring is a half ring turning into its own half: a
+   transform runs off the main thread, where a conic gradient was drawn
+   again every frame (5% of a core while the others played). Drawn with
+   borders, never a mask: under a mask (the ring's shape before) Firefox
+   painted the whole page again every frame it turned, a fifth of its main
+   thread. */
+.avatar .timer {
+  inset: calc(var(--t) * var(--ring-reach) * -1);
+}
+
+/* its track */
+.avatar .timer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--ring) solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+}
+
+.avatar .timer b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  overflow: hidden;
+}
+
+.avatar .timer b + b {
+  left: 50%;
+}
+
+.avatar .timer b::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--ring) solid #ffd54f;
+  border-right: 0;
+  border-radius: 100% 0 0 100% / 50% 0 0 50%;
+  transform-origin: right;
+  animation: left-half var(--wait) linear;
+}
+
+.avatar .timer b + b::before {
+  border: var(--ring) solid #ffd54f;
+  border-left: 0;
+  border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+  transform-origin: left;
+  animation-name: right-half;
+}
+
+/* it keeps still, full */
+@media (prefers-reduced-motion: reduce) {
+  .avatar .timer b::before,
+  .avatar .timer b + b::before {
+    animation: none;
+  }
+}

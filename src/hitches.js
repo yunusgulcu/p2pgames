@@ -4,14 +4,19 @@
 // dragged: `watch`), never all the time, as a frame loop always running
 // costs a battery, each frame is timed. One over 50 ms is a hitch, sent to
 // Sentry as it happens: the game's own work if the browser's long animation
-// frames (Chrome's) cover it, the GPU or the browser if they don't. A frame
-// rate held near 30 (Opera GX's limiter, Chrome's Energy Saver) is sent
-// once a page.
+// frames (Chrome's) cover it, the GPU or the browser if they don't. And
+// every so many frames timed, healthy or not, a summary: the frame rate
+// while things moved and the screen's own (a browser's limiter shows as a
+// screen of 30), tagged so Sentry breaks them down by phone model.
 
 // a frame this long is a hitch, and a page sends this many at most: a
 // device that struggles all game sends its first ones
 const HITCH = 50;
 const MOST = 20;
+// a summary every this many frames timed (a few seconds of moves at 60 or
+// 120 a second), and this many a page at most
+const SUMMARY = 600;
+const SUMMARIES = 5;
 
 // what's moving, by name, and how to tell it still is
 const watching = new Map();
@@ -20,7 +25,10 @@ const frames = [];
 let last = null;
 let looping = false;
 let sent = 0;
-let cappedSent = false;
+// every frame timed since the last summary, and what moved in them
+const timed = [];
+const moved = new Set();
+let summaries = 0;
 // a hidden page draws no frames: the gap across it is no hitch
 let hiddenAt = -Infinity;
 // the long animation frames lately, where the browser has them
@@ -50,18 +58,39 @@ export function causeOf(start, end, entries, supported = true) {
         invoker: script.invoker,
         source: script.sourceURL,
         function: script.sourceFunctionName,
+        // the function's place in the minified file: the build's source
+        // maps (uploaded to Sentry) say which it is, as its name can't
+        position: script.sourceCharPosition,
       },
     }),
   };
 }
 
-// A frame rate held near 30 a second: the frames' median time, from enough
-// of them, when it's near 33 ms, or null.
-export function cappedAt(times) {
-  if (times.length < 10) return null;
+// a frame time as a rate, to the nearest ten a second (60, 90, 120, 140)
+const rate = (ms) => Math.round(1000 / ms / 10) * 10;
+
+// The frames' times (ms) summed up: the screen's rate from the fastest
+// (a twentieth of them are faster: noise), the rate most frames made, and
+// the share that missed one, longer than one and a half of the fastest.
+export function summarize(times) {
   const sorted = [...times].sort((a, b) => a - b);
-  const median = sorted[Math.floor(sorted.length / 2)];
-  return median >= 28 && median <= 40 ? Math.round(median) : null;
+  const at = (p) => sorted[Math.floor(p * (sorted.length - 1))];
+  const fastest = at(0.05);
+  const tenth = (p) => Math.round(at(p) * 10) / 10;
+  const missed = sorted.filter((t) => t > 1.5 * fastest).length;
+  return {
+    frames: sorted.length,
+    seconds: Math.round(sorted.reduce((a, b) => a + b, 0) / 1000),
+    refresh: rate(fastest),
+    fps: rate(at(0.5)),
+    missedPct: Math.round((100 * missed) / sorted.length),
+    ms: {
+      fastest: tenth(0.05),
+      p50: tenth(0.5),
+      p95: tenth(0.95),
+      p99: tenth(0.99),
+    },
+  };
 }
 
 function send(message, captureContext) {
@@ -100,24 +129,38 @@ function tick(now) {
     // a long drag's last few seconds
     if (frames.push(gap) > 300) frames.shift();
     if (gap > HITCH) hitch(last, now, frames.slice(-12));
+    timed.push(gap);
+    for (const what of watching.keys()) moved.add(what);
+    if (timed.length >= SUMMARY) summary();
   }
   last = now;
   if (watching.size) {
     requestAnimationFrame(tick);
     return;
   }
-  const capped = cappedAt(frames);
-  if (capped && !cappedSent) {
-    cappedSent = true;
-    send(`Frame rate held near ${Math.round(1000 / capped)} fps`, {
-      fingerprint: ["capped frame rate"],
-      tags: { hitch: "capped" },
-      contexts: { hitch: { median: capped, frames: frames.length } },
-    });
-  }
   frames.length = 0;
   last = null;
   looping = false;
+}
+
+function summary() {
+  if (summaries++ < SUMMARIES) {
+    const s = summarize(timed);
+    send("Frame rate while moving", {
+      level: "info",
+      fingerprint: ["frame rate"],
+      tags: {
+        fps: s.fps,
+        refresh: s.refresh,
+        // to the nearest ten percent
+        missed: Math.round(s.missedPct / 10) * 10,
+        moving: [...moved].join(" "),
+      },
+      contexts: { frames: s },
+    });
+  }
+  timed.length = 0;
+  moved.clear();
 }
 
 // Times the frames while `still()` says `what` is moving (checked each

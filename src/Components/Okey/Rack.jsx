@@ -431,7 +431,12 @@ function Hands({ players }) {
     };
     fit();
     addEventListener("resize", fit);
-    return () => removeEventListener("resize", fit);
+    // once the side column has moved (useSideFit, Board.jsx)
+    el.addEventListener("fit", fit);
+    return () => {
+      removeEventListener("resize", fit);
+      el.removeEventListener("fit", fit);
+    };
   });
   return (
     <div className="hands" ref={ref}>

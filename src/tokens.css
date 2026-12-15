@@ -17,11 +17,16 @@
 
   /* a tile's thickness: the darker edge under its face (tile.css) */
   --tile-edge: 0.055;
+  /* how far the turn ring round an avatar reaches past it
+     (timer.float.css) */
+  --ring-reach: 0.13;
 
   /* The chrome's, in pixels: the same on every screen */
   --hairline: 1px;
   /* buttons never nearer each other than this (Apple's HIG) */
   --apart: 8px;
+  /* the turn ring round an avatar, how thick (timer.float.css) */
+  --ring: 4.5px;
   /* a pill's ends round, whatever its height */
   --pill: 999px;
   /* the draw pile's depth: three tiles' edges under its top one, each 2px

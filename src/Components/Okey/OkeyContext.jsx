@@ -168,7 +168,8 @@ export function OkeyProvider({ children }) {
     return () => map.unobserve(observer);
   }, [map, roomId, provider]);
 
-  if (import.meta.env.DEV) {
+  // in development, and in a build for tests (perf/okey.mjs), never the site's
+  if (import.meta.env.DEV || import.meta.env.MODE === "e2e") {
     window.okey = {
       get: () => readState(map),
       set: (value) => writeState(map, readState(map), value),
