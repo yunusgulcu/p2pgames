@@ -9,7 +9,7 @@ import { watch } from "../../hitches";
 // comparing where each tile was and is now tells what happened, and a copy
 // of it flies there (Web Animations, transform and opacity only). Other
 // players' moves arrive over the network and would otherwise just appear.
-// The tile you dragged has already landed; it only bounces. Tiles and the
+// The tile you dragged has already landed and stays put. Tiles and the
 // places they fly to are found by data-tile-id, data-seat, data-pile,
 // data-meld and data-hand; a flight measures screen rects, which Chrome and
 // WebKit both report right inside `zoom` (small piles, melds, shown hands).
@@ -102,21 +102,21 @@ function tileRect(el) {
   return new DOMRect(r.x + (r.width - w) / 2, r.y + (r.height - h) / 2, w, h);
 }
 
-const land = (el) =>
-  el.animate(
-    [
-      { translate: "0 -5px", scale: 1.06 },
-      { translate: "0 0", scale: 1 },
-    ],
-    { duration: 180, easing: "ease-out" },
-  );
+// How long a flight `tiles` tile widths long takes, in ms: as the square
+// root of the way, so a short one (a discard onto the pile beside its
+// seat, 2) is over in about 200 and the longest (a take across the table,
+// 16) in 600, a draw (9) 450; at one length for all, the short ones kept a
+// discard out of reach for long and the long ones jumped tiles a frame
+export const flightTime = (tiles) =>
+  Math.min(600, Math.max(200, 150 * Math.sqrt(tiles)));
 
 // A copy flies from the rect `from` to the element `to`, which stays hidden
 // until it lands; `into` a seat, it shrinks and fades into the avatar. One
 // that lies turned (the latest discard, the tile thrown to finish) is
 // measured upright, and the copy turns to its angle on the way, about its
-// middle as the tile does, so it lands as the tile lies.
-function fly(from, to, { html, delay = 0, duration = 360, into = false }) {
+// middle as the tile does, so it lands as the tile lies. It takes longer
+// the farther it goes (`duration` unless given, flightTime).
+function fly(from, to, { html, delay = 0, duration, into = false }) {
   if (!from || !to) return;
   const angle = into ? "none" : getComputedStyle(to).rotate;
   if (angle !== "none") to.style.rotate = "none";
@@ -127,6 +127,11 @@ function fly(from, to, { html, delay = 0, duration = 360, into = false }) {
   // its own size, before scaling (an svg has no offsetWidth)
   const { width: w, height: h } = el.getBoundingClientRect();
   const s = from.width / w;
+  const far = Math.hypot(
+    b.left + b.width / 2 - (from.left + from.width / 2),
+    b.top + b.height / 2 - (from.top + from.height / 2),
+  );
+  duration ??= flightTime(far / w);
   const turn = (deg) =>
     into
       ? ""
@@ -139,9 +144,7 @@ function fly(from, to, { html, delay = 0, duration = 360, into = false }) {
   if (!into) to.style.visibility = "hidden";
   const done = () => {
     el.remove();
-    if (into) return;
-    to.style.visibility = "";
-    land(to);
+    if (!into) to.style.visibility = "";
   };
   el.animate(
     [
@@ -168,9 +171,6 @@ function slide(from, el, duration) {
       { ...at, transform: "none" },
     ],
     { duration, easing: EASE },
-  ).finished.then(
-    () => land(el),
-    () => {},
   );
 }
 
@@ -359,10 +359,10 @@ export function useMoves() {
         if (from.in === "inbox") {
           fly(won.current.get(id), el, {});
           won.current.delete(id);
-        } else if (id === drop) land(el);
+        }
         // only my own drops move tiles along my rack, and the rack showed
         // where they'd go while the tile was held (Rack.jsx)
-        else if (from.in !== "hand") fly(fromRect, el, {});
+        else if (id !== drop && from.in !== "hand") fly(fromRect, el, {});
       } else if (to.in === "inbox" && to.p === me) {
         // they fly once my rack takes them, into their slots
         won.current.set(id, fromRect);
@@ -378,8 +378,7 @@ export function useMoves() {
           to.in === "finish"
             ? q(".draw .thrown")
             : q(`[data-pile="${to.p}"] [data-tile-id="${id}"]`);
-        if (id === drop) el && land(el);
-        else fly(fromRect, el, {});
+        if (id !== drop) fly(fromRect, el, {});
       } else if (to.in === "meld") {
         const el =
           q(`.melds [data-tile-id="${id}"]`) ?? q(`[data-meld="${to.m}"]`);

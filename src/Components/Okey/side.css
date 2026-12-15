@@ -1,0 +1,19 @@
+/* The side column (the round's name and example, and what comes and goes
+   under them: a claim, a message, your takes) keeps its widest, four
+   tiles, all round. As wide as its lines, it widened with each one, the
+   middle narrowed and its pile and melds shifted each time one came or
+   went; wrapped to the example instead, the lines made it tall, and on a
+   phone on its side it shrank to fit. It costs the middle half a tile
+   each side of centre, and on the smallest phone a crowded table of
+   eight a meld can touch Call! (our own choice: eight needn't be
+   perfect, four is what's played). Upright it lies under the melds
+   (rack.css). */
+.middle > .side {
+  width: calc(var(--t) * 4);
+}
+
+@media (orientation: portrait) and (max-width: 1100px) {
+  .middle > .side {
+    width: auto;
+  }
+}
