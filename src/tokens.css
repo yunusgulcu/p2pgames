@@ -92,6 +92,10 @@
   /* a knock's ring on the felt (knock.float.css), and its line */
   --knock-ring: 72px;
   --knock-line: 3px;
+  /* How to play at the side of a wide screen: its width, and how far
+     under the top row's buttons */
+  --help-wide: 380px;
+  --help-top: 68px;
   /* a layer's whole width, to what it holds (Layer.css's container) */
   --layer-wide: 100cqw;
 }

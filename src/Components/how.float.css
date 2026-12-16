@@ -1,0 +1,17 @@
+/* How to play on a desktop (a mouse, the window wide; HowToPlay.jsx): a
+   card at the side under the table's buttons, as the scoreboard opens,
+   the table in view and played on; a touch screen, or a window upright,
+   keeps the card over a dimmed table (index.css) */
+@media (hover: hover) and (pointer: fine) and (orientation: landscape) {
+  body > .how-to {
+    place-items: start end;
+    padding: var(--help-top) var(--layer-edge) var(--layer-edge);
+    background: none;
+    pointer-events: none;
+  }
+
+  body > .how-to .card {
+    width: min(var(--help-wide), 100%);
+    pointer-events: auto;
+  }
+}

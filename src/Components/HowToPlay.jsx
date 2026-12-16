@@ -1,4 +1,7 @@
-import { useEscape } from "../hooks/useKey";
+import { Fragment, useEffect, useRef } from "react";
+import { MOD, useEscape } from "../hooks/useKey";
+import "./keys.css";
+import "./how.float.css";
 import { create } from "zustand";
 import { t } from "../i18n";
 import { PRESETS } from "./Okey/rulesets";
@@ -16,12 +19,27 @@ const OKEY = [
   "A turn: draw from the middle, or take the tile the player before you threw; then throw one.",
   "Sets: one number in different colours. Runs: one colour in a row. Three tiles or more each.",
 ];
-// played by keys (Okey's keys.js), under its rules
+// played by keys (Okey's keys.js), under its rules: each key and what it
+// does, on this device's keyboard (a Mac's, or the others')
+const MAC = MOD === "⌘";
 const OKEY_KEYS = [
-  "The arrows move a cursor over your tiles and the melds; ⌥ jumps a group, ⌘ to the row's end (Ctrl and Home, End on Windows); a number jumps to your next tile showing it, 0 for 10, Shift+1 to 3 for 11 to 13.",
-  "X selects the tile under the cursor, Shift with a move the tiles it passes, and moving keeps what's selected. Space picks it up, or the tile under the cursor, and puts it down where the cursor goes: on your rack side by side, in the order selected, or on a meld. Esc puts it back, then lets go of what's selected.",
-  "L lays what's selected; Enter throws the tile under the cursor, Shift+Enter finishes with it; F turns it over.",
-  "D draws and T takes the discard, the cursor going to the tile; C calls it; R starts a ready check.",
+  ["← → ↑ ↓", "Move over your tiles and the melds"],
+  [MAC ? "⌥ ← →" : "Ctrl ← →", "Jump a group"],
+  [MAC ? "⌘ ← →" : "Home End", "To the row's end"],
+  ["1 … 9, 0", "Your next tile with that number (0: 10)"],
+  ["Shift 1 2 3", "Your next 11, 12, 13"],
+  ["X", "Select the tile"],
+  ["Shift ← →", "Select the tiles passed"],
+  ["Space", "Pick up, then put down"],
+  ["Esc", "Put back, then unselect"],
+  ["L", "Lay what's selected"],
+  ["Enter", "Throw the tile"],
+  ["Shift Enter", "Finish with it"],
+  ["F", "Turn the tile over"],
+  ["D", "Draw a tile"],
+  ["T", "Take the discard"],
+  ["C", "Call it"],
+  ["R", "Ready check"],
 ];
 
 // by game (the room's, Menu.jsx), then mode (the table's, or the Okey ruleset's
@@ -184,14 +202,22 @@ const rulesOf = (game, mode) =>
 export default function HowToPlay({ game, mode, hints, onClose }) {
   const { title, lines, keys } = rulesOf(game, mode);
   useEscape(onClose);
+  // a press outside the card closes it and, where the card sits at the
+  // side with the table in view (how.float.css), goes on to what it
+  // pressed; ? itself opens and shuts it (SiteButtons.jsx)
+  const card = useRef(null);
+  useEffect(() => {
+    const down = (e) => {
+      if (card.current?.contains(e.target)) return;
+      if (e.target.closest?.(".help-toggle")) return;
+      onClose();
+    };
+    addEventListener("pointerdown", down, true);
+    return () => removeEventListener("pointerdown", down, true);
+  }, [onClose]);
   return (
-    <div className="how-to" onClick={onClose}>
-      <div
-        className="card"
-        role="dialog"
-        aria-label={t(title)}
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="how-to">
+      <div ref={card} className="card" role="dialog" aria-label={t(title)}>
         {/* not .close: Bootstrap 3's, all but see-through */}
         <button className="shut" aria-label={t("Close")} onClick={onClose}>
           ×
@@ -205,11 +231,14 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
         {keys && hints && (
           <>
             <h3>{t("Keys")}</h3>
-            <ul>
-              {keys.map((line) => (
-                <li key={line}>{t(line)}</li>
+            <dl className="key-list">
+              {keys.map(([key, does]) => (
+                <Fragment key={key}>
+                  <dt>{t(key)}</dt>
+                  <dd>{t(does)}</dd>
+                </Fragment>
               ))}
-            </ul>
+            </dl>
           </>
         )}
       </div>

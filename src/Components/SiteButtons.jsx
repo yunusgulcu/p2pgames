@@ -72,7 +72,7 @@ export function Help() {
         className="help-toggle"
         aria-label={t("How to play")}
         title={t("How to play")}
-        onClick={() => setOpen(true)}
+        onClick={() => setOpen((o) => !o)}
       >
         ?
       </button>

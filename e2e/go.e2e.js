@@ -156,7 +156,7 @@ test("? in the corner: how to play, closed by a tap outside", async ({
     .getByRole("button", { name: /^(How to play|Nasıl oynanır)$/ })
     .click();
   await expect(page.getByRole("dialog")).toContainText(/7[.,]5/);
-  await page.locator(".how-to").click({ position: { x: 5, y: 5 } });
+  await page.mouse.click(5, 300);
   await expect(page.locator(".how-to")).toHaveCount(0);
 });
 
