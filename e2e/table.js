@@ -319,6 +319,14 @@ const label = (e) =>
     .trim()
     .slice(0, 18)}"`;
 
+// the melds still sliding into order as a turn passed (glide, moves.js)
+export const settled = () =>
+  Promise.all(
+    [...document.querySelectorAll(".meld")]
+      .flatMap((m) => m.getAnimations())
+      .map((a) => a.finished),
+  ).then(() => {});
+
 // the table's parts that overlap each other or leave the screen; `ignore`:
 // selectors that open over the table on purpose. Measured two frames on:
 // the table sizes itself (--t, Board.jsx) in a ResizeObserver, in the
@@ -327,6 +335,7 @@ export async function check(ignore = []) {
   await new Promise((r) =>
     requestAnimationFrame(() => requestAnimationFrame(r)),
   );
+  await settled();
   const els = [
     ...new Set(SEL.flatMap((s) => [...document.querySelectorAll(s)])),
   ].filter((e) => {

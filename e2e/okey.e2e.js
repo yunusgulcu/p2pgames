@@ -744,11 +744,11 @@ test("eight opened at a crowded table fit, the melds kept readable", async ({
     expect(await width(".meld .tile")).toBeGreaterThan(20);
   }
   const { overlaps, offscreen } = await table(page, "check");
-  // on the smallest phone a meld may touch Call! here, the side column
-  // keeping its widest (side.css): eight needn't be perfect, our own choice
+  // on a phone on its side a meld may touch Call! here, the side column
+  // keeping its widest (side.css) and the melds sorted (shownOrder): eight
+  // needn't be perfect, our own choice
   const touches = (o) =>
-    info.project.name === "small-phone" &&
-    /^div\.meld .* × button\.catch /.test(o);
+    /phone/.test(info.project.name) && /^div\.meld .* × button\.catch /.test(o);
   expect({ overlaps: overlaps.filter((o) => !touches(o)), offscreen }).toEqual({
     overlaps: [],
     offscreen: [],
@@ -867,6 +867,8 @@ test("an okey shows where it would go, and goes on the end it's dropped on", asy
   // for the table to settle
   const last = page.locator('[data-meld="0"] .tile').last();
   await last.hover();
+  // and for the melds to slide into order, the turns passed
+  await table(page, "settled");
   const b = await last.boundingBox();
   const next = page.locator('[data-meld="1"]');
   const was = await next.boundingBox();

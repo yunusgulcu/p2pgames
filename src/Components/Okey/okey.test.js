@@ -2,7 +2,7 @@ import { assert, test } from "vitest";
 import { cloneDeep, sum } from "lodash";
 import * as okey from "./okey";
 import * as game from "./game";
-import { isOkey, meldOrder, okeyStandsFor, rankOf } from "./melds";
+import { isOkey, meldOrder, okeyStandsFor, rankOf, shownOrder } from "./melds";
 import { createTile } from "./utils";
 import { AMERICANO, ONE_O_ONE } from "./rulesets";
 
@@ -1730,4 +1730,35 @@ test("the lowest total wins: a pair's both partners, a tie with a rival draws", 
     ["won", "lost", "won", "lost"],
   );
   assert.equal(okey.totalOf(pairs, 3), 15);
+});
+
+// the table shows its melds smallest first, as the turn began (shownOrder)
+test("melds show smallest first, a set before a run, runs by colour", () => {
+  const run = (color, from, n) => ({
+    type: "seri",
+    tiles: Array.from({ length: n }, (_, k) => t(color, from + k)),
+  });
+  const set = (rank) => ({
+    type: "kut",
+    tiles: ["red", "black", "yellow"].map((c) => t(c, rank, 1)),
+  });
+  const melds = [
+    run("blue", 7, 3), // 0
+    set(7), // 1
+    run("red", 7, 3), // 2
+    run("black", 3, 3), // 3
+    // an okey (blue1) first: it stands for the 2
+    { type: "seri", tiles: [t("blue", 1), t("yellow", 3), t("yellow", 4)] },
+  ];
+  assert.deepEqual(shownOrder(melds, indicator), [4, 3, 1, 2, 0]);
+  // laid this turn: last, as laid, till the turn passes
+  const laid = [
+    { by: 1, move: "laid", tiles: melds[4].tiles.map((x) => x.id) },
+  ];
+  assert.deepEqual(shownOrder(melds, indicator, laid), [3, 1, 2, 0, 4]);
+  // a 6 added under the red 7-8-9 this turn: it keeps its place
+  const low = melds.map((m, i) => (i === 2 ? run("red", 6, 4) : m));
+  const added = [{ by: 1, move: "added", tiles: ["red6-0"] }];
+  assert.deepEqual(shownOrder(low, indicator, added), [4, 3, 1, 2, 0]);
+  assert.deepEqual(shownOrder(low, indicator), [4, 3, 2, 1, 0]);
 });

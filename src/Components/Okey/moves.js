@@ -195,6 +195,21 @@ function aim() {
   }
 }
 
+// The melds slide into the order the table shows (Melds): each from where
+// it lay, `from`, to where it lies now, as long as a tile would fly there
+export function glide(el, from) {
+  if (reduced()) return;
+  const b = el.getBoundingClientRect();
+  const dx = from.left - b.left;
+  const dy = from.top - b.top;
+  if (Math.abs(dx) + Math.abs(dy) < 1) return;
+  const w = el.querySelector(".tile")?.getBoundingClientRect().width || 40;
+  el.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], {
+    duration: flightTime(Math.hypot(dx, dy) / w),
+    easing: EASE,
+  });
+}
+
 // The element itself slides from the rect `from` to where it is, over the
 // table as a copy would fly: for the tea glass, whose copy (80 elements)
 // held up the frame of each turn

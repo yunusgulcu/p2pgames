@@ -108,6 +108,46 @@ export function okeyStandsFor(meld, i, indicator) {
   return { rank: ((rank + i - a - 1) % 13) + 1, colors: [color] };
 }
 
+// The melds in the order the table shows them (Melds, AmericanoTable.jsx),
+// as their places in `melds`, which stay as laid for every move to name:
+// smallest first, by the number each starts at (an okey as the tile it
+// stands for), a set before a pair before a run, then by colour as the rack
+// lists them, then as laid. As the turn began, so nothing moves under a
+// hand still laying: what the turn laid comes last, as laid, and a run
+// added to at its low end keeps the number it started the turn at; the turn
+// passing (`turnMoves` emptied) sorts them in.
+const KINDS = ["kut", "pair", "seri"];
+const COLORS = Object.values(colorMap); // tiles carry the hex colour
+export function shownOrder(melds, indicator, turnMoves = []) {
+  const ids = (...moves) =>
+    new Set(
+      turnMoves.filter((m) => moves.includes(m.move)).flatMap((m) => m.tiles),
+    );
+  const fresh = ids("opened", "laid", "added", "swapped");
+  const added = ids("added");
+  const key = (meld) => {
+    let k = 0;
+    while (meld.type === "seri" && added.has(meld.tiles[k]?.id)) k++;
+    const { rank } = okeyStandsFor(meld, k, indicator);
+    const real = meld.tiles.find((t) => !isOkey(t, indicator));
+    const color =
+      meld.type === "kut" ? 0 : COLORS.indexOf(colorOf(real, indicator));
+    return [rank, KINDS.indexOf(meld.type), color];
+  };
+  const laid = melds.map((m, i) => ({
+    i,
+    late: m.tiles.every((t) => fresh.has(t.id)),
+    key: key(m),
+  }));
+  const byKey = (a, b) => {
+    const n = a.key.findIndex((v, j) => v !== b.key[j]);
+    return n === -1 ? 0 : a.key[n] - b.key[n];
+  };
+  const before = (a, b) =>
+    a.late - b.late || (a.late ? 0 : byKey(a, b)) || a.i - b.i;
+  return laid.sort(before).map((m) => m.i);
+}
+
 const combos = (arr, k) =>
   k === 0
     ? [[]]

@@ -14,7 +14,8 @@ import {
   partner,
   tableSeats,
 } from "./okey";
-import { colorOf, isOkey, okeyStandsFor, rankOf } from "./melds";
+import { colorOf, isOkey, okeyStandsFor, rankOf, shownOrder } from "./melds";
+import { glide } from "./moves";
 import {
   colorMap,
   seatColors,
@@ -338,11 +339,36 @@ export function Melds({ underPile }) {
     [selected, opened, me, openHand, layMelds],
   );
 
-  // every meld stays in view: they all shrink until they fit the band
+  // smallest first, as the turn began (shownOrder); each Meld keeps its
+  // place in `melds` as its index and key, which every move names
+  const order = useMemo(
+    () => shownOrder(melds, okeyState.okeyTile, okeyState.turnMoves),
+    [melds, okeyState.okeyTile, okeyState.turnMoves],
+  );
+  // The turn passed and sorted them in: each slides from where it lay,
+  // measured here, as the page still shows them, before this render
+  // reaches it (and once, though a render runs twice in development)
   const band = useRef(null);
+  const shown = useRef(order);
+  const slideFrom = useRef(null);
+  const kept = new Set(shown.current);
+  if (
+    order.filter((i) => kept.has(i)).join() !== shown.current.join() &&
+    band.current
+  ) {
+    slideFrom.current = new Map(
+      [...band.current.querySelectorAll("[data-meld]")].map((el) => [
+        el.dataset.meld,
+        el.getBoundingClientRect(),
+      ]),
+    );
+  }
+  shown.current = order;
+
+  // every meld stays in view: they all shrink until they fit the band
   // the table's tiles given way this deal (below)
   const give = useRef({});
-  const layout = melds.map((m) => m.tiles.length).join();
+  const layout = order.map((i) => melds[i].tiles.length).join();
   useLayoutEffect(() => {
     const el = band.current;
     const shrink = () => {
@@ -415,6 +441,16 @@ export function Melds({ underPile }) {
     observer.observe(el.parentElement);
     return () => observer.disconnect();
   }, [layout, underPile, laying, okeyState.gameState, okeyState.deal]);
+  // after the refit above, so each slides to where it now lies
+  useLayoutEffect(() => {
+    const from = slideFrom.current;
+    slideFrom.current = null;
+    if (!from) return;
+    for (const el of band.current.querySelectorAll("[data-meld]")) {
+      const r = from.get(el.dataset.meld);
+      if (r) glide(el, r);
+    }
+  });
 
   return (
     <div
@@ -429,8 +465,8 @@ export function Melds({ underPile }) {
           {t(opened[me] ? "Drag here to lay down" : "Drag here to open")}
         </span>
       )}
-      {melds.map((meld, i) => (
-        <Meld key={meld.tiles[0].id} meld={meld} index={i} />
+      {order.map((i) => (
+        <Meld key={i} meld={melds[i]} index={i} />
       ))}
     </div>
   );
