@@ -163,27 +163,6 @@ export function plays(state) {
   return known.get(state);
 }
 
-// The step to play when there's nothing to choose: every way to play the
-// dice leaves the same board (one way only, or the order changes nothing,
-// as bearing off often); undefined while there's a choice. The board plays
-// it by itself (Board.jsx).
-const only = new WeakMap();
-export function forced(state) {
-  if (!only.has(state)) {
-    const all = plays(state);
-    const end = (seq) =>
-      String(
-        seq.reduce((c, step) => apply(c, state.turn, step), state.checkers),
-      );
-    const first = all.length && end(all[0]);
-    only.set(
-      state,
-      all.every((seq) => end(seq) === first) ? all[0]?.[0] : undefined,
-    );
-  }
-  return only.get(state);
-}
-
 // the points (or the bar) the player to move can move a checker from
 export function sources(state) {
   return [...new Set(plays(state).map((s) => s[0].from))];

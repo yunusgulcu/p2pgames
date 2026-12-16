@@ -329,12 +329,18 @@ test("two quick taps on a checker: the game moves it, hitting the blot", async (
   expect(g.left).toEqual([3]);
 });
 
-test("dice with one way to play them play themselves", async ({
+test("dice with one way to play them wait for the tap", async ({
   browser,
 }, info) => {
   const { white, black } = await twoPlayers(browser, info);
   // a lone checker: 3 and 2, either first, end on 8
   await setUp(white, { 13: 1, 0: 14 }, { 1: 15 }, [3, 2]);
+  await expect.poll(async () => (await game(black)).left, NET).toEqual([3, 2]);
+  // nothing moves by itself, the dice long landed
+  await white.waitForTimeout(2500);
+  expect((await game(white)).checkers[0][13]).toBe(1);
+  // it comes picked: a tap where it ends plays both
+  await point(white, 8).click();
   await expect
     .poll(async () => (await game(black)).checkers[0][8], NET)
     .toBe(1);

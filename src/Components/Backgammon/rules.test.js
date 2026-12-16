@@ -9,7 +9,6 @@ import {
   sources,
   targets,
   best,
-  forced,
   undo,
   whyNot,
 } from "./rules";
@@ -128,22 +127,6 @@ test("a double tap's move: a die at a time, toward the best the turn comes to", 
   assert.equal(best(s, 13), 11);
   // nothing to move from an empty point
   assert.isUndefined(best(s, 20));
-});
-
-test("forced: one way to play, or every way leaving the same board", () => {
-  // a lone checker: 3 then 2 or 2 then 3, the same board
-  const lone = position({ 13: 1, [OFF]: 14 }, { 1: 15 }, [3, 2]);
-  assert.deepEqual(forced(lone).from, 13);
-  // a blot on the way one die first: a choice
-  const blot = position({ 13: 1, [OFF]: 14 }, { 14: 1, 1: 14 }, [3, 2]);
-  assert.isUndefined(forced(blot));
-  // two checkers: a choice
-  assert.isUndefined(forced(position({ 13: 1, 6: 14 }, { 1: 15 }, [3, 2])));
-  // bearing off the last two, either first
-  const off = position({ 2: 1, 1: 1, [OFF]: 13 }, { 24: 15 }, [6, 5]);
-  assert.equal(forced(off).to, OFF);
-  // nothing rolled: nothing forced
-  assert.isUndefined(forced({ ...lone, left: [] }));
 });
 
 test("both dice must be played when they can", () => {

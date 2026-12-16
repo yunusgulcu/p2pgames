@@ -192,8 +192,8 @@ const TR = [
       "15 pulunu evine, son altı haneye getir, sonra topla. 15 pulunu ilk toplayan kazanır.",
     ],
     [
-      "Tap the dice to roll. Each die moves a checker that many points; a double moves four times. Every die that can be played must be. With nothing to choose, they play themselves.",
-      "Zar atmak için zarlara dokun. Her zar bir pulu o kadar hane götürür; çift gelirse dört kez oynanır. Oynanabilen her zar oynanmalı. Seçenek yoksa zarlar kendiliğinden oynanır.",
+      "Tap the dice to roll. Each die moves a checker that many points; a double moves four times. Every die that can be played must be.",
+      "Zar atmak için zarlara dokun. Her zar bir pulu o kadar hane götürür; çift gelirse dört kez oynanır. Oynanabilen her zar oynanmalı.",
     ],
     [
       "Two or more of the other's checkers close a point. A lone one is a blot: land on it to hit it, and it goes to the bar.",

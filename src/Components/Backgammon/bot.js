@@ -49,6 +49,6 @@ function play(state, seat) {
 }
 
 // the dice tumble for up to 1.5s (Board.jsx): it plays once they're down
-const wait = (state) => (state.last.kind === "roll" ? 1800 : 900);
+const wait = (state) => (state.last.kind === "roll" ? 1800 : 700);
 
 export default { play, wait };

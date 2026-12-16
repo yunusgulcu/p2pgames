@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSound from "use-sound";
 import { useVolume } from "../../hooks/useStore";
 import {
@@ -10,7 +10,6 @@ import {
   sources,
   targets,
   best,
-  forced,
   undo,
   whyNot,
 } from "./rules";
@@ -358,8 +357,6 @@ const THROWS = {
 const SLOP = 6;
 // two taps on a checker this close together move it
 const TWICE_MS = 400;
-// a forced move waits for the dice to land (they tumble for up to 1.5 s)
-const FORCED_MS = 1800;
 
 // `mine`: the seats this page plays, both on one device, the one to move
 // playing. `across`: the two playing on it sit face to face, the board
@@ -432,27 +429,8 @@ export default function Board({
       (from.length === 1 ? from[0] : null))
     : null;
   const to = sel === null ? new Map() : targets(state, sel);
-  // nothing to choose from the roll on: the dice play themselves, a step
-  // at a time, once they've landed. Not what's left after a move the
-  // player chose (the turn would pass, and Undo with it, before they'd
-  // looked), nor after an undo, which leaves it to the player
-  const [first] = state.undo;
-  const atRoll = useMemo(
-    () => (first ? { ...state, ...first } : state),
-    // as rolled: the state itself till a move's made, then its first undo
-    [first ?? state], // eslint-disable-line react-hooks/exhaustive-deps
-  );
-  const step =
-    playing && state.last.kind !== "undo" && forced(atRoll) && forced(state);
-  useEffect(() => {
-    if (!step) return;
-    const timer = setTimeout(
-      () => act(move(state, me, step.from, step.to)),
-      state.last.kind === "roll" ? FORCED_MS : STOP_MS + SLIDE_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [state.last.n, !!step]); // eslint-disable-line react-hooks/exhaustive-deps
-
+  // a roll with nothing to choose still waits for the player's tap: its
+  // checker comes picked, its landing spots lit
   const tap = (pos) => {
     if (!playing) return;
     // two quick taps on a checker: the game moves it (`best`)
