@@ -355,6 +355,8 @@ test("a reload shows the sheet as it is: no ink being drawn", async ({
   await cell(x, 4).click();
   await expect.poll(async () => (await game(o)).turn, NET).toBe(1);
   await cell(o, 0).click();
+  // his move has reached Ayşe: the reload gets it back from her
+  await expect.poll(async () => (await game(x)).cells[0], NET).toBe(1);
   await o.reload();
   const most = await moving(o, ".tt-sheet, .tt-ink path");
   await expect(o.locator(".tt-ink")).toHaveCount(2, NET);

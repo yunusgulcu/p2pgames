@@ -2870,9 +2870,16 @@ test("a ready check holds every move, a bot's too, till each player is back", as
     await expect(p.getByText(ALL_BACK)).toBeVisible(NET);
     await expect(back(p)).toHaveCount(0);
   }
+  // its draw, or its whole turn: a turn it opens in outlasts any wait here
   await expect
-    .poll(async () => (await state(page)).currentPlayer, { timeout: 10000 })
-    .not.toBe(3);
+    .poll(
+      async () => {
+        const s = await state(page);
+        return s.drawn || s.currentPlayer !== 3;
+      },
+      { timeout: 10000 },
+    )
+    .toBe(true);
 });
 
 test("mid-round, the round is dealt again once the seats are right", async ({
