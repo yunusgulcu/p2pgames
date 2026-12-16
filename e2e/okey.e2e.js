@@ -2645,6 +2645,39 @@ test("a claim's ghost dragged off the rack withdraws it", async ({
   expect((await state(page)).players[0].claim).toBeNull();
 });
 
+// a claim ends with the discard it was made on: its ghost, still in the
+// hand when the turn passes, asks for nothing once it's let go
+test("a claim's ghost let go after the turn has passed claims no new discard", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "a drag held by a mouse");
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "play", 2); // me, then Bora: Bora's discard on offer
+  const ids = await handIds(page);
+  const free = ids.indexOf(null);
+  await drag(page, page.locator('[data-pile="2"] .slot'), slot(page, free));
+  await expect(slot(page, free)).toHaveClass(/ghost/);
+  // the ghost picked up, and held while Can draws and discards
+  const from = await slot(page, free).boundingBox();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2, from.y - 40, { steps: 4 });
+  await table(page, "play", 1);
+  await expect.poll(async () => (await state(page)).currentPlayer).toBe(4);
+  // let go on the rack
+  const to = await slot(page, ids.lastIndexOf(null)).boundingBox();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
+    steps: 8,
+  });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  // the claim it won is spent; none on Can's discard, the one up now
+  const s = await state(page);
+  expect(s.players[0].claim?.id).not.toBe(`${s.round}.${s.discards}`);
+  await expect(page.locator(".rack:not(.mini) .ghost")).toHaveCount(0);
+});
+
 // Americano's out-of-turn takes: yours this round, beside the round's name;
 // the others' aren't shown
 test("your takes out of turn are counted beside the round", async ({

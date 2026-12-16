@@ -192,8 +192,9 @@ function Rack({ player, hands }) {
     } else if (tile.id === "penalty") {
       // its claim just won or lost: nothing to move
     } else if (tile.source.startsWith("claim-") || claim(tile)) {
-      // a claim, or its ghost just won or lost: refused then, not a draw
-      act(claimDiscard, me, toIndex);
+      // a claim. Its ghost, let go once it's won or lost, is no draw, and
+      // no claim on the discard that came after: only the tile dragged
+      if (claim(tile)) act(claimDiscard, me, toIndex);
     } else if (tile.source === "table") takeBack(tile, toIndex);
     else drawTile(player, tile, toIndex);
   }
