@@ -146,13 +146,53 @@ function fly(from, to, { html, delay = 0, duration, into = false }) {
     el.remove();
     if (!into) to.style.visibility = "";
   };
-  el.animate(
-    [
-      { transform: place(from, s) + turn("0deg"), opacity: 1 },
-      { transform: end, opacity: into ? 0 : 1 },
-    ],
-    { duration, delay, easing: EASE, fill: "both" },
-  ).finished.then(done, done);
+  const start = { transform: place(from, s) + turn("0deg"), opacity: 1 };
+  const anim = el.animate([start, { transform: end, opacity: into ? 0 : 1 }], {
+    duration,
+    delay,
+    easing: EASE,
+    fill: "both",
+  });
+  anim.finished.then(done, done);
+  // one lying turned stays where it is (a pile's latest discard)
+  if (!into && angle === "none") {
+    follow({
+      anim,
+      to,
+      b,
+      start,
+      end: (r) => place(r, r.width / w) + turn("0deg"),
+    });
+  }
+}
+
+// A tile can move while its copy is on the way: the table filling for the
+// first time puts the pile aside (usePileAside, Board.jsx), the melds
+// refit (Melds, AmericanoTable.jsx). Each render till it lands (useMoves),
+// a flight measures its tile again and, moved, aims there, or it would
+// land where the tile was and the tile show up somewhere else. Only after
+// a render, what moves a tile, never each frame: measured every frame, a
+// take cost five times as much in Firefox, nearly all of it paint (PERF.md).
+const following = new Set();
+function follow(f) {
+  following.add(f);
+}
+function aim() {
+  const moved = [];
+  for (const f of following) {
+    if (f.anim.playState !== "running" || !f.to.isConnected) {
+      following.delete(f);
+      continue;
+    }
+    const r = tileRect(f.to);
+    const d = Math.abs(r.left - f.b.left) + Math.abs(r.top - f.b.top);
+    if (d + Math.abs(r.width - f.b.width) >= 1) moved.push([f, r]);
+  }
+  // measured all first, then moved, so no measure waits on a layout
+  for (const [f, r] of moved) {
+    f.b = r;
+    f.anim.effect.setKeyframes([f.start, { transform: f.end(r), opacity: 1 }]);
+  }
 }
 
 // The element itself slides from the rect `from` to where it is, over the
@@ -294,6 +334,10 @@ export function useMoves() {
   // where tiles won into my inbox came from, to fly from once they're racked
   const won = useRef(new Map());
   useEffect(() => () => layer?.remove(), []);
+  // flights in the air aim again where their tiles are now (follow)
+  useLayoutEffect(() => {
+    if (following.size) aim();
+  });
 
   // after Melds' layout effect (AmericanoTable.jsx), which rescales them
   useLayoutEffect(() => {
