@@ -17,6 +17,8 @@
 
   /* a tile's thickness: the darker edge under its face (tile.css) */
   --tile-edge: 0.055;
+  /* a tile's height, in tile widths (tile.css) */
+  --tile-tall: 1.39;
   /* how far the turn ring round an avatar reaches past it
      (timer.float.css) */
   --ring-reach: 0.13;
@@ -25,6 +27,8 @@
   --hairline: 1px;
   /* buttons never nearer each other than this (Apple's HIG) */
   --apart: 8px;
+  /* the dark frame round a meld's tiles (rack.css) */
+  --meld-pad: 4px;
   /* a number up to 999 (a pip count) at its widest, digits all as wide */
   --three-digits: 3ch;
   /* the turn ring round an avatar, how thick (timer.float.css) */

@@ -15,6 +15,7 @@ import {
 import TopRow from "../TopRow";
 import "./take.css";
 import "./rack.css";
+import "./meld.css";
 import "./draw.css";
 import "./side.css";
 import "./foot.css";

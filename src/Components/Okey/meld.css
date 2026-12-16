@@ -1,0 +1,9 @@
+/* Squeezed to make room for a ghost at its end (Meld, AmericanoTable.jsx),
+   a meld keeps its height: alone on its line it shortened the line, and
+   every other line of the band, centred, moved. Its zoom shrinks this too,
+   so it's divided by the squeeze first. */
+.melds > .meld {
+  min-height: calc(
+    (var(--t) * var(--tile-tall) + var(--meld-pad) * 2) / var(--squeeze, 1)
+  );
+}
