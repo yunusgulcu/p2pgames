@@ -1,0 +1,47 @@
+/* the next game's sign (NextSign.jsx): a pill and a line under it, in the
+   middle of the board's bottom edge */
+.tb-next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--seat-gap);
+  pointer-events: none;
+}
+
+.tb-next b {
+  display: grid;
+  place-items: center;
+  min-height: var(--next-tall);
+  padding: 0 var(--next-pad);
+  border: var(--next-edge) solid #1b5e20;
+  border-radius: var(--pill);
+  background: #fff;
+  color: #1b5e20;
+  font-size: var(--plate-text-big);
+  white-space: nowrap;
+  animation: ready-pulse 1.6s ease-out infinite;
+}
+
+.tb-next b.pressed {
+  border-color: #fff;
+  background: #2e7d32;
+  color: #fff;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-next b {
+    animation: none;
+  }
+}
+
+/* on a plate of its own, over whatever the board shows there */
+.tb-next i {
+  padding: 0 var(--apart);
+  border-radius: var(--pill);
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: var(--plate-text);
+  font-style: normal;
+  white-space: nowrap;
+}

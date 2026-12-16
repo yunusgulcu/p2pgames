@@ -2,6 +2,7 @@ import { Undo, tell, useChangedAt } from "../Table";
 import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
 import * as go from "./rules";
+import NextSign from "../Table/NextSign";
 
 // The board on the table, each player's bowl of stones at their side of it
 // (go.css lays them out). The board is in --u, the lines' spacing: the
@@ -194,6 +195,7 @@ export default function Board({ state, table, rules = go }) {
             onClick={deal}
           >
             <kbd>N</kbd>
+            <NextSign table={table} />
           </button>
         )}
       </div>

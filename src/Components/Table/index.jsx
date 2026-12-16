@@ -370,6 +370,7 @@ export function useTable(
     deal: hosts && full ? together.press : null,
     waits: together.waits,
     pressed: together.pressed,
+    of: together.of,
     // the next game, or hand, without waiting for the rest (⋯)
     force: hosts && full ? together.force : null,
     // who's pressed: for the ready check while one's open

@@ -3,6 +3,7 @@ import { Undo, tell, useChangedAt } from "../Table";
 import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
 import { mark, undo, whyNot } from "./rules";
+import NextSign from "../Table/NextSign";
 
 // A sheet of squared paper on the table, the grid drawn by hand in pencil,
 // each X and O in ink, each its own way: drawn as it's made, only for a
@@ -302,6 +303,7 @@ export default function Sheet({ state, table }) {
           onClick={deal}
         >
           <kbd>N</kbd>
+          <NextSign table={table} />
         </button>
       )}
     </div>

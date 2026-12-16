@@ -1,0 +1,38 @@
+/* The next round's or game's press (NextStep, Board.jsx), in the side
+   column: white and pulsing till it's pressed, as a ready check's Ready
+   (ReadyCheck.css, its pulse too), so nobody misses that the table waits
+   for them; pressed, green and still. Under it, that it waits for the
+   others and how many have pressed. */
+.next-press {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--seat-gap);
+  max-width: 100%;
+}
+
+.side button.next-go {
+  background: #fff;
+  color: #1b5e20;
+  font-weight: 700;
+  animation: ready-pulse 1.6s ease-out infinite;
+}
+
+.side button.next-go[aria-pressed="true"] {
+  background: #2e7d32;
+  color: #fff;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side button.next-go {
+    animation: none;
+  }
+}
+
+.next-says {
+  margin: 0;
+  color: #fff;
+  font-size: calc(var(--t) * var(--s4));
+  text-align: center;
+}

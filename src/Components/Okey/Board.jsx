@@ -49,6 +49,7 @@ import { useKey } from "../../hooks/useKey";
 import { useKnockTaps } from "../knock";
 import { GlassDefs } from "../TeaGlass";
 import ReadyCheck from "../ReadyCheck";
+import "./next.css";
 
 // The table is laid out in tile widths: --t, the width of a tile in your
 // rack, is as big as the box allows for the rack and the piles beside it
@@ -406,17 +407,32 @@ function NextStep() {
       // (Melds), a discard onto the rack, the pile tapped to take it
       return null;
     }
-    // pressed by every player while the room waits for everyone (together)
+    // pressed by every player while the room waits for everyone
+    // (together): hard to miss till it's pressed, as a ready check's Ready
+    // is (next.css); then green with a tick, and under it that it waits
+    // for the others, with how many have pressed
     case "roundEnd":
     case "finish":
       return (
         together.press && (
-          <button
-            aria-pressed={together.waits ? together.pressed : undefined}
-            onClick={together.press}
-          >
-            {t(okeyState.gameState === "finish" ? "New Game" : "Next Round")}
-          </button>
+          <div className="next-press">
+            <button
+              className="next-go"
+              aria-pressed={together.waits ? together.pressed : undefined}
+              onClick={together.press}
+            >
+              {together.pressed && <span aria-hidden="true">✓ </span>}
+              {t(okeyState.gameState === "finish" ? "New Game" : "Next Round")}
+            </button>
+            {together.waits && (
+              <p className="next-says">
+                {together.pressed && t("Waiting for the others")}{" "}
+                <b>
+                  {together.ready.length}/{together.of}
+                </b>
+              </p>
+            )}
+          </div>
         )
       );
     default:

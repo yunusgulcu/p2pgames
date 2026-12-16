@@ -84,7 +84,7 @@ export function useRoomSync() {
 // presses' keys, `<prefix>-<key>`; `always`: waits for everyone whatever
 // the room's setting (a ready check's).
 // Returns `press` (null for someone not playing, while it waits), whether
-// this page has pressed, who has (`ready`), and `force`: any player's way on
+// this page has pressed, who has (`ready`) out of how many (`of`), and `force`: any player's way on
 // without the rest (⋯), for one who can't press (a phone gone flat).
 export function useTogether({
   map,
@@ -131,12 +131,13 @@ export function useTogether({
     () => ({
       waits,
       ready: shown ? shown.split(",").map(Number) : [],
+      of: need.length,
       pressed,
       // none while held: the check's Ready is the one to press
       press: hold ? null : !waits ? go : ours ? press : null,
       force: !hold && waits && round != null && ours ? go : null,
     }),
-    [waits, shown, pressed, go, ours, press, hold, round],
+    [waits, shown, need.length, pressed, go, ours, press, hold, round],
   );
 }
 

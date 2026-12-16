@@ -74,6 +74,12 @@
   --ready-pad-big: 44px;
   --ready-text-big: 28px;
   --seat-mark-big: 22px;
+  /* the next game's sign on a board (Table/next.css): a finger's height,
+     and the room each side of its words */
+  --next-tall: 44px;
+  --next-pad: 22px;
+  /* its edge, which keeps a white pill apart from white paper */
+  --next-edge: 2px;
   /* a layer's whole width, to what it holds (Layer.css's container) */
   --layer-wide: 100cqw;
 }

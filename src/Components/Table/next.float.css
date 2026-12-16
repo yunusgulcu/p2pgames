@@ -1,0 +1,11 @@
+/* the next game's sign (NextSign.jsx) along the bottom edge of the board
+   its button covers */
+.tb-next {
+  position: absolute;
+  inset: auto 0 var(--apart);
+}
+
+/* Tic-tac-toe's sheet says who won along its bottom: in its top margin */
+.tt-next .tb-next {
+  inset: var(--apart) 0 auto;
+}

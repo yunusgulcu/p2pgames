@@ -2,6 +2,7 @@ import { Undo, tell, useChangedAt } from "../Table";
 import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
 import { WIDE, drop, undo, whyNot } from "./rules";
+import NextSign from "../Table/NextSign";
 
 // The rack on the table, standing: a tap on a column drops a disc down it
 // (fourinarow.css lays it out, in --u, a place's width). Under it, a word
@@ -84,6 +85,7 @@ export default function Board({ state, table }) {
             onClick={deal}
           >
             <kbd>N</kbd>
+            <NextSign table={table} />
           </button>
         )}
       </div>

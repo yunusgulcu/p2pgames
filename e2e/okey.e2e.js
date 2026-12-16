@@ -2769,6 +2769,12 @@ test("the next round waits for every player, never a bot, once the room says so"
     "true",
   );
   await expect(guest.locator(".badge", { hasText: READY })).toHaveCount(1, NET);
+  // under each one's press, how many have pressed; under Ayşe's, that it
+  // waits for the others
+  await expect(page.locator(".next-says")).toHaveText(
+    /^(Waiting for the others|Diğerleri bekleniyor) 1\/2$/,
+  );
+  await expect(guest.locator(".next-says")).toHaveText("1/2");
   await page.waitForTimeout(500);
   expect((await state(page)).gameState).toBe("roundEnd");
   // Ece's: dealt, by one page, with her in it
