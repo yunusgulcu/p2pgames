@@ -28,6 +28,7 @@ import applause from "../Okey/assets/finish.mp3";
 import cheer from "../Okey/assets/won.mp3";
 import awww from "./assets/aww.mp3";
 import "./table.css";
+import "./plate.css";
 import { botName } from "../botName";
 
 // A table in the room, for a game played in turns (Backgammon, Go,

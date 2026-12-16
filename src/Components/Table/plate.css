@@ -1,0 +1,9 @@
+/* A number by a name (`info`, a pip count: Plate in index.jsx) as wide as
+   three digits, whichever: beside the board (wide) the plates' column is
+   as wide as its widest plate, and each move's count, its digits wider or
+   narrower, moved the board a pixel or three */
+.tb-plate small:not(.away, .ready) {
+  min-width: var(--three-digits);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

@@ -25,6 +25,8 @@
   --hairline: 1px;
   /* buttons never nearer each other than this (Apple's HIG) */
   --apart: 8px;
+  /* a number up to 999 (a pip count) at its widest, digits all as wide */
+  --three-digits: 3ch;
   /* the turn ring round an avatar, how thick (timer.float.css) */
   --ring: 4.5px;
   /* a pill's ends round, whatever its height */
