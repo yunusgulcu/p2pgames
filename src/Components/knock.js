@@ -1,20 +1,46 @@
 import { useCallback, useEffect, useRef } from "react";
+import "./knock.float.css";
 
 // A knock on the table, at every table: two quick taps on the felt
 // (`useKnockTaps`), heard by everyone at once (`useKnock`), from where it
-// was: left or right of them, as they sit.
+// was: left or right of them, as they sit, and seen there (`showKnock`).
 
-// How far right of `me` (-1 left … 1 right) a knock is, made by seat `by`
-// at (x, y) on their screen (x to their right, y away from them, each -1 …
-// 1). Seats go round the table in the order `players` lists them, the next
-// one on your right (Okey's Board.jsx, Batak's); someone watching sees it
-// as the first seat.
-export function panOf({ x, y, by }, players, me) {
+// Where on `me`'s table a knock is (x to their right, y away from them,
+// each -1 … 1), made by seat `by` at (x, y) on their own screen. Seats go
+// round the table in the order `players` lists them, the next one on your
+// right (Okey's Board.jsx, Batak's); someone watching sees it as the first
+// seat.
+export function spotOf({ x, y, by }, players, me) {
   const ids = players.map((p) => p.id);
   const at = (id) => Math.max(0, ids.indexOf(id));
   const turn = ((at(by) - at(me) + ids.length) % ids.length) / ids.length;
   const a = turn * 2 * Math.PI;
-  return Math.max(-1, Math.min(1, x * Math.cos(a) - y * Math.sin(a)));
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+  return {
+    x: clamp(x * Math.cos(a) - y * Math.sin(a)),
+    y: clamp(x * Math.sin(a) + y * Math.cos(a)),
+  };
+}
+
+// how far right of `me` it's heard (-1 left … 1 right)
+export const panOf = (k, players, me) => spotOf(k, players, me).x;
+
+// A knock seen: two rings spreading on the felt of the table that listens
+// for knocks (marked data-knocks), about where it was tapped, and nothing
+// that says whose it was.
+export function showKnock({ x, y }) {
+  if (import.meta.env.DEV) {
+    window.knockSpots = [...(window.knockSpots ?? []), { x, y }];
+  }
+  const felt = document.querySelector("[data-knocks]");
+  if (!felt) return;
+  const r = felt.getBoundingClientRect();
+  const mark = document.createElement("span");
+  mark.className = "knock-mark";
+  mark.style.left = `${r.left + ((x + 1) / 2) * r.width}px`;
+  mark.style.top = `${r.top + ((1 - y) / 2) * r.height}px`;
+  felt.append(mark);
+  setTimeout(() => mark.remove(), 900);
 }
 
 // browsers let a page make sound only after a tap or a key: the first one
@@ -77,7 +103,11 @@ export function playKnock(pan, volume) {
 export function useKnock(awareness, players, me, volume) {
   // as this render has the table and the sound level
   const hear = useRef();
-  hear.current = (k) => playKnock(panOf(k, players, me), volume);
+  hear.current = (k) => {
+    const spot = spotOf(k, players, me);
+    playKnock(spot.x, volume);
+    showKnock(spot);
+  };
   useEffect(() => {
     const heard = new Map(
       [...awareness.getStates()].map(([id, s]) => [id, s?.knock?.at]),

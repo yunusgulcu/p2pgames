@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { panOf } from "./knock";
+import { panOf, spotOf } from "./knock";
 
 const seats = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 1 }));
 const near = (a, b) => assert.closeTo(a, b, 1e-9);
@@ -28,4 +28,15 @@ test("at the shared table: the seats by number, from 0", () => {
   near(panOf({ x: 0.5, y: 0.2, by: 1 }, two, 0), -0.5);
   near(panOf({ x: 0.5, y: 0.2, by: 0 }, two, 0), 0.5);
   near(panOf({ x: 0.5, y: 0.2, by: 0 }, two, 1), -0.5);
+});
+
+test("a knock is seen where it was, turned to each seat", () => {
+  const four = [1, 2, 3, 4].map((id) => ({ id }));
+  const k = { x: 0.8, y: -0.5, by: 1 };
+  // the knocker's own: as tapped
+  near(spotOf(k, four, 1).x, 0.8);
+  near(spotOf(k, four, 1).y, -0.5);
+  // across the table: the other way round, both ways
+  near(spotOf(k, four, 3).x, -0.8);
+  near(spotOf(k, four, 3).y, 0.5);
 });

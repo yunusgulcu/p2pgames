@@ -80,6 +80,9 @@
   --next-pad: 22px;
   /* its edge, which keeps a white pill apart from white paper */
   --next-edge: 2px;
+  /* a knock's ring on the felt (knock.float.css), and its line */
+  --knock-ring: 72px;
+  --knock-line: 3px;
   /* a layer's whole width, to what it holds (Layer.css's container) */
   --layer-wide: 100cqw;
 }

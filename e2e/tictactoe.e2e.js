@@ -336,6 +336,14 @@ test("a knock on the felt is heard across the board; on the paper, none", async 
   expect((await heard(x))[0]).toBeCloseTo(right);
   await expect.poll(() => heard(o), NET).toHaveLength(1);
   expect((await heard(o))[0]).toBeCloseTo(-right);
+  // and each sees it there: a ring on the felt where it was tapped, across
+  // the table for Bora
+  const seen = (p) => p.evaluate(() => window.knockSpots ?? []);
+  const up = 1 - ((felt.y - table.y) / table.height) * 2;
+  expect((await seen(x))[0].x).toBeCloseTo(right);
+  expect((await seen(x))[0].y).toBeCloseTo(up);
+  expect((await seen(o))[0].x).toBeCloseTo(-right);
+  expect((await seen(o))[0].y).toBeCloseTo(-up);
   // two taps on a square mark it, and knock nowhere
   const square = await cell(x, 4).boundingBox();
   await doubleTap(x, info, {

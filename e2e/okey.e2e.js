@@ -1403,6 +1403,14 @@ test("a knock on the table is heard from where it was", async ({
   expect((await heard(page))[0]).toBeCloseTo(x);
   await expect.poll(() => heard(guest)).toHaveLength(1);
   expect((await heard(guest))[0]).toBeCloseTo(y);
+  // and sees it: a ring on the felt where she tapped, gone in a moment
+  const ring = await page.locator(".knock-mark").boundingBox();
+  expect(ring.x + ring.width / 2).toBeCloseTo(at.x, 0);
+  expect(ring.y + ring.height / 2).toBeCloseTo(at.y, 0);
+  await expect(page.locator(".knock-mark")).toHaveCount(0);
+  const seen = (p) => p.evaluate(() => window.knockSpots ?? []);
+  expect((await seen(page))[0].y).toBeCloseTo(y);
+  expect((await seen(guest))[0].x).toBeCloseTo(y);
   // a knock beside the ⋯ button picks no word off the table
   const dots = await page.locator(".dots").boundingBox();
   await page.mouse.dblclick(dots.x - 30, dots.y + dots.height / 2);

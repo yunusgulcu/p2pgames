@@ -589,6 +589,8 @@ function Board() {
       <div
         // the keys' keycaps hidden from the table menu
         className={hints ? "board" : "board no-keys"}
+        // where a knock shows (knock.js)
+        data-knocks=""
         {...pick}
         onPointerDown={(e) => {
           onKnock(e);

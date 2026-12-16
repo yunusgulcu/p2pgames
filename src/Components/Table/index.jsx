@@ -604,6 +604,7 @@ export function Table({
     <div
       className={`tb-fit${hints ? "" : " no-keys"}${around ? " around" : ""}`}
       data-felt=""
+      data-knocks=""
       onPointerDown={onKnock}
     >
       <div className="tb-head" data-felt="">
