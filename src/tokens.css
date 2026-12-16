@@ -53,4 +53,27 @@
     rgba(0, 0, 0, 0.04) 11px 13px,
     transparent 13px 23px
   );
+  /* a ready check's plate (ReadyPlate.css): what it says, its names, the
+     mark by each (a dot or a tick) and the tick in it, the space between a
+     mark and its name, and a name at its longest */
+  --plate-says: 16px;
+  --plate-text: 14px;
+  --seat-mark: 16px;
+  --seat-tick: 11px;
+  --seat-gap: 4px;
+  --seat-name: 9em;
+  /* beside Ready in a short middle, where a long one would take the rest's
+     room */
+  --seat-name-short: 5em;
+  /* the plate in a middle with room, read from further away */
+  --plate-gap-big: 14px;
+  --plate-pad-big: 20px 32px;
+  --plate-says-big: 24px;
+  --plate-text-big: 18px;
+  --ready-tall-big: 64px;
+  --ready-pad-big: 44px;
+  --ready-text-big: 28px;
+  --seat-mark-big: 22px;
+  /* a layer's whole width, to what it holds (Layer.css's container) */
+  --layer-wide: 100cqw;
 }

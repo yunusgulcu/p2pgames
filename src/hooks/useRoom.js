@@ -144,8 +144,9 @@ export function useTogether({
 // any time, a game on or not, and the table's moves wait, each table
 // refusing them while it's `open`, its bots and its Start too, till every
 // player in it (`need`, as for useTogether, someone away holding it up) has
-// pressed Ready, or any player ends it (`cancel`); `waiting`: the others not
-// back yet. The check is `check` in `map`, { id, by }, each press
+// pressed Ready, or any player ends it (`cancel`); `players`: everyone it
+// waits for, `ready` those who've pressed, `mine` this page's, `waiting` the
+// others not back yet. The check is `check` in `map`, { id, by }, each press
 // `back-<key>`, apart from the next round's, which still counts after.
 // Everyone standing up leaves it open, for the next to sit to press or end.
 // R starts one, or presses Ready in one, its keycap on ⋯ and on Ready.
@@ -211,18 +212,23 @@ export function useReadyCheck({ map, need, mine, starts }) {
     .filter((p) => !together.ready.includes(p.key) && !mine.includes(p.key))
     .map((p) => p.key)
     .join();
+  const keys = (joined) => (joined ? joined.split(",").map(Number) : []);
+  const players = need.map((p) => p.key).join();
+  const ours = mine.join();
   // the same object till something in it changes: Okey's context holds it
   const value = useMemo(
     () => ({
       open,
+      players: keys(players),
+      mine: keys(ours),
       ready: together.ready,
-      waiting: waiting ? waiting.split(",").map(Number) : [],
+      waiting: keys(waiting),
       pressed: together.pressed,
       press: open ? together.press : null,
       start: canStart ? begin : null,
       cancel: open && player ? close : null,
     }),
-    [open, together, waiting, canStart, begin, player, close],
+    [open, together, players, ours, waiting, canStart, begin, player, close],
   );
   useKey("r", value.press ?? value.start);
   return value;

@@ -1,0 +1,7 @@
+/* A layer (Layer.jsx) lies over everything in its table's middle: Okey's
+   pile counts (21) and keycaps (6) too, which stood out through it at the
+   5 Layer.css gives it; under a box being drawn (the lasso, 25), the menus
+   and the dialogs. */
+.layer {
+  z-index: 24;
+}

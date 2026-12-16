@@ -55,16 +55,6 @@
   font-weight: 700;
 }
 
-/* one line, the names that don't fit cut short */
-.ready-waiting {
-  max-width: 100%;
-  margin: 0;
-  overflow: hidden;
-  font-size: 14px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* a short middle (a phone held sideways): the names beside Ready */
 @container layer (max-height: 140px) {
   .ready-plate {

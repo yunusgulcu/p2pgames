@@ -2826,6 +2826,11 @@ test("a ready check holds every move, a bot's too, till each player is back", as
   await plateClear(page);
   await expect(page.locator(".ready-waiting")).toHaveText("Ece");
   await expect(guest.locator(".ready-waiting")).toHaveText("Ayşe", NET);
+  // and what it wants of her, with how many have pressed
+  await expect(page.locator(".ready-says")).toHaveText(
+    /^(Press when you're ready|Hazır olunca bas)$/,
+  );
+  await expect(page.locator(".ready-count")).toHaveText("0/2");
   const ids = await handIds(page);
   const [from, to] = [ids.findIndex(Boolean), ids.indexOf(null)];
   await drag(page, slot(page, from).locator(".tile"), slot(page, to));
@@ -2846,6 +2851,11 @@ test("a ready check holds every move, a bot's too, till each player is back", as
   const back = (p) => p.getByRole("button", { name: BACK });
   await back(page).click();
   await expect(back(page)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".ready-says")).toHaveText(
+    /^(Waiting for the others|Diğerleri bekleniyor)$/,
+  );
+  await expect(guest.locator(".ready-seat.is-ready")).toHaveText("✓Ayşe", NET);
+  await expect(guest.locator(".ready-count")).toHaveText("1/2");
   await expect(guest.locator(".badge", { hasText: READY })).toHaveCount(1, NET);
   // Ece's by R, its keycap on Ready
   await expect(back(guest).locator("kbd")).toHaveText("R");

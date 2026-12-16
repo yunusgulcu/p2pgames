@@ -654,6 +654,10 @@ const TR = [
   [/^Ready check$/, "Hazır mısınız?"],
   [/^(.+): ready check$/, "$1: hazır mısınız?"],
   [/^Ready$/, "Hazırım"],
+  [/^Press when you're ready$/, "Hazır olunca bas"],
+  [/^Waiting for the others$/, "Diğerleri bekleniyor"],
+  // the tab's title, while it waits on a page that's hidden
+  [/^Ready\?$/, "Hazır mısın?"],
   [/^End the ready check$/, "Beklemeyi bitir"],
   [/^Waiting for everyone to be ready$/, "Herkesin hazır olması bekleniyor"],
   [/^Everyone's ready$/, "Herkes hazır"],
