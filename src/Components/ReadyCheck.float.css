@@ -1,0 +1,5 @@
+/* Ready, the box its keycap (R, hooks/useRoom.js) sits on the corner of,
+   as each table puts a key's keycap on its button */
+.ready-plate button {
+  position: relative;
+}

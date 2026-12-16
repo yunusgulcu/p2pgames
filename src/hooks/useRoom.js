@@ -3,6 +3,7 @@ import { toast } from "react-hot-toast";
 import { useDoc, useMap } from "../vendor/y-react";
 import { useAuthStore, useWaitAllSeen } from "./useStore";
 import { t } from "../i18n";
+import { useKey } from "./useKey";
 
 // The room's settings, everyone's in it: one value in the room's Yjs map
 // `room` that every page plays by, anyone's to switch (the Settings
@@ -147,6 +148,7 @@ export function useTogether({
 // back yet. The check is `check` in `map`, { id, by }, each press
 // `back-<key>`, apart from the next round's, which still counts after.
 // Everyone standing up leaves it open, for the next to sit to press or end.
+// R starts one, or presses Ready in one, its keycap on ⋯ and on Ready.
 export function useReadyCheck({ map, need, mine, starts }) {
   const me = useAuthStore((s) => s.currentUser);
   const check = map.get("check") ?? null;
@@ -210,7 +212,7 @@ export function useReadyCheck({ map, need, mine, starts }) {
     .map((p) => p.key)
     .join();
   // the same object till something in it changes: Okey's context holds it
-  return useMemo(
+  const value = useMemo(
     () => ({
       open,
       ready: together.ready,
@@ -222,6 +224,8 @@ export function useReadyCheck({ map, need, mine, starts }) {
     }),
     [open, together, waiting, canStart, begin, player, close],
   );
+  useKey("r", value.press ?? value.start);
+  return value;
 }
 
 // a move tried while a ready check holds the table

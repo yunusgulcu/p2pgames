@@ -2700,7 +2700,9 @@ test("a ready check holds every move, a bot's too, till each player is back", as
   await back(page).click();
   await expect(back(page)).toHaveAttribute("aria-pressed", "true");
   await expect(guest.locator(".badge", { hasText: READY })).toHaveCount(1, NET);
-  await back(guest).click();
+  // Ece's by R, its keycap on Ready
+  await expect(back(guest).locator("kbd")).toHaveText("R");
+  await guest.keyboard.press("r");
   for (const p of [page, guest]) {
     await expect(p.getByText(ALL_BACK)).toBeVisible(NET);
     await expect(back(p)).toHaveCount(0);

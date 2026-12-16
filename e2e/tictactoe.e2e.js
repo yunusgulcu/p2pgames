@@ -226,9 +226,9 @@ test("a ready check holds the game till both players are back", async ({
   }
   await cell(x, 0).click();
   await expect.poll(async () => (await game(o)).turn, NET).toBe(1);
-  // Bora's check, ended by Ayşe: play on
-  await o.getByRole("button", { name: MENU }).click();
-  await o.getByRole("button", { name: CHECK }).click();
+  // Bora's check, by R (its keycap on ⋯), ended by Ayşe: play on
+  await expect(o.locator(".tb-menu > .dots kbd")).toHaveText("R");
+  await o.keyboard.press("r");
   await expect(x.locator(".ready-plate")).toHaveCount(1, NET);
   await x.getByRole("button", { name: MENU }).click();
   await x.getByRole("button", { name: END_CHECK }).click();

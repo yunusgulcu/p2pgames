@@ -282,7 +282,7 @@ export default function TableMenu() {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        ⋯
+        ⋯{check.start && <kbd>R</kbd>}
       </button>
       {open && (
         // in groups, a line between them (an empty one takes none): the

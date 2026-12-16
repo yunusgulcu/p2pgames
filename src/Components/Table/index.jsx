@@ -465,7 +465,7 @@ function Menu({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        ⋯
+        ⋯{check.start && <kbd>R</kbd>}
       </button>
       {open && (
         <>
