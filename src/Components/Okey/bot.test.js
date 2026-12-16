@@ -385,7 +385,10 @@ test("a bot catches a tile thrown that fits the table", () => {
     ),
     drawPile: s.drawPile.filter((t) => t.id !== "yellow13-0"),
   };
-  s = okey.discardTile(s, 1, game.seat(s, 1).hand[1]);
+  // one game, so the same draws every run (bot.js's chance goes by the
+  // game's id): over a new game each run, 500 draws strayed past the margin
+  // once in a few hundred runs, and failed CI
+  s = { ...okey.discardTile(s, 1, game.seat(s, 1).hand[1]), gameId: "g" };
   // botCatches times in 100 (30 unless the rules say), a draw a tile:
   // never, about 30 in 100, or every one
   const never = { ...s, rules: { ...s.rules, botCatches: 0 } };
