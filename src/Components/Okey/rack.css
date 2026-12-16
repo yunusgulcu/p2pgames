@@ -1064,8 +1064,7 @@ html:has(.fit) {
   --mini-t: calc(var(--t) * 0.72);
   position: absolute;
   z-index: 5;
-  /* tucked against the pile's top */
-  bottom: calc(100% + 2px);
+  /* over the pile's top: take.css */
   display: flex;
   flex-direction: column;
   align-items: center;

@@ -13,6 +13,7 @@ import {
   Scores,
 } from "./AmericanoTable";
 import TopRow from "../TopRow";
+import "./take.css";
 import "./rack.css";
 import "./draw.css";
 import "./side.css";
