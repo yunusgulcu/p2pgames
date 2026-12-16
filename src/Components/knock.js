@@ -29,11 +29,12 @@ export const panOf = (k, players, me) => spotOf(k, players, me).x;
 // for knocks (marked data-knocks), about where it was tapped, and nothing
 // that says whose it was.
 export function showKnock({ x, y }) {
+  const felt = document.querySelector("[data-knocks]");
+  if (!felt) return;
+  // development: the rings drawn
   if (import.meta.env.DEV) {
     window.knockSpots = [...(window.knockSpots ?? []), { x, y }];
   }
-  const felt = document.querySelector("[data-knocks]");
-  if (!felt) return;
   const r = felt.getBoundingClientRect();
   const mark = document.createElement("span");
   mark.className = "knock-mark";

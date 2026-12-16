@@ -52,6 +52,12 @@ test("upright: the lobby fits, every tap 44px, Sit and bot beside each other", a
   expect(await table(page, "check")).toEqual(FITS);
   await tapsAre44(page);
   await expect(page).toHaveScreenshot("lobby.png");
+  // and the rows of ⋯
+  await page
+    .getByRole("button", { name: /^(Table menu|Masa menüsü)$/ })
+    .click();
+  await expect(page.locator(".table-menu .menu")).toBeVisible();
+  await tapsAre44(page);
 });
 
 // the middle rises into the room under the seats (useHangRise, Board.jsx),

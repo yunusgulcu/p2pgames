@@ -30,6 +30,7 @@ import awww from "./assets/aww.mp3";
 import "./table.css";
 import "./plate.css";
 import { botName } from "../botName";
+import "../TableMenus.css";
 
 // A table in the room, for a game played in turns (Backgammon, Go,
 // TicTacToe for two, Batak for four): its own Yjs map, `name`, with a

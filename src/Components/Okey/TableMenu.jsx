@@ -12,6 +12,7 @@ import { Dialog, SavedGames, useAutoSave } from "../Saves";
 import Settings from "../Settings";
 import { useRackRow } from "../../hooks/useStore";
 import { useDismiss } from "../../hooks/useKey";
+import "../TableMenus.css";
 
 export { Confirm, Dialog };
 

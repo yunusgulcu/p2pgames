@@ -1,0 +1,7 @@
+/* a table's ⋯ menu, Okey's (TableMenu.jsx) and the others' (Table): on a
+   touch screen each row is a finger's height */
+@media (pointer: coarse) {
+  :is(.table-menu, .tb-menu) .menu button {
+    min-height: var(--tap);
+  }
+}

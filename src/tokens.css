@@ -74,6 +74,8 @@
   --ready-pad-big: 44px;
   --ready-text-big: 28px;
   --seat-mark-big: 22px;
+  /* a finger's size: the least anything tapped shows, each way */
+  --tap: 44px;
   /* the next game's sign on a board (Table/next.css): a finger's height,
      and the room each side of its words */
   --next-tall: 44px;
