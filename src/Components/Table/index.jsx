@@ -471,7 +471,7 @@ function Menu({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        ⋯{check.start && <kbd>R</kbd>}
+        ⋯
       </button>
       {open && (
         <>
@@ -601,7 +601,7 @@ export function Table({
       info={seats[s] && info?.(s)}
       points={score[s]}
       sit={!seated && (!seats[s] || seats[s].bot) ? () => table.sit(s) : null}
-      bot={table.addBot(s)}
+      bot={!table.watching && table.addBot(s)}
       over={across && s === far}
       empty={t(table.sides[s])}
     />
