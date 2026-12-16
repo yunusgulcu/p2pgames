@@ -7,7 +7,9 @@ import { Dialog } from "./Saves";
 // for: this device's, kept on it for every game, and the room's, everyone's
 // in it (hooks/useRoom.js). A table adds its own to each: `device`,
 // `everyone`, a setting a line, `<label><span>what</span><input/></label>`.
-export default function Settings({ device, everyone, onClose }) {
+// `watching`: a page with no seat while players are here changes only its
+// own device.
+export default function Settings({ device, everyone, watching, onClose }) {
   const { volume, setVolume } = useVolume();
   const { hints, setHints } = useKeyHints();
   const setLang = useLanguage((s) => s.setLang);
@@ -49,19 +51,23 @@ export default function Settings({ device, everyone, onClose }) {
         </label>
         {device}
       </div>
-      <h4>{t("Everyone here")}</h4>
-      <div className="group">
-        {/* whose presses start the next round (hooks/useRoom.js) */}
-        <label>
-          <span>{t("Next round waits for")}</span>
-          <select value={wait} onChange={(e) => setWait(e.target.value)}>
-            <option value="all">{t("Everyone")}</option>
-            <option value="half">{t("Half")}</option>
-            <option value="off">{t("No one")}</option>
-          </select>
-        </label>
-        {everyone}
-      </div>
+      {!watching && (
+        <>
+          <h4>{t("Everyone here")}</h4>
+          <div className="group">
+            {/* whose presses start the next round (hooks/useRoom.js) */}
+            <label>
+              <span>{t("Next round waits for")}</span>
+              <select value={wait} onChange={(e) => setWait(e.target.value)}>
+                <option value="all">{t("Everyone")}</option>
+                <option value="half">{t("Half")}</option>
+                <option value="off">{t("No one")}</option>
+              </select>
+            </label>
+            {everyone}
+          </div>
+        </>
+      )}
     </Dialog>
   );
 }

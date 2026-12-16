@@ -337,6 +337,8 @@ export function useTable(
     facing,
     setFacing,
     here,
+    // no seat, while a player's here: ⋯ changes only this device
+    watching: !seated && playersHere,
     names: sides.map((_, i) => named(i)),
     // the room's here: a game, or a seat taken waiting for one
     live: !!game || seats.some(Boolean),
@@ -450,6 +452,7 @@ function Menu({
   saves,
   check,
   force,
+  watching,
 }) {
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -543,6 +546,7 @@ function Menu({
         <Settings
           device={device}
           everyone={everyone}
+          watching={watching}
           onClose={() => setSettings(false)}
         />
       )}
@@ -652,19 +656,23 @@ export function Table({
             (() => table.sit(1 - mine[0]))
           }
           free={seats
-            .flatMap((u, i) => (u && !mine.includes(i) ? [i] : []))
+            .flatMap((u, i) =>
+              u && !mine.includes(i) && !table.watching ? [i] : [],
+            )
             .map((i) => ({
               seat: i,
               name: table.names[i],
               go: () => table.free(i),
             }))}
-          newGame={table.newGame}
-          saves={table.saves}
-          check={table.check}
-          force={table.force}
-          end={end}
+          watching={table.watching}
+          newGame={!table.watching && table.newGame}
+          saves={!table.watching && table.saves}
+          check={table.watching ? {} : table.check}
+          force={!table.watching && table.force}
+          end={!table.watching && end}
           resetScore={
             !sheet &&
+            !table.watching &&
             table.hosts &&
             game?.score.some(Boolean) &&
             (() => table.act({ ...game, score: score.map(() => 0) }))

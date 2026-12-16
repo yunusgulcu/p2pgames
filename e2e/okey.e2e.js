@@ -3189,6 +3189,47 @@ test("a bot plays for someone gone, and makes way when they're back", async ({
   expect((await state(page)).players[1].hand).toEqual(hand);
 });
 
+// someone with no seat, while a player's here: their ⋯ changes their own
+// device and nothing of the game's
+test("watching, ⋯ changes only this device", async ({
+  page,
+  browser,
+}, info) => {
+  anySize(info);
+  const room = await sitDown(page);
+  await table(page, "start", 4);
+  const guest = await (await browser.newContext()).newPage();
+  await sitDown(guest, { room, name: "Ece", sit: false });
+  await arrived(guest);
+  await guest.getByRole("button", { name: MENU }).click();
+  const items = guest.locator(".table-menu .menu button");
+  await expect(items.filter({ hasText: /^(Settings|Ayarlar)$/ })).toHaveCount(
+    1,
+  );
+  for (const gone of [RESET, NEW_GAME, SAVED, /^(Free seat|Yeri boşalt)/]) {
+    await expect(items.filter({ hasText: gone })).toHaveCount(0);
+  }
+  // its Settings: the device's, not everyone's
+  await items.filter({ hasText: /^(Settings|Ayarlar)$/ }).click();
+  await expect(guest.getByRole("combobox", { name: WAIT_ALL })).toHaveCount(0);
+  await expect(guest.locator(".dialog .volume")).toHaveCount(1);
+  // the player's own is whole
+  await page.getByRole("button", { name: MENU }).click();
+  await expect(
+    page.locator(".table-menu .menu button").filter({ hasText: RESET }),
+  ).toHaveCount(1);
+  // nor by a key: R starts no ready check
+  await guest.keyboard.press("Escape");
+  await guest.keyboard.press("r");
+  await guest.waitForTimeout(500);
+  await expect(page.locator(".ready-plate")).toHaveCount(0);
+  await expect(guest.locator(".dots kbd")).toHaveCount(0);
+  // the player gone, the table's hers to free
+  await page.close({ runBeforeUnload: true });
+  await guest.getByRole("button", { name: MENU }).click();
+  await expect(items.filter({ hasText: RESET })).toHaveCount(1, NET);
+});
+
 test("a bot plays on when the page that added it closes", async ({
   page,
   browser,

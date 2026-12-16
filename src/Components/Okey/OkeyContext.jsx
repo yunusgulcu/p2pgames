@@ -931,6 +931,12 @@ export function OkeyProvider({ children }) {
     [okeyState, write],
   );
 
+  // a seated player's page is in the room: what a page with no seat may
+  // do goes by it (TableMenu); one left behind is anyone's to free
+  const playersHere = okeyState.players.some(
+    (p) => p.user && !p.user.bot && states.has(p.userKey),
+  );
+
   // seats whose page has gone: away, or a bot played on (okey.markGone)
   React.useEffect(() => {
     const next = okey.markGone(okeyState, states, localID, currentUser?.id);
@@ -1062,6 +1068,7 @@ export function OkeyProvider({ children }) {
       takeBack,
       together,
       check,
+      playersHere,
       nextRound,
       redealRound,
       dragged,
@@ -1115,6 +1122,7 @@ export function OkeyProvider({ children }) {
       takeBack,
       together,
       check,
+      playersHere,
       nextRound,
       redealRound,
       newVersion,

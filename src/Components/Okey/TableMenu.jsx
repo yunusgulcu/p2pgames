@@ -251,6 +251,7 @@ export default function TableMenu() {
     newVersion,
     check,
     together,
+    playersHere,
   } = useContext(OkeyContext);
   const { roomId } = useParams();
   const [open, setOpen] = useState(false);
@@ -263,6 +264,9 @@ export default function TableMenu() {
   );
   const playing = okeyState.gameState === "play";
   const free = okey.freeSeats(okeyState);
+  // watching, while a player's here: this device's settings, a seat, a
+  // report; nothing that changes the game or who's in it
+  const watching = !me && playersHere;
   const show = (name) => {
     setOpen(false);
     setDialog(name);
@@ -317,44 +321,54 @@ export default function TableMenu() {
           {/* anyone's, gone or still here: mid-round every seat is in the
               round, stood up from or not, and leaves it (okey.freeSeat) */}
           <div className="group">
-            {okeyState.players
-              .filter((p) => (p.user || p.away || playing) && p.id !== me)
-              .map((p) => (
+            {!watching &&
+              okeyState.players
+                .filter((p) => (p.user || p.away || playing) && p.id !== me)
+                .map((p) => (
+                  <Confirm
+                    key={p.id}
+                    label={t(
+                      `Free seat: ${p.user?.name ?? t(`Player ${p.id}`)}`,
+                    )}
+                    onConfirm={then(() => freeSeat(p.id))}
+                  />
+                ))}
+            {!watching &&
+              free.map((id) => (
                 <Confirm
-                  key={p.id}
-                  label={t(`Free seat: ${p.user?.name ?? t(`Player ${p.id}`)}`)}
-                  onConfirm={then(() => freeSeat(p.id))}
+                  key={id}
+                  label={t(`Add a bot: ${t(`Player ${id}`)}`)}
+                  onConfirm={then(() => seatBot(id))}
                 />
               ))}
-            {free.map((id) => (
-              <Confirm
-                key={id}
-                label={t(`Add a bot: ${t(`Player ${id}`)}`)}
-                onConfirm={then(() => seatBot(id))}
-              />
-            ))}
           </div>
           <div className="group">
             {/* back from a break: no move till everyone's pressed Ready */}
-            {check.start && (
+            {!watching && check.start && (
               <button onClick={then(check.start)}>{t("Ready check")}</button>
             )}
-            {check.cancel && (
+            {!watching && check.cancel && (
               <button onClick={then(check.cancel)}>
                 {t("End the ready check")}
               </button>
             )}
             {/* a player who can't press Next Round: on without them */}
-            {together.force && (
+            {!watching && together.force && (
               <Confirm
                 label={t("Go on without waiting")}
                 onConfirm={then(together.force)}
               />
             )}
-            <button onClick={() => show("load")}>{t("Saved games")}</button>
-            <button onClick={() => show("setup")}>{t("Set up a game")}</button>
+            {!watching && (
+              <button onClick={() => show("load")}>{t("Saved games")}</button>
+            )}
+            {!watching && (
+              <button onClick={() => show("setup")}>
+                {t("Set up a game")}
+              </button>
+            )}
             {/* the game's rules, those it reads as it's played (the lobby has ⚙) */}
-            {okeyState.gameState !== "start" && (
+            {!watching && okeyState.gameState !== "start" && (
               <button onClick={() => show("rules")}>{t("Rules")}</button>
             )}
             {window.Sentry && (
@@ -371,40 +385,46 @@ export default function TableMenu() {
               </button>
             )}
           </div>
-          <div className="group ends">
-            {/* leaving takes your hand out of the round */}
-            {me && playing && (
-              <Confirm
-                label={t("Leave the round")}
-                onConfirm={then(() => freeSeat(me))}
-              />
-            )}
-            {/* the pile ran out (reshuffle), and whoever's turn it is calls it */}
-            {okey.pileOut(okeyState, me) && (
-              <Confirm
-                label={t("End the round")}
-                onConfirm={then(() => act(okey.endPile, me))}
-              />
-            )}
-            {/* someone stands or sits mid-round: back to before the deal */}
-            {playing && (
-              <Confirm
-                label={t("Deal this round again")}
-                onConfirm={then(redealRound)}
-              />
-            )}
-            {okeyState.gameState !== "start" && (
-              <Confirm label={t("New Game")} onConfirm={then(newGame)} />
-            )}
-            <Confirm label={t("Reset Game")} onConfirm={then(resetGame)} />
-          </div>
+          {!watching && (
+            <div className="group ends">
+              {/* leaving takes your hand out of the round */}
+              {me && playing && (
+                <Confirm
+                  label={t("Leave the round")}
+                  onConfirm={then(() => freeSeat(me))}
+                />
+              )}
+              {/* the pile ran out (reshuffle), and whoever's turn it is calls it */}
+              {okey.pileOut(okeyState, me) && (
+                <Confirm
+                  label={t("End the round")}
+                  onConfirm={then(() => act(okey.endPile, me))}
+                />
+              )}
+              {/* someone stands or sits mid-round: back to before the deal */}
+              {playing && (
+                <Confirm
+                  label={t("Deal this round again")}
+                  onConfirm={then(redealRound)}
+                />
+              )}
+              {okeyState.gameState !== "start" && (
+                <Confirm label={t("New Game")} onConfirm={then(newGame)} />
+              )}
+              <Confirm label={t("Reset Game")} onConfirm={then(resetGame)} />
+            </div>
+          )}
         </div>
       )}
       {dialog === "load" && <LoadDialog onClose={() => setDialog(null)} />}
       {dialog === "setup" && <SetUpDialog onClose={() => setDialog(null)} />}
       {dialog === "rules" && <TableSettings onClose={() => setDialog(null)} />}
       {dialog === "settings" && (
-        <Settings device={<RackRow />} onClose={() => setDialog(null)} />
+        <Settings
+          device={<RackRow />}
+          watching={watching}
+          onClose={() => setDialog(null)}
+        />
       )}
     </div>
   );
