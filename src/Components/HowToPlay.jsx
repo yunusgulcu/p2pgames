@@ -1,3 +1,4 @@
+import { useEscape } from "../hooks/useKey";
 import { create } from "zustand";
 import { t } from "../i18n";
 import { PRESETS } from "./Okey/rulesets";
@@ -168,9 +169,10 @@ const rulesOf = (game, mode) =>
   RULES[game][mode] ?? Object.values(RULES[game])[0];
 
 // the rules of `game`'s `mode` on a card over the table; a tap outside
-// closes it
+// closes it, and Escape
 export default function HowToPlay({ game, mode, onClose }) {
   const { title, lines } = rulesOf(game, mode);
+  useEscape(onClose);
   return (
     <div className="how-to" onClick={onClose}>
       <div
