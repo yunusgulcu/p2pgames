@@ -1212,20 +1212,18 @@ test("wrong calls warn twice, then lock calling until everyone has thrown", () =
   s = okey.catchDiscard(s, 2, now);
   assert.deepEqual(player(s, 2).calls, { wrong: 1, tile: "red2-1", at: now });
   assert.deepEqual(player(s, 2).caught, []);
-  assert.equal(s.message, "P2 called wrongly: warning 1 of 2");
+  // a pop over the caller says it, not a message in the side column
+  assert.equal(s.message, "");
   assert.isUndefined(s.penalties[1]);
   // the same tile again isn't another
   assert.equal(okey.catchDiscard(s, 2, now + 60000), no);
   s = throws(s, "red3-1");
   assert.equal(okey.catchDiscard(s, 2, now + 1000), "Wait 4s to call again");
   s = okey.catchDiscard(s, 2, (now += 5000));
-  assert.equal(s.message, "P2 called wrongly: warning 2 of 2");
+  assert.equal(player(s, 2).calls.wrong, 2);
   s = throws(s, "red4-1");
   s = okey.catchDiscard(s, 2, (now += 5000));
-  assert.equal(
-    s.message,
-    "P2 called wrongly: no calls until everyone has thrown",
-  );
+  assert.isNumber(player(s, 2).calls.lock);
   s = throws(s, "red5-1");
   assert.equal(okey.catchDiscard(s, 2, now + 60000), locked);
   assert.isTrue(okey.callLocked(s, 2));

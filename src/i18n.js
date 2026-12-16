@@ -578,14 +578,6 @@ const TR = [
   ],
   [/^(.+) called (.+)'s tile: \+(\d+)$/, "$1 işlek yakaladı: $2 +$3"],
   [
-    /^(.+) called wrongly: warning (\d+) of (\d+)$/,
-    "$1 yanlış işlek dedi: uyarı $2/$3",
-  ],
-  [
-    /^(.+) called wrongly: no calls until everyone has thrown$/,
-    "$1 yanlış işlek dedi: herkes taş atana dek işlek diyemez",
-  ],
-  [
     /^That tile didn't fit: warning (\d+) of (\d+)\. After that, a wrong call locks Call! until everyone has thrown once$/,
     "Bu taş işlemiyordu: uyarı $1/$2. Bundan sonra yanlış işlek, herkes bir taş atana dek İşlek!'i kilitler",
   ],

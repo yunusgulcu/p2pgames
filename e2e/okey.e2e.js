@@ -254,7 +254,7 @@ for (const [width, height] of [
     await table(page, "claim", 3);
     await page.evaluate(() => {
       const s = window.okey.get();
-      const message = "Can called wrongly: no calls until everyone has thrown";
+      const message = "Ayşegül called Muhammed's tile: +101";
       window.okey.set({ ...s, takes: { 1: 1 }, message });
     });
     await expect(page.locator(".round small:visible")).toHaveCount(3);
@@ -387,9 +387,9 @@ test("Space calls the latest discard", async ({ page }, info) => {
   await expect(page.locator(".table-menu .menu")).toHaveCount(0);
 });
 
-// a wrong call costs no points: everyone reads it beside the round, the
-// caller's warned where it leads, and after two warnings it locks Call!
-// until everyone has thrown, which a press says
+// a wrong call costs no points: it pops over the caller, the caller's
+// warned where it leads, and after two warnings it locks Call! until
+// everyone has thrown, which a press says
 test("wrong calls are warned, twice, then lock Call!", async ({
   page,
 }, info) => {
@@ -402,8 +402,11 @@ test("wrong calls are warned, twice, then lock Call!", async ({
   );
   const call = page.locator(".foot .catch");
   await call.click();
-  await expect(page.locator(".side .round")).toContainText(
-    /Ayşe (called wrongly: warning 1 of 2|yanlış işlek dedi: uyarı 1\/2)/,
+  await expect(page.locator(".flights .pop")).toHaveText(
+    /^(Wrong call!|Yanlış işlek!)$/,
+  );
+  await expect(page.locator(".side .round")).not.toContainText(
+    /wrongly|yanlış/,
   );
   await expect(page.locator("[role=status]")).toContainText(
     /warning 1 of 2|uyarı 1\/2/,

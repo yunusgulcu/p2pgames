@@ -1333,7 +1333,9 @@ export const wrongCallNote = (wrong) =>
 
 // The latest discard, while it's still on top of its pile, can be caught by
 // anyone else if it fits a meld on the table; called when it doesn't, a
-// wrong call (above)
+// wrong call (above): it pops over the caller (moves.js) and the caller's
+// told where it leads (wrongCallNote), but it isn't a message in the side
+// column, which a phone has little room for
 export function catchDiscard(state, player, now = Date.now()) {
   const no = cantCatch(state, player) || callBlocked(state, player, now);
   if (no) return no;
@@ -1349,9 +1351,6 @@ export function catchDiscard(state, player, now = Date.now()) {
     me.calls = { wrong, tile: tile.id, at: now };
     if (wrong > WARNINGS) {
       me.calls.lock = (s.discards ?? 0) + s.players.length;
-      s.message = `${me.user?.name} called wrongly: no calls until everyone has thrown`;
-    } else {
-      s.message = `${me.user?.name} called wrongly: warning ${wrong} of ${WARNINGS}`;
     }
     return s;
   }
