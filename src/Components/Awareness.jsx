@@ -84,6 +84,7 @@ export default function Awareness() {
   if (disabled) return null;
   return (
     <svg
+      className="pointers"
       style={{
         position: "fixed",
         top: 0,

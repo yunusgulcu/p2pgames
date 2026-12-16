@@ -1,0 +1,27 @@
+/* the box a layer covers at the shared tables (Table): the same at every
+   game, in the middle of the screen, as wide and tall as Okey's centre
+   about, so a layer looks alike everywhere. Empty, it takes no touch. It
+   lines up with no board, so nothing's dimmed under it: the plate alone. */
+.tb-fit > .tb-layer {
+  position: fixed;
+  z-index: 24;
+  inset: 0;
+  width: min(100% - 2 * var(--layer-edge), var(--layer-box-wide));
+  height: min(55%, var(--layer-box-tall));
+  margin: auto;
+  pointer-events: none;
+}
+
+.tb-layer > .layer {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* with nothing dimmed, what the layer holds blurs the board under itself
+   and is dark enough to read over paper */
+.tb-layer > .layer > * {
+  background: rgba(0, 0, 0, 0.82);
+  -webkit-backdrop-filter: blur(var(--plate-blur));
+  backdrop-filter: blur(var(--plate-blur));
+}

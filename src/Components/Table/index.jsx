@@ -31,6 +31,7 @@ import "./table.css";
 import "./plate.css";
 import { botName } from "../botName";
 import "../TableMenus.css";
+import "./layer.float.css";
 
 // A table in the room, for a game played in turns (Backgammon, Go,
 // TicTacToe for two, Batak for four): its own Yjs map, `name`, with a
@@ -670,17 +671,14 @@ export function Table({
           }
         />
       </div>
-      {/* the box a layer covers (Layer.jsx), a board seating its players
-          round it marking its own middle */}
-      <div
-        className="tb-wrap"
-        data-felt=""
-        data-middle={around ? undefined : ""}
-      >
+      <div className="tb-wrap" data-felt="">
         {around ? children(plate) : children}
-        {/* a ready check (⋯), on the board's middle */}
+        {/* a ready check (⋯), in the table's layer box */}
         <ReadyCheck check={table.check} name={(k) => table.names[k]} />
       </div>
+      {/* the box a layer covers (Layer.jsx): one for every game here, in
+          the middle of the screen whatever the board (layer.float.css) */}
+      <div className="tb-layer" data-middle="" />
     </div>
   );
 }

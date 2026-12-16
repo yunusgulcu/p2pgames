@@ -428,7 +428,7 @@ export default function Batak() {
               </div>
             </div>
           ))}
-          <div className="bk-middle" data-felt="" data-middle="">
+          <div className="bk-middle" data-felt="">
             <Frame state={state} place={place} />
             <Middle
               state={state}
