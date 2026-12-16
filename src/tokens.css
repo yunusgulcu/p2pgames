@@ -31,6 +31,8 @@
   --meld-pad: 4px;
   /* a number up to 999 (a pip count) at its widest, digits all as wide */
   --three-digits: 3ch;
+  /* the keys' cursor's ring round the place it's on (cursor.css) */
+  --cursor-ring: 3px;
   /* the turn ring round an avatar, how thick (timer.float.css) */
   --ring: 4.5px;
   /* a pill's ends round, whatever its height */

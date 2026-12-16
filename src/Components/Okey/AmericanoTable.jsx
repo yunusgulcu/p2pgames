@@ -5,6 +5,8 @@ import { OkeyContext } from "./OkeyContext";
 // playOnMeld here is the rule, tried out for the ghost
 import {
   addedThisTurn,
+  addPick as pickOn,
+  canAdd,
   canLay,
   claimants,
   penaltiesSoFar,
@@ -16,6 +18,7 @@ import {
 } from "./okey";
 import { colorOf, isOkey, okeyStandsFor, rankOf, shownOrder } from "./melds";
 import { glide } from "./moves";
+import { cursorX, useCursor, usePlace } from "../../hooks/useCursor";
 import {
   colorMap,
   seatColors,
@@ -63,7 +66,7 @@ const inPick = (selected, tile) =>
   selected.length > 1 && selected.includes(tile.id);
 
 function Meld({ meld, index }) {
-  const { playOnMeld, okeyState, me, selected, addPick } =
+  const { playOnMeld, okeyState, me, selected, addPick, myHand } =
     useContext(OkeyContext);
   const box = useRef(null);
   // the end a tile goes on: the half of the meld it's over
@@ -71,23 +74,80 @@ function Meld({ meld, index }) {
     const r = box.current.getBoundingClientRect();
     return monitor.getClientOffset()?.x > r.left + r.width / 2;
   };
-  const [atEnd, setAtEnd] = useState(false);
-  const [{ held }, drop] = useDrop(
+  const [overEnd, setAtEnd] = useState(false);
+  // whether it went on
+  const put = (tile, end) => {
+    // a tile taken back off the table goes to the rack (Rack.jsx)
+    if (tile.source === "table") return false;
+    if (inPick(selected, tile)) return addPick(index, end);
+    return playOnMeld(tile, index, end);
+  };
+  const [{ dragged }, drop] = useDrop(
     () => ({
       accept: "TILE",
       hover: (e, monitor) => setAtEnd(endOf(monitor)),
-      drop: (e, monitor) => {
-        // a tile taken back off the table goes to the rack (Rack.jsx)
-        if (e.tile.source === "table") return;
-        if (inPick(selected, e.tile)) addPick(index, endOf(monitor));
-        else playOnMeld(e.tile, index, endOf(monitor));
-      },
+      // react-dnd takes an object or nothing back
+      drop: (e, monitor) => void put(e.tile, endOf(monitor)),
       collect: (monitor) => ({
-        held: monitor.isOver() ? monitor.getItem().tile : null,
+        dragged: monitor.isOver() ? monitor.getItem().tile : null,
       }),
     }),
     [playOnMeld, index, selected, addPick],
   );
+  // By keys (useCursor): the meld one place, stopped at only when there's
+  // something to do there: carrying tiles from the rack while I may add to
+  // the melds (whether they fit there or not: no hints), or to take back a
+  // tile I added this turn. A tile put down on it goes
+  // on the end the rules take it at; at both (an okey), on the end nearer
+  // the column the cursor came along, `x`. Space there lifts a tile I added
+  // to it this turn, at the end nearer `x` if both were, to take it back.
+  const fits = (tile, end) => {
+    const next = inPick(selected, tile)
+      ? pickOn(
+          okeyState,
+          me,
+          [
+            myHand(me)
+              .filter((t) => t && selected.includes(t.id))
+              .map((t) => t.id),
+          ],
+          index,
+          end,
+        )
+      : onMeld(okeyState, me, tile.id, index, end);
+    return !!next && typeof next !== "string";
+  };
+  const nearer = (x) => {
+    const r = box.current.getBoundingClientRect();
+    return x >= r.left + r.width / 2;
+  };
+  const endFor = (tile, x) => {
+    const near = nearer(x);
+    return fits(tile, near) || !fits(tile, !near) ? near : !near;
+  };
+  const cursor = usePlace(`meld-${index}`, {
+    el: () => box.current,
+    group: "melds",
+    alone: true,
+    stop: (lifted) =>
+      lifted
+        ? lifted.tile.source !== "table" && canAdd(okeyState, me)
+        : [meld.tiles[0], meld.tiles.at(-1)].some(back),
+    lift: (x) => {
+      const ends = [nearer(x), !nearer(x)].filter((end) =>
+        back(meld.tiles.at(end ? -1 : 0)),
+      );
+      if (!ends.length) return null;
+      const tile = meld.tiles.at(ends[0] ? -1 : 0);
+      return { tile, ids: [tile.id] };
+    },
+    drop: (item, x) => put(item.tile, endFor(item.tile, x)),
+  });
+  const lifted = useCursor((s) => cursor && s.lifted?.tile);
+  const held = dragged ?? (lifted || null);
+  const atEnd = dragged ? overEnd : lifted && endFor(lifted, cursorX());
+  // a tile I added this turn can be dragged back to my rack
+  const back = (x) => addedThisTurn(okeyState, me, x.id);
   const ghost = useMemo(
     () =>
       held && !inPick(selected, held)
@@ -95,8 +155,6 @@ function Meld({ meld, index }) {
         : null,
     [held, okeyState, me, index, atEnd, selected],
   );
-  // a tile I added this turn can be dragged back to my rack
-  const back = (x) => addedThisTurn(okeyState, me, x.id);
   // a full küt (all four colours, no okey left to swap out) is one tile,
   // once none of it can be taken back
   const ind = okeyState.okeyTile;
@@ -117,7 +175,7 @@ function Meld({ meld, index }) {
         box.current = el;
         drop(el);
       }}
-      className={`meld ${held ? "over" : ""}`}
+      className={`meld ${held ? "over" : ""} ${cursor ? "cursor" : ""}`}
       data-meld={index}
       style={end ? { "--squeeze": n / (n + 1) } : undefined}
     >

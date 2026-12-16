@@ -254,6 +254,27 @@ test("picked tiles from both rows each stay in their row", () => {
   );
 });
 
+test("tiles put down by keys land side by side, in the order picked", () => {
+  const move = (hand, ids, at) =>
+    picture(game.placeTiles(rack(hand), 8, rack(ids), at, ids[0], true));
+  // from both rows and with gaps between them: one run from the slot,
+  // what's there sliding aside, back towards the slots they left
+  assert.equal(
+    move("X_Y_AB__" + "_Z______", "ZXY", 4),
+    "__ABZXY_" + "_".repeat(8),
+  );
+  // the order given, not the rack's
+  assert.equal(
+    move("Y_X_____" + "________", "XY", 5),
+    "_____XY_" + "_".repeat(8),
+  );
+  // near the row's end: back along it so they all fit
+  assert.equal(
+    move("XY______" + "________", "XY", 7),
+    "______XY" + "_".repeat(8),
+  );
+});
+
 test("a full row swaps instead", () => {
   // X from the bottom row onto a full top row: B takes X's old slot
   const hand = rack("ABCD" + "X___");

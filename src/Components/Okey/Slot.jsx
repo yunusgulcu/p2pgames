@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useDrop } from "react-dnd";
+import { useCursor, usePlace } from "../../hooks/useCursor";
 import "./slot.css";
 import Tile from "./Tile";
 
@@ -17,6 +18,9 @@ function Slot({
   onFlip,
   // what lies under its tile (a pile's next tile, DiscardPile)
   under,
+  // a place for the keys' cursor (useCursor) on your rack: { id, group,
+  // lift }, Space putting a tile down here as a drop does
+  place,
   ...props
 }) {
   const [{ isOver, held }, drop] = useDrop(
@@ -36,16 +40,36 @@ function Slot({
     }),
     [index, canDiscard, onDrop, type],
   );
+  const box = useRef(null);
+  const ref = useCallback(
+    (el) => {
+      box.current = el;
+      drop(el);
+    },
+    [drop],
+  );
+  // an empty slot's a stop only for a tile being carried to it
+  const cursor = usePlace(place?.id ?? null, {
+    ...place,
+    el: () => box.current,
+    tile,
+    filled: !!tile,
+    stop: (carrying) => carrying || !!tile,
+    drop: (item) => onDrop(item.tile, index, true),
+  });
+  const lifted = useCursor((s) => cursor && s.lifted?.tile);
   // your rack shows what the tile held over one of its slots would do
-  useEffect(() => onOver?.(index, held), [onOver, index, held]);
+  const over = held ?? (lifted || null);
+  useEffect(() => onOver?.(index, over), [onOver, index, over]);
   return (
     <div
-      ref={drop}
+      ref={ref}
       className={[
         "slot",
         showBorder && "border",
         // where a tile dragged over your rack will land
         type === "HAND" && isOver && "over",
+        cursor && "cursor",
         className,
       ]
         .filter(Boolean)

@@ -2,6 +2,7 @@ import { useDrag } from "react-dnd";
 import "./tile.css";
 import { useContext, useRef, useState } from "react";
 import { OkeyContext } from "./OkeyContext";
+import { useCursor } from "../../hooks/useCursor";
 import { isOkey } from "./melds";
 import { symbols } from "./constants";
 import * as okey from "./okey";
@@ -71,6 +72,8 @@ function Tile({
 }) {
   const { me, act, okeyState, selected, toggleSelected, spun, spin } =
     useContext(OkeyContext);
+  // lifted by keys (useCursor), with the tiles picked with it, till put down
+  const lifted = useCursor((s) => !!s.lifted?.ids.includes(tile.id));
   const myTile = me && tile.source === `hand-${me}`;
   // picked as yours: the tile waiting on your rack too (its ghost, the one
   // with onDragOff), as any tile on it
@@ -155,6 +158,7 @@ function Tile({
     className,
     mine && selected.includes(tile.id) && "selected",
     armed && "armed",
+    lifted && "lifted",
     mark && "marked",
     faceUp && spun[tile.id] && "spun",
   ];

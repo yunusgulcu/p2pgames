@@ -279,6 +279,23 @@ const TR = [
       "Sets: one number in different colours. Runs: one colour in a row. Three tiles or more each.",
       "Küt: farklı renklerde aynı sayı. Seri: aynı renkte sıralı sayılar. En az üçer taş.",
     ],
+    ["Keys", "Tuşlar"],
+    [
+      "The arrows move a cursor over your tiles and the melds; ⌥ jumps a group, ⌘ to the row's end (Ctrl and Home, End on Windows); a number jumps to your next tile showing it, 0 for 10, Shift+1 to 3 for 11 to 13.",
+      "Ok tuşları imleci taşlarının ve perlerin üzerinde gezdirir; ⌥ bir grubu atlar, ⌘ sıranın ucuna gider (Windows'ta Ctrl ile Home, End); bir sayı tuşu o sayıyı gösteren sıradaki taşına atlar, 10 için 0, 11-13 için Shift+1-3.",
+    ],
+    [
+      "X selects the tile under the cursor, Shift with a move the tiles it passes, and moving keeps what's selected. Space picks it up, or the tile under the cursor, and puts it down where the cursor goes: on your rack side by side, in the order selected, or on a meld. Esc puts it back, then lets go of what's selected.",
+      "X imlecin altındaki taşı seçer, Shift ile hareket geçtiği taşları; imleç gezinirken seçim kalır. Boşluk seçileni ya da imlecin altındaki taşı kaldırır ve imlecin gittiği yere bırakır: ıstakana seçtiğin sırayla yan yana, ya da bir pere. Esc geri koyar, sonra seçimi bırakır.",
+    ],
+    [
+      "L lays what's selected; Enter throws the tile under the cursor, Shift+Enter finishes with it; F turns it over.",
+      "L seçilenleri açar; Enter imlecin altındaki taşı atar, Shift+Enter onunla bitirir; F taşı çevirir.",
+    ],
+    [
+      "D draws and T takes the discard, the cursor going to the tile; C calls it; R starts a ready check.",
+      "D ortadan çeker, T atılan taşı alır, imleç o taşa gider; C işlek der; R hazır mısınız diye sorar.",
+    ],
     [
       "Finish by laying your whole hand in sets and runs, or seven pairs, as you throw your last tile.",
       "Son taşını atarken bütün elini küt ve serilerle ya da yedi çiftle açarak bit.",

@@ -16,6 +16,13 @@ const OKEY = [
   "A turn: draw from the middle, or take the tile the player before you threw; then throw one.",
   "Sets: one number in different colours. Runs: one colour in a row. Three tiles or more each.",
 ];
+// played by keys (Okey's keys.js), under its rules
+const OKEY_KEYS = [
+  "The arrows move a cursor over your tiles and the melds; ⌥ jumps a group, ⌘ to the row's end (Ctrl and Home, End on Windows); a number jumps to your next tile showing it, 0 for 10, Shift+1 to 3 for 11 to 13.",
+  "X selects the tile under the cursor, Shift with a move the tiles it passes, and moving keeps what's selected. Space picks it up, or the tile under the cursor, and puts it down where the cursor goes: on your rack side by side, in the order selected, or on a meld. Esc puts it back, then lets go of what's selected.",
+  "L lays what's selected; Enter throws the tile under the cursor, Shift+Enter finishes with it; F turns it over.",
+  "D draws and T takes the discard, the cursor going to the tile; C calls it; R starts a ready check.",
+];
 
 // by game (the room's, Menu.jsx), then mode (the table's, or the Okey ruleset's
 // kind, okeyKind), the first when it's not there
@@ -119,6 +126,7 @@ export const RULES = {
   okey: {
     classic: {
       title: "Okey",
+      keys: OKEY_KEYS,
       lines: [
         ...OKEY,
         "Finish by laying your whole hand in sets and runs, or seven pairs, as you throw your last tile.",
@@ -127,6 +135,7 @@ export const RULES = {
     },
     americano: {
       title: "Americano",
+      keys: OKEY_KEYS,
       lines: [
         ...OKEY,
         "13 hands, each opened with the melds it names; the last is finished from the hand in one go, nothing laid before.",
@@ -137,6 +146,7 @@ export const RULES = {
     },
     101: {
       title: "101",
+      keys: OKEY_KEYS,
       lines: [
         ...OKEY,
         "11 hands. Open with sets and runs worth 101 or more at face value, or with five pairs.",
@@ -168,10 +178,11 @@ export const usePlaying = create(() => ({ mode: null, why: null, pick: null }));
 const rulesOf = (game, mode) =>
   RULES[game][mode] ?? Object.values(RULES[game])[0];
 
-// the rules of `game`'s `mode` on a card over the table; a tap outside
+// the rules of `game`'s `mode` on a card over the table, and its keys while
+// `hints` (where keycaps show: ⋯ → Settings → Key hints); a tap outside
 // closes it, and Escape
-export default function HowToPlay({ game, mode, onClose }) {
-  const { title, lines } = rulesOf(game, mode);
+export default function HowToPlay({ game, mode, hints, onClose }) {
+  const { title, lines, keys } = rulesOf(game, mode);
   useEscape(onClose);
   return (
     <div className="how-to" onClick={onClose}>
@@ -191,6 +202,16 @@ export default function HowToPlay({ game, mode, onClose }) {
             <li key={line}>{t(line)}</li>
           ))}
         </ul>
+        {keys && hints && (
+          <>
+            <h3>{t("Keys")}</h3>
+            <ul>
+              {keys.map((line) => (
+                <li key={line}>{t(line)}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </div>
   );

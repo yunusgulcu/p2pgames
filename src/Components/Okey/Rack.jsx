@@ -12,6 +12,7 @@ import "./rack.css";
 import { OkeyContext } from "./OkeyContext";
 import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
+import { useCursor } from "../../hooks/useCursor";
 import {
   canPeek as peekable,
   callLocked,
@@ -163,6 +164,7 @@ function Rack({ player, hands }) {
     unhold,
     flipHeld,
     waiting,
+    selected,
   } = useContext(OkeyContext);
   const offer = upForClaim(okeyState);
   // claiming the discard out of turn
@@ -183,9 +185,10 @@ function Rack({ player, hands }) {
   const isPenalty = (tile) => !!tile && tile.id === ghost?.penalty?.tile.id;
   const isGhost = (tile) =>
     !!ghost && (tile?.id === ghost.tile.id || isPenalty(tile));
-  function onDrop(tile, toIndex) {
+  // `gather`: put down by keys (Slot), side by side in the order picked
+  function onDrop(tile, toIndex, gather) {
     if (isGhost(tile) || tile.source.includes("hand")) {
-      moveTile(player, tile, toIndex);
+      moveTile(player, tile, toIndex, gather);
     } else if (tile.id === "penalty") {
       // its claim just won or lost: nothing to move
     } else if (tile.source.startsWith("claim-") || claim(tile)) {
@@ -199,6 +202,10 @@ function Rack({ player, hands }) {
   // hands are shown
   const over = ended(okeyState);
   const hand = me === player && !over ? myHand(player) : [];
+  // by keys (useCursor): your slots, read along as they show; Space lifts
+  // what's picked, or else the tile there, with what moves with it as a
+  // drag does (movedWith)
+  const keyed = me === player && !over;
   const width = rowOf(okeyState, player);
   // the rack as it shows: the ghosts in their slots with the rest
   const shown = [...hand];
@@ -226,16 +233,31 @@ function Rack({ player, hands }) {
   );
   const hover = hovers.at(-1);
   const dragging = hover && hand.length > 0 && hover.tile;
+  // carried by keys, not a pointer: put down side by side in the order
+  // picked (onDrop's `gather`)
+  const carried = useCursor(
+    (s) => !!dragging && s.lifted?.tile.id === dragging.id,
+  );
   // the same as the move will do (okey.moveTiles, placeAround): over the
   // rack as it shows, the ghost one of its tiles
   const moved = !dragging
     ? []
     : isGhost(dragging) || dragging.source === `hand-${me}`
-      ? shown.filter((t) => t && movedWith(dragging).includes(t.id))
+      ? carried
+        ? movedWith(dragging)
+            .map((id) => shown.find((t) => t?.id === id))
+            .filter(Boolean)
+        : shown.filter((t) => t && movedWith(dragging).includes(t.id))
       : claim(dragging) || okeyState.currentPlayer === me
         ? [dragging]
         : [];
   const ids = moved.map((t) => t.id);
+  const lift = (tile) => () => {
+    const lead = selected.includes(tile?.id)
+      ? tile
+      : (shown.find((t) => t && selected.includes(t.id)) ?? tile);
+    return lead ? { tile: lead, ids: movedWith(lead) } : null;
+  };
   // as the move will place them: along your screen's lines (lineOf)
   const preview =
     moved.length > 0 &&
@@ -245,6 +267,7 @@ function Rack({ player, hands }) {
       moved,
       hover.index,
       dragging.id,
+      carried,
     );
   // the slots as they show: a row each line, or upright both rows as one run
   // in lines of --cols (rack.css); read as a drag renders, so always current
@@ -266,7 +289,10 @@ function Rack({ player, hands }) {
     if (!preview) return { ...props, className: cls() };
     // a moved tile may land where one of them was: its slot is marked too
     const landing = ids.includes(preview[index]?.id);
-    if (tile && ids.includes(tile.id)) {
+    // a moved tile leaves its slot, the pointer holding it; carried by
+    // keys, with no pointer, it shows in the slot it would land in
+    const moving = tile && ids.includes(tile.id);
+    if (moving && !carried) {
       return { ...props, className: cls("moving", landing && "over") };
     }
     const to = tile ? preview.findIndex((t) => t?.id === tile.id) : index;
@@ -288,6 +314,9 @@ function Rack({ player, hands }) {
           index={from + i}
           onDrop={onDrop}
           onOver={onOver}
+          place={
+            keyed && { id: `slot-${from + i}`, group: "rack", lift: lift(tile) }
+          }
           {...slotProps(tile, from + i)}
         />
       ),
@@ -554,7 +583,7 @@ export function DiscardPile({ player, small }) {
     catch: canCatch && (() => act(catchDiscard, me)),
     take: take && (take.cancel ?? take.press),
   };
-  useKey(" ", press.catch);
+  useKey("c", press.catch);
   useKey("t", press.take);
   return (
     <div
@@ -602,7 +631,7 @@ export function DiscardPile({ player, small }) {
         <button
           className={take.cancel ? "take cancel" : "take"}
           onClick={(e) => {
-            // or Space, meant to call, would press it again
+            // or Space or Enter would press it again
             e.currentTarget.blur();
             press.take();
           }}
@@ -626,7 +655,7 @@ export function DiscardPile({ player, small }) {
           {/* which tile: it may lie on another pile */}
           <TileFace id={latest} />
           {t("Call!")}
-          <kbd>{t("Space")}</kbd>
+          <kbd>C</kbd>
         </button>
       )}
     </div>

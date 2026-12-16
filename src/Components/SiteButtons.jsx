@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { useSiteButtons } from "../hooks/useStore";
+import { useKeyHints, useSiteButtons } from "../hooks/useStore";
 import { t } from "../i18n";
 import "./SiteButtons.css";
 import HowToPlay, { RULES, usePlaying } from "./HowToPlay";
@@ -64,6 +64,7 @@ export function Help() {
   const [game] = useRoomGame();
   const playing = usePlaying((s) => s.mode);
   const [open, setOpen] = useState(false);
+  const { hints } = useKeyHints();
   if (!(game in RULES)) return null;
   return (
     <>
@@ -80,6 +81,7 @@ export function Help() {
           <HowToPlay
             game={game}
             mode={playing}
+            hints={hints}
             onClose={() => setOpen(false)}
           />,
           document.body,

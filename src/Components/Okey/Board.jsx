@@ -16,6 +16,7 @@ import TopRow from "../TopRow";
 import "./take.css";
 import "./rack.css";
 import "./meld.css";
+import "./cursor.css";
 import "./draw.css";
 import "./side.css";
 import "./foot.css";
@@ -43,6 +44,7 @@ import { useMoves } from "./moves";
 import * as okey from "./okey";
 import { ended, freeSlot, lineOf, pileOut, rowOf, tableSeats } from "./okey";
 import { useKeyHints } from "../../hooks/useStore";
+import { useKeyPlay } from "./keys";
 import { useKey } from "../../hooks/useKey";
 import { useKnockTaps } from "../knock";
 import { GlassDefs } from "../TeaGlass";
@@ -546,6 +548,7 @@ function Board() {
   const [table, pileAside] = usePileAside(okeyState.deal);
   const side = useSideFit();
   useMoves();
+  useKeyPlay();
   // on the felt, off anything to pick up or press, and the racks
   const onKnock = useKnockTaps(
     knock,

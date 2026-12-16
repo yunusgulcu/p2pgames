@@ -363,8 +363,8 @@ test("a discard that fits waits the others' time to catch it, then comes", async
   await expect(slot(page, free)).not.toHaveClass(/ghost/);
 });
 
-// Space calls the latest discard, as Call! does, the key shown on a computer
-test("Space calls the latest discard", async ({ page }, info) => {
+// C calls the latest discard, as Call! does, the key shown on a computer
+test("C calls the latest discard", async ({ page }, info) => {
   anySize(info);
   await sitDown(page);
   await stages.play(page);
@@ -378,13 +378,155 @@ test("Space calls the latest discard", async ({ page }, info) => {
   await (info.project.name === "desktop"
     ? key.toBeVisible()
     : key.toBeHidden());
+  await expect(page.locator(".foot .catch kbd")).toHaveText("C");
   // and doesn't press the button last tapped as well
   const dots = page.locator(".table-menu .dots");
   await dots.focus();
-  await page.keyboard.press("Space");
+  await page.keyboard.press("c");
   await expect(page.locator(".foot .catch")).toHaveCount(0);
   expect((await state(page)).players[0].caught).toEqual([top]);
   await expect(page.locator(".table-menu .menu")).toHaveCount(0);
+});
+
+// A turn by keys (keys.js, the cursor in hooks/useCursor.js), as text is
+// moved around: D draws and the cursor goes to the tile it brought; a
+// number jumps to a tile showing it; Space carries it onto the meld it
+// fits (Escape putting it back first, on the rack and there, the cursor
+// going back), and takes back a tile added this turn, the meld no stop
+// after, with nothing to do there; the row's start
+// and Shift with a word's jump select a group, which L lays; two picked
+// carried and put back, Escape clearing them after; three picked apart by
+// X, put down side by side in the order picked; one carried down a row;
+// Enter throws the tile under the cursor; a click hides it
+test("a turn is played by keys", async ({ page }, info) => {
+  anySize(info);
+  await sitDown(page);
+  await stages.play(page);
+  await table(page, "toMyTurn", false);
+  // ⌥ and ⌘ on a Mac, Ctrl and Home off it
+  const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
+  const [word, start] = mac ? ["Alt", "Meta+ArrowLeft"] : ["Control", "Home"];
+  const cursor = page.locator(".rack .slot.cursor");
+  const under = () => cursor.locator(".tile").getAttribute("data-tile-id");
+  const count = async () => (await handIds(page)).filter(Boolean).length;
+  const before = await handIds(page);
+  await page.keyboard.press("d");
+  await expect.poll(count).toBe(before.filter(Boolean).length + 1);
+  const drawn = (await handIds(page)).find((id) => id && !before.includes(id));
+  expect(await under()).toBe(drawn);
+  // slot 0 an okey, 1 and 2 the tiles either side of the seri on the table
+  const [, nine] = await table(page, "seriAndEnds");
+  for (let i = 0; i < 4 && (await under()) !== nine; i++) {
+    await page.keyboard.press("9");
+  }
+  expect(await under()).toBe(nine);
+  // lifted and put back, then carried up to the seri, its ghost on the end
+  // it fits, and put down there
+  await page.keyboard.press("Space");
+  await expect(page.locator(".tile.lifted")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".tile.lifted")).toHaveCount(0);
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowUp");
+  const meld = page.locator('[data-meld="0"]');
+  await expect(meld).toHaveClass(/cursor/);
+  await expect(meld.locator(".ghost")).toHaveCount(1);
+  // Escape there: the cursor back where it was picked up, as the meld has
+  // nothing to do with nothing carried
+  await page.keyboard.press("Escape");
+  await expect(meld).not.toHaveClass(/cursor/);
+  expect(await under()).toBe(nine);
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Space");
+  await expect
+    .poll(async () => (await state(page)).melds[0].tiles.at(-1).id)
+    .toBe(nine);
+  // taken back off, added this turn, and put down on the rack again
+  await page.keyboard.press("Space");
+  await expect(meld.locator(".tile.lifted")).toHaveCount(1);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Space");
+  await expect
+    .poll(async () => (await handIds(page)).includes(nine))
+    .toBe(true);
+  expect((await state(page)).melds[0].tiles.at(-1).id).not.toBe(nine);
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await expect(meld).not.toHaveClass(/cursor/);
+  await expect(cursor).toHaveCount(1);
+  // red 3-4-5 at the start of the top row, the cursor on it: selected as
+  // a group, and laid
+  await table(page, "runFirst");
+  const melds = (await state(page)).melds.length;
+  await page.keyboard.press(start);
+  expect(await under()).toBe("red3-1");
+  await page.keyboard.press(`Shift+${word}+ArrowRight`);
+  await expect(page.locator(".rack .tile.selected")).toHaveCount(3);
+  await page.keyboard.press("l");
+  await expect
+    .poll(async () => (await state(page)).melds.length)
+    .toBe(melds + 1);
+  // two picked, carried down a row and put back; Escape again lets go
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Shift+ArrowRight");
+  await expect(page.locator(".rack .tile.selected")).toHaveCount(2);
+  await page.keyboard.press("Space");
+  await expect(page.locator(".tile.lifted")).toHaveCount(2);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".tile.lifted")).toHaveCount(0);
+  await expect(page.locator(".rack .tile.selected")).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".rack .tile.selected")).toHaveCount(0);
+  // the top row's fourth tile, its first and its third picked by X, in
+  // that order, kept as the cursor moves on; put down a row lower side by
+  // side, in the order picked
+  await page.keyboard.press("ArrowUp");
+  const picked = [];
+  for (const keys of [
+    [start, "ArrowRight", "ArrowRight", "ArrowRight"],
+    [start],
+    ["ArrowRight", "ArrowRight"],
+  ]) {
+    for (const key of keys) await page.keyboard.press(key);
+    picked.push(await under());
+    await page.keyboard.press("x");
+  }
+  await page.keyboard.press(mac ? "Meta+ArrowRight" : "End");
+  await expect(page.locator(".rack .tile.selected")).toHaveCount(3);
+  await page.keyboard.press("Space");
+  await expect(page.locator(".tile.lifted")).toHaveCount(3);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Space");
+  await expect
+    .poll(async () => {
+      const hand = await handIds(page);
+      const at = hand.indexOf(picked[0]);
+      return hand.slice(at, at + 3);
+    })
+    .toEqual(picked);
+  await page.keyboard.press("Escape");
+  // a tile carried down a row lands where the cursor is
+  await page.keyboard.press("ArrowUp");
+  const carried = await under();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Space");
+  await expect(cursor.locator(".tile")).toHaveAttribute(
+    "data-tile-id",
+    carried,
+  );
+  // Enter throws it onto my pile
+  await page.keyboard.press("Enter");
+  await expect
+    .poll(async () => (await state(page)).players[0].discardPile.at(-1)?.id, {
+      timeout: 10000,
+    })
+    .toBe(carried);
+  // a click hides the cursor
+  await page.mouse.click(5, 5);
+  await expect(cursor).toHaveCount(0);
 });
 
 // a wrong call costs no points: it pops over the caller, the caller's
@@ -422,7 +564,7 @@ test("wrong calls are warned, twice, then lock Call!", async ({
   });
   await call.click();
   await expect(call).toHaveClass(/locked/);
-  await page.keyboard.press("Space");
+  await page.keyboard.press("c");
   await expect(
     page.locator("[role=status]", {
       hasText:

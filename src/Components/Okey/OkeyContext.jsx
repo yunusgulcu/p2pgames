@@ -500,18 +500,28 @@ export function OkeyProvider({ children }) {
     [selected],
   );
   // round the tile waiting on my rack, or that tile itself: a claim's slot
-  // moves in the rule, a held draw's here, as the rule moves it
+  // moves in the rule, a held draw's here, as the rule moves it; `gather`
+  // (put down by keys): side by side, in the order picked (okey.placeTiles)
   const moveTile = useCallback(
-    (player, tile, toIndex) => {
+    (player, tile, toIndex, gather) => {
       dragged.current = tile.id;
       if (tile.id === held) setHold(null);
       const ids = movedWith(tile);
-      const ok = act(okey.moveTiles, player, ids, toIndex, tile.id, waiting);
+      const ok = act(
+        okey.moveTiles,
+        player,
+        ids,
+        toIndex,
+        tile.id,
+        waiting,
+        gather,
+      );
       if (ok && heldDraw) {
         const hand = myHand(me);
         const tiles = [...hand, waiting.tile].filter(
           (t) => t && ids.includes(t.id),
         );
+        if (gather) tiles.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
         const row = okey.lineOf(okeyState, me);
         const { slot } = okey.placeAround(
           hand,
@@ -520,6 +530,7 @@ export function OkeyProvider({ children }) {
           toIndex,
           tile.id,
           waiting,
+          gather,
         );
         if (slot >= 0) setHold((h) => h && { ...h, toIndex: slot });
       }
@@ -657,11 +668,13 @@ export function OkeyProvider({ children }) {
   }, [okeyState, me]);
   // laying the pick, which ends picking; nothing at all while my draw
   // waits out the others' time to take it: it's on my rack, not yet drawn
+  // whether it went through
   const lay = useCallback(
     (...move) => {
-      if (heldDraw || !act(...move)) return;
+      if (heldDraw || !act(...move)) return false;
       setSelected([]);
       setPicking(false);
+      return true;
     },
     [act, heldDraw],
   );

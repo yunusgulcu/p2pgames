@@ -29,10 +29,20 @@ function removeItem(array, tile) {
 // the next one. A row too full to make room: what's in the way takes the
 // moved tiles' old slots, or the first gaps. Tiles picked from both rows
 // each stay in their own, moved along it as far as the held one.
-export function placeTiles(hand, row, tiles, toIndex, held = tiles[0]?.id) {
+// `gather` (put down by keys): side by side in the order given instead,
+// the first on the slot, wherever they were.
+export function placeTiles(
+  hand,
+  row,
+  tiles,
+  toIndex,
+  held = tiles[0]?.id,
+  gather = false,
+) {
   const at = (id) => hand.findIndex((t) => t?.id === id);
   const rows = _.groupBy(tiles, (t) => Math.floor(at(t.id) / row));
-  if (Object.keys(rows).length > 1 && tiles.every((t) => at(t.id) >= 0)) {
+  const both = Object.keys(rows).length > 1;
+  if (!gather && both && tiles.every((t) => at(t.id) >= 0)) {
     const shift = (toIndex % row) - (at(held) % row);
     return Object.entries(rows).reduce((h, [r, group]) => {
       const lead =
@@ -49,20 +59,21 @@ export function placeTiles(hand, row, tiles, toIndex, held = tiles[0]?.id) {
   );
   const ids = tiles.map((t) => t.id);
   const from = h.flatMap((t, i) => (t && ids.includes(t.id) ? [i] : []));
-  const moving = [
-    ...from.map((i) => h[i]),
-    ...tiles.filter((t) => !h.some((x) => x?.id === t.id)),
-  ];
+  const moving = gather
+    ? tiles
+    : [
+        ...from.map((i) => h[i]),
+        ...tiles.filter((t) => !h.some((x) => x?.id === t.id)),
+      ];
   // the gaps between them in a row come along, when the row has room
   const gaps = (j) =>
     j < from.length &&
     Math.floor(from[j - 1] / row) === Math.floor(from[j] / row)
       ? h.slice(from[j - 1] + 1, from[j]).filter((t) => !t).length
       : 0;
-  const spaced = moving.flatMap((t, j) => [
-    ...Array(j ? gaps(j) : 0).fill(null),
-    t,
-  ]);
+  const spaced = gather
+    ? moving
+    : moving.flatMap((t, j) => [...Array(j ? gaps(j) : 0).fill(null), t]);
   from.forEach((i) => (h[i] = null));
   for (const block of [spaced, moving]) {
     const k = block.length;
@@ -71,10 +82,12 @@ export function placeTiles(hand, row, tiles, toIndex, held = tiles[0]?.id) {
     const rowEnd = Math.min(rowStart + row, h.length);
     const fits = k <= rowEnd - rowStart;
     const [lo, hi] = fits ? [rowStart, rowEnd] : [0, h.length];
-    const offset = Math.max(
-      0,
-      block.findIndex((t) => t?.id === held),
-    );
+    const offset = gather
+      ? 0
+      : Math.max(
+          0,
+          block.findIndex((t) => t?.id === held),
+        );
     const start = Math.min(Math.max(toIndex - offset, lo), hi - k);
     const room = fits && makeRoom(h, lo, hi, start, k, from);
     if (!room && block !== moving) continue;
@@ -520,11 +533,11 @@ export async function decodeSave(code) {
 // (`waiting.penalty`, the same shape), placed with the rest as any tile is
 // (placeTiles), then left out of the hand: the others make room for them,
 // and none is dropped on them. The hand, and each one's slot now.
-export function placeAround(hand, row, tiles, toIndex, held, waiting) {
+export function placeAround(hand, row, tiles, toIndex, held, waiting, gather) {
   const ghosts = [waiting, waiting.penalty].filter(Boolean);
   const h = [...hand];
   for (const g of ghosts) if (g.slot >= 0 && !h[g.slot]) h[g.slot] = g.tile;
-  const placed = placeTiles(h, row, tiles, toIndex, held);
+  const placed = placeTiles(h, row, tiles, toIndex, held, gather);
   const [slot, penalty = -1] = ghosts.map((g) => {
     const i = placed.findIndex((t) => t?.id === g.tile.id);
     if (i >= 0) placed[i] = null;
@@ -536,21 +549,24 @@ export function placeAround(hand, row, tiles, toIndex, held, waiting) {
 // Moves tiles along the player's rack (placeTiles): one, or the picked
 // ones together, `held` the one under the finger; round the tile waiting
 // on it and its penalty tile (placeAround), or those tiles themselves,
-// their slots in the claim moved too (`waiting.claim`).
-export function moveTiles(state, player, ids, toIndex, held, waiting) {
+// their slots in the claim moved too (`waiting.claim`); `gather`: side by
+// side in the order of `ids` (placeTiles).
+export function moveTiles(state, player, ids, toIndex, held, waiting, gather) {
   if (roundOver(state)) return roundOver(state);
   const newState = cloneDeep(state);
   const myPlayer = seat(newState, player);
   if (!myPlayer) return;
-  const tiles = [
-    ...myPlayer.hand,
-    waiting?.tile,
-    waiting?.penalty?.tile,
-  ].filter((t) => t && ids.includes(t.id));
+  const tiles = _.sortBy(
+    [...myPlayer.hand, waiting?.tile, waiting?.penalty?.tile].filter(
+      (t) => t && ids.includes(t.id),
+    ),
+    (t) => (gather ? ids.indexOf(t.id) : 0),
+  );
   if (!tiles.length) return;
   const row = lineOf(state, player);
   if (!waiting) {
-    myPlayer.hand = placeTiles(myPlayer.hand, row, tiles, toIndex, held);
+    const hand = placeTiles(myPlayer.hand, row, tiles, toIndex, held, gather);
+    myPlayer.hand = hand;
     return newState;
   }
   const { hand, slot, penalty } = placeAround(
@@ -560,6 +576,7 @@ export function moveTiles(state, player, ids, toIndex, held, waiting) {
     toIndex,
     held,
     waiting,
+    gather,
   );
   myPlayer.hand = hand;
   const { claim } = myPlayer;

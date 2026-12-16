@@ -148,7 +148,8 @@ export function emptyPile() {
   window.okey.set({ ...s, currentPlayer: 1 });
 }
 
-// tile `id` into my slot `at` (the first), swapped with the tile there
+// tile `id` into my slot `at` (the first), swapped with the tile there; an
+// empty slot leaves a pile one tile shorter (a hand keeps its gap)
 function intoMyFirstSlot(s, id, at = 0) {
   const me = seat(s, 1);
   const mine = me.hand[at];
@@ -158,8 +159,12 @@ function intoMyFirstSlot(s, id, at = 0) {
   ];
   const list = places.find((l) => l.some((t) => t?.id === id));
   const i = list.findIndex((t) => t?.id === id);
+  const hand = s.players.some((p) => p.hand === list);
   me.hand[at] = { ...list[i], source: "hand-1", hidden: false };
-  list[i] = mine && { ...mine, source: list[i].source, hidden: list[i].hidden };
+  if (mine) {
+    list[i] = { ...mine, source: list[i].source, hidden: list[i].hidden };
+  } else if (hand) list[i] = null;
+  else list.splice(i, 1);
 }
 
 // I've opened, and my rack starts with red 3-4-5 and a gap after them
