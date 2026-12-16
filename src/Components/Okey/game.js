@@ -19,6 +19,18 @@ function removeItem(array, tile) {
   return newArray;
 }
 
+// Tiles carried by keys keep the gaps between them, as a drag does, while
+// they're one line's with nothing but gaps between them; picked out from
+// among other tiles, or from both rows, they gather side by side
+// (placeTiles' `gather`).
+export function gathers(hand, row, ids) {
+  const at = hand.flatMap((t, i) => (t && ids.includes(t.id) ? [i] : []));
+  if (at.length < 2) return true;
+  const [first, last] = [at[0], at.at(-1)];
+  if (Math.floor(first / row) !== Math.floor(last / row)) return true;
+  return hand.slice(first, last + 1).some((t) => t && !ids.includes(t.id));
+}
+
 // Tiles dropped on a rack slot, moved along the rack or new to it (a draw):
 // they land in rack order, with the gaps they had between them in a row
 // (side by side when the row has no room for those), the one under the
@@ -354,14 +366,24 @@ export function logMove(s, by, move, tiles, from) {
     tiles: tiles.map((t) => t.id),
     ...(from !== undefined && { from }),
   };
+  // the tiles the table marks as newly laid (`lastMelded`): this turn's,
+  // till someone else lays or adds
+  if (MELDS.includes(move)) {
+    const mine = (s.turnMoves ?? []).some(
+      (m) => m.by === by && MELDS.includes(m.move),
+    );
+    s.lastMelded = [...(mine ? (s.lastMelded ?? []) : []), ...entry.tiles];
+  }
   s.turnMoves = [...(s.turnMoves ?? []), entry];
 }
+const MELDS = ["opened", "laid", "added", "swapped"];
 
 // a move taken back (an okey or a discard put back)
 export function unlog(s, move, tileId) {
   s.turnMoves = (s.turnMoves ?? []).filter(
     (m) => m.move !== move || m.tiles[0] !== tileId,
   );
+  s.lastMelded = (s.lastMelded ?? []).filter((id) => id !== tileId);
 }
 
 // a tile on a player's discard pile

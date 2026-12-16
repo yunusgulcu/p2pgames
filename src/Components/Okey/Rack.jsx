@@ -32,6 +32,7 @@ import {
   partner,
   flipTile,
   placeTiles,
+  gathers,
   lineOf,
   rowOf,
   seatAt,
@@ -93,7 +94,7 @@ function RackPoints({ player }) {
 // seat to sit in or put a bot in; a bot's seat is anyone's to take over
 // (a seat round the table, on its avatar: `avatarSits`)
 function Name({ player, avatarSits, children }) {
-  const { okeyState, me, sit, seatBot, together, check, watch } =
+  const { okeyState, me, sit, seatBot, together, check, watch, playersHere } =
     useContext(OkeyContext);
   const seat = seatAt(okeyState, player);
   // who's watching this hand, for everyone to see
@@ -111,9 +112,12 @@ function Name({ player, avatarSits, children }) {
         <span className="badges">
           {seat.away && <span className="badge away">{t("away")}</span>}
           {sitHere}
-          <button aria-label={t("Add a bot")} onClick={() => seatBot(player)}>
-            🤖
-          </button>
+          {/* not a watcher's to add, while a player's here (TableMenu) */}
+          {(me || !playersHere) && (
+            <button aria-label={t("Add a bot")} onClick={() => seatBot(player)}>
+              🤖
+            </button>
+          )}
         </span>
       </h1>
     );
@@ -196,7 +200,16 @@ function Rack({ player, hands }) {
   // `gather`: put down by keys (Slot), side by side in the order picked
   function onDrop(tile, toIndex, gather) {
     if (isGhost(tile) || tile.source.includes("hand")) {
-      moveTile(player, tile, toIndex, gather);
+      // by keys: side by side, unless they're a line's with only gaps
+      // between them, which keep their gaps (gathers)
+      const line = lineOf(okeyState, player);
+      const ids = movedWith(tile);
+      moveTile(
+        player,
+        tile,
+        toIndex,
+        gather && gathers(myHand(player), line, ids),
+      );
     } else if (tile.id === "penalty") {
       // its claim just won or lost: nothing to move
     } else if (tile.source.startsWith("claim-") || claim(tile)) {
@@ -248,12 +261,14 @@ function Rack({ player, hands }) {
   const carried = useCursor(
     (s) => !!dragging && s.lifted?.tile.id === dragging.id,
   );
+  const gathered =
+    carried && gathers(shown, lineOf(okeyState, player), movedWith(dragging));
   // the same as the move will do (okey.moveTiles, placeAround): over the
   // rack as it shows, the ghost one of its tiles
   const moved = !dragging
     ? []
     : isGhost(dragging) || dragging.source === `hand-${me}`
-      ? carried
+      ? gathered
         ? movedWith(dragging)
             .map((id) => shown.find((t) => t?.id === id))
             .filter(Boolean)
@@ -266,7 +281,11 @@ function Rack({ player, hands }) {
     const lead = selected.includes(tile?.id)
       ? tile
       : (shown.find((t) => t && selected.includes(t.id)) ?? tile);
-    return lead ? { tile: lead, ids: movedWith(lead) } : null;
+    if (!lead) return null;
+    // a group goes from its first tile's slot, where it lands side by side
+    const ids = movedWith(lead);
+    const first = shown.findIndex((t) => t && ids.includes(t.id));
+    return { tile: shown[first], ids, at: `slot-${first}` };
   };
   // as the move will place them: along your screen's lines (lineOf)
   const preview =
@@ -277,7 +296,7 @@ function Rack({ player, hands }) {
       moved,
       hover.index,
       dragging.id,
-      carried,
+      gathered,
     );
   // the slots as they show: a row each line, or upright both rows as one run
   // in lines of --cols (rack.css); read as a drag renders, so always current
@@ -316,6 +335,12 @@ function Rack({ player, hands }) {
       },
     };
   }
+  // carried by keys, tiles land side by side from the cursor's slot on
+  // (placeTiles): a slot with no room for them all before its line's end
+  // is no stop, or the cursor would go on where the tiles can't follow
+  const line = lineOf(okeyState, player);
+  const roomFor = (index) => (item) =>
+    item.ids.length > line || (index % line) + item.ids.length <= line;
   const row = (from) =>
     Array.from({ length: width }, (_, i) => shown[from + i] ?? null).map(
       (tile, i) => (
@@ -326,7 +351,12 @@ function Rack({ player, hands }) {
           onOver={onOver}
           disabled={me !== player}
           place={
-            keyed && { id: `slot-${from + i}`, group: "rack", lift: lift(tile) }
+            keyed && {
+              id: `slot-${from + i}`,
+              group: "rack",
+              lift: lift(tile),
+              fits: roomFor(from + i),
+            }
           }
           {...slotProps(tile, from + i)}
         />

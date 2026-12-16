@@ -254,7 +254,14 @@ export function useCursorKeys(on, { start, select, clear }) {
           if (p.drop?.(s.lifted, x) === false) back(s);
         } else {
           const item = p.lift?.(x);
-          if (item) useCursor.setState({ lifted: { ...item, from: s.at } });
+          // `at`: where what's lifted starts from (a group: its first
+          // tile), Escape still going back to where the cursor was
+          if (item) {
+            useCursor.setState({
+              lifted: { ...item, from: s.at },
+              at: places.has(item.at) ? item.at : s.at,
+            });
+          }
         }
         return;
       }
@@ -263,6 +270,14 @@ export function useCursorKeys(on, { start, select, clear }) {
       // off a Mac, Alt with an arrow is Back, and ⊞ the window's: no move
       if (!MAC && (e.altKey || e.metaKey)) return;
       if (dy && (word || e.metaKey)) return;
+      // carried over a place with two ends it could go on (a meld, an
+      // okey): the arrow the other way goes to the other end first
+      const here = places.get(s.at).current;
+      const side =
+        carrying && dx && by === "step" ? here.side?.(carrying) : null;
+      if (side != null && side !== dx > 0) {
+        return useCursor.setState({ end: dx > 0 });
+      }
       if (dy) column ??= centre(rectOf(places.get(s.at)));
       else column = null;
       const to = target(s.at, { dx, dy, by, x: column, carrying });
@@ -275,7 +290,8 @@ export function useCursorKeys(on, { start, select, clear }) {
         anchor = specs ? (anchor ?? s.at) : null;
         if (specs) table.current.select(specs, fresh);
       }
-      useCursor.setState({ at: to });
+      // come along a line, a place is entered at its near end
+      useCursor.setState({ at: to, end: dx ? dx < 0 : null });
     };
     addEventListener("keydown", onKey);
     addEventListener("pointerdown", off);

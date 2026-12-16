@@ -54,7 +54,7 @@ function Slot({
     el: () => box.current,
     tile,
     filled: !!tile,
-    stop: (carrying) => carrying || !!tile,
+    stop: (carrying) => (carrying ? (place?.fits?.(carrying) ?? true) : !!tile),
     drop: (item) => onDrop(item.tile, index, true),
   });
   const lifted = useCursor((s) => cursor && s.lifted?.tile);

@@ -1732,8 +1732,8 @@ test("the lowest total wins: a pair's both partners, a tie with a rival draws", 
   assert.equal(okey.totalOf(pairs, 3), 15);
 });
 
-// the table shows its melds smallest first, as the turn began (shownOrder)
-test("melds show smallest first, a set before a run, runs by colour", () => {
+// the table shows its melds by kind, each kind as laid (shownOrder)
+test("melds show sets, then runs, each as laid; the turn's own last", () => {
   const run = (color, from, n) => ({
     type: "seri",
     tiles: Array.from({ length: n }, (_, k) => t(color, from + k)),
@@ -1745,20 +1745,17 @@ test("melds show smallest first, a set before a run, runs by colour", () => {
   const melds = [
     run("blue", 7, 3), // 0
     set(7), // 1
-    run("red", 7, 3), // 2
-    run("black", 3, 3), // 3
-    // an okey (blue1) first: it stands for the 2
-    { type: "seri", tiles: [t("blue", 1), t("yellow", 3), t("yellow", 4)] },
+    run("black", 3, 3), // 2
+    set(2), // 3
   ];
-  assert.deepEqual(shownOrder(melds, indicator), [4, 3, 1, 2, 0]);
-  // laid this turn: last, as laid, till the turn passes
+  assert.deepEqual(shownOrder(melds, indicator), [1, 3, 0, 2]);
+  // laid this turn: last of all, till the turn passes
   const laid = [
-    { by: 1, move: "laid", tiles: melds[4].tiles.map((x) => x.id) },
+    { by: 1, move: "laid", tiles: melds[1].tiles.map((x) => x.id) },
   ];
-  assert.deepEqual(shownOrder(melds, indicator, laid), [3, 1, 2, 0, 4]);
-  // a 6 added under the red 7-8-9 this turn: it keeps its place
-  const low = melds.map((m, i) => (i === 2 ? run("red", 6, 4) : m));
-  const added = [{ by: 1, move: "added", tiles: ["red6-0"] }];
-  assert.deepEqual(shownOrder(low, indicator, added), [4, 3, 1, 2, 0]);
-  assert.deepEqual(shownOrder(low, indicator), [4, 3, 2, 1, 0]);
+  assert.deepEqual(shownOrder(melds, indicator, laid), [3, 0, 2, 1]);
+  // a tile added to a run this turn moves nothing
+  const low = melds.map((m, i) => (i === 0 ? run("blue", 6, 4) : m));
+  const added = [{ by: 1, move: "added", tiles: ["blue6-0"] }];
+  assert.deepEqual(shownOrder(low, indicator, added), [1, 3, 0, 2]);
 });

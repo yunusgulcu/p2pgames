@@ -254,6 +254,36 @@ test("picked tiles from both rows each stay in their row", () => {
   );
 });
 
+test("the newly laid tiles stay marked till someone else lays or adds", () => {
+  const s = { turnMoves: [], lastMelded: [] };
+  const ids = (...xs) => xs.map((id) => ({ id }));
+  game.logMove(s, 1, "opened", ids("a", "b", "c"));
+  game.logMove(s, 1, "added", ids("d"));
+  assert.deepEqual(s.lastMelded, ["a", "b", "c", "d"]);
+  // the turn passes, the next player only draws and throws: still marked
+  s.turnMoves = [];
+  game.logMove(s, 2, "drew", ids("x"));
+  assert.deepEqual(s.lastMelded, ["a", "b", "c", "d"]);
+  // they add a tile: theirs alone now
+  game.logMove(s, 2, "added", ids("e"));
+  assert.deepEqual(s.lastMelded, ["e"]);
+});
+
+test("tiles carried by keys gather only when picked from among others", () => {
+  const g = (hand, ids) =>
+    game.gathers(
+      rack(hand),
+      8,
+      rack(ids).map((t) => t.id),
+    );
+  // one line's, only gaps between them: the gaps kept
+  assert.equal(g("X_Y__Z__" + "________", "XYZ"), false);
+  assert.equal(g("XY______" + "________", "XY"), false);
+  // another tile between them, or both rows: gathered
+  assert.equal(g("XAY_____" + "________", "XY"), true);
+  assert.equal(g("X_______" + "Y_______", "XY"), true);
+});
+
 test("tiles put down by keys land side by side, in the order picked", () => {
   const move = (hand, ids, at) =>
     picture(game.placeTiles(rack(hand), 8, rack(ids), at, ids[0], true));

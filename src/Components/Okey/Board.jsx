@@ -388,6 +388,9 @@ function DrawPile() {
 // ending a game whose pile ran out live in the table menu)
 function NextStep() {
   const { okeyState, me, together, check, act } = useContext(OkeyContext);
+  // Enter presses for the next round, once: a second wouldn't take it back
+  const over = ["roundEnd", "finish"].includes(okeyState.gameState);
+  useKey("enter", over && !together.pressed && together.press);
   // a ready check (⋯): no next step till it's over, its Ready on the felt
   // (Board); the lobby's settings stay, its Start refused meanwhile
   if (check.open && okeyState.gameState !== "start") return null;
@@ -423,6 +426,7 @@ function NextStep() {
             >
               {together.pressed && <span aria-hidden="true">✓ </span>}
               {t(okeyState.gameState === "finish" ? "New Game" : "Next Round")}
+              {!together.pressed && <kbd aria-hidden="true">↵</kbd>}
             </button>
             {together.waits && (
               <p className="next-says">

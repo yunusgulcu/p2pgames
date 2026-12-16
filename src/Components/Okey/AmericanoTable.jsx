@@ -34,6 +34,7 @@ import { ScoreSheet } from "../ScoreSheet";
 import { initial } from "../botName";
 import { setupOf } from "./rulesets";
 import { TITLES } from "../Stats/history";
+import "./fresh.css";
 
 // What a tile held over a meld would do there, by the rules: where it would
 // go (`at`: "before", "after", or the index of the okey it would replace)
@@ -121,8 +122,10 @@ function Meld({ meld, index }) {
     const r = box.current.getBoundingClientRect();
     return x >= r.left + r.width / 2;
   };
+  // the end the keys chose (useCursor's `end`: the arrows, on a tile that
+  // goes on either), or the nearer
   const endFor = (tile, x) => {
-    const near = nearer(x);
+    const near = useCursor.getState().end ?? nearer(x);
     return fits(tile, near) || !fits(tile, !near) ? near : !near;
   };
   const cursor = usePlace(`meld-${index}`, {
@@ -141,8 +144,14 @@ function Meld({ meld, index }) {
       const tile = meld.tiles.at(ends[0] ? -1 : 0);
       return { tile, ids: [tile.id] };
     },
+    // the end a carried tile shows on, when it could go on either
+    side: (item) =>
+      fits(item.tile, true) && fits(item.tile, false)
+        ? endFor(item.tile, cursorX())
+        : null,
     drop: (item, x) => put(item.tile, endFor(item.tile, x)),
   });
+  useCursor((s) => cursor && s.end); // the ghost follows the end chosen
   const lifted = useCursor((s) => cursor && s.lifted?.tile);
   const held = dragged ?? (lifted || null);
   const atEnd = dragged ? overEnd : lifted && endFor(lifted, cursorX());
@@ -165,6 +174,12 @@ function Meld({ meld, index }) {
   const moves = lastTurn(okeyState);
   const marks = meld.tiles.map((x) => markOf(moves, x.id)).filter(Boolean);
   const mark = marks.length ? Math.min(...marks) : null;
+  // newly laid (game.js `lastMelded`: till someone else lays or adds), told
+  // from the rest as the table reorders: a whole meld `fresh`, a tile added
+  // to an older one `new` (fresh.css)
+  const newly = new Set(okeyState.lastMelded ?? []);
+  const isNew = (x) => newly.has(x.id);
+  const fresh = meld.tiles.every(isNew);
   // a ghost past an end opens a slot there: the meld shrinks to make room,
   // so nothing else on the table moves (nor the half it's over)
   const end = typeof ghost?.at === "string" && <Ghost {...ghost} />;
@@ -175,7 +190,7 @@ function Meld({ meld, index }) {
         box.current = el;
         drop(el);
       }}
-      className={`meld ${held ? "over" : ""} ${cursor ? "cursor" : ""}`}
+      className={`meld ${held ? "over" : ""} ${cursor ? "cursor" : ""} ${fresh ? "fresh" : ""}`}
       data-meld={index}
       style={end ? { "--squeeze": n / (n + 1) } : undefined}
     >
@@ -207,6 +222,7 @@ function Meld({ meld, index }) {
               key={x.id}
               tile={x}
               disabled={!back(x)}
+              className={!fresh && isNew(x) ? "new" : undefined}
               // tiles side by side from one move show its number once, on
               // the last of them
               numbered={
@@ -397,7 +413,7 @@ export function Melds({ underPile }) {
     [selected, opened, me, openHand, layMelds],
   );
 
-  // smallest first, as the turn began (shownOrder); each Meld keeps its
+  // by kind, as the turn began (shownOrder); each Meld keeps its
   // place in `melds` as its index and key, which every move names
   const order = useMemo(
     () => shownOrder(melds, okeyState.okeyTile, okeyState.turnMoves),

@@ -556,6 +556,8 @@ export function OkeyProvider({ children }) {
         waiting,
         gather,
       );
+      // put down, the picked tiles are picked no longer
+      if (ok && ids.length > 1) setSelected([]);
       if (ok && heldDraw) {
         const hand = myHand(me);
         const tiles = [...hand, waiting.tile].filter(

@@ -1,0 +1,12 @@
+/* newly laid, till someone else lays or adds (Meld, AmericanoTable.jsx): a
+   whole meld a little lighter than the rest and thinly edged, a tile added
+   to an older meld edged alone */
+.meld.fresh {
+  background-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 0 0 var(--next-edge) rgba(255, 255, 255, 0.6);
+}
+
+.meld .tile.new {
+  outline: var(--next-edge) solid rgba(255, 213, 79, 0.95);
+  outline-offset: calc(-1 * var(--next-edge));
+}

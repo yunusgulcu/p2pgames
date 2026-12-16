@@ -1044,6 +1044,109 @@ test("an okey shows where it would go, and goes on the end it's dropped on", asy
   await expect(page.locator(".meld .ghost")).toHaveCount(0);
 });
 
+// by keys: an okey carried to a run shows on the end the arrows choose,
+// the next arrow that way going on to the next meld
+test("an okey carried by keys goes on the end the arrows choose", async ({
+  page,
+}) => {
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "toMyTurn");
+  const okey = await table(page, "okeyAndSeri");
+  const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
+  await expect(page.locator('[data-meld="0"] .tile')).toHaveCount(3);
+  await table(page, "settled");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press(mac ? "Meta+ArrowLeft" : "Home");
+  await page.keyboard.press("Space");
+  await expect(page.locator(".tile.lifted")).toHaveCount(1);
+  await page.keyboard.press("ArrowUp");
+  const ghost = (end) => page.locator(`[data-meld="0"] .ghost.${end}`);
+  await expect(page.locator('[data-meld="0"] .ghost')).toHaveCount(1);
+  await page.keyboard.press("ArrowRight");
+  await expect(ghost("after")).toHaveCount(1);
+  await page.keyboard.press("ArrowLeft");
+  await expect(ghost("before")).toHaveCount(1);
+  await page.keyboard.press("ArrowRight");
+  await expect(ghost("after")).toHaveCount(1);
+  await page.keyboard.press("Space");
+  await expect
+    .poll(async () => (await state(page)).melds[0].tiles.at(-1).id)
+    .toBe(okey);
+});
+
+// tiles carried by keys land side by side from the cursor on: the cursor
+// stops where the last of them still fits its row, so the first arrow
+// back moves them
+test("a group carried by keys stops where it still fits the row", async ({
+  page,
+}) => {
+  await sitDown(page);
+  await table(page, "start", 4);
+  const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
+  const [home, end] = mac
+    ? ["Meta+ArrowLeft", "Meta+ArrowRight"]
+    : ["Home", "End"];
+  const at = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll(".rack:not(.mini) .slot")].findIndex((el) =>
+        el.classList.contains("cursor"),
+      ),
+    );
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press(home);
+  for (const key of ["x", "ArrowRight", "x", "ArrowRight", "x"]) {
+    await page.keyboard.press(key);
+  }
+  await page.keyboard.press("Space");
+  await expect(page.locator(".tile.lifted")).toHaveCount(3);
+  // lifted with the cursor on the last of them: it goes to the first
+  expect(await at()).toBe(0);
+  await page.keyboard.press(end);
+  expect(await at()).toBe(ROW - 3);
+  await page.keyboard.press("ArrowRight");
+  // on to the next row, not the slots they can't reach
+  expect(await at()).toBe(ROW);
+  await page.keyboard.press("ArrowLeft");
+  expect(await at()).toBe(ROW - 3);
+  await page.keyboard.press("ArrowLeft");
+  expect(await at()).toBe(ROW - 4);
+});
+
+// by keys, as by a drag: two tiles of a line with a gap between them keep
+// the gap where they're put down
+test("tiles carried by keys keep the gap between them", async ({ page }) => {
+  await sitDown(page);
+  await table(page, "start", 4);
+  // two tiles in the top row, a gap between them; the rest below
+  await page.evaluate((ROW) => {
+    const s = window.okey.get();
+    const [a, b, ...rest] = s.players[0].hand.filter(Boolean);
+    const hand = Array(2 * ROW).fill(null);
+    hand[0] = a;
+    hand[2] = b;
+    rest.forEach((t, i) => (hand[ROW + i] = t));
+    window.okey.set({
+      ...s,
+      players: s.players.map((p, i) => (i ? p : { ...p, hand })),
+    });
+  }, ROW);
+  const [a, , b] = await handIds(page);
+  await expect(slot(page, 2).locator(".tile")).toHaveCount(1);
+  const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press(mac ? "Meta+ArrowLeft" : "Home");
+  for (const key of ["x", "ArrowRight", "x", "Space"]) {
+    await page.keyboard.press(key);
+  }
+  await expect(page.locator(".tile.lifted")).toHaveCount(2);
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Space");
+  await expect
+    .poll(async () => (await handIds(page)).slice(3, 6))
+    .toEqual([a, null, b]);
+});
+
 test("picked tiles dropped on a meld go on it, and one comes back this turn", async ({
   page,
 }, info) => {
@@ -1800,9 +1903,12 @@ test("picked tiles move together", async ({ page }, info) => {
   await expect
     .poll(async () => (await handIds(page)).slice(19, 22))
     .toEqual([before[3], before[6], before[9]]);
-  // they stay picked; a tap on the rack off the tiles drops the pick
+  // put down, they're picked no longer
   const picked = page.locator(".rack .tile.selected");
-  await expect(picked).toHaveCount(3);
+  await expect(picked).toHaveCount(0);
+  // a pick not moved: a tap on the rack off the tiles drops it
+  await slot(page, 19).locator(".tile").click();
+  await expect(picked).toHaveCount(1);
   await slot(page, 25).click();
   await expect(picked).toHaveCount(0);
 });
@@ -1840,6 +1946,16 @@ test("picked tiles from both rows each stay in their row", async ({
       return [ids[6], ids[ROW + 4]];
     })
     .toEqual([before[2], before[ROW]]);
+});
+
+test("Enter presses for the next round", async ({ page }) => {
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "playToEnd");
+  await expect(page.locator(".next-go kbd")).toHaveText("↵");
+  const { round } = await state(page);
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => (await state(page)).round).toBe(round + 1);
 });
 
 // the pick goes with the round: its end shows the hands unpicked
@@ -3322,6 +3438,10 @@ test("watching goes from one player to another by a tap on their seat", async ({
   await arrived(guest);
   const mine = guest.locator(".foot > .playerName .name");
   const accept = { name: /^(Accept|Kabul et)$/ };
+  // the empty seats' 🤖 is the players', not a watcher's
+  const bot = { name: /^(Add a bot|Bot ekle)$/ };
+  await expect(page.getByRole("button", bot)).toHaveCount(2);
+  await expect(guest.getByRole("button", bot)).toHaveCount(0);
   // Bora, by his seat
   await guest
     .getByRole("button", { name: /^(Ask to watch|İzlemek için sor): Bora$/ })
