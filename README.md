@@ -21,7 +21,7 @@ demo: <https://p2p.yunusgulcu.com/>
   - both dice have to be played when they can, and when only one can, the higher one; a move the rules rule out says why
   - a mars (the other has borne nothing off) counts two, and the score carries from game to game
   - a die each decides who starts the first game; its winner starts the next, rolling both
-  - dice with only one way to play them play themselves
+  - dice with only one way to play them still wait for your tap, the checker picked and its landing spots lit
   - two quick taps on a checker and the game moves it, by the better die
   - a tap on the dice rolls them, and starts the next game once one's won
   - ⋯ has the home on the left for those who play so
