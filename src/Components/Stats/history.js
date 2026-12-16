@@ -235,7 +235,7 @@ export const TITLES = {
 // as likely to do each one), so doing it once, or about as often as the
 // others, earns nothing; a tie at the top neither. One title a player,
 // where they stood out most.
-// shortcut: one bar for every count; give a count its own if some title
+// one bar for every count; give a count its own if some title
 // turns out never, or always, to be earned
 const LEAST = 3;
 const Z = 1.5;
@@ -374,7 +374,7 @@ function people(kind, views) {
 // so a table left open over dinner doesn't count, and none across a gap),
 // and who played it (people), with Go's stones taken at the end, and
 // Okey's titles.
-// shortcut: each page summarizes its own record, so a page with a gap can
+// each page summarizes its own record, so a page with a gap can
 // count fewer and give other titles; copies put together later fix that
 export function summarize(meta, steps) {
   const views = replay(steps);

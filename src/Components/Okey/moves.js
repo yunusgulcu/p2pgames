@@ -392,7 +392,7 @@ export function useMoves() {
       const from = prev.at.get(id);
       if (from && !same(from, to)) moves.push({ id, from, to });
     }
-    // shortcut: a catch-up (a phone waking, a script) moves many tiles at
+    // a catch-up (a phone waking, a script) moves many tiles at
     // once; skip it whole. A turn moves a handful, a full lay up to 14.
     const discards = moves.filter((m) => m.to.in === "discard").length;
     if (discards > 1 || moves.length > 20) return;

@@ -1,7 +1,7 @@
 // A save code (Saves.jsx): a game's state deflated and base64'd, so nobody
 // reads the hands at a glance or edits their own. Deflating also makes it
 // ~5x shorter.
-// shortcut: obfuscation, not encryption; anyone who knows deflate can open
+// obfuscation, not encryption; anyone who knows deflate can open
 // it, and every phone at the table holds the whole state anyway
 export async function encodeSave(state) {
   const deflated = new Blob([JSON.stringify(state)])

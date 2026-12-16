@@ -275,7 +275,7 @@ const RAKI_GLASS = (
 const DRINKS = [TEA, PERGE, RAKI_GLASS];
 
 // the same drink at every seat the glass passes to, tea again on reload
-// shortcut: this tab only; for everyone at the table it needs a Yjs key of
+// this tab only; for everyone at the table it needs a Yjs key of
 // its own, as anyone can tap at any time
 const usePoured = create(() => ({ n: 0 }));
 

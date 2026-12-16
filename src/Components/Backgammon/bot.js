@@ -4,7 +4,7 @@ import { BAR, apply, move, pips, plays, roll } from "./rules";
 // each the first step of the way to play them that leaves it best placed
 // (`value`), a little at random between ones about as good. One ply, no
 // lookahead at the other's roll beyond the shots at its blots.
-// shortcut: hand-weighted, a learned evaluation (gnubg's) if it's too weak
+// hand-weighted, a learned evaluation (gnubg's) if it's too weak
 
 // the ways in 36 to roll a number that moves a checker this many points:
 // one die or both, blocked points not counted

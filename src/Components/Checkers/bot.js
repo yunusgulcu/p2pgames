@@ -7,7 +7,7 @@ import { hop, plays, rowOf } from "./rules";
 // more the further on it is; a little at random between turns as good. It
 // plays the turn it picks a hop at a time, as anyone does, looking again
 // at each.
-// shortcut: a fixed depth; deeper, or by time, if it's too easy to beat
+// a fixed depth; deeper, or by time, if it's too easy to beat
 const DEPTH = { checkers: 4, dama: 3 };
 const KING = { checkers: 1.6, dama: 2.5 };
 

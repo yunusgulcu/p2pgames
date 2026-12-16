@@ -19,7 +19,7 @@ const OKEY = [
   ["wrong", "Calls wrongly most"],
 ];
 // the Okey games someone needs with you before they can lead at anything
-// shortcut: one bar for every count; lower it if the lines stay empty too long
+// one bar for every count; lower it if the lines stay empty too long
 const LEAD_GAMES = 3;
 
 const avg = (n, games) =>

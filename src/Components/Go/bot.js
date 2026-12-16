@@ -6,7 +6,7 @@ import { KOMI, count, next, pass, play as stone, reach, sizeOf } from "./rules";
 // left alone, and early on the third and fourth lines; a little at random
 // between points about as good. It passes when nothing's worth a stone,
 // or when the other just has and it wins the count as the board stands.
-// shortcut: one ply, no reading of life and death; Monte Carlo playouts if
+// one ply, no reading of life and death; Monte Carlo playouts if
 // it's too weak
 
 const liberties = (stones, i) =>
