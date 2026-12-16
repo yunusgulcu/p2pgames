@@ -548,10 +548,11 @@ function useTablePick() {
 }
 
 function Board() {
-  const { okeyState, me, knock, check } = useContext(OkeyContext);
-  // you first, then round the table: right, across, left
+  const { okeyState, view, knock, check } = useContext(OkeyContext);
+  // you first (or the one you watch), then round the table: right,
+  // across, left
   const players = tableSeats(okeyState);
-  const myIndex = players.findIndex((p) => p.id === me);
+  const myIndex = players.findIndex((p) => p.id === view);
   const [mine, ...rest] =
     myIndex !== -1
       ? [...players.slice(myIndex), ...players.slice(0, myIndex)]
@@ -559,7 +560,7 @@ function Board() {
   // left to right: the one before you first
   const others = rest.reverse();
   // your own rack's rows set the tiles' size (rowOf)
-  const fit = useTileSize(rowOf(okeyState, me) + 3.8, okeyState.deal);
+  const fit = useTileSize(rowOf(okeyState, view) + 3.8, okeyState.deal);
   useHangRise(fit);
   const [table, pileAside] = usePileAside(okeyState.deal);
   const side = useSideFit();

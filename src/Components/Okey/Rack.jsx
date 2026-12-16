@@ -93,9 +93,11 @@ function RackPoints({ player }) {
 // seat to sit in or put a bot in; a bot's seat is anyone's to take over
 // (a seat round the table, on its avatar: `avatarSits`)
 function Name({ player, avatarSits, children }) {
-  const { okeyState, me, sit, seatBot, together, check } =
+  const { okeyState, me, sit, seatBot, together, check, watch } =
     useContext(OkeyContext);
   const seat = seatAt(okeyState, player);
+  // who's watching this hand, for everyone to see
+  const eyes = seat.user ? watch.watchers(seat.user.id) : [];
   const bot = seat.user?.bot && !avatarSits;
   const sitHere = !me && (!seat.user || bot) && (
     <button onClick={() => sit(player)}>{t("Sit")}</button>
@@ -139,6 +141,11 @@ function Name({ player, avatarSits, children }) {
         {(check.open ? check.ready : together.ready).includes(player) && (
           <span className="badge">{t("ready")}</span>
         )}
+        {eyes.length > 0 && (
+          <span className="badge eyes" title={eyes.join(", ")}>
+            👁 {eyes.length === 1 ? eyes[0] : eyes.length}
+          </span>
+        )}
         {sitHere}
       </span>
       {playing && <TeaGlass idle={!turn} />}
@@ -158,6 +165,7 @@ function Rack({ player, hands }) {
     drawTile,
     okeyState,
     me,
+    view,
     act,
     takeBack,
     held,
@@ -202,7 +210,8 @@ function Rack({ player, hands }) {
   // rack (watched from outside the game), and once the round ends: the
   // hands are shown
   const over = ended(okeyState);
-  const hand = me === player && !over ? myHand(player) : [];
+  // yours, or watched by their leave (`view`): shown, nothing on it taken
+  const hand = view === player && !over ? myHand(player) : [];
   // by keys (useCursor): your slots, read along as they show; Space lifts
   // what's picked, or else the tile there, with what moves with it as a
   // drag does (movedWith)
@@ -315,6 +324,7 @@ function Rack({ player, hands }) {
           index={from + i}
           onDrop={onDrop}
           onOver={onOver}
+          disabled={me !== player}
           place={
             keyed && { id: `slot-${from + i}`, group: "rack", lift: lift(tile) }
           }
@@ -362,7 +372,7 @@ function Rack({ player, hands }) {
 // sign was a word among the badges, and ran into the next pile beside
 // "just opened" under a short name.)
 export function Seat({ player }) {
-  const { okeyState, sit, me } = useContext(OkeyContext);
+  const { okeyState, sit, me, watch, watchSeat } = useContext(OkeyContext);
   const partnered =
     okeyState.gameState === "play" &&
     okeyState.rules?.partners &&
@@ -372,15 +382,24 @@ export function Seat({ player }) {
   const name = user?.name;
   const turn = turnOf(okeyState, player);
   const takeOver = !me && user?.bot;
-  const Avatar = takeOver ? "button" : "div";
+  // with no seat, a player's avatar is the tap that asks to watch their
+  // hand, or goes to it once they've let you (useWatch)
+  const asks = !me && user && !user.bot;
+  const Avatar = takeOver || asks ? "button" : "div";
   return (
     <div className={`seat ${turn ? "turn" : ""}`} data-seat={player}>
       <Avatar
-        className={`avatar ${name ? "" : "empty"} ${takeOver ? "sit" : ""}`}
+        className={`avatar ${name ? "" : "empty"} ${takeOver ? "sit" : ""} ${asks ? "asks" : ""}`}
         style={{ "--c": seatColors[player] }}
         {...(takeOver && {
           "aria-label": t("Sit"),
           onClick: () => sit(player),
+        })}
+        {...(asks && {
+          "aria-label": t(
+            `${watch.allowed.includes(user.id) ? "Watch" : "Ask to watch"}: ${name}`,
+          ),
+          onClick: () => watchSeat(user),
         })}
       >
         {turn && <Timer okeyState={okeyState} />}

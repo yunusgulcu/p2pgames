@@ -1,0 +1,37 @@
+/* a player asked for their hand to be watched (OkeyContext): the words,
+   then Accept and Decline, each a finger's size */
+.watch-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--seat-gap);
+}
+
+/* the words a line of their own, the two answers side by side under it */
+.watch-ask > span {
+  flex-basis: 100%;
+  font-size: var(--next-font, inherit);
+  text-align: center;
+}
+
+.watch-ask button {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--next-pad);
+  border: 0;
+  border-radius: var(--pill);
+  background: #2e7d32;
+  color: #fff;
+  font-weight: bold;
+}
+
+.watch-ask button:last-child {
+  background: #757575;
+}
+
+/* a player's avatar, the tap that asks to watch them (Rack.jsx): a button
+   that looks the avatar it is */
+.avatar.asks {
+  padding: 0;
+}

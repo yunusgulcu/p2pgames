@@ -3230,6 +3230,119 @@ test("watching, ⋯ changes only this device", async ({
   await expect(items.filter({ hasText: RESET })).toHaveCount(1, NET);
 });
 
+// someone with no seat asks to watch a player's hand (⋯); let, they see
+// the table from that seat, the rack face up, and can touch none of it;
+// an eye by the player's name says so to everyone, and the player ends it
+test("a hand is watched by its player's leave, and touched by no one else", async ({
+  page,
+  browser,
+}, info) => {
+  anySize(info);
+  const room = await sitDown(page);
+  await table(page, "start", 4);
+  const guest = await (await browser.newContext()).newPage();
+  await sitDown(guest, { room, name: "Ece", sit: false });
+  await arrived(guest);
+  const rack = guest.locator(".rack:not(.mini) [data-tile-id]");
+  await expect(rack).toHaveCount(0);
+  const item = (p, name) =>
+    p.locator(".table-menu .menu button").filter({ hasText: name });
+  await guest.getByRole("button", { name: MENU }).click();
+  await item(guest, /^(Ask to watch|İzlemek için sor): Ayşe$/).click();
+  // nothing shown till she's said yes
+  await expect(
+    page.getByText(/^Ece (wants to watch your hand|elini izlemek istiyor)$/),
+  ).toBeVisible(NET);
+  await expect(rack).toHaveCount(0);
+  await page.getByRole("button", { name: /^(Accept|Kabul et)$/ }).click();
+  // her rack, tile for tile, face up
+  const ids = (await handIds(page)).filter(Boolean);
+  await expect(rack).toHaveCount(ids.length, NET);
+  expect(
+    await rack.evaluateAll((els) => els.map((el) => el.dataset.tileId).sort()),
+  ).toEqual([...ids].sort());
+  await expect(guest.locator(".rack:not(.mini) .tile.back")).toHaveCount(0);
+  for (const p of [page, guest]) {
+    await expect(p.locator(".badge.eyes")).toHaveText("👁 Ece", NET);
+  }
+  // the table as the watcher has it: fits, and looks as before
+  await expect(guest.getByText(/^(Asked|Soruldu): Ayşe$/)).toHaveCount(0, {
+    timeout: 8000,
+  });
+  expect(await table(guest, "check")).toEqual({ overlaps: [], offscreen: [] });
+  await expect(guest).toHaveScreenshot("watching.png");
+  // a drag, a tap and a key on it change nothing
+  const hand = await handIds(page);
+  const before = await state(page);
+  const free = hand.indexOf(null);
+  await drag(
+    guest,
+    rack.first(),
+    guest.locator(".rack:not(.mini) .slot").nth(free),
+  );
+  await rack.nth(1).click();
+  await guest.keyboard.press("d");
+  await guest.waitForTimeout(500);
+  expect(await handIds(page)).toEqual(hand);
+  await expect(guest.locator(".tile.selected")).toHaveCount(0);
+  const after = await state(page);
+  expect([after.drawn, after.drawPile.length, after.currentPlayer]).toEqual([
+    before.drawn,
+    before.drawPile.length,
+    before.currentPlayer,
+  ]);
+  // her move shows on the watcher's rack
+  await table(page, "toMyTurn");
+  const now = (await handIds(page)).filter(Boolean);
+  await expect(rack).toHaveCount(now.length, NET);
+  // she ends it: the rack's hers alone again
+  await page.getByRole("button", { name: MENU }).click();
+  await item(page, /^(No more watching for|Artık izlemesin): Ece$/).click();
+  await expect(rack).toHaveCount(0, NET);
+  await expect(page.locator(".badge.eyes")).toHaveCount(0);
+});
+
+// several players asked, each by a tap on their seat; once they've said
+// yes, a tap goes from one's hand to the other's
+test("watching goes from one player to another by a tap on their seat", async ({
+  page,
+  browser,
+}, info) => {
+  anySize(info);
+  const room = await sitDown(page);
+  const bora = await (await browser.newContext()).newPage();
+  await bora.goto(`/${room}/okey`);
+  await bora.getByRole("textbox").fill("Bora");
+  await bora.getByRole("button", { name: GO }).click();
+  await expect
+    .poll(async () => (await state(page)).players[1].user?.name, NET)
+    .toBe("Bora");
+  const guest = await (await browser.newContext()).newPage();
+  await sitDown(guest, { room, name: "Ece", sit: false });
+  await arrived(guest);
+  const mine = guest.locator(".foot > .playerName .name");
+  const accept = { name: /^(Accept|Kabul et)$/ };
+  // Bora, by his seat
+  await guest
+    .getByRole("button", { name: /^(Ask to watch|İzlemek için sor): Bora$/ })
+    .click();
+  await bora.getByRole("button", accept).click();
+  await expect(mine).toHaveText("Bora", NET);
+  // Ayşe, now a seat round the table
+  await guest
+    .getByRole("button", { name: /^(Ask to watch|İzlemek için sor): Ayşe$/ })
+    .click();
+  await expect(mine).toHaveText("Bora");
+  await page.getByRole("button", accept).click();
+  await expect(mine).toHaveText("Ayşe", NET);
+  await expect(page.locator(".badge.eyes")).toHaveText("👁 Ece", NET);
+  // and back, one tap, nobody asked again
+  await guest.getByRole("button", { name: /^(Watch|İzle): Bora$/ }).click();
+  await expect(mine).toHaveText("Bora", NET);
+  await expect(bora.getByRole("button", accept)).toHaveCount(0);
+  await expect(bora.locator(".foot .badge.eyes")).toHaveText("👁 Ece", NET);
+});
+
 test("a bot plays on when the page that added it closes", async ({
   page,
   browser,

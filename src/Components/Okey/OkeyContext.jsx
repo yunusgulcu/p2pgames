@@ -19,6 +19,8 @@ import won from "./assets/won.mp3";
 import { signalingServers, peerOpts } from "../../constants";
 import { BUILD, useSiteBuild } from "../../version";
 import { useKnock } from "../knock";
+import { useWatch } from "../../hooks/useWatch";
+import "./watch.css";
 import { useRecord } from "../Stats/store";
 import { worstCase } from "./worst";
 
@@ -247,6 +249,44 @@ export function OkeyProvider({ children }) {
     () => okeyState.players.find((p) => p?.user?.id === currentUser?.id)?.id,
     [okeyState.players, currentUser?.id],
   );
+
+  // watching a player's hand by their leave (useWatch): `view`, the seat
+  // the table's drawn from, yours or else the one you watch. Only what's
+  // drawn goes by it; every move goes by `me`, which a watcher hasn't
+  const watch = useWatch(provider.awareness, states, currentUser);
+  const view =
+    me ?? okeyState.players.find((p) => p.user?.id === watch.sees)?.id;
+  // a tap on a player's seat, or their line in ⋯: watch them, if they've
+  // let you, or ask
+  const watchSeat = useCallback(
+    (user) => {
+      if (watch.allowed.includes(user.id)) return watch.see(user.id);
+      watch.ask(user.id);
+      toast(t(`Asked: ${user.name}`));
+    },
+    [watch],
+  );
+  // a player's asked: Accept or Decline, till answered
+  const asking = watch.requests.map((r) => r.id).join();
+  React.useEffect(() => {
+    if (!me) return;
+    for (const r of watch.requests) {
+      const answer = (how) => () => {
+        how(r.id);
+        toast.dismiss(`watch-${r.id}`);
+      };
+      toast(
+        <span className="watch-ask">
+          <span>{t(`${r.name} wants to watch your hand`)}</span>
+          <button onClick={answer(watch.accept)}>{t("Accept")}</button>
+          <button onClick={answer(watch.decline)}>{t("Decline")}</button>
+        </span>,
+        { id: `watch-${r.id}`, duration: Infinity },
+      );
+    }
+    // gone, or seated since: nothing left to answer
+    return () => watch.requests.forEach((r) => toast.dismiss(`watch-${r.id}`));
+  }, [asking, me]); // eslint-disable-line react-hooks/exhaustive-deps
 
   React.useEffect(() => {
     if (okeyState.gameState === "play") {
@@ -1069,6 +1109,9 @@ export function OkeyProvider({ children }) {
       together,
       check,
       playersHere,
+      view,
+      watch,
+      watchSeat,
       nextRound,
       redealRound,
       dragged,
@@ -1123,6 +1166,9 @@ export function OkeyProvider({ children }) {
       together,
       check,
       playersHere,
+      view,
+      watch,
+      watchSeat,
       nextRound,
       redealRound,
       newVersion,

@@ -252,6 +252,8 @@ export default function TableMenu() {
     check,
     together,
     playersHere,
+    watch,
+    watchSeat,
   } = useContext(OkeyContext);
   const { roomId } = useParams();
   const [open, setOpen] = useState(false);
@@ -317,6 +319,46 @@ export default function TableMenu() {
                 onConfirm={then(() => sit(free[0]))}
               />
             )}
+          </div>
+          {/* watching a hand, by its player's leave (useWatch): asked
+              here, then a tap to go from one who's let you to another;
+              and a player's own watchers, each sent off */}
+          <div className="group">
+            {!me &&
+              okeyState.players
+                .filter((p) => p.user && !p.user.bot)
+                .map((p) =>
+                  watch.sees === p.user.id ? (
+                    <button key={p.id} onClick={then(watch.stop)}>
+                      {t(`Stop watching: ${p.user.name}`)}
+                    </button>
+                  ) : watch.allowed.includes(p.user.id) ? (
+                    <button
+                      key={p.id}
+                      onClick={then(() => watch.see(p.user.id))}
+                    >
+                      {t(`Watch: ${p.user.name}`)}
+                    </button>
+                  ) : (
+                    <button
+                      key={p.id}
+                      disabled={watch.asked.includes(p.user.id)}
+                      onClick={then(() => watchSeat(p.user))}
+                    >
+                      {t(
+                        watch.asked.includes(p.user.id)
+                          ? `Asked: ${p.user.name}`
+                          : `Ask to watch: ${p.user.name}`,
+                      )}
+                    </button>
+                  ),
+                )}
+            {me &&
+              watch.letting.map(({ id, name }) => (
+                <button key={id} onClick={then(() => watch.end(id))}>
+                  {t(`No more watching for: ${name}`)}
+                </button>
+              ))}
           </div>
           {/* anyone's, gone or still here: mid-round every seat is in the
               round, stood up from or not, and leaves it (okey.freeSeat) */}

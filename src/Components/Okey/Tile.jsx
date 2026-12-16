@@ -71,7 +71,7 @@ function Tile({
   onDragOff,
   onFlip,
 }) {
-  const { me, act, okeyState, selected, toggleSelected, spun, spin } =
+  const { me, view, act, okeyState, selected, toggleSelected, spun, spin } =
     useContext(OkeyContext);
   // lifted by keys (useCursor), with the tiles picked with it, till put down
   const lifted = useCursor((s) => !!s.lifted?.ids.includes(tile.id));
@@ -79,7 +79,10 @@ function Tile({
   // picked as yours: the tile waiting on your rack too (its ghost, the one
   // with onDragOff), as any tile on it
   const mine = myTile || !!onDragOff;
-  const canSee = tile.source.includes("hand-") ? myTile : true;
+  // a hand's tiles: your own, or those of the player you watch
+  const canSee = tile.source.includes("hand-")
+    ? tile.source === `hand-${view}`
+    : true;
   // an okey laid on the table lies face down; a thrown one stays face up
   const okeyDown =
     tile.source === "table" &&

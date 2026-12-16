@@ -343,7 +343,8 @@ function deal(next, me) {
 }
 
 export function useMoves() {
-  const { okeyState, me, dragged } = useContext(OkeyContext);
+  // drawn from the seat the table's seen from: yours, or the one watched
+  const { okeyState, view: me, dragged } = useContext(OkeyContext);
   const last = useRef(null);
   const glass = useRef(null);
   // where tiles won into my inbox came from, to fly from once they're racked
