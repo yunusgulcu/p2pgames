@@ -224,5 +224,12 @@ test("upright: a crowded table finished in six steps, the short hands in fewer l
   expect(hand).toBeGreaterThanOrEqual(Math.floor(tile * 0.9));
   expect(hand).toBeLessThanOrEqual(tile);
   expect(await table(page, "check")).toEqual(FITS);
+  // the finisher's tiles wave one after another (moves.js), four seconds
+  // of it at a table this full: still, before the picture
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.effect.getComputedTiming().iterations === Infinity),
+  );
   await expect(page).toHaveScreenshot("finished.png");
 });

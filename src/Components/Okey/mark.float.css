@@ -1,0 +1,6 @@
+/* a marked tile (tile.css) over its neighbours: while the finisher's tiles
+   wave (moves.js) each is a layer of its own, and the next tile would
+   cover the move's number */
+.tile.marked:not(.thrown) {
+  z-index: 1;
+}
