@@ -131,13 +131,26 @@ export function useTogether({
     () => ({
       waits,
       ready: shown ? shown.split(",").map(Number) : [],
-      of: need.length,
+      // as many as start it: half of them, where the room waits for half
+      of: needed(always ? "all" : wait, need.length),
       pressed,
       // none while held: the check's Ready is the one to press
       press: hold ? null : !waits ? go : ours ? press : null,
       force: !hold && waits && round != null && ours ? go : null,
     }),
-    [waits, shown, need.length, pressed, go, ours, press, hold, round],
+    [
+      waits,
+      shown,
+      need.length,
+      pressed,
+      go,
+      ours,
+      press,
+      hold,
+      round,
+      always,
+      wait,
+    ],
   );
 }
 
