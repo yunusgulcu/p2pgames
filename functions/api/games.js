@@ -1,7 +1,9 @@
 // A finished game's summary from one of its players' devices, kept in D1
 // (DB, db/schema.sql) for the site's owner to query; nothing reads it back
 // here. A player is an id and a secret their device made: the first post
-// keeps the secret's hash, and later posts for that id must match it.
+// keeps the secret's hash, and later posts for that id must match it. A post
+// adds its own account of the game beside the others' (plays, by poster),
+// and names another's id only till that id has posted.
 const MAX = 32 * 1024;
 const id = (v) => typeof v === "string" && /^[\w-]{1,64}$/.test(v);
 const text = (v, n) => typeof v === "string" && v.length <= n;
@@ -80,17 +82,19 @@ export async function onRequestPost({ request, env }) {
     ...people.map((p) =>
       env.DB.prepare(
         `INSERT INTO ids (id, name, seen) VALUES (?1, ?2, ?3)
-         ON CONFLICT (id) DO UPDATE SET name = ?2, seen = ?3`,
+         ON CONFLICT (id) DO UPDATE SET seen = ?3,
+         name = CASE WHEN ids.secret IS NULL THEN ?2 ELSE ids.name END`,
       ).bind(p.id, p.name, now),
     ),
     ...players.map((p) => {
       const { id, ids, name, bot, seat, result, title, ...counts } = p;
       return env.DB.prepare(
         `INSERT OR REPLACE INTO plays
-         (game, id, name, bot, seat, result, title, ids, counts)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
+         (game, poster, id, name, bot, seat, result, title, ids, counts)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
       ).bind(
         game,
+        player.id,
         id,
         name,
         bot ? 1 : 0,

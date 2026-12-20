@@ -27,11 +27,13 @@ CREATE TABLE IF NOT EXISTS posts (
   PRIMARY KEY (game, poster)
 );
 
--- each player of a finished game: `ids`, the ids the game itself saw as
--- this one person (a device switched mid-game), a hint for merging;
--- `counts`, the rest of what the stats counted for them
+-- each player of a finished game, as each poster's device counted it:
+-- `ids`, the ids the game itself saw as this one person (a device switched
+-- mid-game), a hint for merging; `counts`, the rest of what the stats
+-- counted for them
 CREATE TABLE IF NOT EXISTS plays (
   game TEXT NOT NULL,
+  poster TEXT NOT NULL,
   id TEXT NOT NULL,
   name TEXT,
   bot INTEGER,
@@ -40,11 +42,12 @@ CREATE TABLE IF NOT EXISTS plays (
   title TEXT,
   ids TEXT,
   counts TEXT,
-  PRIMARY KEY (game, id)
+  PRIMARY KEY (game, poster, id)
 );
 
 -- plays by person, under the name their id last had, with their game's
--- kind, mode and time; `name`, what they were called in that game
+-- kind, mode and time; `name`, what they were called in that game. One
+-- account of each player's game: their own device's where it posted one.
 CREATE VIEW IF NOT EXISTS people AS
 SELECT
   coalesce(i.person, p.id) AS person,
@@ -53,9 +56,15 @@ SELECT
   g.kind,
   g.mode,
   g.at
-FROM plays p
+FROM (
+  SELECT *, row_number() OVER (
+    PARTITION BY game, id ORDER BY poster = id DESC, poster
+  ) AS nth
+  FROM plays
+) p
 LEFT JOIN ids i ON i.id = p.id
 LEFT JOIN ids n ON n.id = coalesce(i.person, p.id)
 LEFT JOIN (
   SELECT game, kind, mode, max(at) AS at FROM posts GROUP BY game
-) g ON g.game = p.game;
+) g ON g.game = p.game
+WHERE p.nth = 1;

@@ -90,3 +90,35 @@ test("a player's posts need their first secret; only a player posts a game", asy
     ),
   ).toBe(204);
 });
+
+test("a post adds its own account of a game, and renames no id that has posted", async () => {
+  const { db, DB } = d1();
+  const env = { DB };
+  expect(await post(env, game("s".repeat(32)))).toBe(204);
+  // Ece's account of the same game: Ayşe lost it, and is called something else
+  const ece = game("e".repeat(32), {
+    player: { id: "p3", name: "Ece", secret: "e".repeat(32) },
+    players: [
+      { id: "p1", ids: ["p1"], name: "X", seat: 1, result: "lost" },
+      { id: "p3", ids: ["p3"], name: "Ece", seat: 3, result: "won" },
+      { id: "p5", ids: ["p5"], name: "Deniz", seat: 4 },
+    ],
+  });
+  expect(await post(env, ece)).toBe(204);
+  const rows = (sql) => db.prepare(sql).all();
+  expect(
+    rows("SELECT poster, result FROM plays WHERE id = 'p1' ORDER BY poster"),
+  ).toEqual([
+    { poster: "p1", result: "won" },
+    { poster: "p3", result: "lost" },
+  ]);
+  // each player's own account where they posted one, someone's otherwise
+  expect(
+    rows("SELECT id, poster, result, person_name FROM people ORDER BY id"),
+  ).toEqual([
+    { id: "bot2", poster: "p1", result: null, person_name: null },
+    { id: "p1", poster: "p1", result: "won", person_name: "Ayşe" },
+    { id: "p3", poster: "p3", result: "won", person_name: "Ece" },
+    { id: "p5", poster: "p3", result: null, person_name: "Deniz" },
+  ]);
+});
