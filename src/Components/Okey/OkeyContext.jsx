@@ -7,6 +7,7 @@ import { useParams } from "react-router-dom";
 import { useAuthStore, useVolume } from "../../hooks/useStore";
 import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
 import * as okey from "./okey";
+import Pointers, { ACROSS } from "../Pointers";
 import { useUpright } from "./constants";
 
 import * as bots from "./bot";
@@ -1109,6 +1110,14 @@ export function OkeyProvider({ children }) {
   );
 
   return (
-    <OkeyContext.Provider value={contextValue}>{children}</OkeyContext.Provider>
+    <OkeyContext.Provider value={contextValue}>
+      {children}
+      {/* the others' pointers, as a hand reaching in from across */}
+      <Pointers
+        awareness={provider.awareness}
+        seated={me !== undefined}
+        turn={ACROSS}
+      />
+    </OkeyContext.Provider>
   );
 }

@@ -6,6 +6,7 @@ import bot from "./bot";
 import { newGame, pips } from "./rules";
 import "./backgammon.css";
 import Checkers from "../Checkers/Board";
+import Pointers, { ACROSS } from "../Pointers";
 import checkersBot from "../Checkers/bot";
 import { newGame as newCheckers } from "../Checkers/rules";
 
@@ -97,6 +98,24 @@ export default function Backgammon() {
       ) : (
         <Checkers state={state} table={table} />
       )}
+      {/* the other's pointer on the board as this page sees it: the
+          backgammon board's halves change sides (your home's always at the
+          bottom, on the right or the left as each likes), the checkers
+          board turns round (Checkers/Board.jsx) */}
+      <Pointers
+        awareness={table.awareness}
+        seated={table.mine.length > 0}
+        area={tavla ? ".bg-board" : ".ck-board"}
+        sent={{ by: table.near, left }}
+        turn={(spot) => {
+          const theirs = spot.by !== table.near;
+          if (!tavla) return theirs ? ACROSS(spot) : spot;
+          return {
+            x: spot.left === left ? spot.x : -spot.x,
+            y: theirs ? -spot.y : spot.y,
+          };
+        }}
+      />
     </Table>
   );
 }

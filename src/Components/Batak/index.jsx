@@ -16,6 +16,8 @@ import { useCardSounds } from "../Cards/sounds";
 import { dealCards } from "../Cards/deal";
 import { usePick } from "../Cards/pick";
 import { t } from "../../i18n";
+import Pointers from "../Pointers";
+import { spotOf } from "../knock";
 import bot from "./bot";
 import {
   DEALS,
@@ -38,6 +40,8 @@ import "./batak.css";
 // someone watching sits the first seat's. A hand shows only to its player:
 // everyone's is in the room's state, as at the Okey table.
 const SIDES = ["South", "East", "North", "West"];
+// the seats round the table, for a knock's or a pointer's turn (knock.js)
+const ROUND = SIDES.map((_, id) => ({ id }));
 // where a seat sits from the viewer's: theirs, the next, across, the last
 const PLACES = ["me", "right", "top", "left"];
 
@@ -248,6 +252,8 @@ function Hand({ state, table, seat, from }) {
   return (
     <div
       className="bk-hand"
+      // your cards yours alone: no one's pointer on them (Pointers.jsx)
+      data-private=""
       style={{ "--n": Math.max(cards.length, 1), "--per": Math.max(per, 1) }}
       ref={hand}
     >
@@ -441,6 +447,13 @@ export default function Batak() {
           {table.mine.includes(viewer) && (
             <Hand state={state} table={table} seat={viewer} from={from} />
           )}
+          {/* the others' pointers turned as each sits, as their knocks are */}
+          <Pointers
+            awareness={table.awareness}
+            seated={table.mine.length > 0}
+            sent={{ by: viewer }}
+            turn={(spot) => spotOf(spot, ROUND, viewer)}
+          />
         </div>
       )}
     </Table>

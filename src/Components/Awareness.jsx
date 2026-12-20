@@ -1,14 +1,16 @@
-import React, { useCallback, useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useWebRtc, useAwareness } from "../vendor/y-react";
 import { useAuthStore } from "../hooks/useStore";
 import { signalingServers, peerOpts } from "../constants";
 import { useRoomGame } from "./Menu";
+import { PointerMarks, crowded, overPrivate, sender } from "./Pointers";
 
 const colors = ["orange", "blue", "yellow", "green"];
 
-// the games whose tables have no pointers on them
-const disabledGames = ["okey", "backgammon"];
+// the games whose pointers aren't drawn here, where they are on screen:
+// turned with the seats as each player's laid out (Pointers.jsx)
+const disabledGames = ["okey", "batak", "backgammon"];
 
 export default function Awareness() {
   const { roomId } = useParams();
@@ -30,18 +32,6 @@ export default function Awareness() {
     [id, name, color],
   );
 
-  const handlePointerMove = useCallback(
-    (e) => {
-      setLocalState((prevState) => ({
-        ...prevState,
-        x: e.clientX,
-        y: e.clientY,
-        user: userData,
-      }));
-    },
-    [setLocalState, userData],
-  );
-
   useEffect(() => {
     if (!userData) return;
 
@@ -59,11 +49,26 @@ export default function Awareness() {
       };
     });
 
-    if (!disabled) {
-      window.addEventListener("pointermove", handlePointerMove);
-    }
-    return () => window.removeEventListener("pointermove", handlePointerMove);
-  }, [disabled, handlePointerMove, userData, setLocalState]);
+    if (disabled) return;
+    // your pointer, where it is on screen (Pointers.jsx)
+    const send = sender((at) =>
+      setLocalState((prevState) => ({
+        ...prevState,
+        x: at?.x ?? null,
+        y: at?.y ?? null,
+        user: userData,
+      })),
+    );
+    const move = (e) => {
+      const off = overPrivate(e.target) || crowded(provider.awareness);
+      send(off ? null : { x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener("pointermove", move);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      send.cancel();
+    };
+  }, [disabled, userData, setLocalState, provider.awareness]);
 
   useEffect(() => {
     const updateConnectedUsers = () => {
@@ -81,32 +86,22 @@ export default function Awareness() {
 
   // you to the others (above), and their pointers: who's here is the
   // menu's (Menu.jsx)
-  if (disabled) return null;
+  if (disabled || crowded(provider.awareness)) return null;
   return (
-    <svg
-      className="pointers"
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        padding: 0,
-        margin: 0,
-        zIndex: 100,
-        pointerEvents: "none",
-      }}
-    >
-      {connectedUsers
-        .filter(([id, state]) => id !== localID && state.x)
-        .map(([id, state]) => (
-          <g key={id}>
-            <circle cx={state.x} cy={state.y} r={5} />
-            <text x={state.x + 7} y={state.y - 7} style={{ fontSize: 10 }}>
-              {state.user?.name}
-            </text>
-          </g>
-        ))}
-    </svg>
+    <PointerMarks
+      marks={connectedUsers
+        .filter(
+          ([id, state]) =>
+            id !== localID &&
+            state.x &&
+            !overPrivate(document.elementFromPoint(state.x, state.y)),
+        )
+        .map(([id, state]) => ({
+          id,
+          x: state.x,
+          y: state.y,
+          name: state.user?.name,
+        }))}
+    />
   );
 }

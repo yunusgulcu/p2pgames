@@ -341,6 +341,8 @@ export function useTable(
     near,
     far: 1 - near,
     knock,
+    // the room's presence, for a table's own pointers (Pointers.jsx)
+    awareness: provider.awareness,
     // the two on this device sit face to face (Table's ⋯ menu): what's
     // one's to read is turned to them (`.over`)
     across: both && facing,

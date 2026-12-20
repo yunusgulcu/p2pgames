@@ -387,6 +387,8 @@ function Rack({ player, hands }) {
       </Name>
       <div
         className={`rack ${turn ? "turn" : ""} ${preview ? "holding" : ""}`}
+        // your tiles yours alone: no one's pointer on them (Pointers.jsx)
+        data-private=""
         // --cols: a row wrapped in two on a phone upright (rack.css)
         style={{
           "--row": width,
