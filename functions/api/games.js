@@ -19,6 +19,8 @@ async function hash(secret) {
 }
 
 export async function onRequestPost({ request, env }) {
+  // a preview deploy has no DB bound: its test games go nowhere
+  if (!env.DB) return bad(404);
   const body = await request.text();
   if (body.length > MAX) return bad(413);
   let post;
@@ -32,7 +34,7 @@ export async function onRequestPost({ request, env }) {
     id(game) &&
     id(kind) &&
     (mode == null || text(mode, 64)) &&
-    text(build, 64) &&
+    Number.isFinite(build) &&
     Number.isFinite(at) &&
     id(player?.id) &&
     text(player.name, 64) &&

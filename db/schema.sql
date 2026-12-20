@@ -1,4 +1,5 @@
--- The D1 database bound as DB to the Pages project (functions/api/games.js).
+-- The D1 database bound as DB to the Pages project's production deploys
+-- (functions/api/games.js); its preview deploys have none.
 -- Applied by hand: npx wrangler d1 execute p2pgames --remote --file db/schema.sql
 
 -- Every player id seen in a game (bots aside). One person on several

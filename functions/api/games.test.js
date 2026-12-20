@@ -33,7 +33,7 @@ const game = (secret, over = {}) => ({
   game: "g1",
   kind: "okey",
   mode: "americano",
-  build: "b",
+  build: 1797790304776,
   at: 1,
   player: { id: "p1", name: "Ayşe", secret },
   players: [
@@ -56,6 +56,7 @@ test("a player's posts need their first secret; only a player posts a game", asy
     400,
   );
   expect(await post(env, game("short"))).toBe(400);
+  expect(await post({}, game(secret))).toBe(404);
   const rows = db.prepare("SELECT at, settings FROM posts").all();
   expect(rows).toEqual([{ at: 2, settings: '{"rules":{"botSkill":50}}' }]);
   expect(

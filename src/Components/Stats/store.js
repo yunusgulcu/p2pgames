@@ -197,6 +197,8 @@ function report(meta, summary) {
 }
 
 function send(meta, summary) {
+  // the dev server's games (the e2e's too) stay out of the site's store
+  if (import.meta.env.DEV) return;
   const user = useAuthStore.getState().currentUser;
   if (!user || user.id !== meta.me) return;
   const rules =
