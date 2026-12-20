@@ -14,6 +14,45 @@ export const speak = (lang) => (turkish = lang ? lang === "tr" : device);
 
 const COLORS = { red: "kırmızı", black: "siyah", blue: "mavi", yellow: "sarı" };
 
+// "Ayşe's": the ending follows the name's last vowel, an n before it after
+// a vowel (Ayşe'nin, Serdar'ın, Yunus'un)
+const VOWELS = "aıeioöuü";
+const OF = {
+  a: "ın",
+  ı: "ın",
+  e: "in",
+  i: "in",
+  o: "un",
+  u: "un",
+  ö: "ün",
+  ü: "ün",
+};
+const lower = (s) => s.toLocaleLowerCase("tr");
+function genitive(name) {
+  const last = [...lower(name)].findLast((c) => VOWELS.includes(c));
+  const n = VOWELS.includes(lower(name).at(-1)) ? "n" : "";
+  return `${name}'${n}${OF[last] ?? "in"}`;
+}
+// "its 9", as what's wanted: 9'unu, 6'sını, as each number is said
+const ITS = [
+  "",
+  "ini",
+  "sini",
+  "ünü",
+  "ünü",
+  "ini",
+  "sını",
+  "sini",
+  "ini",
+  "unu",
+  "unu",
+  "ini",
+  "sini",
+  "ünü",
+];
+// "Ali, Veli" want it: "Ali ve Veli"
+const both = (names) => names.replace(/, (?!.*, )/, " ve ");
+
 // a whole sentence as it's written, its . ( ) ? as themselves
 const exact = (text) =>
   new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
@@ -697,9 +736,12 @@ const TR = [
   [
     /^(.+) wants? (.+)'s (red|black|blue|yellow) (\d+)$/,
     (_, who, from, color, rank) =>
-      `${who} istiyor: ${from} · ${COLORS[color]} ${rank}`,
+      `${both(who)}, ${genitive(from)} ${COLORS[color]} ${rank}'${ITS[rank] ?? "ini"} istiyor`,
   ],
-  [/^(.+) wants? (.+)'s fake okey$/, "$1 istiyor: $2 · sahte okey"],
+  [
+    /^(.+) wants? (.+)'s fake okey$/,
+    (_, who, from) => `${both(who)}, ${genitive(from)} sahte okeyini istiyor`,
+  ],
   // labels
   [/^Start$/, "Başlat"],
   [/^Game settings$/, "Oyun ayarları"],
