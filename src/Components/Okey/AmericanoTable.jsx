@@ -174,12 +174,11 @@ function Meld({ meld, index }) {
   const moves = lastTurn(okeyState);
   const marks = meld.tiles.map((x) => markOf(moves, x.id)).filter(Boolean);
   const mark = marks.length ? Math.min(...marks) : null;
-  // newly laid (game.js `lastMelded`: till someone else lays or adds), told
-  // from the rest as the table reorders: a whole meld `fresh`, a tile added
-  // to an older one `new` (fresh.css)
+  // newly laid or added (game.js `lastMelded`: till someone else lays or
+  // adds), told from the rest as the table reorders: each such tile `new`
+  // (fresh.css)
   const newly = new Set(okeyState.lastMelded ?? []);
   const isNew = (x) => newly.has(x.id);
-  const fresh = meld.tiles.every(isNew);
   // a ghost past an end opens a slot there: the meld shrinks to make room,
   // so nothing else on the table moves (nor the half it's over)
   const end = typeof ghost?.at === "string" && <Ghost {...ghost} />;
@@ -190,7 +189,7 @@ function Meld({ meld, index }) {
         box.current = el;
         drop(el);
       }}
-      className={`meld ${held ? "over" : ""} ${cursor ? "cursor" : ""} ${fresh ? "fresh" : ""}`}
+      className={`meld ${held ? "over" : ""} ${cursor ? "cursor" : ""}`}
       data-meld={index}
       style={end ? { "--squeeze": n / (n + 1) } : undefined}
     >
@@ -222,7 +221,7 @@ function Meld({ meld, index }) {
               key={x.id}
               tile={x}
               disabled={!back(x)}
-              className={!fresh && isNew(x) ? "new" : undefined}
+              className={isNew(x) ? "new" : undefined}
               // tiles side by side from one move show its number once, on
               // the last of them
               numbered={
