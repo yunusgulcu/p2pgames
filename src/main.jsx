@@ -17,6 +17,7 @@ import Login from "./routes/login";
 import { RequireAuth } from "./routes/RequireAuth";
 import { peerOpts, webrtc } from "./constants";
 import { t } from "./i18n";
+import { useAuthStore } from "./hooks/useStore";
 
 // a TURN relay login, for players whose networks block a direct connection.
 // y-webrtc reads peerOpts as it connects to someone, after the login page.
@@ -64,6 +65,12 @@ if (
     };
     // tags for errors, attributes for the spans tracing streams
     Sentry.init({ initialScope: { tags: shown, attributes: shown } });
+    // who: the player's own id and name, never their address (the project
+    // keeps no IPs), set again whenever they're picked or changed
+    const who = ({ currentUser: u }) =>
+      Sentry.setUser(u ? { id: u.id, username: u.name } : null);
+    who(useAuthStore.getState());
+    useAuthStore.subscribe(who);
     // the phone's model, which Android Chrome leaves out of its user agent
     // ("K") but gives a page that asks, with no prompt; Safari and Firefox
     // don't say
