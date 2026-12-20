@@ -556,6 +556,9 @@ function Hands({ players }) {
   );
 }
 
+// how long a discard taken at once still shows on its pile, ms
+const LINGER = 2000;
+
 // A player's discard pile, between them and the next player, who may take
 // its top tile; anyone else can catch the latest discard
 export function DiscardPile({ player, small }) {
@@ -580,6 +583,38 @@ export function DiscardPile({ player, small }) {
   }
   const pile = myDiscardPile(player);
   const top = pile.at(-1);
+  // The latest discard taken off this pile sooner than LINGER after this
+  // page saw it land stays in view for the rest of that time, faded
+  // (slot.css): taken at once, the table never saw what was thrown.
+  const thrown = useRef(null); // { tile, at, deal }
+  const [taken, setTaken] = useState(null); // { tile, until }
+  useEffect(() => {
+    const was = thrown.current;
+    if (top && top.id === okeyState.lastDiscard) {
+      if (was?.tile.id !== top.id) {
+        thrown.current = {
+          tile: top,
+          at: performance.now(),
+          deal: okeyState.deal,
+        };
+        setTaken(null);
+      }
+      return;
+    }
+    thrown.current = null;
+    if (!was || was.deal !== okeyState.deal) return;
+    if (pile.some((x) => x.id === was.tile.id)) return;
+    const until = was.at + LINGER;
+    if (until > performance.now()) setTaken({ tile: was.tile, until });
+  }, [top, pile, okeyState.lastDiscard, okeyState.deal]);
+  useEffect(() => {
+    if (!taken) return;
+    const timer = setTimeout(
+      () => setTaken(null),
+      taken.until - performance.now(),
+    );
+    return () => clearTimeout(timer);
+  }, [taken]);
   // the pair round: a tap on a pile spreads all its tiles beside it, to
   // look through; another tap, there or anywhere, puts them back
   const [peek, setPeek] = useState(false);
@@ -668,17 +703,23 @@ export function DiscardPile({ player, small }) {
         className={
           ghost
             ? "ghost"
-            : caught
-              ? "caught"
-              : top?.id === okeyState.lastDiscard
-                ? "latest"
-                : ""
+            : taken
+              ? "taken"
+              : caught
+                ? "caught"
+                : top?.id === okeyState.lastDiscard
+                  ? "latest"
+                  : ""
         }
         onDrop={onDiscard}
-        tile={ghost || top}
-        // the latest discard lies turned on the tile before it, both in sight
+        tile={ghost || taken?.tile || top}
+        disabled={!ghost && !!taken}
+        // the latest discard lies turned on the tile before it, both in
+        // sight; one that lingers lies alone (see-through, two faces at
+        // once read as neither)
         under={
           !ghost &&
+          !taken &&
           !caught &&
           top?.id === okeyState.lastDiscard &&
           pile.length > 1 && (

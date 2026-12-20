@@ -760,6 +760,36 @@ test("a waiting draw's ghost lifted by keys leaves the pile's tile lying", async
   await expect(page.locator(".discardPile .tile.lifted")).toHaveCount(0);
 });
 
+// a discard taken the moment it lands stays on its pile, faded, till two
+// seconds after it was thrown: the table sees what it was
+test("a discard taken at once stays in view, faded, for a moment", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await sitDown(page);
+  await stages.play(page);
+  await table(page, "toMyTurn", false);
+  // (nobody's time to catch it holds the take up)
+  await page.evaluate(() => {
+    const s = window.okey.get();
+    window.okey.set({ ...s, discardFits: false });
+  });
+  const top = (await state(page)).players[3].discardPile.at(-1).id;
+  await page.keyboard.press("t");
+  await expect.poll(async () => (await handIds(page)).includes(top)).toBe(true);
+  const left = page.locator(
+    `[data-pile="4"] .slot.taken [data-tile-id="${top}"]`,
+  );
+  await expect(left).toHaveCount(1);
+  await expect(left).toHaveCount(0);
+  // long on the pile, it just goes
+  await page.keyboard.press("t");
+  await page.waitForTimeout(2200);
+  await page.keyboard.press("t");
+  await expect.poll(async () => (await handIds(page)).includes(top)).toBe(true);
+  await expect(page.locator('[data-pile="4"] .slot.taken')).toHaveCount(0);
+});
+
 // T took the discard thrown to me: T again puts it back, as dragging it to
 // its pile does
 test("T again puts the discard it took back on its pile", async ({
