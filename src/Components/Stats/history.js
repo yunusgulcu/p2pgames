@@ -291,7 +291,13 @@ const MINUTE = 60 * 1000;
 const seatsIn = (kind, view) =>
   kind === "okey"
     ? Object.fromEntries(
-        view.players.filter((p) => p.user).map((p) => [p.id, p.user]),
+        view.players
+          .filter((p) => p.user)
+          // a seat played for its player meanwhile (okey.handOver) is theirs
+          .map((p) => [
+            p.id,
+            p.away && !p.user.bot ? { id: p.away, name: p.awayName } : p.user,
+          ]),
       )
     : Object.fromEntries(
         (view.seats ?? []).flatMap((u, i) => (u ? [[i, u]] : [])),

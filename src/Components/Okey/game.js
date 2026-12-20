@@ -363,6 +363,11 @@ export const seat = (state, player) =>
 export const seatAt = (state, player) =>
   seat(state, player) ?? initialState.players.find((p) => p.id === player);
 
+// A seat someone plays for its player meanwhile (okey.handOver): theirs to
+// come back to (away), and shown under their name
+export const standIn = (p) => !!(p?.user && !p.user.bot && p.away);
+export const nameOf = (p) => (standIn(p) ? p.awayName : p?.user?.name);
+
 // Mid-round, someone sitting down in an empty seat is dealt a hand from the
 // middle pile (okey.sit), while it holds one; not with partners, who
 // are four
@@ -745,7 +750,7 @@ export function finishGame(state, player, tile) {
   finish(newState, player, tile);
 
   const winner = seat(newState, newState.currentPlayer);
-  const winnerName = winner?.user?.name || "Player";
+  const winnerName = nameOf(winner) || "Player";
 
   return {
     ...newState,

@@ -37,6 +37,8 @@ import {
   lineOf,
   rowOf,
   seatAt,
+  standIn,
+  nameOf,
 } from "./okey";
 import { seatColors, UPRIGHT } from "./constants";
 import TeaGlass from "../TeaGlass";
@@ -127,9 +129,15 @@ function Name({ player, avatarSits, children }) {
   const turn = okeyState.currentPlayer === player;
   return (
     <h1 className={`playerName ${turn && playing ? "active" : ""}`}>
-      <span className="name">{seat.user.name}</span>
+      <span className="name">{nameOf(seat)}</span>
       {/* under a seat's name, so the row doesn't shift each turn */}
       <span className="badges">
+        {/* played for them meanwhile (okey.handOver), and by whom */}
+        {standIn(seat) && (
+          <span className="badge away stand" title={t("plays for them")}>
+            ⇄ {seat.user.name}
+          </span>
+        )}
         {/* round the table, the tile count says it (TilesLeft) */}
         {playing && turn && okeyState.drawn && !avatarSits && (
           <span className="badge drew">{t("drew")}</span>
@@ -411,7 +419,7 @@ export function Seat({ player }) {
     me &&
     partner(okeyState.players, me)?.id === player;
   const user = seatAt(okeyState, player).user;
-  const name = user?.name;
+  const name = nameOf(seatAt(okeyState, player));
   const turn = turnOf(okeyState, player);
   const takeOver = !me && user?.bot;
   // with no seat, a player's avatar is the tap that asks to watch their
@@ -524,7 +532,7 @@ function Hands({ players }) {
       {players.map((player) => {
         const hand = myHand(player);
         if (!hand.some(Boolean)) return null;
-        const name = okeyState.players.find((p) => p.id === player).user?.name;
+        const name = nameOf(okeyState.players.find((p) => p.id === player));
         const score = okeyState.scores?.[player]?.[round];
         return (
           <div key={player} className="hand" data-hand={player}>

@@ -474,6 +474,46 @@ test("mid-round a freed seat leaves the round, the turn passing on", () => {
   assert.equal(okey.freeSeat(pairs, 2), "Partners take four players");
 });
 
+test("a player hands their seat to a watcher, and has it back", () => {
+  const ali = { id: "w1", name: "Ali" };
+  let s = okey.startGame(seated(4));
+  const hand = player(s, 2).hand;
+  // only someone with no seat, from a seat of one's own
+  assert.isUndefined(okey.handOver(s, 2, player(s, 3).user, 3));
+  assert.isUndefined(okey.handOver(s, 9, ali, 9));
+  s = okey.handOver(s, 2, ali, 9);
+  assert.deepEqual(
+    [player(s, 2).user, player(s, 2).userKey, player(s, 2).away],
+    [ali, 9, "u2"],
+  );
+  assert.equal(s.message, "Ali plays for P2");
+  assert.equal(game.nameOf(player(s, 2)), "P2");
+  assert.deepEqual(player(s, 2).hand, hand);
+  // not theirs to sit back down in by themselves, nor a second seat's
+  const here = new Set([1, 2, 3, 4, 9]);
+  assert.isUndefined(okey.seatToSitBack(s, { id: "u2" }, here));
+  assert.isUndefined(okey.seatToJoin(s, { id: "u2" }));
+  assert.isUndefined(okey.handOver(s, 2, { id: "w2", name: "Su" }, 8));
+  // back by sitting down again
+  const back = okey.sit(s, 2, { id: "u2", name: "P2" }, 2);
+  assert.deepEqual(
+    [player(back, 2).user.id, player(back, 2).userKey, player(back, 2).away],
+    ["u2", 2, undefined],
+  );
+  // handed back, or the stand-in's page gone: it waits for its player
+  for (const left of [
+    okey.handBack(s, 2),
+    okey.markGone(s, new Set([1, 3, 4]), 1, "u1"),
+  ]) {
+    assert.deepEqual(
+      [player(left, 2).user, player(left, 2).away, player(left, 2).awayName],
+      [null, "u2", "P2"],
+    );
+    assert.equal(okey.seatToSitBack(left, { id: "u2" }, here), 2);
+  }
+  assert.isUndefined(okey.handBack(s, 1));
+});
+
 test("a seat is opened while the tiles hold it, and an empty one closed, wherever it is", () => {
   let s = okey.startGame(seated(4));
   assert.deepEqual(okey.freeSeats(s), []);

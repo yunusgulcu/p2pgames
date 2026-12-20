@@ -636,7 +636,7 @@ function Board() {
               check={check}
               name={(id) => {
                 const p = okeyState.players.find((p) => p.id === id);
-                return p?.user?.name ?? p?.awayName;
+                return okey.nameOf(p) ?? p?.awayName;
               }}
             />
           </div>

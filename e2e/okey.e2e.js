@@ -3627,10 +3627,11 @@ test("a seat's glass, name and badges cover none of each other, nor a pile", asy
       const hits = await page.evaluate((who) => {
         const seat = document.querySelector(`.seat[data-seat="${who}"]`);
         // someone watching this hand (useWatch's, over awareness)
-        document.querySelector(".badge.eyes")?.remove();
+        document.querySelector(".badge:is(.eyes, .stand)")?.remove();
         const eye = seat.querySelector(".badge.just").cloneNode();
-        eye.className = "badge eyes";
-        eye.textContent = "👁 Abdurrahman";
+        // (or playing it for its player, okey.handOver's mark)
+        eye.className = who === 2 ? "badge away stand" : "badge eyes";
+        eye.textContent = who === 2 ? "⇄ Abdurrahman" : "👁 Abdurrahman";
         seat.querySelector(".badges").append(eye);
         const box = (el) => el.getBoundingClientRect();
         const parts = {
@@ -3822,6 +3823,77 @@ test("watching, ⋯ changes only this device", async ({
   await page.close({ runBeforeUnload: true });
   await guest.getByRole("button", { name: MENU }).click();
   await expect(items.filter({ hasText: RESET })).toHaveCount(1, NET);
+});
+
+// a player lets someone watching their hand play it while they're away
+// (⋯): the seat stays under their name, marked with who plays, and is
+// theirs again at a tap, or once the stand-in gives it back
+test("a watcher plays a hand for its player, who takes it back", async ({
+  page,
+  browser,
+}, info) => {
+  anySize(info);
+  const room = await sitDown(page);
+  await table(page, "start", 4);
+  const guest = await (await browser.newContext()).newPage();
+  await sitDown(guest, { room, name: "Ece", sit: false });
+  await arrived(guest);
+  const item = (p, name) =>
+    p.locator(".table-menu .menu button").filter({ hasText: name });
+  const LET = /^(Let Ece play|Ece oynasın)$/;
+  await guest.getByRole("button", { name: MENU }).click();
+  await item(guest, /^(Ask to watch|İzlemek için sor): Ayşe$/).click();
+  // only someone let watch is offered the seat
+  await page.getByRole("button", { name: MENU }).click();
+  await expect(item(page, LET)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /^(Accept|Kabul et)$/ }).click(NET);
+  await expect(guest.locator(".badge.eyes")).toHaveText("👁 Ece", NET);
+  const mine = async (p) => (await state(p)).players[0];
+  await confirm(page, LET);
+  await expect.poll(async () => (await mine(guest)).user.name, NET).toBe("Ece");
+  // her name on the seat, and who plays; her hand still hers to see
+  for (const p of [page, guest]) {
+    await expect(p.locator(".foot .playerName .name")).toHaveText("Ayşe");
+    await expect(p.locator(".foot .badge.away")).toHaveText("⇄ Ece");
+    await expect(
+      p.locator(".rack:not(.mini) [data-tile-id]").first(),
+    ).toBeVisible();
+  }
+  // the stand-in plays it; she can't
+  await table(guest, "toMyTurn", false);
+  await page.keyboard.press("d");
+  await page.waitForTimeout(400);
+  expect((await state(guest)).drawn).toBeFalsy();
+  await guest.keyboard.press("d");
+  await expect.poll(async () => (await state(page)).drawn, NET).toBeTruthy();
+  // the tile drawn shows on her rack as on theirs
+  const drawn = (await handIds(guest)).filter(Boolean);
+  expect(drawn).toHaveLength(15);
+  await expect(page.locator(".rack:not(.mini) [data-tile-id]")).toHaveCount(
+    15,
+    NET,
+  );
+  // back at a tap, mid-turn
+  await page.getByRole("button", { name: MENU }).click();
+  await item(page, /^(I'm back|Geldim)$/).click();
+  await expect
+    .poll(async () => {
+      const p = await mine(guest);
+      return [p.user.name, p.away ?? null];
+    }, NET)
+    .toEqual(["Ayşe", null]);
+  await expect(page.locator(".foot .badge.away")).toHaveCount(0);
+  // handed over again, and given back: she sits down by herself
+  await confirm(page, LET);
+  await expect
+    .poll(async () => (await mine(guest)).user?.name, NET)
+    .toBe("Ece");
+  await guest.getByRole("button", { name: MENU }).click();
+  await item(guest, /^(Give the seat back|Yeri geri ver)$/).click();
+  await expect
+    .poll(async () => (await mine(page)).user?.name, NET)
+    .toBe("Ayşe");
 });
 
 // someone with no seat asks to watch a player's hand (⋯); let, they see

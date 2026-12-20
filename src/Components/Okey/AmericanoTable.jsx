@@ -15,6 +15,7 @@ import {
   allSeats,
   partner,
   tableSeats,
+  nameOf,
 } from "./okey";
 import { colorOf, isOkey, okeyStandsFor, rankOf, shownOrder } from "./melds";
 import { glide } from "./moves";
@@ -357,9 +358,9 @@ export function RoundInfo() {
       {wanting.length > 0 && offered && (
         <small className="claims">
           {t(
-            `${wanting.map((p) => p.user.name).join(", ")} ${
+            `${wanting.map(nameOf).join(", ")} ${
               wanting.length > 1 ? "want" : "wants"
-            } ${from.user?.name ?? from.awayName}'s ${
+            } ${nameOf(from) ?? from.awayName}'s ${
               offered.rank === "👌"
                 ? "fake okey"
                 : offered.name.replace(/^([a-z]+)/, "$1 ")
@@ -389,7 +390,7 @@ export function LastTurn() {
   const moves = lastTurn(okeyState);
   if (!moves.length) return null;
   const name = (id) =>
-    okeyState.players.find((p) => p.id === id)?.user?.name ?? t(`Player ${id}`);
+    nameOf(okeyState.players.find((p) => p.id === id)) ?? t(`Player ${id}`);
   return (
     <ol className="moves">
       {moves.map((m, i) => (
@@ -663,7 +664,7 @@ export function Scores() {
       ? "—"
       : value;
   };
-  const name = (p) => p.user?.name ?? t(`P${p.id}`);
+  const name = (p) => nameOf(p) ?? t(`P${p.id}`);
   // blank for someone new: their total comes with the deal
   const total = (team) =>
     team.some((p) => scores?.[p.id])

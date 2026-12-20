@@ -144,6 +144,33 @@ test("an Okey round's takes, claims and finish are counted as they happened", ()
 
 // wrong calls as each one's count went up (okey.catchDiscard), the jump
 // over a missed step too
+test("a seat played for its player meanwhile stays theirs", () => {
+  const states = round(1);
+  const ali = { id: "w1", name: "Ali" };
+  // from halfway on, Ali plays seat 2 for its player (okey.handOver)
+  const lent = states.map((s, i) =>
+    i < states.length / 2
+      ? s
+      : {
+          ...s,
+          players: s.players.map((p) =>
+            p.id === 2
+              ? { ...p, away: p.user.id, awayName: p.user.name, user: ali }
+              : p,
+          ),
+        },
+  );
+  const meta = { id: "g", kind: "okey", me: "u1" };
+  const whole = summarize(meta, record("okey", states)).players;
+  const { players } = summarize(meta, record("okey", lent));
+  assert.isUndefined(players.find((p) => p.ids.includes("w1")));
+  const of = (list) => list.find((p) => p.seat === 2);
+  assert.deepEqual(
+    [of(players).ids, of(players).name],
+    [of(whole).ids, of(whole).name],
+  );
+});
+
 test("an Okey round's wrong calls are counted by who made them", () => {
   const states = round(1);
   const n = states.length;

@@ -1,5 +1,6 @@
 import { cloneDeep, max, omit, shuffle, sortBy, sum } from "lodash";
 import * as game from "./game";
+import { nameOf } from "./game";
 import {
   colorOf,
   isOkey,
@@ -38,6 +39,8 @@ export {
   shuffleDiscards,
   shuffledPile,
   tableSeats,
+  standIn,
+  nameOf,
   tiles,
   tileSet,
 } from "./game";
@@ -271,8 +274,10 @@ export function markGone(state, present, localID, userId) {
     }
     if (alone) continue;
     leaver = p.user?.name || "Someone";
-    p.away = p.user?.id; // theirs to come back to (sit)
-    p.awayName = p.user?.name; // on the seat meanwhile
+    // theirs to come back to (sit), their name on the seat meanwhile; a
+    // stand-in's (handOver) stays its player's
+    p.away ??= p.user?.id;
+    p.awayName ??= p.user?.name;
     p.user = null;
     p.userKey = null;
     changed = true;
@@ -302,6 +307,38 @@ export function freeSeats(state) {
     .tableSeats({ ...state, players: all })
     .filter((p) => !p.user && !p.away && !seat(state, p.id))
     .map((p) => p.id);
+}
+
+// A player lets someone watching their hand play it while they're away
+// (⋯, one they've let watch: useWatch): `user`, on the page `key`, has the
+// seat, which stays its player's to come back to (away) and under their
+// name, its score theirs. Sitting down in it again (sit) takes it back at
+// once; the stand-in handing it back (handBack), or their page going
+// (markGone), leaves it waiting for its player, who sits back down by
+// themselves (seatToSitBack).
+export function handOver(state, player, user, key) {
+  const mine = seat(state, player);
+  if (!mine?.user || mine.user.bot || mine.away || !user?.id || !key) return;
+  const seated = (p) => p.user?.id === user.id || p.away === user.id;
+  if (state.players.some(seated)) return;
+  const s = cloneDeep(state);
+  const taken = seat(s, player);
+  s.message = `${user.name} plays for ${taken.user.name}`;
+  Object.assign(taken, {
+    away: taken.user.id,
+    awayName: taken.user.name,
+    user,
+    userKey: key,
+  });
+  return s;
+}
+
+export function handBack(state, player) {
+  if (!game.standIn(seat(state, player))) return;
+  const s = cloneDeep(state);
+  Object.assign(seat(s, player), { user: null, userKey: null });
+  s.message = "";
+  return s;
 }
 
 // The table grows or shrinks by a seat, in the lobby or during a game (⋯),
@@ -338,7 +375,7 @@ function reseat(state, player, rules, said) {
   return {
     ...state,
     [lobby ? "setup" : "rules"]: rules,
-    ...(!lobby && { message: `${seat(state, player).user.name} ${said}` }),
+    ...(!lobby && { message: `${nameOf(seat(state, player))} ${said}` }),
   };
 }
 
@@ -1279,7 +1316,7 @@ export function returnDiscard(state, player) {
   const cost = s.rules.takeMustBeUsed && !took.opened && s.rules.returnPenalty;
   if (cost) {
     penalize(s, player, cost);
-    s.message = `${me.user?.name} put the tile back: +${cost}`;
+    s.message = `${nameOf(me)} put the tile back: +${cost}`;
   }
   return s;
 }
@@ -1427,7 +1464,7 @@ export function catchDiscard(state, player, now = Date.now()) {
     return s;
   }
   me.caught = [...(me.caught ?? []), tile.id];
-  s.message = `${me.user?.name} called ${from.user?.name ?? from.awayName}'s tile: +${s.rules.catchPenalty}`;
+  s.message = `${nameOf(me)} called ${nameOf(from) ?? from.awayName}'s tile: +${s.rules.catchPenalty}`;
   return s;
 }
 
@@ -1528,7 +1565,7 @@ function endRound(state, finisher, last, inOne = false) {
     s.scores[p.id][i] = (s.scores[p.id][i] ?? 0) + score;
   }
   game.showHands(s);
-  const name = (id) => seat(s, id)?.user?.name ?? "Player";
+  const name = (id) => nameOf(seat(s, id)) ?? "Player";
 
   if (s.round < rules.rounds.length || voided) {
     return {

@@ -20,7 +20,7 @@ function summary(s) {
   const turn = s.players.find((p) => p.id === s.currentPlayer)?.user?.name;
   const scores = s.players
     .filter((p) => p.user)
-    .map((p) => `${p.user.name} ${sum(s.scores?.[p.id] ?? [])}`)
+    .map((p) => `${okey.nameOf(p)} ${sum(s.scores?.[p.id] ?? [])}`)
     .join(", ");
   return [
     s.rules.rounds.length > 1
@@ -115,7 +115,7 @@ function SetUpDialog({ onClose }) {
         <tbody>
           {seated.map((p) => (
             <tr key={p.id}>
-              <th>{p.user.name}</th>
+              <th>{okey.nameOf(p)}</th>
               <td>
                 <input
                   id={`setup-total-${p.id}`}
@@ -244,6 +244,8 @@ export default function TableMenu() {
     sit,
     seatBot,
     freeSeat,
+    handOver,
+    lent,
     resetGame,
     newGame,
     redealRound,
@@ -353,6 +355,30 @@ export default function TableMenu() {
                     </button>
                   ),
                 )}
+            {/* your seat, played by one of them while you're away
+                (okey.handOver), and yours again at a tap */}
+            {me &&
+              okeyState.gameState !== "start" &&
+              watch.letting
+                // (one who's sat down since has a hand of their own)
+                .filter(
+                  ({ id }) => !okeyState.players.some((p) => p.user?.id === id),
+                )
+                .map(({ id, name }) => (
+                  <Confirm
+                    key={`play-${id}`}
+                    label={t(`Let ${name} play`)}
+                    onConfirm={then(() => handOver(id))}
+                  />
+                ))}
+            {lent && (
+              <button onClick={then(() => sit(lent))}>{t("I'm back")}</button>
+            )}
+            {okey.standIn(okeyState.players.find((p) => p.id === me)) && (
+              <button onClick={then(() => act(okey.handBack, me))}>
+                {t("Give the seat back")}
+              </button>
+            )}
             {me &&
               watch.letting.map(({ id, name }) => (
                 <button key={id} onClick={then(() => watch.end(id))}>
@@ -370,7 +396,7 @@ export default function TableMenu() {
                   <Confirm
                     key={p.id}
                     label={t(
-                      `Free seat: ${p.user?.name ?? t(`Player ${p.id}`)}`,
+                      `Free seat: ${okey.nameOf(p) ?? t(`Player ${p.id}`)}`,
                     )}
                     onConfirm={then(() => freeSeat(p.id))}
                   />

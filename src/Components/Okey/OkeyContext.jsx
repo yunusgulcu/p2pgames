@@ -254,8 +254,12 @@ export function OkeyProvider({ children }) {
   // the table's drawn from, yours or else the one you watch. Only what's
   // drawn goes by it; every move goes by `me`, which a watcher hasn't
   const watch = useWatch(provider.awareness, states, currentUser);
+  // (a seat of yours someone plays meanwhile, okey.handOver: yours to see)
+  const lent = okeyState.players.find(
+    (p) => okey.standIn(p) && p.away === currentUser?.id,
+  )?.id;
   const view =
-    me ?? okeyState.players.find((p) => p.user?.id === watch.sees)?.id;
+    me ?? lent ?? okeyState.players.find((p) => p.user?.id === watch.sees)?.id;
   // a tap on a player's seat, or their line in ⋯: watch them, if they've
   // let you, or ask
   const watchSeat = useCallback(
@@ -335,7 +339,8 @@ export function OkeyProvider({ children }) {
       kind: "okey",
       mode: okeyState.rules?.id ?? okeyState.rules?.name,
       me: currentUser?.id,
-      seated: me !== undefined,
+      // (a seat of yours someone plays meanwhile is still your game)
+      seated: (me ?? lent) !== undefined,
       over: okeyState.gameState === "finish",
     },
   );
@@ -898,6 +903,15 @@ export function OkeyProvider({ children }) {
     [okeyState, currentUser, localID, write],
   );
 
+  // your seat to someone you let watch (⋯), found by their page's presence
+  const handOver = useCallback(
+    (id) => {
+      const page = [...states].find(([, s]) => s?.user?.id === id);
+      if (page) write(okey.handOver(okeyState, me, page[1].user, page[0]));
+    },
+    [okeyState, me, states, write],
+  );
+
   // back after a reload (a new version, a phone that slept): sit down again
   // in the seat you dropped out of (away) unless someone took it (a bot
   // playing it meanwhile makes way), or in yours still held by your old
@@ -1160,6 +1174,8 @@ export function OkeyProvider({ children }) {
       view,
       watch,
       watchSeat,
+      handOver,
+      lent,
       nextRound,
       redealRound,
       dragged,
@@ -1218,6 +1234,8 @@ export function OkeyProvider({ children }) {
       view,
       watch,
       watchSeat,
+      handOver,
+      lent,
       nextRound,
       redealRound,
       newVersion,
