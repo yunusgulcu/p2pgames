@@ -627,6 +627,11 @@ test("Escape closes what's open, the last first; Tab held shows the scores", asy
   await expect(page.locator(".site-menu")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".site-menu")).toHaveCount(0);
+  // the key left of 1 opens it and closes it, whatever it prints
+  await page.keyboard.press("Backquote");
+  await expect(page.locator(".site-menu")).toBeVisible();
+  await page.keyboard.press("Backquote");
+  await expect(page.locator(".site-menu")).toHaveCount(0);
 });
 
 // ? beside ⋯, as at every table, opens How to play for the game played

@@ -150,3 +150,23 @@
     font-size: var(--plate-text);
   }
 }
+
+.ready-moves {
+  display: flex;
+  align-items: center;
+  gap: var(--apart);
+}
+
+/* End: quiet beside Ready, a finger's size all the same */
+.ready-plate .ready-end {
+  min-height: var(--tap);
+  padding: 0 var(--plate-text);
+  border: var(--hairline) solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--pill);
+  background: none;
+  color: inherit;
+  font-size: var(--plate-text);
+  font-weight: 400;
+  opacity: 0.75;
+  animation: none;
+}

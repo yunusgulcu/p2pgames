@@ -16,7 +16,12 @@ export function useKey(key, press) {
     const k = key.replace(/^(mod|shift)\+/, "");
     const onKey = (e) => {
       const go = latest.current;
-      const hit = k === " " ? e.code === "Space" : e.key?.toLowerCase() === k;
+      // a key's name, or where it lies (`Backquote`, left of 1, whatever
+      // the layout prints on it)
+      const hit =
+        k === " "
+          ? e.code === "Space"
+          : e.key?.toLowerCase() === k || e.code === k;
       const held = e.ctrlKey || e.metaKey;
       // ⇧ with ⌘Z is redo, never undo
       if (!go || !hit || e.repeat || e.altKey || held !== mod) return;

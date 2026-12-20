@@ -245,6 +245,7 @@ export function useReadyCheck({ map, need, mine, starts }) {
     [open, together, players, ours, waiting, canStart, begin, player, close],
   );
   useKey("r", value.press ?? value.start);
+  useKey("shift+r", value.cancel);
   return value;
 }
 

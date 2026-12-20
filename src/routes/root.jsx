@@ -15,6 +15,7 @@ import { Help, SiteButtons } from "../Components/SiteButtons";
 import Menu, { useRoomGame } from "../Components/Menu";
 import Okey from "../Components/Okey";
 import { useRoomSync } from "../hooks/useRoom";
+import { useKey } from "../hooks/useKey";
 import { useLanguage, useSiteButtons } from "../hooks/useStore";
 
 // the games a room plays, by the room's `game` (Menu.jsx's useRoomGame),
@@ -162,6 +163,8 @@ const closeMenu = () => useSiteButtons.setState({ menu: false });
 export default function Root() {
   // the menu, from ☰ (SiteButtons.jsx): opened afresh each time
   const menuOpen = useSiteButtons((s) => s.menu);
+  // and from the key left of 1
+  useKey("Backquote", () => useSiteButtons.setState({ menu: !menuOpen }));
   const [game] = useRoomGame();
   const Game = GAMES[game];
   const playing = usePlaying((s) => s.mode);

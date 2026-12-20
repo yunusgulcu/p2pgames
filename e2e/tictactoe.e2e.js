@@ -245,6 +245,11 @@ test("a ready check holds the game till both players are back", async ({
   await expect(o.locator(".ready-plate")).toHaveCount(0);
   await cell(o, 4).click();
   await expect.poll(async () => (await game(x)).turn, NET).toBe(0);
+  // and by ⇧R, its keycap on the plate's End
+  await o.keyboard.press("r");
+  await expect(x.locator(".ready-end kbd")).toHaveText("⇧R", NET);
+  await x.keyboard.press("Shift+R");
+  await expect(o.locator(".ready-plate")).toHaveCount(0, NET);
 });
 
 // A player who can't press for the next game (a phone gone flat): the other

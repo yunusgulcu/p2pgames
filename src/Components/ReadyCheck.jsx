@@ -37,7 +37,8 @@ function useBlink(on) {
 // hasn't pressed, to press, over a big Ready that pulses; pressed, it's
 // green with a tick and still, and the plate says it waits for the others.
 // Under it everyone it waits for, `name(key)`, yours too: a tick by those
-// who've pressed, a dot pulsing by those who haven't, and how many have.
+// who've pressed, a dot pulsing by those who haven't, and how many have;
+// and an End for any player (⇧R).
 export default function ReadyCheck({ check, name }) {
   useBlink(check.open && !!check.press && !check.pressed);
   if (!check.open) return null;
@@ -58,14 +59,31 @@ export default function ReadyCheck({ check, name }) {
         {check.press ? (
           <>
             <p className="ready-says">{t(says)}</p>
-            <button aria-pressed={check.pressed} onClick={check.press}>
-              {check.pressed && <span aria-hidden="true">✓ </span>}
-              {t("Ready")}
-              <kbd aria-hidden="true">R</kbd>
-            </button>
+            {/* End beside Ready, the plate no taller for it */}
+            <div className="ready-moves">
+              <button aria-pressed={check.pressed} onClick={check.press}>
+                {check.pressed && <span aria-hidden="true">✓ </span>}
+                {t("Ready")}
+                <kbd aria-hidden="true">R</kbd>
+              </button>
+              {check.cancel && (
+                <button className="ready-end" onClick={check.cancel}>
+                  {t("End")}
+                  <kbd aria-hidden="true">⇧R</kbd>
+                </button>
+              )}
+            </div>
           </>
         ) : (
-          <p className="ready-title">{t("Ready check")}</p>
+          <>
+            <p className="ready-title">{t("Ready check")}</p>
+            {check.cancel && (
+              <button className="ready-end" onClick={check.cancel}>
+                {t("End")}
+                <kbd aria-hidden="true">⇧R</kbd>
+              </button>
+            )}
+          </>
         )}
         {seats.length > 0 && (
           <ul className="ready-seats">

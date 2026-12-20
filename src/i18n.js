@@ -680,6 +680,7 @@ const TR = [
   // the tab's title, while it waits on a page that's hidden
   [/^Ready\?$/, "Hazır mısın?"],
   [/^End the ready check$/, "Beklemeyi bitir"],
+  [/^End$/, "Bitir"],
   [/^Waiting for everyone to be ready$/, "Herkesin hazır olması bekleniyor"],
   [/^Everyone's ready$/, "Herkes hazır"],
   [/^Ready check ended$/, "Bekleme bitti"],
