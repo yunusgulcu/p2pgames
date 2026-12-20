@@ -1004,16 +1004,21 @@ export function OkeyProvider({ children }) {
   // onto the rack, one write a render
   React.useEffect(() => {
     if (okeyState.gameState !== "play" || paused) return;
-    for (const p of okeyState.players) {
-      if (!p.user?.bot || p.userKey !== localID) continue;
-      const next = p.inbox?.length
-        ? okey.collectInbox(okeyState, p.id)
-        : bots.claim(okeyState, p.id) || bots.catchTile(okeyState, p.id);
-      if (next) {
-        setOkeyState(next);
-        return;
+    // a task of its own: run in the effect, its search (a few ms) lands in
+    // the same task as the move's render and misses a frame at 360 Hz
+    const timer = setTimeout(() => {
+      for (const p of okeyState.players) {
+        if (!p.user?.bot || p.userKey !== localID) continue;
+        const next = p.inbox?.length
+          ? okey.collectInbox(okeyState, p.id)
+          : bots.claim(okeyState, p.id) || bots.catchTile(okeyState, p.id);
+        if (next) {
+          setOkeyState(next);
+          return;
+        }
       }
-    }
+    });
+    return () => clearTimeout(timer);
   }, [okeyState, localID, setOkeyState, paused]);
   // its turn, on the page that plays it: a move at a pace the table can
   // follow, and a discard the rules hold back (the others' time to take
