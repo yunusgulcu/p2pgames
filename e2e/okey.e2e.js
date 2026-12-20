@@ -724,6 +724,8 @@ test("a ghost lifted by keys leaves the pile's tile lying", async ({
 }, info) => {
   anySize(info);
   await sitDown(page);
+  // Can, whose turn it is, never answers the claim first
+  await page.evaluate(() => sessionStorage.setItem("botPace", "60000"));
   await table(page, "start", 4);
   await table(page, "play", 2); // me, then Bora: Bora's discard is up
   await page.keyboard.press("t");
@@ -947,6 +949,8 @@ test("a new meld's mark shows only once its tiles have landed", async ({
   const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
   const word = mac ? "Alt" : "Control";
   await page.keyboard.press("d");
+  // drawn, past the others' time to claim, before the hand's rearranged
+  await expect.poll(async () => (await state(page)).drawn).toBeTruthy();
   // red 3-4-5 at the start of the top row
   await table(page, "runFirst");
   const under = page.locator('.rack .slot.cursor [data-tile-id="red3-1"]');
@@ -1343,6 +1347,8 @@ test("a pick carried to a meld shows every tile where it would go", async ({
   await stages.play(page);
   await table(page, "toMyTurn", false);
   await page.keyboard.press("d");
+  // drawn, past the others' time to claim, before the hand's rearranged
+  await expect.poll(async () => (await state(page)).drawn).toBeTruthy();
   const [low, high] = await table(page, "seriAndEnds");
   const under = (id) =>
     page.locator(`.rack .slot.cursor [data-tile-id="${id}"]`);
