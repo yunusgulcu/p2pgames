@@ -36,27 +36,45 @@ import { setupOf } from "./rulesets";
 import { TITLES } from "../Stats/history";
 import "./fresh.css";
 
-// What a tile held over a meld would do there, by the rules: where it would
-// go (`at`: "before", "after", or the index of the okey it would replace)
-// and the face it would show; an okey in a seri shows the tile it would
-// stand for, in a küt a blank back. Null if the rules would refuse it.
-function ghostOf(state, player, tile, index, atEnd) {
-  const next = onMeld(state, player, tile.id, index, atEnd);
+// What the tiles held over a meld (one, or a pick: `ids`) would do there, by
+// the rules: the faces they'd show past each end (`before`, `after`) and in
+// the place of an okey each would replace (`swaps`, by its index); an okey
+// in a seri shows the tile it would stand for, in a küt a blank back. Null
+// if the rules would refuse them, or lay them elsewhere.
+function ghostOf(state, player, ids, index, atEnd) {
+  const next =
+    ids.length > 1
+      ? pickOn(state, player, [ids], index, atEnd)
+      : onMeld(state, player, ids[0], index, atEnd);
   if (!next || typeof next === "string") return null;
-  const before = state.melds[index].tiles;
-  const after = next.melds[index].tiles;
-  const i = after.findIndex((x) => x.id === tile.id);
-  if (i === -1) return null;
-  const at = after.length === before.length ? i : i === 0 ? "before" : "after";
+  const old = state.melds[index].tiles;
+  const now = next.melds[index]?.tiles ?? [];
+  const added = now.flatMap((x, i) => (ids.includes(x.id) ? [i] : []));
+  if (added.length !== ids.length) return null;
   const ind = state.okeyTile;
-  if (!isOkey(tile, ind)) return { at, face: tile.id };
-  if (next.melds[index].type !== "seri") return { at, face: null };
-  const { rank, colors } = okeyStandsFor(next.melds[index], i, ind);
-  return { at, face: `${findKey(colorMap, (c) => c === colors[0])}${rank}` };
+  const face = (i) => {
+    if (!isOkey(now[i], ind)) return now[i].id;
+    if (next.melds[index].type !== "seri") return null;
+    const { rank, colors } = okeyStandsFor(next.melds[index], i, ind);
+    return `${findKey(colorMap, (c) => c === colors[0])}${rank}`;
+  };
+  // the new tiles leading and trailing; any other stands where an okey did
+  const lead = added.findIndex((i, k) => i !== k);
+  const b = lead === -1 ? added.length : lead;
+  const grown = now.length - old.length;
+  const before = added.slice(0, Math.min(b, grown));
+  const rest = added.slice(before.length);
+  const after = rest.slice(rest.length - (grown - before.length));
+  const swaps = rest.slice(0, rest.length - after.length);
+  return {
+    before: before.map(face),
+    after: after.map(face),
+    swaps: new Map(swaps.map((i) => [i - before.length, face(i)])),
+  };
 }
 
-const Ghost = ({ face, at }) => (
-  <span className={`ghost ${typeof at === "string" ? at : ""}`}>
+const Ghost = ({ face, at = "" }) => (
+  <span className={`ghost ${at}`}>
     {face ? <TileFace id={face} /> : <span className="tile" />}
   </span>
 );
@@ -157,13 +175,16 @@ function Meld({ meld, index }) {
   const atEnd = dragged ? overEnd : lifted && endFor(lifted, cursorX());
   // a tile I added this turn can be dragged back to my rack
   const back = (x) => addedThisTurn(okeyState, me, x.id);
-  const ghost = useMemo(
-    () =>
-      held && !inPick(selected, held)
-        ? ghostOf(okeyState, me, held, index, atEnd)
-        : null,
-    [held, okeyState, me, index, atEnd, selected],
-  );
+  const ghost = useMemo(() => {
+    if (!held) return null;
+    // a pick: its tiles as they lie on my rack
+    const ids = inPick(selected, held)
+      ? myHand(me)
+          .filter((x) => x && selected.includes(x.id))
+          .map((x) => x.id)
+      : [held.id];
+    return ghostOf(okeyState, me, ids, index, atEnd);
+  }, [held, okeyState, me, index, atEnd, selected, myHand]);
   // a full küt (all four colours, no okey left to swap out) is one tile,
   // once none of it can be taken back
   const ind = okeyState.okeyTile;
@@ -181,7 +202,9 @@ function Meld({ meld, index }) {
   const isNew = (x) => newly.has(x.id);
   // a ghost past an end opens a slot there: the meld shrinks to make room,
   // so nothing else on the table moves (nor the half it's over)
-  const end = typeof ghost?.at === "string" && <Ghost {...ghost} />;
+  const ends = (at) =>
+    ghost?.[at].map((face, i) => <Ghost key={i} face={face} at={at} />);
+  const [b, a] = [ghost?.before.length ?? 0, ghost?.after.length ?? 0];
   const n = meld.tiles.length;
   return (
     <div
@@ -191,9 +214,18 @@ function Meld({ meld, index }) {
       }}
       className={`meld ${held ? "over" : ""} ${cursor ? "cursor" : ""}`}
       data-meld={index}
-      style={end ? { "--squeeze": n / (n + 1) } : undefined}
+      style={
+        a + b
+          ? {
+              "--squeeze": n / (n + a + b),
+              "--before": b,
+              "--after": a,
+              "--origin": `${(b / (a + b)) * 100}%`,
+            }
+          : undefined
+      }
     >
-      {ghost?.at === "before" && end}
+      {ends("before")}
       {full ? (
         <div
           className={`tile full ${mark ? "marked" : ""}`}
@@ -214,8 +246,8 @@ function Meld({ meld, index }) {
         </div>
       ) : (
         meld.tiles.map((x, i) =>
-          ghost?.at === i ? (
-            <Ghost key={x.id} {...ghost} />
+          ghost?.swaps.has(i) ? (
+            <Ghost key={x.id} face={ghost.swaps.get(i)} />
           ) : (
             <Tile
               key={x.id}
@@ -231,7 +263,7 @@ function Meld({ meld, index }) {
           ),
         )
       )}
-      {ghost?.at === "after" && end}
+      {ends("after")}
     </div>
   );
 }

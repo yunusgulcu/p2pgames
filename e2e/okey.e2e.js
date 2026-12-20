@@ -1011,6 +1011,7 @@ test("a meld squeezed for a ghost moves no other meld", async ({
         ghost.innerHTML = '<span class="tile"></span>';
         m.append(ghost);
         m.style.setProperty("--squeeze", n / (n + 1));
+        m.style.setProperty("--after", 1);
         rects().forEach((r, j) => {
           const b = before[j];
           // the others exactly where they were, itself within its old box
@@ -1022,6 +1023,7 @@ test("a meld squeezed for a ghost moves no other meld", async ({
         });
         ghost.remove();
         m.style.removeProperty("--squeeze");
+        m.style.removeProperty("--after");
       });
       return out;
     });
@@ -1316,6 +1318,41 @@ test("an okey carried by keys goes on the end the arrows choose", async ({
   await expect
     .poll(async () => (await state(page)).melds[0].tiles.at(-1).id)
     .toBe(okey);
+});
+
+// several tiles carried to a meld show where each would go, as one does:
+// the tiles either side of a run, one past each of its ends
+test("a pick carried to a meld shows every tile where it would go", async ({
+  page,
+}) => {
+  await sitDown(page);
+  await stages.play(page);
+  await table(page, "toMyTurn", false);
+  await page.keyboard.press("d");
+  const [low, high] = await table(page, "seriAndEnds");
+  const under = (id) =>
+    page.locator(`.rack .slot.cursor [data-tile-id="${id}"]`);
+  for (const [id, key] of [
+    [low, "5"],
+    [high, "9"],
+  ]) {
+    for (let i = 0; i < 4 && !(await under(id).count()); i++) {
+      await page.keyboard.press(key);
+    }
+    await expect(under(id)).toHaveCount(1);
+    await page.keyboard.press("x");
+  }
+  await page.keyboard.press("Space");
+  await expect(page.locator(".tile.lifted")).toHaveCount(2);
+  await page.keyboard.press("ArrowUp");
+  const meld = page.locator('[data-meld="0"]');
+  await expect(meld.locator(".ghost.before")).toHaveCount(1);
+  await expect(meld.locator(".ghost.after")).toHaveCount(1);
+  await page.keyboard.press("Space");
+  await expect
+    .poll(async () => (await state(page)).melds[0].tiles.map((x) => x.id))
+    .toEqual(expect.arrayContaining([low, high]));
+  await expect(meld.locator(".ghost")).toHaveCount(0);
 });
 
 // tiles carried by keys land side by side from the cursor on: the cursor

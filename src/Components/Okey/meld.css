@@ -1,20 +1,17 @@
-/* A ghost past a meld's end opens a slot there (Meld, AmericanoTable.jsx),
-   and the meld is drawn smaller to make room (--squeeze): scaled from its
-   other end, never zoomed, so nothing is laid out again, and the slot's
-   width comes off its margin, so it takes exactly the room it took. A
-   pixel narrower, the rows wrapped anew and the meld left the pointer. */
+/* Ghosts past a meld's ends open slots there (Meld, AmericanoTable.jsx:
+   --before and --after of them), and the meld is drawn smaller to make
+   room (--squeeze): scaled about the point that keeps both ends where they
+   were (--origin), never zoomed, so nothing is laid out again, and the
+   slots' width comes off its margins, so it takes exactly the room it
+   took. A pixel narrower, the rows wrapped anew and the meld left the
+   pointer. */
 .melds > .meld {
   min-height: calc(var(--t) * var(--tile-tall) + var(--meld-pad) * 2);
 }
 
-.melds > .meld:has(> .ghost.after) {
-  margin-inline-end: calc(var(--t) * -1);
+.melds > .meld:has(> .ghost) {
+  margin-inline: calc(var(--t) * -1 * var(--before, 0))
+    calc(var(--t) * -1 * var(--after, 0));
   scale: var(--squeeze, 1);
-  transform-origin: left;
-}
-
-.melds > .meld:has(> .ghost.before) {
-  margin-inline-start: calc(var(--t) * -1);
-  scale: var(--squeeze, 1);
-  transform-origin: right;
+  transform-origin: var(--origin, 0) 50%;
 }
