@@ -1,4 +1,4 @@
-// The Okey table's benchmark (src/Components/Okey/PERF.md): what each phase of
+// The Okey table's benchmark: what each phase of
 // okey.mjs costs, against the numbers recorded in perf/baseline.json.
 //   npm run bench               measure, compare with the baseline
 //   npm run bench -- --save     and record these as the new baseline
@@ -118,6 +118,9 @@ const counts = JSON.parse(fs.readFileSync(`${countDir}/counts.json`));
 // Chrome's trace and profile of it, unread here, a hundred MB and more
 for (const f of ["trace.json", "profile.cpuprofile"])
   fs.rmSync(`${countDir}/${f}`, { force: true });
+// The profiler slows frames: compare each phase's main-thread busy time, never
+// frame counts. Runs vary between sittings: record a baseline in the same
+// sitting as the run compared against it.
 const timings = [];
 for (let i = 1; i <= runs; i++) {
   log(`timing ${i} of ${runs}, in Firefox at 360 Hz`);

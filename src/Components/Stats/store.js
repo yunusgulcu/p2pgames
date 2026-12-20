@@ -233,7 +233,7 @@ async function keep(meta, s) {
 // while this page's player is `seated` at it, `over` once it's finished:
 // `me`, the player; `mode`, how it's played. A snapshot (the whole game as
 // JSON) only once its objects change: every render, it cost each move's
-// task time and its garbage (Okey/PERF.md).
+// task time and its garbage.
 export function useRecord(id, state, { kind, mode, me, seated, over }) {
   const last = useRef(null);
   const seen = useRef(null);

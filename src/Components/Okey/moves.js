@@ -172,7 +172,7 @@ function fly(from, to, { html, delay = 0, duration, into = false }) {
 // a flight measures its tile again and, moved, aims there, or it would
 // land where the tile was and the tile show up somewhere else. Only after
 // a render, what moves a tile, never each frame: measured every frame, a
-// take cost five times as much in Firefox, nearly all of it paint (PERF.md).
+// take cost five times as much in Firefox, nearly all of it paint.
 const following = new Set();
 function follow(f) {
   following.add(f);

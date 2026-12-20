@@ -1,4 +1,4 @@
-// What a move costs a frame at the Okey table (src/Components/Okey/PERF.md):
+// What a move costs a frame at the Okey table:
 // plays one alone with three bots and records a Chrome trace and a CPU
 // profile while it drags along the rack, discards by a drag and takes a
 // discard with Take, each a phase marked in the trace.
@@ -20,7 +20,7 @@
 // PEER=3: no bots, three other pages (headless, a browser of their own)
 // sit and play their turns, a table of four people, so what's measured is
 // the others' moves arriving; the build in e2e mode, with its signaling
-// server (PERF.md).
+// server.
 // TABLE=typical (or turn, waiting, drew: worst.js) deals that table first,
 // melds and all, in a build in e2e mode.
 // Muted everywhere (the site's own volume). Writes trace.json,
@@ -53,6 +53,9 @@ if (android) {
 // BROWSER=firefox: Gecko, its frames only as the page counts them (no
 // trace, no profile); FPS=360 its frame rate, a fast monitor's
 const gecko = process.env.BROWSER === "firefox";
+// A forced frame rate (layout.frame_rate) runs off a timer, not the screen:
+// the frames it misses are mostly that timer's, so compare main-thread busy
+// time (bench.mjs), not frame counts
 const fps = Number(process.env.FPS ?? 60);
 const browser = android
   ? await chromium.connectOverCDP("http://localhost:9222")
@@ -219,6 +222,8 @@ if (process.env.CPU && cdp)
 if (!gecko) {
   await browser.startTracing(page, {
     path: `${out}/trace.json`,
+    // never the invalidationTracking category: it inflates style and layout
+    // two to three times
     categories: [
       "toplevel",
       "blink.user_timing",
