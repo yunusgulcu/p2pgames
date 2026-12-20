@@ -5,12 +5,24 @@ import { isEqual } from "lodash";
 import { useDoc, useMap } from "../../vendor/y-react";
 import { BUILD } from "../../version";
 import { decodeSave, encodeSave } from "../saveCode";
+import { DEFAULTS } from "../Okey/rulesets";
+import {
+  deviceSecret,
+  useAuthStore,
+  useFacing,
+  useHandRows,
+  useKeyHints,
+  useLanguage,
+  useLeftHome,
+  useVolume,
+} from "../../hooks/useStore";
 import {
   sameObjects,
   snapshot,
   step,
   summarize,
   together,
+  unfinishedGone,
   VERSION,
 } from "./history";
 
@@ -151,17 +163,70 @@ async function read(id) {
 // a summary written: the pages showing one read it again
 const useStatsTick = create(() => ({ n: 0 }));
 
-// game `id`'s summary from its steps once it's over, kept; null till then
+// game `id`'s summary from its steps once it's over, kept; null till then.
+// An Okey game's counts as the room put them together at its end
+// (useSharedSummary), where this device saw less.
 async function summarizeGame(id) {
   const { meta, steps } = await read(id);
   if (!meta?.over) return null;
   const summary = summarize(meta, steps);
   if (!summary) return null;
+  const posts = (meta.posts ?? []).filter(([, , v]) => v === VERSION);
+  if (meta.kind === "okey" && posts.length) {
+    summary.players = together([...posts, ["", summary.players]]);
+  }
   const write = (await db()).transaction("summaries", "readwrite");
   write.objectStore("summaries").put(summary);
   await committed(write);
   useStatsTick.setState(({ n }) => ({ n: n + 1 }));
   return summary;
+}
+
+// A finished game's summary sent to the site (functions/api/games.js),
+// with the rules it was played by that differ from Okey's defaults and this
+// device's settings, so the site's owner sees what's used: as the game
+// ends, and again with the room's counts, never for games worked out again
+// later (a burst the site's rate limit would refuse). Nothing comes back;
+// offline or refused, it's not sent again.
+function report(meta, summary) {
+  try {
+    send(meta, summary);
+  } catch {
+    // storage blocked: no secret, no report
+  }
+}
+
+function send(meta, summary) {
+  const user = useAuthStore.getState().currentUser;
+  if (!user || user.id !== meta.me) return;
+  const rules =
+    meta.rules &&
+    Object.fromEntries(
+      Object.entries(meta.rules).filter(([k, v]) => !isEqual(v, DEFAULTS[k])),
+    );
+  const device = {
+    volume: useVolume.getState().volume,
+    keyHints: useKeyHints.getState().hints,
+    lang: useLanguage.getState().lang,
+    leftHome: useLeftHome.getState().left,
+    facing: useFacing.getState().facing,
+    handRows: useHandRows.getState().rows,
+  };
+  fetch("/api/games", {
+    method: "POST",
+    keepalive: true,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      game: summary.id,
+      kind: summary.kind,
+      mode: summary.mode,
+      build: BUILD,
+      at: summary.end,
+      player: { id: user.id, name: user.name, secret: deviceSecret() },
+      players: summary.players,
+      settings: { rules, device },
+    }),
+  }).catch(() => {});
 }
 
 // a finished game's steps packed into one, those written one by one gone
@@ -187,18 +252,25 @@ async function latest() {
     .sort((a, b) => (end.get(b.id) ?? 0) - (end.get(a.id) ?? 0));
 }
 
-// the steps of finished games past the last KEPT gone, their summaries kept
+// the steps of finished games past the last KEPT gone, their summaries
+// kept; and games never finished gone whole (unfinishedGone)
 async function prune() {
-  if (useKeepAll.getState().all) return;
-  const old = (await latest()).slice(KEPT);
-  if (!old.length) return;
+  const old = useKeepAll.getState().all ? [] : (await latest()).slice(KEPT);
+  const open = unfinishedGone(await getAll("games"));
+  if (!old.length && !open.length) return;
   const tx = (await db()).transaction(["games", "steps"], "readwrite");
+  const steps = tx.objectStore("steps");
+  const dropSteps = (id) =>
+    (steps.index("game").getAllKeys(id).onsuccess = (e) =>
+      e.target.result.forEach((key) => steps.delete(key)));
   for (const g of old) {
-    const steps = tx.objectStore("steps");
-    steps.index("game").getAllKeys(g.id).onsuccess = (e) =>
-      e.target.result.forEach((key) => steps.delete(key));
+    dropSteps(g.id);
     const { packed, ...rest } = g; // eslint-disable-line no-unused-vars
     tx.objectStore("games").put({ ...rest, pruned: true });
+  }
+  for (const g of open) {
+    dropSteps(g.id);
+    tx.objectStore("games").delete(g.id);
   }
   await committed(tx);
 }
@@ -223,10 +295,12 @@ async function keep(meta, s) {
     games.put({ ...e.target.result, ...meta });
   tx.objectStore("steps").add({ game: meta.id, ...s, ops });
   await committed(tx);
-  if (meta.over && (await summarizeGame(meta.id))) {
+  const summary = meta.over && (await summarizeGame(meta.id));
+  if (summary) {
+    report(meta, summary);
     await compact(meta.id);
     await prune();
-  }
+  } else if (s.from === null) await prune();
 }
 
 // Records game `id` (`state`, of `kind`) on this device as it changes,
@@ -258,7 +332,9 @@ export function useRecord(id, state, { kind, mode, me, seated, over }) {
     const s = step(prev, now, Date.now());
     const at = { id, ...now };
     last.current = at;
-    const meta = { id, kind, mode, me, build: BUILD, over: !!over };
+    const meta = { id, kind, mode, me, build: BUILD, over: !!over, at: s.at };
+    // the rules it ended under, for its report
+    if (over && state.rules) meta.rules = state.rules;
     queue = queue
       .then(() => keep(meta, s))
       .catch(() => {
@@ -303,9 +379,30 @@ export function useSharedSummary(id, me) {
       map.set(key, summary.players);
     });
   }, [summary, map, id, me]);
-  if (!id) return null;
-  const posts = [...map.entries()].filter(([k]) => k.startsWith(`${id}/`));
+  const posts = id
+    ? [...map.entries()].filter(([k]) => k.startsWith(`${id}/`))
+    : [];
+  // kept with the game, so its summary on this device is the room's too
+  const kept = JSON.stringify(posts);
+  useEffect(() => {
+    if (!summary || !stores) return;
+    // in the recording's queue: its compact would write over them
+    queue = queue.then(() => keepPosts(id, JSON.parse(kept))).catch(() => {});
+  }, [summary, id, kept]);
   return posts.length ? together(posts) : null;
+}
+
+// the room's posts for finished game `id`, kept with it and its summary
+// worked out again, when they add to what's kept
+async function keepPosts(id, posts) {
+  const meta = await get("games", id);
+  const now = posts.map(([k, players]) => [k, players, VERSION]);
+  if (!meta || !now.length || isEqual(meta.posts, now)) return;
+  const tx = (await db()).transaction("games", "readwrite");
+  tx.objectStore("games").put({ ...meta, posts: now });
+  await committed(tx);
+  const summary = await summarizeGame(id);
+  if (summary) report(meta, summary);
 }
 
 // every finished game's summary, those from older stats worked out again

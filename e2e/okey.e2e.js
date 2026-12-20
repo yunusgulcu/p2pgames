@@ -2104,6 +2104,22 @@ test("a title won shows on every page, one that missed it too", async ({
       NET,
     );
   }
+  // and Bora's device keeps the game as the room counted it
+  const caught = () =>
+    bora.evaluate(
+      () =>
+        new Promise((done) => {
+          indexedDB.open("stats").onsuccess = (e) => {
+            const all = e.target.result
+              .transaction("summaries")
+              .objectStore("summaries")
+              .getAll();
+            all.onsuccess = () =>
+              done(all.result[0]?.players.find((p) => p.seat === 1)?.caught);
+          };
+        }),
+    );
+  await expect.poll(caught, NET).toBe(3);
 });
 
 // the table's ⋯ menu and the score sheet close as everything that opens

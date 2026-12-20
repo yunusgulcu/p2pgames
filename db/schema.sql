@@ -1,0 +1,61 @@
+-- The D1 database bound as DB to the Pages project (functions/api/games.js).
+-- Applied by hand: npx wrangler d1 execute p2pgames --remote --file db/schema.sql
+
+-- Every player id seen in a game (bots aside). One person on several
+-- devices has an id on each: point them at one, and every query by
+-- `person` counts them as one:
+--   UPDATE ids SET person = 'kept-id' WHERE id IN ('other-id', 'another-id');
+-- secret: the hash of the secret of the device that posts as this id.
+CREATE TABLE IF NOT EXISTS ids (
+  id TEXT PRIMARY KEY,
+  person TEXT,
+  name TEXT,
+  secret TEXT,
+  seen INTEGER
+);
+
+-- a finished game as one of its players' devices sent it, with the rules
+-- that differ from the defaults and that device's settings
+CREATE TABLE IF NOT EXISTS posts (
+  game TEXT NOT NULL,
+  poster TEXT NOT NULL,
+  kind TEXT,
+  mode TEXT,
+  build TEXT,
+  at INTEGER,
+  settings TEXT,
+  PRIMARY KEY (game, poster)
+);
+
+-- each player of a finished game: `ids`, the ids the game itself saw as
+-- this one person (a device switched mid-game), a hint for merging;
+-- `counts`, the rest of what the stats counted for them
+CREATE TABLE IF NOT EXISTS plays (
+  game TEXT NOT NULL,
+  id TEXT NOT NULL,
+  name TEXT,
+  bot INTEGER,
+  seat INTEGER,
+  result TEXT,
+  title TEXT,
+  ids TEXT,
+  counts TEXT,
+  PRIMARY KEY (game, id)
+);
+
+-- plays by person, under the name their id last had, with their game's
+-- kind, mode and time; `name`, what they were called in that game
+CREATE VIEW IF NOT EXISTS people AS
+SELECT
+  coalesce(i.person, p.id) AS person,
+  n.name AS person_name,
+  p.*,
+  g.kind,
+  g.mode,
+  g.at
+FROM plays p
+LEFT JOIN ids i ON i.id = p.id
+LEFT JOIN ids n ON n.id = coalesce(i.person, p.id)
+LEFT JOIN (
+  SELECT game, kind, mode, max(at) AS at FROM posts GROUP BY game
+) g ON g.game = p.game;

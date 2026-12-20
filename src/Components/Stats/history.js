@@ -1,4 +1,4 @@
-import { isEqual, isPlainObject, omit, sortBy, sum } from "lodash";
+import { groupBy, isEqual, isPlainObject, omit, sortBy, sum } from "lodash";
 import { outcome } from "../Okey/okey";
 import { BAR } from "../Backgammon/rules";
 
@@ -424,3 +424,13 @@ export function identities(all) {
   }
   return (p) => find(p.ids[0]);
 }
+
+// the games never finished to drop: all but the latest two of each kind,
+// which may still be carried on (a save loaded, a page come back)
+export const unfinishedGone = (games) =>
+  Object.values(
+    groupBy(
+      games.filter((g) => !g.over),
+      "kind",
+    ),
+  ).flatMap((gs) => sortBy(gs, (g) => -(g.at ?? 0)).slice(2));

@@ -17,6 +17,17 @@ export const newUser = (name) => ({
   color: colors[Math.floor(Math.random() * colors.length)],
 });
 
+// A secret this browser keeps beside its player, never on the player the
+// room sees: what makes a post this player's (Stats/store.js's report)
+export function deviceSecret() {
+  let secret = localStorage.getItem("secret");
+  if (!secret) {
+    secret = crypto.randomUUID();
+    localStorage.setItem("secret", secret);
+  }
+  return secret;
+}
+
 // Kept on this browser for good (localStorage): every tab and every visit
 // is the same player, under the name given once. None in a private window
 // that won't keep it: asked again next time.

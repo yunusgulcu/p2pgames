@@ -40,7 +40,7 @@ demo: <https://p2p.yunusgulcu.com/>
 - play Batak, four at the table, each on their own: bid the tricks you'll take, name trumps, follow suit
   - a match of 8 deals, or 4, 12, 16, 32 or endless (ended from ⋯), picked before it starts, with its score sheet a row a deal
   - 🤖 on an empty seat puts a bot in it
-- your stats, from the bar chart in ☰: every game you sit at is recorded move by move on your device (IndexedDB) and the stats worked out from the record, so a stat added later counts the games already played: wins, streaks, time played, your nemesis, who takes the discard and who feeds the table at Okey, doubles and hits at backgammon, and more; Export and Import take the record to another device
+- your stats, from the bar chart in ☰: every game you sit at is recorded move by move on your device (IndexedDB) and the stats worked out from the record, so a stat added later counts the games already played: wins, streaks, time played, your nemesis, who takes the discard and who feeds the table at Okey, doubles and hits at backgammon, and more; Export and Import take the record to another device; each finished game's summary (its players' names and counts, the rules played and this device's settings) also goes to the site's own store
   - an Okey game over puts a title on the score sheet under anyone who stood out at that game (The Feeder, Hawk-eye…): at least 3 of a thing, and well beyond an even share of the table's; a tap on one says why
   - someone who stands up and sits back down on another device under the same name is one player, in that game and every game either device played
 - every game's rules, in brief, are a tap away: ? in the corner

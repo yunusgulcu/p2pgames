@@ -20,6 +20,7 @@ import {
   summarize,
   together,
   withTitles,
+  unfinishedGone,
 } from "./history";
 
 // four bots play an Americano round out from `s`, every state a page
@@ -508,4 +509,18 @@ describe("sameObjects", () => {
     expect(sameObjects({ m: "a" }, { m: "b" })).toBe(false);
     expect(sameObjects({ m: "a" }, { m: "a" })).toBe(true);
   });
+});
+
+test("the games never finished dropped are all but the latest two of each kind", () => {
+  const games = [
+    { id: "a", kind: "okey", at: 1 },
+    { id: "b", kind: "okey", at: 3 },
+    { id: "c", kind: "okey", at: 2 },
+    { id: "d", kind: "go", at: 1 },
+    { id: "e", kind: "okey", at: 0, over: true },
+  ];
+  assert.deepEqual(
+    unfinishedGone(games).map((g) => g.id),
+    ["a"],
+  );
 });

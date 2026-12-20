@@ -1,0 +1,106 @@
+// A finished game's summary from one of its players' devices, kept in D1
+// (DB, db/schema.sql) for the site's owner to query; nothing reads it back
+// here. A player is an id and a secret their device made: the first post
+// keeps the secret's hash, and later posts for that id must match it.
+const MAX = 32 * 1024;
+const id = (v) => typeof v === "string" && /^[\w-]{1,64}$/.test(v);
+const text = (v, n) => typeof v === "string" && v.length <= n;
+
+const bad = (status) => new Response(null, { status });
+
+async function hash(secret) {
+  const bytes = new TextEncoder().encode(secret);
+  const sum = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(sum)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+export async function onRequestPost({ request, env }) {
+  const body = await request.text();
+  if (body.length > MAX) return bad(413);
+  let post;
+  try {
+    post = JSON.parse(body);
+  } catch {
+    return bad(400);
+  }
+  const { game, kind, mode, build, at, player, players, settings } = post;
+  const ok =
+    id(game) &&
+    id(kind) &&
+    (mode == null || text(mode, 64)) &&
+    text(build, 64) &&
+    Number.isFinite(at) &&
+    id(player?.id) &&
+    text(player.name, 64) &&
+    text(player.secret, 128) &&
+    player.secret.length >= 16 &&
+    Array.isArray(players) &&
+    players.length <= 16 &&
+    players.every(
+      (p) =>
+        id(p?.id) &&
+        text(p.name, 64) &&
+        Number.isInteger(p.seat) &&
+        Array.isArray(p.ids) &&
+        p.ids.length <= 8 &&
+        p.ids.every(id) &&
+        (p.result == null || text(p.result, 16)) &&
+        (p.title == null || text(p.title, 32)),
+    ) &&
+    // only a player of the game posts it
+    players.some((p) => p?.id === player.id || p?.ids?.includes(player.id));
+  if (!ok) return bad(400);
+  const secret = await hash(player.secret);
+  const now = Date.now();
+  const kept = await env.DB.prepare(
+    `INSERT INTO ids (id, name, secret, seen) VALUES (?1, ?2, ?3, ?4)
+     ON CONFLICT (id) DO UPDATE SET name = ?2, secret = ?3, seen = ?4
+     WHERE ids.secret IS NULL OR ids.secret = ?3`,
+  )
+    .bind(player.id, player.name, secret, now)
+    .run();
+  if (!kept.meta.changes) return bad(403);
+  const people = players.filter((p) => !p.bot && p.id !== player.id);
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT OR REPLACE INTO posts
+       (game, poster, kind, mode, build, at, settings)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
+    ).bind(
+      game,
+      player.id,
+      kind,
+      mode ?? null,
+      build,
+      at,
+      JSON.stringify(settings ?? null),
+    ),
+    ...people.map((p) =>
+      env.DB.prepare(
+        `INSERT INTO ids (id, name, seen) VALUES (?1, ?2, ?3)
+         ON CONFLICT (id) DO UPDATE SET name = ?2, seen = ?3`,
+      ).bind(p.id, p.name, now),
+    ),
+    ...players.map((p) => {
+      const { id, ids, name, bot, seat, result, title, ...counts } = p;
+      return env.DB.prepare(
+        `INSERT OR REPLACE INTO plays
+         (game, id, name, bot, seat, result, title, ids, counts)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
+      ).bind(
+        game,
+        id,
+        name,
+        bot ? 1 : 0,
+        seat,
+        result ?? null,
+        title ?? null,
+        JSON.stringify(ids),
+        JSON.stringify(counts),
+      );
+    }),
+  ]);
+  return new Response(null, { status: 204 });
+}
