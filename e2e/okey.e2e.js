@@ -3686,6 +3686,49 @@ test("a seat's glass, name and badges cover none of each other, nor a pile", asy
   }
 });
 
+// ⋯ → Open a seat, mid-game: a fifth place, a bot's or anyone's to take
+// from the menu and be dealt in, as a seat freed mid-round is; closed again
+// once it's empty
+test("a seat opened during a game takes a bot, and closes once it's free", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await sitDown(page);
+  await stages.play(page);
+  const OPEN = /^(Open a seat|Yer aç)$/;
+  const CLOSE = /^(Close seat|Yeri kapat): /;
+  await confirm(page, OPEN);
+  await expect.poll(async () => (await state(page)).rules.seats).toBe(5);
+  await confirm(page, /^(Add a bot|Bot ekle): /);
+  await expect(page.locator(".others .seat")).toHaveCount(4);
+  // taken: nothing to close
+  await page.getByRole("button", { name: MENU }).click();
+  await expect(page.getByRole("button", { name: CLOSE })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await confirm(page, /^(Free seat|Yeri boşalt): 🤖/);
+  await expect.poll(async () => (await state(page)).players.length).toBe(4);
+  await confirm(page, CLOSE);
+  await expect.poll(async () => (await state(page)).rules.seats).toBe(4);
+  // a seat in the middle, once it's free: gone, and nobody else moves
+  await confirm(page, /^(Free seat|Yeri boşalt): Can$/);
+  await expect(page.locator(".others .seat")).toHaveCount(2);
+  await confirm(page, /^(Close seat|Yeri kapat): .* 3$/);
+  await expect.poll(async () => (await state(page)).rules.closed).toEqual([3]);
+  await page.getByRole("button", { name: MENU }).click();
+  await expect(
+    page.getByRole("button", { name: /^(Add a bot|Bot ekle): / }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: CLOSE })).toHaveCount(0);
+  expect((await state(page)).players.map((p) => p.id)).toEqual([1, 2, 4]);
+  await page.keyboard.press("Escape");
+  // opened again, it's the same seat back
+  await confirm(page, OPEN);
+  await page.getByRole("button", { name: MENU }).click();
+  await expect(
+    page.getByRole("button", { name: /^(Add a bot|Bot ekle): .* 3$/ }),
+  ).toHaveCount(1);
+});
+
 test("a bot plays for someone gone, and makes way when they're back", async ({
   page,
   browser,

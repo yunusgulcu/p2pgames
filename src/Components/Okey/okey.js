@@ -8,7 +8,7 @@ import {
   rankOf,
   splitMelds,
 } from "./melds";
-import { AMERICANO } from "./rulesets";
+import { AMERICANO, invalid, setupOf } from "./rulesets";
 
 // The one module the table, the bots and scripts play by: these are
 // game.js's own (a hand's moves that need nothing more, and the table's
@@ -302,6 +302,71 @@ export function freeSeats(state) {
     .tableSeats({ ...state, players: all })
     .filter((p) => !p.user && !p.away && !seat(state, p.id))
     .map((p) => p.id);
+}
+
+// The table grows or shrinks by a seat, in the lobby or during a game (⋯),
+// only ever by someone at it asking: a seat stood up from stays a seat.
+// One more while the tiles in play hold every hand (the rulesets' own
+// check); an empty one closed, whichever it is: the last, the count goes
+// down, another is left out by its number (rules.closed), so nobody
+// changes place, colour or score, and opening a seat brings it back first.
+// The seat is sat down in, dealt in and scored as any empty one, and the
+// next game keeps the table as it is. Not with partners, who are four.
+const table = (state) =>
+  state.gameState === "start" ? setupOf(state) : state.rules;
+const taken = (p) => !!(p.user || p.away || p.hand.length);
+
+// the seats showing, the empty ones too (between rounds' and a round's)
+const showing = (state) =>
+  game.tableSeats({
+    ...state,
+    players: game.allSeats(state.players, table(state).seats),
+  });
+
+// the seats that can be closed: the empty ones showing, while two stay
+export function closable(state, player) {
+  if (!seat(state, player)?.user || table(state).partners) return [];
+  const shown = showing(state);
+  if (shown.length <= 2) return [];
+  return shown.filter((p) => !taken(p)).map((p) => p.id);
+}
+
+function reseat(state, player, rules, said) {
+  const wrong = invalid(rules);
+  if (wrong) return wrong;
+  const lobby = state.gameState === "start";
+  return {
+    ...state,
+    [lobby ? "setup" : "rules"]: rules,
+    ...(!lobby && { message: `${seat(state, player).user.name} ${said}` }),
+  };
+}
+
+export function openSeat(state, player) {
+  const rules = table(state);
+  if (!seat(state, player)?.user) return;
+  if (rules.partners) return "Partners take four players";
+  const closed = rules.closed ?? [];
+  const back = Math.min(...closed);
+  const next = closed.length
+    ? { ...rules, closed: closed.filter((id) => id !== back) }
+    : { ...rules, seats: rules.seats + 1 };
+  return reseat(state, player, next, "opened a seat");
+}
+
+export function closeSeat(state, player, id) {
+  const rules = table(state);
+  if (!closable(state, player).includes(id)) {
+    return taken(seat(state, id) ?? { hand: [] }) && "Free the seat first";
+  }
+  // left out by its number; and the table ends at the last seat showing,
+  // so no seat kept back till this one filled turns up in its place
+  const shown = showing(state).map((p) => p.id);
+  let closed = [...(rules.closed ?? []), id];
+  let { seats } = rules;
+  while (closed.includes(seats) || !shown.includes(seats)) seats--;
+  closed = closed.filter((x) => x < seats);
+  return reseat(state, player, { ...rules, seats, closed }, "closed a seat");
 }
 
 // The seat a page joining the table sits down in by itself: the first empty

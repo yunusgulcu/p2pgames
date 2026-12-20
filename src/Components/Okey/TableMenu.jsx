@@ -383,6 +383,20 @@ export default function TableMenu() {
                   onConfirm={then(() => seatBot(id))}
                 />
               ))}
+            {/* the table a seat bigger or smaller, where the rules let it */}
+            {typeof okey.openSeat(okeyState, me) === "object" && (
+              <Confirm
+                label={t("Open a seat")}
+                onConfirm={then(() => act(okey.openSeat, me))}
+              />
+            )}
+            {okey.closable(okeyState, me).map((id) => (
+              <Confirm
+                key={`close-${id}`}
+                label={t(`Close seat: ${t(`Player ${id}`)}`)}
+                onConfirm={then(() => act(okey.closeSeat, me, id))}
+              />
+            ))}
           </div>
           <div className="group">
             {/* back from a break: no move till everyone's pressed Ready */}

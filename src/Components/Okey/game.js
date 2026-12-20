@@ -323,21 +323,25 @@ export const allSeats = (players, count = initialState.players.length) =>
     .map((empty) => players.find((p) => p.id === empty.id) ?? empty);
 
 // The seats at the table, up to what the rules seat (the lobby's settings
-// before a game): an empty seat past the fourth shows only once every seat
-// before it is taken, so four play at the table they always had and a
-// bigger one grows a seat at a time. A seat someone's in always shows.
+// before a game) and but for the ones closed (okey.closeSeat: rules.closed,
+// their numbers, so nobody moves): an empty seat past the fourth shows only
+// once every seat before it is taken or closed, so four play at the table
+// they always had and a bigger one grows a seat at a time. A seat someone's
+// in always shows.
 export function tableSeats(state) {
-  const seats = seatsOf(
-    state.gameState === "start" ? { rules: state.setup } : state,
-  );
+  const at = state.gameState === "start" ? { rules: state.setup } : state;
+  const seats = seatsOf(at);
+  const closed = at.rules?.closed ?? [];
   const { players } = state;
+  const full = (o) => o.user || closed.includes(o.id);
   return players.filter(
     (p) =>
       p.user ||
       p.away ||
       p.hand.length ||
       (p.id <= seats &&
-        (p.id < 5 || players.every((o) => o.id >= p.id || o.user))),
+        !closed.includes(p.id) &&
+        (p.id < 5 || players.every((o) => o.id >= p.id || full(o)))),
   );
 }
 

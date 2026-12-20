@@ -474,6 +474,69 @@ test("mid-round a freed seat leaves the round, the turn passing on", () => {
   assert.equal(okey.freeSeat(pairs, 2), "Partners take four players");
 });
 
+test("a seat is opened while the tiles hold it, and an empty one closed, wherever it is", () => {
+  let s = okey.startGame(seated(4));
+  assert.deepEqual(okey.freeSeats(s), []);
+  assert.deepEqual(okey.closable(s, 1), []);
+  s = okey.openSeat(s, 1);
+  assert.equal(s.rules.seats, 5);
+  assert.equal(s.message, "P1 opened a seat");
+  // the new seat is one to sit in, dealt from the pile
+  assert.deepEqual(okey.freeSeats(s), [5]);
+  const taken = okey.sit(s, 5, { id: "u5", name: "Ece" }, 5);
+  assert.equal(player(taken, 5).hand.filter(Boolean).length, 14);
+  assert.equal(okey.closeSeat(taken, 1, 5), "Free the seat first");
+  // two sets of tiles hold seven hands of 14, not eight
+  let full = s;
+  for (let i = 0; i < 2; i++) full = okey.openSeat(full, 1);
+  assert.equal(full.rules.seats, 7);
+  assert.equal(okey.openSeat(full, 1), "Not enough tiles for those hands");
+  // the last one closed, and those not showing past it: the table's shorter
+  assert.deepEqual(okey.closable(full, 1), [5]);
+  s = okey.closeSeat(full, 1, 5);
+  assert.deepEqual([s.rules.seats, s.rules.closed], [4, []]);
+  assert.equal(s.message, "P1 closed a seat");
+  assert.deepEqual(okey.freeSeats(s), []);
+  // one in the middle, stood up from: left out by its number, nobody moves
+  s = okey.freeSeat(okey.openSeat(s, 1), 3);
+  // (the fifth, kept back till the third fills, goes with it)
+  assert.deepEqual(okey.closable(s, 1), [3]);
+  s = okey.closeSeat(s, 1, 3);
+  assert.deepEqual([s.rules.seats, s.rules.closed], [4, [3]]);
+  assert.deepEqual(
+    s.players.map((p) => p.id),
+    [1, 2, 4],
+  );
+  assert.deepEqual(okey.freeSeats(s), []);
+  // between rounds too, and the next game: the seat isn't there
+  const between = { ...s, players: game.allSeats(s.players, 4) };
+  assert.deepEqual(
+    game.tableSeats(between).map((p) => p.id),
+    [1, 2, 4],
+  );
+  const lobby = {
+    ...seated(4),
+    players: game.allSeats(s.players),
+    setup: s.rules,
+  };
+  assert.deepEqual(
+    game.tableSeats(lobby).map((p) => p.id),
+    [1, 2, 4],
+  );
+  // opening brings it back first, in the lobby as in a game
+  assert.deepEqual(okey.openSeat(lobby, 1).setup.closed, []);
+  s = okey.openSeat(s, 1);
+  assert.deepEqual([s.rules.seats, s.rules.closed], [4, []]);
+  assert.deepEqual(okey.freeSeats(s), [3]);
+  // two seats stay; someone at the table's to change; partners stay four
+  const two = okey.closeSeat(okey.freeSeat(s, 4), 1, 4);
+  assert.deepEqual(okey.closable(okey.closeSeat(two, 1, 3), 1), []);
+  assert.isUndefined(okey.openSeat(s, 6));
+  const pairs = { ...s, rules: { ...s.rules, partners: true } };
+  assert.equal(okey.openSeat(pairs, 1), "Partners take four players");
+  assert.deepEqual(okey.closable(pairs, 1), []);
+});
+
 test("mid-round an empty seat is sat down in, dealt from the middle pile", () => {
   const ece = { id: "u4", name: "Ece" };
   let s = okey.startGame(seated(3));
