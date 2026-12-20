@@ -1,3 +1,58 @@
+/* A seat's parts along the top, each with room of its own. The seat sits
+   as low as the piles beside it (they're a little taller), so the badges,
+   under its name and across it, hang under the piles too and clear of
+   their counts, which hang from their middles. They come and go each
+   turn: out of the row. */
+.others > .seat {
+  align-self: flex-end;
+}
+
+.seat .badges {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  /* as tall as the badges or buttons in it, not the name's line */
+  line-height: 1;
+  white-space: nowrap;
+  /* each line under the name's middle, a longer line under it or not */
+  text-align: center;
+}
+
+/* (the space after a badge is between two, not after the last) */
+.seat .badge:last-child,
+.seat .badge:has(+ :is(.eyes, .stand)) {
+  margin-right: 0;
+}
+
+/* Someone watching the hand: on a line of their own under the rest, so
+   the name shows whole beside none of them (a long one cut short). The
+   row keeps room for that line while anyone's watched: a watch starts and
+   ends by a tap, not turn by turn. (A free seat's buttons hold more room
+   than this already, rack.css.) */
+.seat .badge.eyes {
+  display: block;
+  width: max-content;
+  max-width: var(--seat-name);
+  margin: calc(var(--t) * var(--s1)) auto 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.head:has(.seat .badge.eyes):not(:has(.badges button)) {
+  padding-bottom: calc(var(--t) * var(--s7));
+}
+
+/* the tea glass beside the avatar, standing on the name's end, across
+   from the tiles left */
+.seat .glass {
+  top: calc(var(--t) * var(--s3));
+  right: calc(50% + var(--t) * var(--s3));
+  width: calc(var(--t) * var(--s5));
+  height: auto;
+  aspect-ratio: 10 / 11;
+}
+
 /* A free seat's Sit and bot (placed under it in rack.css) stay over the
    middle: upright, the middle rises into their room (useHangRise,
    Board.jsx), and a tap on them reached the middle instead. Under every

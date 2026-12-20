@@ -9,6 +9,7 @@ import {
 import Slot from "./Slot";
 import Tile, { TileFace } from "./Tile";
 import "./rack.css";
+import "./pile.css";
 import { OkeyContext } from "./OkeyContext";
 import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";

@@ -11,11 +11,3 @@
   outline-offset: -2px;
   border-radius: calc(var(--t) * 0.11);
 }
-
-/* a discard already taken, still shown a moment (DiscardPile, Rack.jsx):
-   turned as it lay, faded by a filter (the tile's own opacity is set
-   inline, Tile.jsx) */
-.slot.taken > .tile {
-  rotate: 8deg;
-  filter: opacity(0.45);
-}

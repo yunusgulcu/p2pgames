@@ -348,17 +348,6 @@ html:has(.fit) {
   background-color: #616161;
 }
 
-/* under the name, across it, out of the row: they come and go each turn */
-.seat .badges {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  translate: -50% 0;
-  /* as tall as the badges or buttons in it, not the name's line */
-  line-height: 1;
-  white-space: nowrap;
-}
-
 .seat .badge {
   margin: 0 0.3em 0 0;
 }
@@ -533,13 +522,6 @@ html:has(.fit) {
 /* the glasses' gradients and mask (TeaGlass.jsx), taking no room */
 .glass-defs {
   position: absolute;
-}
-
-.seat .glass {
-  bottom: calc(var(--t) * -0.08);
-  left: calc(var(--t) * -0.2);
-  width: calc(var(--t) * 0.42);
-  height: calc(var(--t) * 0.46);
 }
 
 /* a picked tile lifts */

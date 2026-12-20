@@ -3587,6 +3587,105 @@ test("a bot waits two seconds before it answers a discard", async ({
   expect(drew).toBeLessThan(3000);
 });
 
+// along the top a seat's parts each have room of their own: the tea glass,
+// the name, the badges (the longest, with someone watching), the piles
+// beside it and their counts
+test("a seat's glass, name and badges cover none of each other, nor a pile", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await sitDown(page);
+  await stages.play(page);
+  await table(page, "play", 5);
+  const sizes = [
+    [1348, 870],
+    [1024, 768],
+    [820, 1180],
+    [844, 390],
+    [667, 320],
+    [390, 660],
+  ];
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    for (const who of [2, 3, 4]) {
+      await page.evaluate((who) => {
+        const s = window.okey.get();
+        const opened = { ...s.opened, [who]: true };
+        window.okey.set({ ...s, currentPlayer: who, opened, justOpened: who });
+      }, who);
+      const seat = page.locator(`.seat[data-seat="${who}"]`);
+      await expect(seat.locator(".badge.just")).toBeVisible();
+      await expect(seat.locator(".glass:not(.idle)")).toBeVisible();
+      // the glass slides over from the seat before (moves.js)
+      await page.waitForFunction(
+        (who) =>
+          !document
+            .querySelector(`.seat[data-seat="${who}"] .glass`)
+            .getAnimations().length,
+        who,
+      );
+      const hits = await page.evaluate((who) => {
+        const seat = document.querySelector(`.seat[data-seat="${who}"]`);
+        // someone watching this hand (useWatch's, over awareness)
+        document.querySelector(".badge.eyes")?.remove();
+        const eye = seat.querySelector(".badge.just").cloneNode();
+        eye.className = "badge eyes";
+        eye.textContent = "👁 Abdurrahman";
+        seat.querySelector(".badges").append(eye);
+        const box = (el) => el.getBoundingClientRect();
+        const parts = {
+          glass: [seat.querySelector(".glass")],
+          name: [seat.querySelector(".name")],
+          avatar: [seat.querySelector(".avatar")],
+          badge: [...seat.querySelectorAll(".badge")],
+          pile: [...document.querySelectorAll(".others .discardPile .slot")],
+          count: [...document.querySelectorAll(".others .discardPile .count")],
+          middle: [
+            ...document.querySelectorAll(".draw :is(.tile, .count), .meld"),
+          ],
+        };
+        const pairs = [
+          ["glass", "name"],
+          ["glass", "badge"],
+          ["glass", "pile"],
+          ["glass", "count"],
+          ["badge", "pile"],
+          ["badge", "count"],
+          ["badge", "name"],
+          ["badge", "middle"],
+        ];
+        const out = [];
+        for (const [a, b] of pairs) {
+          for (const x of parts[a].map(box)) {
+            for (const y of parts[b].map(box)) {
+              const w = Math.min(x.right, y.right) - Math.max(x.left, y.left);
+              const h = Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top);
+              if (w > 1 && h > 1) out.push(`${a} on ${b}: ${w | 0}x${h | 0}`);
+            }
+          }
+        }
+        if (!document.querySelector(".others .count")) out.push("no count");
+        return out;
+      }, who);
+      // each line of badges under the name's middle
+      const off = await seat.evaluate((el) => {
+        const mid = (r) => (r.left + r.right) / 2;
+        const name = mid(
+          el.querySelector(".playerName").getBoundingClientRect(),
+        );
+        return [...el.querySelectorAll(".badge")].map((b) =>
+          Math.abs(mid(b.getBoundingClientRect()) - name),
+        );
+      });
+      expect(
+        Math.max(...off),
+        `seat ${who} at ${width}x${height}`,
+      ).toBeLessThan(2);
+      expect(hits, `seat ${who} at ${width}x${height}`).toEqual([]);
+    }
+  }
+});
+
 test("a bot plays for someone gone, and makes way when they're back", async ({
   page,
   browser,
