@@ -1,0 +1,53 @@
+/* More than four others: their seats and the piles between them in two
+   even lines, a grid of --line columns (Board.jsx), each line on one line
+   whatever the names (cut shorter): upright always, wide where it makes
+   the tiles bigger than one line between the buttons does (useTileSize
+   sets data-split). */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .others.split {
+    display: grid;
+  }
+
+  /* the piles kept: a line's columns stay its own (rack.css hides them by
+     free seats' buttons) */
+  .others.split .discardPile.small.empty {
+    display: flex;
+  }
+
+  /* a free seat's 🤖 hangs under its name, clear of the line below */
+  .others.split:has(.badges button) {
+    row-gap: calc(var(--tap) + var(--apart));
+  }
+
+  /* a free seat's one button no wider than its name (rack.css makes room
+     for two) */
+  .others.split > .seat:has(.badges button) {
+    min-width: 0;
+  }
+}
+
+.others.split[data-split] {
+  display: grid;
+}
+
+/* each seat and pile two columns wide, so the second line can start half
+   one in */
+.others.split > * {
+  grid-column-end: span 2;
+}
+
+.others.split {
+  grid-template-columns: repeat(var(--line), minmax(0, auto));
+  justify-content: center;
+  justify-items: center;
+  align-items: end;
+  column-gap: calc(var(--t) * var(--s4));
+  row-gap: calc(var(--t) * var(--s6));
+}
+
+/* an empty seat's avatar, or a bot's, as the Sit for one without a seat
+   (Rack.jsx): a finger's size however small the tiles */
+.seat .avatar.sit {
+  width: max(calc(var(--t) * var(--avatar)), var(--tap));
+  height: max(calc(var(--t) * var(--avatar)), var(--tap));
+}

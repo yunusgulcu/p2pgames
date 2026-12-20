@@ -281,10 +281,17 @@ export const seatToSitBack = (state, user, present) =>
       : p.away === user.id,
   )?.id;
 
-// The empty seats a round can take on mid-round, sat down in or given a bot
-// from the ⋯ menu and dealt in (dealsIn): the ones the table would show
-// between rounds
+// The empty seats the ⋯ menu offers a bot (and mid-round Sit): outside a
+// round the table's; mid-round those it can take on, dealt in (dealsIn),
+// the ones the table would show between rounds
 export function freeSeats(state) {
+  // outside a round, every empty seat at the table
+  if (state.gameState !== "play") {
+    return game
+      .tableSeats(state)
+      .filter((p) => !p.user && !p.away)
+      .map((p) => p.id);
+  }
   if (!game.dealsIn(state)) return [];
   const all = game.allSeats(state.players, game.seatsOf(state));
   return game
@@ -380,12 +387,10 @@ export function closeSeat(state, player, id) {
   if (!closable(state, player).includes(id)) {
     return taken(seat(state, id) ?? { hand: [] }) && "Free the seat first";
   }
-  // left out by its number; and the table ends at the last seat showing,
-  // so no seat kept back till this one filled turns up in its place
-  const shown = showing(state).map((p) => p.id);
+  // left out by its number; the table ends at its last seat not closed
   let closed = [...(rules.closed ?? []), id];
   let { seats } = rules;
-  while (closed.includes(seats) || !shown.includes(seats)) seats--;
+  while (closed.includes(seats)) seats--;
   closed = closed.filter((x) => x < seats);
   return reseat(state, player, { ...rules, seats, closed }, "closed a seat");
 }

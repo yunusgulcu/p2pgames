@@ -22,6 +22,7 @@ import "./side.css";
 import "./foot.css";
 import "./foot.float.css";
 import "./seat.float.css";
+import "./seats.css";
 import "./timer.float.css";
 
 // dev only: outlines() in the console outlines the table's areas
@@ -96,15 +97,40 @@ function useTileSize(across, deal) {
       const row = head.querySelector(".top-row");
       const ends =
         row.firstElementChild.offsetWidth + row.lastElementChild.offsetWidth;
-      const seats = row.querySelector(".others")?.offsetWidth / t || 0;
       const room = fit.clientWidth - sides - ends - 16;
+      // the others' seats and piles in tiles, on one line or on two even
+      // ones (seats.css): wide, two where that makes the tiles bigger, the
+      // table a line taller; one at a round's end, whose hands rise over
+      // the table from the rack, sized in tiles too
+      const others = row.querySelector(".others");
+      const kids =
+        others && t > 0
+          ? [...others.children].map((c) => c.offsetWidth / t)
+          : [];
+      const sum = (xs) => xs.reduce((a, b) => a + b, 0) + 0.3 * (xs.length - 1);
+      const line = 2 * Math.ceil((kids.length + 1) / 4);
+      const lines = Array.from({ length: line }, (_, i) =>
+        Math.max(kids[i] ?? 0, kids[i + line] ?? 0),
+      );
+      const fits = (seats, rows) =>
+        Math.min(
+          fit.clientWidth / across,
+          seats > 0 ? room / seats : Infinity,
+          fit.clientHeight / rows,
+          70,
+        );
       const rack = across - 3.8;
       // upright: a row of the rack wraps in two, and the seats have a row
       // of their own under the buttons
       const up = upright();
-      const width = up
-        ? fit.clientWidth / (Math.ceil((rack * 2) / 3) + 1)
-        : Math.min(fit.clientWidth / across, seats ? room / seats : Infinity);
+      const two =
+        !up &&
+        !!others?.classList.contains("split") &&
+        !fit.querySelector(".rack > .hands") &&
+        fits(sum(lines), 10.4) > fits(sum(kids), 7.7);
+      others?.toggleAttribute("data-split", two);
+      const wide = two ? fits(sum(lines), 10.4) : fits(sum(kids), 7.7);
+      // (no bigger than 70, so a tie keeps one line)
       // whole pixels, and never one more than now: measured at the size it
       // sets, a crowded top can call for a pixel more and then one less,
       // and the table would settle either way; more room grows it by two
@@ -114,10 +140,12 @@ function useTileSize(across, deal) {
       const hanging = extra > 0 ? extra : 0;
       const size = Math.floor(
         Math.min(
-          width,
           up
-            ? (fit.clientHeight - UP_STRIP - hanging) / UP_ROWS
-            : fit.clientHeight / 7.7,
+            ? Math.min(
+                fit.clientWidth / (Math.ceil((rack * 2) / 3) + 1),
+                (fit.clientHeight - UP_STRIP - hanging) / UP_ROWS,
+              )
+            : wide,
           70,
         ) * keep.current.share,
       );
@@ -578,13 +606,32 @@ function Board() {
   const [lasso, pick] = useTablePick();
   const { hints } = useKeyHints();
   const up = useUpright();
+  // past four, in two even lines where one would crowd (seats.css);
+  // upright before the deal, no piles between them, all empty: four
+  // seats have the line's room
+  const split = others.length > 4;
+  const piles = !(split && up && okeyState.gameState === "start");
+  // the first line's seats and piles, and the second's, each two columns
+  // wide: the second, shorter, starts in by half the difference, centred
+  const half = Math.ceil(others.length / 2);
+  const [first, second] = piles
+    ? [2 * half, 2 * (others.length - half) - 1]
+    : [half, others.length - half];
   const seats = (
-    <div className="others">
+    <div
+      className={split ? "others split" : "others"}
+      style={split ? { "--line": 2 * first } : undefined}
+    >
       {others.map((player, i) => (
         <Fragment key={player.id}>
-          <Seat player={player.id} />
+          <Seat
+            player={player.id}
+            from={split && i === half ? 1 + first - second : undefined}
+          />
           {/* the next one along throws to this one */}
-          {others[i + 1] && <DiscardPile player={others[i + 1].id} small />}
+          {piles && others[i + 1] && (
+            <DiscardPile player={others[i + 1].id} small />
+          )}
         </Fragment>
       ))}
     </div>

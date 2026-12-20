@@ -1,0 +1,19 @@
+/* an action and which it's for, side by side in a menu (Confirm.jsx) */
+.pick {
+  display: flex;
+  gap: var(--apart);
+}
+
+.pick > button {
+  flex: 1;
+}
+
+/* rounded as the menu's buttons beside it, their size of text */
+.pick > select {
+  padding: 0 var(--apart);
+  border: var(--hairline) solid #ccc;
+  border-radius: var(--apart);
+  background: #fff;
+  font: inherit;
+  font-size: var(--menu-text);
+}

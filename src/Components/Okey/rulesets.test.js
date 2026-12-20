@@ -127,10 +127,9 @@ test("eight play with four sets of tiles, every tile dealt once", () => {
   // the next round deals from four sets again
   const next = okey.nextRound(okey.redealRound(s));
   assert.equal(next.drawPile.length, s.drawPile.length);
-  // and a table of eight shows every seat once they're all taken
+  // and a table of eight shows every seat
   const eight = (n) => ({ ...seated(n), setup: { ...AMERICANO, seats: 8 } });
-  assert.lengthOf(game.tableSeats(eight(8)), 8);
-  assert.lengthOf(game.tableSeats(eight(5)), 6);
+  assert.lengthOf(game.tableSeats(eight(5)), 8);
 });
 
 test("finishing from the hand over several hands is scored", () => {

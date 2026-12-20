@@ -328,16 +328,12 @@ export function tableSeats(state) {
   const at = state.gameState === "start" ? { rules: state.setup } : state;
   const seats = seatsOf(at);
   const closed = at.rules?.closed ?? [];
-  const { players } = state;
-  const full = (o) => o.user || closed.includes(o.id);
-  return players.filter(
+  return state.players.filter(
     (p) =>
       p.user ||
       p.away ||
       p.hand.length ||
-      (p.id <= seats &&
-        !closed.includes(p.id) &&
-        (p.id < 5 || players.every((o) => o.id >= p.id || full(o)))),
+      (p.id <= seats && !closed.includes(p.id)),
   );
 }
 

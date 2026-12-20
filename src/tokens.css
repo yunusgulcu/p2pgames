@@ -14,6 +14,7 @@
   --s5: 0.4;
   --s6: 0.5;
   --s7: 0.7;
+  --avatar: 0.64; /* a seat's avatar round the table, in tiles (rack.css) */
 
   /* a tile's thickness: the darker edge under its face (tile.css) */
   --tile-edge: 0.055;
@@ -83,6 +84,8 @@
   --plate-blur: 6px;
   /* a finger's size: the least anything tapped shows, each way */
   --tap: 44px;
+  /* a menu's or dialog's words, the root being Bootstrap's 10px */
+  --menu-text: 15px;
   /* the next game's sign on a board (Table/next.css): a finger's height,
      and the room each side of its words */
   --next-tall: 44px;

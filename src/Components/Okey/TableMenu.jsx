@@ -7,7 +7,7 @@ import * as okey from "./okey";
 import { allRulesets } from "./rulesets";
 import { TableSettings } from "./GameSettings";
 import { t } from "../../i18n";
-import { Confirm } from "../Confirm";
+import { Confirm, Pick } from "../Confirm";
 import { Dialog, SavedGames, useAutoSave } from "../Saves";
 import Settings from "../Settings";
 import { useDismiss } from "../../hooks/useKey";
@@ -267,6 +267,7 @@ export default function TableMenu() {
   );
   const playing = okeyState.gameState === "play";
   const free = okey.freeSeats(okeyState);
+  const seatChoice = (id) => ({ value: id, name: t(`Player ${id}`) });
   // watching, while a player's here: this device's settings, a seat, a
   // report; nothing that changes the game or who's in it
   const watching = !me && playersHere;
@@ -314,7 +315,7 @@ export default function TableMenu() {
             )}
             {/* mid-round a seat joins the round only from here, dealt a hand
                 from the middle pile (okey.sit); between rounds, Sit */}
-            {!me && free.length > 0 && (
+            {!me && okeyState.gameState === "play" && free.length > 0 && (
               <Confirm
                 label={t("Sit down in this round")}
                 onConfirm={then(() => sit(free[0]))}
@@ -388,26 +389,25 @@ export default function TableMenu() {
           {/* anyone's, gone or still here: mid-round every seat is in the
               round, stood up from or not, and leaves it (okey.freeSeat) */}
           <div className="group">
-            {!watching &&
-              okeyState.players
-                .filter((p) => (p.user || p.away || playing) && p.id !== me)
-                .map((p) => (
-                  <Confirm
-                    key={p.id}
-                    label={t(
-                      `Free seat: ${okey.nameOf(p) ?? t(`Player ${p.id}`)}`,
-                    )}
-                    onConfirm={then(() => freeSeat(p.id))}
-                  />
-                ))}
-            {!watching &&
-              free.map((id) => (
-                <Confirm
-                  key={id}
-                  label={t(`Add a bot: ${t(`Player ${id}`)}`)}
-                  onConfirm={then(() => seatBot(id))}
-                />
-              ))}
+            {!watching && (
+              <Pick
+                label="Free seat"
+                choices={okeyState.players
+                  .filter((p) => (p.user || p.away || playing) && p.id !== me)
+                  .map((p) => ({
+                    value: p.id,
+                    name: okey.nameOf(p) ?? t(`Player ${p.id}`),
+                  }))}
+                onConfirm={(id) => then(() => freeSeat(id))()}
+              />
+            )}
+            {!watching && (
+              <Pick
+                label="Add a bot"
+                choices={free.map(seatChoice)}
+                onConfirm={(id) => then(() => seatBot(id))()}
+              />
+            )}
             {/* the table a seat bigger or smaller, where the rules let it */}
             {typeof okey.openSeat(okeyState, me) === "object" && (
               <Confirm
@@ -415,13 +415,11 @@ export default function TableMenu() {
                 onConfirm={then(() => act(okey.openSeat, me))}
               />
             )}
-            {okey.closable(okeyState, me).map((id) => (
-              <Confirm
-                key={`close-${id}`}
-                label={t(`Close seat: ${t(`Player ${id}`)}`)}
-                onConfirm={then(() => act(okey.closeSeat, me, id))}
-              />
-            ))}
+            <Pick
+              label="Close seat"
+              choices={okey.closable(okeyState, me).map(seatChoice)}
+              onConfirm={(id) => then(() => act(okey.closeSeat, me, id))()}
+            />
           </div>
           <div className="group">
             {/* back from a break: no move till everyone's pressed Ready */}

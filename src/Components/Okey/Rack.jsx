@@ -37,8 +37,9 @@ import {
   seatAt,
   standIn,
   nameOf,
+  tableSeats,
 } from "./okey";
-import { seatColors, UPRIGHT } from "./constants";
+import { seatColors, UPRIGHT, useUpright } from "./constants";
 import TeaGlass from "../TeaGlass";
 import { initial } from "../botName";
 
@@ -98,10 +99,14 @@ function Name({ player, avatarSits, children }) {
   const { okeyState, me, sit, seatBot, together, check, watch, playersHere } =
     useContext(OkeyContext);
   const seat = seatAt(okeyState, player);
+  // upright, more than five seats have no room for every empty one's 🤖
+  // under its name: only an away player's seat has it (the others' in ⋯)
+  const crowded = useUpright() && tableSeats(okeyState).length > 5;
   // who's watching this hand, for everyone to see
   const eyes = seat.user ? watch.watchers(seat.user.id) : [];
   const bot = seat.user?.bot && !avatarSits;
-  const sitHere = !me && (!seat.user || bot) && (
+  // round the table the avatar is the Sit (Seat)
+  const sitHere = !me && !avatarSits && (!seat.user || bot) && (
     <button onClick={() => sit(player)}>{t("Sit")}</button>
   );
   // a seat whose player dropped out shows who it's waiting for
@@ -109,12 +114,12 @@ function Name({ player, avatarSits, children }) {
     const away = seat.away && seat.awayName;
     return (
       <h1 className="playerName">
-        {away ? <span className="name">{away}</span> : t(`Player ${player}`)}{" "}
+        <span className="name">{away || t(`Player ${player}`)}</span>{" "}
         <span className="badges">
           {seat.away && <span className="badge away">{t("away")}</span>}
           {sitHere}
           {/* not a watcher's to add, while a player's here (TableMenu) */}
-          {(me || !playersHere) && (
+          {(!crowded || seat.away) && (me || !playersHere) && (
             <button aria-label={t("Add a bot")} onClick={() => seatBot(player)}>
               🤖
             </button>
@@ -402,11 +407,13 @@ function Rack({ player, hands }) {
 
 // Someone else at the table: a round avatar in their seat's colour with
 // how many tiles they hold, your partner's with a 🤝 on it, and their
-// name. A bot's, while you watch, is the Sit that takes it over: under its
+// name. An empty seat's, or a bot's, while you watch, is the Sit that
+// takes it (a bot's: over): under its
 // name, beside drew and opened, the next pile would cover it. (The partner
 // sign was a word among the badges, and ran into the next pile beside
 // "just opened" under a short name.)
-export function Seat({ player }) {
+// `from`: the grid column it starts in (Board.jsx's two lines of seats)
+export function Seat({ player, from }) {
   const { okeyState, sit, me, watch, watchSeat } = useContext(OkeyContext);
   const partnered =
     okeyState.gameState === "play" &&
@@ -416,13 +423,17 @@ export function Seat({ player }) {
   const user = seatAt(okeyState, player).user;
   const name = nameOf(seatAt(okeyState, player));
   const turn = turnOf(okeyState, player);
-  const takeOver = !me && user?.bot;
+  const takeOver = !me && (!user || user.bot);
   // with no seat, a player's avatar is the tap that asks to watch their
   // hand, or goes to it once they've let you (useWatch)
   const asks = !me && user && !user.bot;
   const Avatar = takeOver || asks ? "button" : "div";
   return (
-    <div className={`seat ${turn ? "turn" : ""}`} data-seat={player}>
+    <div
+      className={`seat ${turn ? "turn" : ""}`}
+      data-seat={player}
+      style={from ? { gridColumnStart: from } : undefined}
+    >
       <Avatar
         className={`avatar ${name ? "" : "empty"} ${takeOver ? "sit" : ""} ${asks ? "asks" : ""}`}
         style={{ "--c": seatColors[player] }}

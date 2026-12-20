@@ -338,11 +338,9 @@ test("picked tiles dropped on a meld are all added to it, or laid down", () => {
 });
 
 test("five play with a fifth seat; the presets refuse one", () => {
-  // the fifth seat shows once the other four are taken, when the lobby's
-  // settings seat five
+  // the fifth seat shows when the lobby's settings seat five
   const five = (n) => ({ ...seated(n), setup: { ...AMERICANO, seats: 5 } });
-  assert.lengthOf(game.tableSeats(five(3)), 4);
-  assert.lengthOf(game.tableSeats(five(4)), 5);
+  assert.lengthOf(game.tableSeats(five(3)), 5);
   // and never with the four the presets seat
   assert.lengthOf(game.tableSeats({ ...seated(4), setup: AMERICANO }), 4);
   let s = okey.startGame(seated(5), undefined, {
@@ -515,6 +513,8 @@ test("a player hands their seat to a watcher, and has it back", () => {
 });
 
 test("a seat is opened while the tiles hold it, and an empty one closed, wherever it is", () => {
+  // outside a round, the empty seats are the ones to fill (⋯'s bots)
+  assert.deepEqual(okey.freeSeats({ ...seated(2), setup: AMERICANO }), [3, 4]);
   let s = okey.startGame(seated(4));
   assert.deepEqual(okey.freeSeats(s), []);
   assert.deepEqual(okey.closable(s, 1), []);
@@ -531,17 +531,17 @@ test("a seat is opened while the tiles hold it, and an empty one closed, whereve
   for (let i = 0; i < 2; i++) full = okey.openSeat(full, 1);
   assert.equal(full.rules.seats, 7);
   assert.equal(okey.openSeat(full, 1), "Not enough tiles for those hands");
-  // the last one closed, and those not showing past it: the table's shorter
-  assert.deepEqual(okey.closable(full, 1), [5]);
-  s = okey.closeSeat(full, 1, 5);
+  // the last ones closed: the table's shorter
+  assert.deepEqual(okey.closable(full, 1), [5, 6, 7]);
+  s = okey.closeSeat(okey.closeSeat(full, 1, 7), 1, 6);
+  s = okey.closeSeat(s, 1, 5);
   assert.deepEqual([s.rules.seats, s.rules.closed], [4, []]);
   assert.equal(s.message, "P1 closed a seat");
   assert.deepEqual(okey.freeSeats(s), []);
   // one in the middle, stood up from: left out by its number, nobody moves
   s = okey.freeSeat(okey.openSeat(s, 1), 3);
-  // (the fifth, kept back till the third fills, goes with it)
-  assert.deepEqual(okey.closable(s, 1), [3]);
-  s = okey.closeSeat(s, 1, 3);
+  assert.deepEqual(okey.closable(s, 1), [3, 5]);
+  s = okey.closeSeat(okey.closeSeat(s, 1, 5), 1, 3);
   assert.deepEqual([s.rules.seats, s.rules.closed], [4, [3]]);
   assert.deepEqual(
     s.players.map((p) => p.id),

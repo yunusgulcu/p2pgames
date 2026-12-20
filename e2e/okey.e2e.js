@@ -151,7 +151,15 @@ async function felt(page) {
 // a menu item that takes a second tap
 async function confirm(page, item) {
   await page.getByRole("button", { name: MENU }).click();
-  await page.getByRole("button", { name: item }).click();
+  const button = page.getByRole("button", { name: item });
+  // one of several (Pick): picked in the list beside its button first
+  for (const list of await page.locator(".table-menu .pick select").all()) {
+    for (const o of await list.locator("option").all()) {
+      if (await button.count()) break;
+      await list.selectOption(await o.getAttribute("value"));
+    }
+  }
+  await button.click();
   await page.locator(".table-menu button.armed").click();
 }
 
@@ -1714,7 +1722,7 @@ test("a knock on the table is heard from where it was", async ({
   await sitDown(guest, { room, name: "Bora", sit: false });
   await arrived(guest);
   await guest
-    .locator(".playerName", { hasText: /(Player|Oyuncu) 2(?!\d)/ })
+    .locator(".seat", { hasText: /(Player|Oyuncu) 2(?!\d)/ })
     .getByRole("button", { name: SIT })
     .click();
   await expect
@@ -3617,7 +3625,7 @@ test("a bot plays for someone gone, and makes way when they're back", async ({
   await sitDown(other, { room, name: "Bora", sit: false });
   await arrived(other);
   await other
-    .locator(".playerName", { hasText: /(Player|Oyuncu) 2(?!\d)/ })
+    .locator(".seat", { hasText: /(Player|Oyuncu) 2(?!\d)/ })
     .getByRole("button", { name: SIT })
     .click();
   await expect
