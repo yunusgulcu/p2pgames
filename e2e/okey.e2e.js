@@ -3483,6 +3483,43 @@ test("keeping the site's storage is asked for only when the player keeps somethi
   await expect.poll(asked).toBe(1);
 });
 
+// a bot gives the table two seconds after a discard before it claims it or
+// starts its own turn, and no more than that
+test("a bot waits two seconds before it answers a discard", async ({
+  page,
+}) => {
+  await sitDown(page);
+  await table(page, "start", 4);
+  await page.evaluate(() => {
+    const s = window.okey.get();
+    const players = s.players.map((p) =>
+      p.id > 1 ? { ...p, user: { ...p.user, bot: true } } : p,
+    );
+    window.okey.set({ ...s, players });
+  });
+  // (once this page plays them: markGone)
+  await expect
+    .poll(async () => {
+      const [me, ...bots] = (await state(page)).players;
+      return bots.every((p) => p.userKey === me.userKey);
+    })
+    .toBe(true);
+  await table(page, "play", 1); // my turn played: Bora's, a bot
+  const drew = await page.evaluate(
+    () =>
+      new Promise((done) => {
+        const from = performance.now();
+        const timer = setInterval(() => {
+          if (!window.okey.get().drawn) return;
+          clearInterval(timer);
+          done(performance.now() - from);
+        }, 20);
+      }),
+  );
+  expect(drew).toBeGreaterThan(1800);
+  expect(drew).toBeLessThan(3000);
+});
+
 test("a bot plays for someone gone, and makes way when they're back", async ({
   page,
   browser,

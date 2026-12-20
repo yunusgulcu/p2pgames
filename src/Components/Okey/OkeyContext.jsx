@@ -1011,35 +1011,53 @@ export function OkeyProvider({ children }) {
       ),
     [okeyState, localID, states, write],
   );
-  // the bots this page plays, out of turn: a claim on the discard up for
-  // it or a catch of the tile just thrown, and tiles won into the inbox
-  // onto the rack, one write a render
-  React.useEffect(() => {
-    if (okeyState.gameState !== "play" || paused) return;
-    // a task of its own: run in the effect, its search (a few ms) lands in
-    // the same task as the move's render and misses a frame at 360 Hz
-    const timer = setTimeout(() => {
-      for (const p of okeyState.players) {
-        if (!p.user?.bot || p.userKey !== localID) continue;
-        const next = p.inbox?.length
-          ? okey.collectInbox(okeyState, p.id)
-          : bots.claim(okeyState, p.id) || bots.catchTile(okeyState, p.id);
-        if (next) {
-          setOkeyState(next);
-          return;
-        }
-      }
-    });
-    return () => clearTimeout(timer);
-  }, [okeyState, localID, setOkeyState, paused]);
-  // its turn, on the page that plays it: a move at a pace the table can
-  // follow, and a discard the rules hold back (the others' time to take
-  // the one before) the moment they let it go. A little slower where that
-  // time is kept (outOfTurnTakes, Americano's), the turn as long anyway;
-  // sessionStorage botPace in ms
+  // A bot's moves at a pace the table can follow, a little slower where the
+  // others' time to take the discard is kept (outOfTurnTakes, Americano's),
+  // the turn as long anyway; sessionStorage botPace in ms. `think`: what it
+  // waits after a discard before it answers it, a claim, a catch or its own
+  // turn's first move, so a person gets to answer first and nothing jumps
+  // the moment a tile lands; its later moves keep the pace.
   const pace = Number(
     stored("botPace") ?? (okeyState.rules?.outOfTurnTakes ? 1200 : 900),
   );
+  const think = stored("botPace") === null ? 2000 : pace;
+  // when this page saw the latest discard (one key a discard)
+  const thrown = React.useRef({});
+  // the bots this page plays, out of turn: a claim on the discard up for
+  // it or a catch of the tile just thrown, and tiles won into the inbox
+  // onto the rack (at once), one write a render
+  React.useEffect(() => {
+    if (okeyState.gameState !== "play" || paused) return;
+    const key = `${okeyState.deal}.${okeyState.discards ?? 0}`;
+    // (the page's own clock, which a change of the wall clock leaves be)
+    const now = performance.now();
+    if (thrown.current.key !== key) thrown.current = { key, at: now };
+    const mine = okeyState.players.filter(
+      (p) => p.user?.bot && p.userKey === localID,
+    );
+    const collects = mine.some((p) => p.inbox?.length);
+    // a task of its own: run in the effect, its search (a few ms) lands in
+    // the same task as the move's render and misses a frame at 360 Hz
+    const timer = setTimeout(
+      () => {
+        for (const p of mine) {
+          const next = p.inbox?.length
+            ? okey.collectInbox(okeyState, p.id)
+            : !collects &&
+              (bots.claim(okeyState, p.id) || bots.catchTile(okeyState, p.id));
+          if (next) {
+            setOkeyState(next);
+            return;
+          }
+        }
+      },
+      collects ? 0 : Math.max(0, thrown.current.at + think - now),
+    );
+    return () => clearTimeout(timer);
+  }, [okeyState, localID, setOkeyState, paused, think]);
+  // its turn, on the page that plays it: a move at the pace, and a discard
+  // the rules hold back (the others' time to take the one before) the
+  // moment they let it go
   const botTurn = React.useRef({});
   React.useEffect(() => {
     const p = okeyState.players.find((x) => x.id === okeyState.currentPlayer);
@@ -1049,7 +1067,9 @@ export function OkeyProvider({ children }) {
     // discard, from when the turn reached this page (one key a turn)
     const turn = `${okeyState.deal}.${okeyState.discards ?? 0}`;
     if (botTurn.current.turn !== turn) {
-      botTurn.current = { turn, at: Date.now() };
+      // `at` for the rules, against the table's times; `since` for its own
+      // wait, on the page's clock, as the out-of-turn one
+      botTurn.current = { turn, at: Date.now(), since: performance.now() };
     }
     const wait = okey.catchWait(
       okeyState,
@@ -1062,13 +1082,20 @@ export function OkeyProvider({ children }) {
     const move = () => {
       const at = botTurn.current.at;
       const next = bots.step(okeyState, p.id, Date.now(), undefined, at);
-      if (next && typeof next !== "string") return setOkeyState(next);
+      if (next && typeof next !== "string") {
+        botTurn.current.moved = performance.now();
+        return setOkeyState(next);
+      }
       const left = okey.claimWait(okeyState, p.id);
       timer = setTimeout(move, left > 0 ? Math.ceil(left * 1000) : 1000);
     };
-    timer = setTimeout(move, Math.max(pace, wait * 1000));
+    // (just after the other bots' answers to the discard before it); the
+    // pace is between its own moves, so another seat's write holds up none
+    const { since, moved } = botTurn.current;
+    const due = moved ? moved + pace : since + think + 250;
+    timer = setTimeout(move, Math.max(wait * 1000, due - performance.now(), 0));
     return () => clearTimeout(timer);
-  }, [okeyState, localID, pace, setOkeyState, paused]);
+  }, [okeyState, localID, pace, think, setOkeyState, paused]);
   // a ready check over: the others' time to take or catch the discard runs
   // again from now, not from before the break
   const pausedWas = React.useRef(paused);
@@ -1076,6 +1103,7 @@ export function OkeyProvider({ children }) {
     if (pausedWas.current && !paused) {
       if (okeyState.currentPlayer === me) turnStart.current = Date.now();
       botTurn.current = {};
+      thrown.current = {};
     }
     pausedWas.current = paused;
   }, [paused]); // eslint-disable-line react-hooks/exhaustive-deps

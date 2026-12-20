@@ -1257,8 +1257,8 @@ const DIDNT_FIT = "That tile didn't fit a meld when it was thrown";
 // catching (catchUntilDraw; `fromPile`): from the turn reaching them,
 // `turnStart` on their own clock. Only for a tile that fit a meld when it
 // was thrown (so the wait tells it does, our own choice: no game slowed by
-// it otherwise), and someone else could catch (a bot catches the moment
-// it's thrown, bot.js).
+// it otherwise), and someone else could catch (a bot isn't waited for: it
+// answers a discard after a moment of its own, OkeyContext.jsx).
 export function catchWait(
   state,
   player,
