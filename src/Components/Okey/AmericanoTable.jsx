@@ -6,7 +6,6 @@ import { OkeyContext } from "./OkeyContext";
 import {
   addedThisTurn,
   addPick as pickOn,
-  canAdd,
   canLay,
   claimants,
   penaltiesSoFar,
@@ -153,7 +152,7 @@ function Meld({ meld, index }) {
     alone: true,
     stop: (lifted) =>
       lifted
-        ? lifted.tile.source !== "table" && canAdd(okeyState, me)
+        ? lifted.tile.source !== "table" && canLay(okeyState, me)
         : [meld.tiles[0], meld.tiles.at(-1)].some(back),
     lift: (x) => {
       const ends = [nearer(x), !nearer(x)].filter((end) =>

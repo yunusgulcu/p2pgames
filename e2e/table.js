@@ -201,6 +201,42 @@ export function okeyAndSeri() {
   return wild;
 }
 
+// round 6, not opened: a seri on the table with an okey standing in its
+// middle, and the tile it stands for in my first slot
+export function okeyInSeri() {
+  const s = structuredClone(window.okey.get());
+  const name = (id) => id.replace(/\d+-\d+$/, "");
+  const wild = `${name(s.okeyTile.id)}${(s.okeyTile.rank % 13) + 1}-1`;
+  const color = ["red", "blue", "black", "yellow"].find(
+    (c) => c !== name(wild),
+  );
+  const real = `${color}7-0`;
+  intoMyFirstSlot(s, real);
+  const ids = [`${color}6-1`, wild, `${color}8-1`];
+  for (const list of [
+    s.drawPile,
+    ...s.players.flatMap((p) => [p.hand, p.discardPile]),
+  ]) {
+    ids.forEach((id) => {
+      const i = list.findIndex((t) => t?.id === id);
+      if (i === -1) return;
+      if (s.players.some((p) => p.hand === list)) list[i] = null;
+      else list.splice(i, 1);
+    });
+  }
+  const tiles = ids.map((id) => ({
+    ...okey.tiles.find((t) => t.id === id),
+    source: "table",
+    hidden: false,
+  }));
+  s.melds = [{ type: "seri", owner: 2, tiles }];
+  s.round = 6;
+  s.opened = { 2: true };
+  s.justOpened = null;
+  window.okey.set(s);
+  return { real, wild };
+}
+
 // okeyAndSeri, and the tiles either side of its seri in my slots 1 and 2
 export function seriAndEnds() {
   okeyAndSeri();

@@ -1320,6 +1320,28 @@ test("an okey carried by keys goes on the end the arrows choose", async ({
     .toBe(okey);
 });
 
+// keys do what a drag does: before opening, from round 6, the tile a
+// table okey stands for goes onto its meld and takes the okey back
+test("a table okey is taken back by keys before opening", async ({ page }) => {
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "toMyTurn");
+  const { real, wild } = await table(page, "okeyInSeri");
+  await table(page, "settled");
+  const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press(mac ? "Meta+ArrowLeft" : "Home");
+  await page.keyboard.press("Space");
+  await expect(page.locator(".tile.lifted")).toHaveCount(1);
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator('[data-meld="0"].cursor')).toHaveCount(1);
+  await page.keyboard.press("Space");
+  await expect
+    .poll(async () => (await state(page)).melds[0].tiles.map((t) => t.id))
+    .toContain(real);
+  expect((await state(page)).players[0].hand.map((t) => t?.id)).toContain(wild);
+});
+
 // several tiles carried to a meld show where each would go, as one does:
 // the tiles either side of a run, one past each of its ends
 test("a pick carried to a meld shows every tile where it would go", async ({

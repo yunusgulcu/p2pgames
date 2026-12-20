@@ -88,10 +88,6 @@ export const canLay = (state, player) =>
   state.currentPlayer === player &&
   state.drawn &&
   !isElden(state);
-// and add to the melds on the table: opened, and not the turn they opened
-// in unless the rules say (canBuild)
-export const canAdd = (state, player) =>
-  canLay(state, player) && !canBuild(state, player);
 const wrap = (state) => state.rules.wrapRuns;
 const pairsOf = (tiles) => Array(tiles.length / 2).fill(["pair", 2]);
 // a round that opens with pairs (Americano's 4 çift)
