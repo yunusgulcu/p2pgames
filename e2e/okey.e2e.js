@@ -396,7 +396,7 @@ test("C calls the latest discard", async ({ page }, info) => {
 // after, with nothing to do there; the row's start
 // and Shift with a word's jump select a group, which L lays; two picked
 // carried and put back, Escape clearing them after; three picked apart by
-// X, put down side by side in the order picked; one carried down a row;
+// X, put down side by side, sorted; one carried down a row;
 // Enter throws the tile under the cursor; a click hides it
 test("a turn is played by keys", async ({ page }, info) => {
   anySize(info);
@@ -481,7 +481,7 @@ test("a turn is played by keys", async ({ page }, info) => {
   await expect(page.locator(".rack .tile.selected")).toHaveCount(0);
   // the top row's fourth tile, its first and its third picked by X, in
   // that order, kept as the cursor moves on; put down a row lower side by
-  // side, in the order picked
+  // side, sorted
   await page.keyboard.press("ArrowUp");
   const picked = [];
   for (const keys of [
@@ -493,6 +493,13 @@ test("a turn is played by keys", async ({ page }, info) => {
     picked.push(await under());
     await page.keyboard.press("x");
   }
+  // by number, then colour (game.js gatherOrder), not as picked
+  const key = (id) => {
+    const [, colour, n] = /^([a-z]+)(\d+)/.exec(id);
+    return Number(n) * 10 + ["red", "black", "blue", "yellow"].indexOf(colour);
+  };
+  const sorted = [...picked].sort((a, b) => key(a) - key(b));
+  expect(sorted).not.toEqual(picked);
   await page.keyboard.press(mac ? "Meta+ArrowRight" : "End");
   await expect(page.locator(".rack .tile.selected")).toHaveCount(3);
   await page.keyboard.press("Space");
@@ -502,10 +509,10 @@ test("a turn is played by keys", async ({ page }, info) => {
   await expect
     .poll(async () => {
       const hand = await handIds(page);
-      const at = hand.indexOf(picked[0]);
+      const at = hand.indexOf(sorted[0]);
       return hand.slice(at, at + 3);
     })
-    .toEqual(picked);
+    .toEqual(sorted);
   await page.keyboard.press("Escape");
   // a tile carried down a row lands where the cursor is
   await page.keyboard.press("ArrowUp");

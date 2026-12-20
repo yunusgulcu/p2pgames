@@ -539,14 +539,26 @@ export function OkeyProvider({ children }) {
       selected.length > 1 && selected.includes(tile.id) ? selected : [tile.id],
     [selected],
   );
+  // `ids` in the order they land gathered (okey.gatherOrder), the tile
+  // waiting on my rack one of them
+  const sorted = useCallback(
+    (ids) => {
+      const all = [...myHand(me), waiting?.tile];
+      const tiles = ids.map((id) => all.find((t) => t?.id === id));
+      return tiles.every(Boolean)
+        ? okey.gatherOrder(tiles, okeyState.okeyTile).map((t) => t.id)
+        : ids;
+    },
+    [myHand, me, waiting, okeyState.okeyTile],
+  );
   // round the tile waiting on my rack, or that tile itself: a claim's slot
   // moves in the rule, a held draw's here, as the rule moves it; `gather`
-  // (put down by keys): side by side, in the order picked (okey.placeTiles)
+  // (put down by keys): side by side, sorted (okey.placeTiles)
   const moveTile = useCallback(
     (player, tile, toIndex, gather) => {
       dragged.current = tile.id;
       if (tile.id === held) setHold(null);
-      const ids = movedWith(tile);
+      const ids = gather ? sorted(movedWith(tile)) : movedWith(tile);
       const ok = act(
         okey.moveTiles,
         player,
@@ -578,7 +590,7 @@ export function OkeyProvider({ children }) {
       }
       return ok;
     },
-    [act, movedWith, held, waiting, heldDraw, myHand, me, okeyState],
+    [act, movedWith, sorted, held, waiting, heldDraw, myHand, me, okeyState],
   );
 
   const discardTile = useCallback(
@@ -1079,6 +1091,7 @@ export function OkeyProvider({ children }) {
       discardTile,
       moveTile,
       movedWith,
+      sorted,
       drawTile,
       finishGame,
       startGame,
@@ -1136,6 +1149,7 @@ export function OkeyProvider({ children }) {
       discardTile,
       moveTile,
       movedWith,
+      sorted,
       drawTile,
       finishGame,
       startGame,

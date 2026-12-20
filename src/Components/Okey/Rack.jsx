@@ -166,6 +166,7 @@ function Rack({ player, hands }) {
     myHand,
     moveTile,
     movedWith,
+    sorted,
     drawTile,
     okeyState,
     me,
@@ -197,7 +198,7 @@ function Rack({ player, hands }) {
   const isPenalty = (tile) => !!tile && tile.id === ghost?.penalty?.tile.id;
   const isGhost = (tile) =>
     !!ghost && (tile?.id === ghost.tile.id || isPenalty(tile));
-  // `gather`: put down by keys (Slot), side by side in the order picked
+  // `gather`: put down by keys (Slot), side by side, sorted
   function onDrop(tile, toIndex, gather) {
     if (isGhost(tile) || tile.source.includes("hand")) {
       // by keys: side by side, unless they're a line's with only gaps
@@ -269,7 +270,7 @@ function Rack({ player, hands }) {
     ? []
     : isGhost(dragging) || dragging.source === `hand-${me}`
       ? gathered
-        ? movedWith(dragging)
+        ? sorted(movedWith(dragging))
             .map((id) => shown.find((t) => t?.id === id))
             .filter(Boolean)
         : shown.filter((t) => t && movedWith(dragging).includes(t.id))

@@ -18,6 +18,7 @@ export {
   decodeSave,
   encodeSave,
   ended,
+  gatherOrder,
   gathers,
   initialState,
   moveTiles,

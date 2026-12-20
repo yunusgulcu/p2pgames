@@ -305,6 +305,24 @@ test("tiles put down by keys land side by side, in the order picked", () => {
   );
 });
 
+test("gathered tiles land by number, then colour, the okeys last", () => {
+  const tile = (id) => game.tiles.find((t) => t.id === id);
+  // the indicator red 4: red 5s are the okeys, a fake okey a red 5
+  const ind = tile("red4-0");
+  const ids = [
+    "red9-0",
+    "red5-0",
+    "blue3-0",
+    "black3-1",
+    "yellow👌-0",
+    "red3-0",
+  ];
+  assert.deepEqual(
+    game.gatherOrder(ids.map(tile), ind).map((t) => t.id),
+    ["red3-0", "black3-1", "blue3-0", "yellow👌-0", "red9-0", "red5-0"],
+  );
+});
+
 test("a full row swaps instead", () => {
   // X from the bottom row onto a full top row: B takes X's old slot
   const hand = rack("ABCD" + "X___");

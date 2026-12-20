@@ -1,6 +1,7 @@
 import _, { cloneDeep } from "lodash";
 import { decodeSave as decode } from "../saveCode";
-import { colors, ranks } from "./constants";
+import { colorMap, colors, ranks } from "./constants";
+import { colorOf, isOkey, rankOf } from "./melds";
 import { checkFinished } from "./checkFinish";
 import { createTile } from "./utils";
 import { rowFits, setupOf } from "./rulesets";
@@ -21,14 +22,26 @@ function removeItem(array, tile) {
 
 // Tiles carried by keys keep the gaps between them, as a drag does, while
 // they're one line's with nothing but gaps between them; picked out from
-// among other tiles, or from both rows, they gather side by side
-// (placeTiles' `gather`).
+// among other tiles, or from both rows, they gather side by side, sorted
+// (placeTiles' `gather`, gatherOrder).
 export function gathers(hand, row, ids) {
   const at = hand.flatMap((t, i) => (t && ids.includes(t.id) ? [i] : []));
   if (at.length < 2) return true;
   const [first, last] = [at[0], at.at(-1)];
   if (Math.floor(first / row) !== Math.floor(last / row)) return true;
   return hand.slice(first, last + 1).some((t) => t && !ids.includes(t.id));
+}
+
+// The order gathered tiles land in: by number, then colour, the okeys last
+// (a fake okey as the tile it stands for)
+export function gatherOrder(tiles, indicator) {
+  const colour = Object.values(colorMap);
+  return _.sortBy(
+    tiles,
+    (t) => isOkey(t, indicator),
+    (t) => rankOf(t, indicator),
+    (t) => colour.indexOf(colorOf(t, indicator)),
+  );
 }
 
 // Tiles dropped on a rack slot, moved along the rack or new to it (a draw):
@@ -41,8 +54,8 @@ export function gathers(hand, row, ids) {
 // the next one. A row too full to make room: what's in the way takes the
 // moved tiles' old slots, or the first gaps. Tiles picked from both rows
 // each stay in their own, moved along it as far as the held one.
-// `gather` (put down by keys): side by side in the order given instead,
-// the first on the slot, wherever they were.
+// `gather` (put down by keys): side by side in the order given instead
+// (gatherOrder's), the first on the slot, wherever they were.
 export function placeTiles(
   hand,
   row,
