@@ -70,11 +70,13 @@ function Tile({
   numbered = true,
   onDragOff,
   onFlip,
+  still,
 }) {
   const { me, view, act, okeyState, selected, toggleSelected, spun, spin } =
     useContext(OkeyContext);
   // lifted by keys (useCursor), with the tiles picked with it, till put down
-  const lifted = useCursor((s) => !!s.lifted?.ids.includes(tile.id));
+  // (not on a pile, `still`: a ghost on the rack shares its tile's id)
+  const lifted = useCursor((s) => !still && !!s.lifted?.ids.includes(tile.id));
   const myTile = me && tile.source === `hand-${me}`;
   // picked as yours: the tile waiting on your rack too (its ghost, the one
   // with onDragOff), as any tile on it

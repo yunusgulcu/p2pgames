@@ -1,9 +1,20 @@
-/* Squeezed to make room for a ghost at its end (Meld, AmericanoTable.jsx),
-   a meld keeps its height: alone on its line it shortened the line, and
-   every other line of the band, centred, moved. Its zoom shrinks this too,
-   so it's divided by the squeeze first. */
+/* A ghost past a meld's end opens a slot there (Meld, AmericanoTable.jsx),
+   and the meld is drawn smaller to make room (--squeeze): scaled from its
+   other end, never zoomed, so nothing is laid out again, and the slot's
+   width comes off its margin, so it takes exactly the room it took. A
+   pixel narrower, the rows wrapped anew and the meld left the pointer. */
 .melds > .meld {
-  min-height: calc(
-    (var(--t) * var(--tile-tall) + var(--meld-pad) * 2) / var(--squeeze, 1)
-  );
+  min-height: calc(var(--t) * var(--tile-tall) + var(--meld-pad) * 2);
+}
+
+.melds > .meld:has(> .ghost.after) {
+  margin-inline-end: calc(var(--t) * -1);
+  scale: var(--squeeze, 1);
+  transform-origin: left;
+}
+
+.melds > .meld:has(> .ghost.before) {
+  margin-inline-start: calc(var(--t) * -1);
+  scale: var(--squeeze, 1);
+  transform-origin: right;
 }

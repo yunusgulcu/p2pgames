@@ -633,8 +633,19 @@ export function DiscardPile({ player, small }) {
     catch: canCatch && (() => act(catchDiscard, me)),
     take: take && (take.cancel ?? take.press),
   };
+  // T again puts back the discard it took off this pile, where that's free
+  // (returnDiscard): a penalty is never a key pressed twice
+  const took = okeyState.tookDiscard;
+  const { takeMustBeUsed, returnPenalty } = okeyState.rules ?? {};
+  const putBack =
+    !!me &&
+    took?.player === me &&
+    took.from === player &&
+    !(takeMustBeUsed && !took.opened && returnPenalty) &&
+    myHand(me).some((x) => x?.id === took.tileId) &&
+    (() => act(returnDiscard, me));
   useKey("c", press.catch);
-  useKey("t", press.take);
+  useKey("t", press.take || putBack);
   return (
     <div
       ref={pileRef}

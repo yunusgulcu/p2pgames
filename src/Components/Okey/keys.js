@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef } from "react";
 import { OkeyContext } from "./OkeyContext";
-import { canFlip, flipTile } from "./okey";
+import { canFlip, claimDiscard, flipTile } from "./okey";
 import { opened, useKey } from "../../hooks/useKey";
 import {
   findNext,
@@ -21,9 +21,10 @@ import {
 // picked, wherever it lies (the rules sort it into melds); put down by
 // Space, it lands side by side in the order picked. Enter
 // throws the tile under the cursor (or the one carried) onto your pile and
-// Shift+Enter onto the middle, to finish; F turns it over. Not while the
-// cursor's hidden, but for the piles' keys and L: Enter presses a button
-// then.
+// Shift+Enter onto the middle, to finish; F turns it over, a fake okey
+// upside down. Not while the cursor's hidden, but for the piles' keys and
+// L: Enter presses a button then. Escape takes back a discard or a take
+// still waiting.
 export function useKeyPlay() {
   const {
     okeyState,
@@ -39,6 +40,9 @@ export function useKeyPlay() {
     layMelds,
     waiting,
     dragged,
+    spin,
+    held,
+    unhold,
   } = useContext(OkeyContext);
   const plays = !!me && okeyState.gameState === "play";
   // what the keys read as they're pressed
@@ -57,6 +61,13 @@ export function useKeyPlay() {
     clear: () => select([]),
   });
 
+  // Escape takes back what waits: my claim, or my draw or discard held for
+  // the others' time. A tile carried is put down first (useCursor, which
+  // hears the key after this).
+  const cancel = useRef();
+  cancel.current = waiting?.claim
+    ? () => act(claimDiscard, me, null)
+    : (waiting || held) && unhold;
   // the hand as D or T was pressed, till the tile it brings shows
   const got = useRef(null);
   useEffect(() => {
@@ -64,6 +75,10 @@ export function useKeyPlay() {
     const onKey = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || opened()) return;
       if (e.target.closest?.("input, textarea, select, [contenteditable]")) {
+        return;
+      }
+      if (e.key === "Escape") {
+        if (!e.repeat && !useCursor.getState().lifted) cancel.current?.();
         return;
       }
       // by where it is, not what it types: Shift+1 is ! or a dead key
@@ -126,7 +141,10 @@ export function useKeyPlay() {
     on &&
       (() => {
         const tile = at();
-        if (tile && canFlip(okeyState, me, tile)) act(flipTile, me, tile.id);
+        // a fake okey showing turns instead, as a right click does (Tile.jsx)
+        if (tile?.rank === "👌" && !tile.hidden) spin(tile);
+        else if (tile && canFlip(okeyState, me, tile))
+          act(flipTile, me, tile.id);
       }),
   );
   // one tile, nobody carried it there, so it flies (moves.js)

@@ -86,6 +86,7 @@ function Slot({
           disabled={disabled}
           onDragOff={onDragOff}
           onFlip={onFlip}
+          still={type === "DISCARD"}
         />
       )}
     </div>

@@ -726,10 +726,9 @@ html:has(.fit) {
 
 .meld {
   display: flex;
-  /* squeezed for a ghost, its tiles stay in the middle of its row */
   align-items: center;
   /* as big as the rack's tiles (--mz), shrunk (--fit) only till they all show */
-  zoom: calc(var(--mz, 1) * var(--fit, 1) * var(--squeeze, 1));
+  zoom: calc(var(--mz, 1) * var(--fit, 1));
   padding: 4px;
   border-radius: 4px;
   background-color: rgba(0, 0, 0, 0.2);

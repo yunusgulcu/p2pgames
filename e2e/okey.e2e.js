@@ -718,6 +718,127 @@ test("Take claims the discard out of turn, Cancel takes it back", async ({
   expect((await state(page)).players[0].claim).toBeFalsy();
 });
 
+// a ghost on my rack shares its tile with the pile it waits on: lifted by
+// keys, only the ghost rises, a claim's and a waiting draw's alike
+test("a ghost lifted by keys leaves the pile's tile lying", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "play", 2); // me, then Bora: Bora's discard is up
+  await page.keyboard.press("t");
+  await expect(page.locator(".rack .ghost")).toHaveCount(2);
+  await page.keyboard.press("Space");
+  await expect(page.locator(".rack .tile.lifted")).toHaveCount(1);
+  await expect(page.locator(".discardPile .tile.lifted")).toHaveCount(0);
+});
+
+test("a waiting draw's ghost lifted by keys leaves the pile's tile lying", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await sitDown(page);
+  await stages.play(page);
+  await table(page, "toMyTurn", false);
+  await page.evaluate(() => {
+    const s = window.okey.get();
+    const rules = { ...s.rules, catchWaitSeconds: 60 };
+    window.okey.set({ ...s, discardFits: true, rules });
+  });
+  await page.keyboard.press("t");
+  await expect(page.locator(".rack .ghost")).toHaveCount(1);
+  await page.keyboard.press("Space");
+  await expect(page.locator(".rack .tile.lifted")).toHaveCount(1);
+  await expect(page.locator(".discardPile .tile.lifted")).toHaveCount(0);
+});
+
+// T took the discard thrown to me: T again puts it back, as dragging it to
+// its pile does
+test("T again puts the discard it took back on its pile", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await sitDown(page);
+  await stages.play(page);
+  await table(page, "toMyTurn", false);
+  const top = (await state(page)).players[3].discardPile.at(-1).id;
+  await page.keyboard.press("t");
+  await expect.poll(async () => (await handIds(page)).includes(top)).toBe(true);
+  await page.keyboard.press("t");
+  await expect
+    .poll(async () => (await state(page)).players[3].discardPile.at(-1).id)
+    .toBe(top);
+  const s = await state(page);
+  expect(s.drawn).toBeFalsy();
+  expect(s.tookDiscard).toBeFalsy();
+  expect(await handIds(page)).not.toContain(top);
+});
+
+// Escape takes back what waits: a claim, a draw waiting out the others'
+// time, my own discard held for it; a tile carried by keys is put down first
+test("Escape cancels a waiting claim, once a carried tile is down", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "play", 2); // me, then Bora: Bora's discard is up
+  await page.keyboard.press("t");
+  await expect(page.locator(".rack .ghost")).toHaveCount(2);
+  // carried, the ghost is put down, the claim still waiting
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".tile.lifted")).toHaveCount(0);
+  expect((await state(page)).players[0].claim).toBeTruthy();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".rack .ghost")).toHaveCount(0);
+  expect((await state(page)).players[0].claim).toBeFalsy();
+});
+
+test("Escape cancels a draw waiting out the others' time", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await sitDown(page);
+  await stages.play(page);
+  await table(page, "toMyTurn", false);
+  await page.evaluate(() => {
+    const s = window.okey.get();
+    const rules = { ...s.rules, catchWaitSeconds: 60 };
+    window.okey.set({ ...s, discardFits: true, rules });
+  });
+  await page.keyboard.press("t");
+  await expect(page.locator(".rack .ghost")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".rack .ghost")).toHaveCount(0);
+  expect((await state(page)).drawn).toBeFalsy();
+});
+
+test("Escape takes back my discard held for the others' time", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "toMyTurn");
+  await page.evaluate(() => {
+    const s = window.okey.get();
+    window.okey.set({
+      ...s,
+      offer: { ...s.offer, at: Date.now() },
+      rules: { ...s.rules, claimWaitSeconds: 30 },
+    });
+  });
+  const id = (await handIds(page))[5];
+  const pile = page.locator('[data-pile="1"]');
+  await drag(page, slot(page, 5).locator(".tile"), pile.locator(".slot"));
+  await expect(pile.locator(`.ghost [data-tile-id="${id}"]`)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(pile.locator(".ghost")).toHaveCount(0);
+  await expect(slot(page, 5).locator(`[data-tile-id="${id}"]`)).toBeVisible();
+});
+
 // changed your mind: the waiting draw's ghost goes round the rack, and let
 // go anywhere off it, nothing is drawn
 test("a draw waiting the others' time is undone by dragging it off the rack", async ({
@@ -784,6 +905,91 @@ test("melds of every length show whole, a run of 13 too", async ({
       ),
     )
     .toBe(true);
+});
+
+// the mark on newly laid tiles is each tile's own edge: while its copy is
+// still flying to the table, the place it lands on shows no mark
+test("a new meld's mark shows only once its tiles have landed", async ({
+  page,
+}) => {
+  await sitDown(page);
+  await stages.play(page);
+  await table(page, "toMyTurn", false);
+  const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
+  const word = mac ? "Alt" : "Control";
+  await page.keyboard.press("d");
+  // red 3-4-5 at the start of the top row
+  await table(page, "runFirst");
+  const under = page.locator('.rack .slot.cursor [data-tile-id="red3-1"]');
+  for (let i = 0; i < 4 && !(await under.count()); i++) {
+    await page.keyboard.press("3");
+  }
+  await expect(under).toHaveCount(1);
+  await page.keyboard.press(`Shift+${word}+ArrowRight`);
+  await expect(page.locator(".rack .tile.selected")).toHaveCount(3);
+  await page.evaluate(() => {
+    const seen = (window.seen = { flying: 0, early: 0 });
+    const frame = () => {
+      const air = [...document.querySelectorAll(".flights [data-tile-id]")];
+      seen.flying += air.length;
+      for (const el of air) {
+        const id = el.getAttribute("data-tile-id");
+        const to = document.querySelector(`.melds .new[data-tile-id="${id}"]`);
+        if (to && getComputedStyle(to).visibility === "visible") seen.early++;
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+  await page.keyboard.press("l");
+  await expect(page.locator(".melds .tile.new")).toHaveCount(3);
+  await expect(page.locator(".flights [data-tile-id]")).toHaveCount(0);
+  const seen = await page.evaluate(() => window.seen);
+  expect(seen.flying).toBeGreaterThan(0);
+  expect(seen.early).toBe(0);
+});
+
+// a ghost at a meld's end squeezes it to make room: no other meld moves at
+// all, or the rows wrap anew and the meld leaves the pointer (1365, 1146
+// and 1127 wide did)
+test("a meld squeezed for a ghost moves no other meld", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "by window width");
+  await sitDown(page);
+  await stages.play(page);
+  await table(page, "varied", 8);
+  for (const width of [1365, 1146, 1127, 1500, 1280, 1024, 900]) {
+    await page.setViewportSize({ width, height: 870 });
+    await table(page, "settled");
+    const moved = await page.evaluate(() => {
+      const melds = [...document.querySelectorAll(".melds > .meld")];
+      const rects = () => melds.map((m) => m.getBoundingClientRect());
+      const before = rects();
+      const out = [];
+      melds.forEach((m, i) => {
+        const n = m.querySelectorAll(".tile").length;
+        const ghost = document.createElement("span");
+        ghost.className = "ghost after";
+        ghost.innerHTML = '<span class="tile"></span>';
+        m.append(ghost);
+        m.style.setProperty("--squeeze", n / (n + 1));
+        rects().forEach((r, j) => {
+          const b = before[j];
+          // the others exactly where they were, itself within its old box
+          const d =
+            j === i
+              ? Math.max(b.left - r.left, r.right - b.right, b.top - r.top)
+              : Math.max(Math.abs(r.left - b.left), Math.abs(r.top - b.top));
+          if (d > (j === i ? 0.5 : 0)) out.push(`ghost on ${i}: meld ${j}`);
+        });
+        ghost.remove();
+        m.style.removeProperty("--squeeze");
+      });
+      return out;
+    });
+    expect(moved, `${width} wide`).toEqual([]);
+  }
 });
 
 test("on a wide screen the melds wrap about four to a row, as on a phone", async ({
@@ -1538,6 +1744,25 @@ test("the fake okey turns on a right click, for good", async ({
   await table(page, "start", 4);
   await expect(fake).toHaveClass(/\bspun\b/);
   await fake.click({ button: "right" });
+  await expect(fake).not.toHaveClass(/\bspun\b/);
+});
+
+// by keys, F on it does what the right click does
+test("F turns the fake okey under the cursor", async ({ page }, info) => {
+  anySize(info);
+  await sitDown(page);
+  await table(page, "start", 4);
+  const id = (await handIds(page)).find((x) => x?.includes("👌"));
+  const fake = page.locator(`.rack [data-tile-id="${id}"]`);
+  const under = page.locator(`.rack .slot.cursor [data-tile-id="${id}"]`);
+  for (let i = 0; i < 40 && !(await under.count()); i++) {
+    await page.keyboard.press("ArrowRight");
+  }
+  await expect(under).toHaveCount(1);
+  await page.keyboard.press("f");
+  await expect(fake).toHaveClass(/\bspun\b/);
+  await expect(fake).not.toHaveClass(/\bback\b/);
+  await page.keyboard.press("f");
   await expect(fake).not.toHaveClass(/\bspun\b/);
 });
 
