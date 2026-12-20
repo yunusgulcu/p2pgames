@@ -98,15 +98,6 @@ export const useHandRows = create(
   }),
 );
 
-// your Okey rack's row length on this device, any game you sit at (the
-// Settings dialog); null: the table's (OkeyContext writes it on your seat)
-export const useRackRow = create(
-  persist((set) => ({ row: null, setRow: (row) => set({ row }) }), {
-    name: "rack-row",
-    storage: createJSONStorage(() => localStorage),
-  }),
-);
-
 // the room's "next round waits for" as this device last saw it:
 // { wait, at, by }, `at` when someone last switched it (0: never), carried
 // to every room this device joins, where the newest switch wins

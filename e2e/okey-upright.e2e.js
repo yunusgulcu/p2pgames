@@ -128,33 +128,6 @@ test("upright: eight at a table fit, the seats on two lines", async ({
   await expect(page).toHaveScreenshot("eight.png");
 });
 
-// rows of 13: 26 slots in three lines of nine leave a cell empty at the end
-// of the rack: a tile let go there lands in the last slot, which reaches
-// over it
-test("upright: a tile let go at the very end of the rack lands in the last slot", async ({
-  page,
-}, info) => {
-  upright(info);
-  await sitDown(page);
-  await table(page, "start", 4, "americano", { rowSlots: 13 });
-  const rack = page.locator(".rack:not(.mini)").first();
-  const hand = () =>
-    page.evaluate(() => window.okey.get().players[0].hand.map((t) => t?.id));
-  const [tile] = await hand();
-  const from = await rack.locator(".top > *").nth(0).boundingBox();
-  const last = await rack.locator(".bottom > *").nth(12).boundingBox();
-  // the right half of the last slot: the empty cell's
-  const x = last.x + last.width - 10;
-  const y = last.y + last.height / 2;
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(x, y, { steps: 8 });
-  await page.waitForTimeout(100);
-  await page.mouse.move(x, y + 1);
-  await page.mouse.up();
-  await expect.poll(async () => (await hand())[25]).toBe(tile);
-});
-
 // the melds of every length (a run of 13 is wider than the band at full
 // size and can't wrap): all shrink to show whole, none cut off at a side
 test("upright: melds of every length show whole, the widest run too", async ({

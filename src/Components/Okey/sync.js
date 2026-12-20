@@ -26,7 +26,6 @@ function parts(s) {
         "claim",
         "caught",
         "calls",
-        "rowSlots",
         // your rack's lines on your screen (game.lineOf): this device's own
         "line",
       ]),
@@ -45,7 +44,6 @@ function parts(s) {
         [`claim-${p.id}`, p.claim ?? null],
         [`caught-${p.id}`, p.caught ?? []],
         [`calls-${p.id}`, p.calls ?? null],
-        [`row-${p.id}`, p.rowSlots ?? null],
       ]),
     ),
   };
@@ -71,7 +69,6 @@ export function readState(map) {
         claim: get(`claim-${seat.id}`) ?? null,
         caught: get(`caught-${seat.id}`) ?? [],
         ...(get(`calls-${seat.id}`) && { calls: get(`calls-${seat.id}`) }),
-        ...(get(`row-${seat.id}`) && { rowSlots: get(`row-${seat.id}`) }),
       })),
     }
   );
@@ -93,27 +90,6 @@ export function replaceState(map, next) {
     }
     map.set("deal", deal);
   });
-}
-
-// What a `turn` written over another took back, if anything: within a deal
-// the discards, melds, openings and penalties only grow, and a round's end
-// doesn't go back to play, so less of any is a write made from an older
-// state than the one it replaced (a page that slept, a move racing
-// another). OkeyContext reports it, to find who writes it. Doesn't see a
-// penalty's value going back at the same discard (202 to 101): only one
-// that's gone.
-export function wentBack(before, after) {
-  if (!before || !after) return null;
-  if ((after.discards ?? 0) < (before.discards ?? 0)) return "discards";
-  if ((after.melds?.length ?? 0) < (before.melds?.length ?? 0)) return "melds";
-  for (const key of ["penalties", "opened"]) {
-    const kept = after[key] ?? {};
-    if (Object.keys(before[key] ?? {}).some((id) => !(id in kept))) return key;
-  }
-  if (before.gameState !== "play" && after.gameState === "play") {
-    return "gameState";
-  }
-  return null;
 }
 
 // Writes only the keys `next` changed relative to `prev`, the state it was

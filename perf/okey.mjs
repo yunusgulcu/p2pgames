@@ -453,7 +453,7 @@ for (let i = 1; i < data.frames.length; i++) {
 const q = (a, p) =>
   [...a].sort((x, y) => x - y)[Math.floor(p * (a.length - 1))];
 // missed: longer than one and a half of the screen's frame, from the
-// fastest frames (a twentieth faster: noise), as src/hitches.js does
+// fastest frames (a twentieth faster: noise)
 const screen = q(Object.values(by).flat(), 0.05);
 console.log(`a frame ${screen.toFixed(1)} ms`);
 console.log("phase        frames   p50   p95    max >20ms missed");

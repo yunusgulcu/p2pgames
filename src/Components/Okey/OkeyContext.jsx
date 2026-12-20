@@ -4,13 +4,13 @@ import { useAwareness, useDoc, useMap, useWebRtc } from "../../vendor/y-react";
 import { toast } from "react-hot-toast";
 import useSound from "use-sound";
 import { useParams } from "react-router-dom";
-import { useAuthStore, useRackRow, useVolume } from "../../hooks/useStore";
+import { useAuthStore, useVolume } from "../../hooks/useStore";
 import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
 import * as okey from "./okey";
 import { useUpright } from "./constants";
-import { rowFits, setupOf } from "./rulesets";
+
 import * as bots from "./bot";
-import { readState, replaceState, wentBack, writeState } from "./sync";
+import { readState, replaceState, writeState } from "./sync";
 import { t } from "../../i18n";
 import bell from "./assets/bell.mp3";
 import tile1 from "./assets/tile-1.mp3";
@@ -30,25 +30,6 @@ const OWN = [okey.moveTiles, okey.flipTile, okey.collectInbox];
 
 export const OkeyContext = createContext({});
 const NONE_SPUN = {};
-
-// to Sentry on the deployed site (main.jsx loads it), the console here
-function reportWentBack(why, tags, data) {
-  const title = `okey: the turn went back (${why})`;
-  console.warn(title, tags, data);
-  const { Sentry } = window;
-  if (!Sentry) return;
-  Sentry.onLoad(() =>
-    Sentry.withScope((scope) => {
-      scope.setTags(tags);
-      scope.addAttachment({
-        filename: "turns.json",
-        data: JSON.stringify(data),
-      });
-      Sentry.captureMessage(title, "warning");
-    }),
-  );
-  Sentry.forceLoad?.();
-}
 
 // this tab's own notes (sessionStorage), which a blocked storage just loses
 const stored = (key) => {
@@ -121,54 +102,6 @@ export function OkeyProvider({ children }) {
     (value) => writeState(map, shared, value),
     [map, shared],
   );
-
-  // A turn written from an older state than the one it replaced (sync.js
-  // wentBack: a penalty lost from the score sheet) is reported once a deal,
-  // with who wrote it and the last turns this page saw before it
-  const seenTurns = React.useRef([]);
-  React.useEffect(() => {
-    const reported = new Set();
-    const observer = (event, txn) => {
-      const deal = map.get("deal");
-      for (const [key, change] of event.changes.keys) {
-        if (key !== "deal" && !key.endsWith("/turn")) continue;
-        const after = map.get(key);
-        // the client that wrote it, by Yjs's own record (its internals)
-        const writer = map._map.get(key)?.id.client;
-        const seen = seenTurns.current;
-        seen.push({
-          key,
-          writer,
-          local: txn.local,
-          at: Date.now(),
-          ...(key !== "deal" &&
-            _.pick(after, ["discards", "currentPlayer", "drawn", "penalties"])),
-        });
-        if (seen.length > 10) seen.shift();
-        if (change.action !== "update" || !key.startsWith(`${deal}/`)) continue;
-        const why = wentBack(change.oldValue, after);
-        if (!why || reported.has(deal)) continue;
-        reported.add(deal);
-        const state = readState(map);
-        const seatOf = (id) => state.players.find((p) => p.userKey === id);
-        const peers = [...provider.awareness.getStates()];
-        reportWentBack(
-          why,
-          {
-            room: roomId,
-            local: txn.local,
-            writer: seatOf(writer)?.user?.name ?? String(writer),
-            me: seatOf(provider.awareness.clientID)?.user?.name,
-            build: BUILD,
-            writerBuild: peers.find(([id]) => id === writer)?.[1]?.build,
-          },
-          { before: change.oldValue, after, seen: [...seen], state, peers },
-        );
-      }
-    };
-    map.observe(observer);
-    return () => map.unobserve(observer);
-  }, [map, roomId, provider]);
 
   // in development, and in a build for tests (perf/okey.mjs), never the site's
   if (import.meta.env.DEV || import.meta.env.MODE === "e2e") {
@@ -402,14 +335,14 @@ export function OkeyProvider({ children }) {
   );
   // when the turn last reached this device: the others' time to take the
   // discard runs from then (okey.drawTile), as the turn timer does
-  // my own wrong call (okey.catchDiscard), told where it leads; not one
-  // found on sitting down
+  // my own wrong call (okey.catchDiscard), told; not one found on sitting
+  // down
   const wrong = okeyState.players.find((p) => p.id === me)?.calls?.wrong ?? 0;
   const wrongSeen = React.useRef([me, wrong]);
   React.useEffect(() => {
     const [seenMe, seen] = wrongSeen.current;
     if (me === seenMe && wrong > seen) {
-      toast(t(okey.wrongCallNote(wrong)), { duration: 6000 });
+      toast(t(okey.DIDNT_FIT));
     }
     wrongSeen.current = [me, wrong];
   }, [me, wrong]);
@@ -442,7 +375,7 @@ export function OkeyProvider({ children }) {
     if (offered && offered.id === offer.tileId && claim?.id === offer.id) {
       const source = `claim-${me}`;
       return {
-        tile: { ...offered, source, hidden: !!claim.hidden },
+        tile: { ...offered, source, hidden: false },
         slot: claim.slot,
         claim: true,
         penalty:
@@ -456,16 +389,12 @@ export function OkeyProvider({ children }) {
     }
     return (
       heldDraw && {
-        tile: { ...heldDraw.tile, hidden: !!heldDraw.hidden },
+        tile: { ...heldDraw.tile, hidden: false },
         slot: heldDraw.toIndex,
       }
     );
   }, [okeyState, me, heldDraw]);
   // my held draw turned on the rack before it's drawn (Rack.jsx)
-  const flipHeld = useCallback(
-    () => setHold((h) => h && { ...h, hidden: !h.hidden }),
-    [],
-  );
   // `flies`: drawn by a key or a button (Take, D), not dragged: it flies to
   // the rack (moves.js) instead of only landing
   const drawTile = useCallback(
@@ -503,26 +432,12 @@ export function OkeyProvider({ children }) {
   // moves them all, and in Americano the rules split them into melds,
   // wherever they sit on the rack.
   const [selected, setSelected] = React.useState([]);
-  // El aç pressed once (local too): a tap picks the tile's whole group on
-  // the rack, as the opening reads it, until you open or tap the felt
-  const [picking, setPicking] = React.useState(false);
   // a new deal can hand out the same tile ids again, and a round that's over
   // has nothing left to pick: its end shows the hands unpicked
   const playing = okeyState.gameState === "play";
   React.useEffect(() => {
     setSelected([]);
-    setPicking(false);
   }, [okeyState.deal, playing]);
-  // El aç left pressed, nothing picked or unpicked for a while: back to
-  // normal, the pick dropped
-  React.useEffect(() => {
-    if (!picking) return;
-    const timer = setTimeout(() => {
-      setSelected([]);
-      setPicking(false);
-    }, 20000);
-    return () => clearTimeout(timer);
-  }, [picking, selected]);
   // and a picked tile that leaves the rack (discarded, laid, a claim
   // lost) is unpicked
   const inHand = [...myHand(me), waiting?.tile, waiting?.penalty?.tile]
@@ -634,13 +549,6 @@ export function OkeyProvider({ children }) {
     // made once a ready check's over
     if (paused) return;
     let timer;
-    // drawn as it lies on the rack, turned or not: in one move, as `act`
-    // works from the state it's handed
-    const draw = (s, p, ...args) => {
-      const next = okey.drawTile(s, p, ...args);
-      if (!hold.hidden || !next || typeof next === "string") return next;
-      return okey.flipTile(next, p, tile.id) ?? next;
-    };
     const move = () => {
       const now = Date.now();
       const at = turnStart.current;
@@ -652,7 +560,7 @@ export function OkeyProvider({ children }) {
       setHold(null);
       dragged.current = flies ? null : tile.id;
       if (discard) act(okey.discardTile, me, tile);
-      else act(draw, me, tile, toIndex, now, at);
+      else act(okey.drawTile, me, tile, toIndex, now, at);
     };
     move();
     return () => clearTimeout(timer);
@@ -678,32 +586,18 @@ export function OkeyProvider({ children }) {
     [map, okeyState, paused],
   );
 
+  // a tap on a tile of your rack picks it, or drops it from the pick
   const toggleSelected = useCallback(
-    (tile) => {
-      // the rack as it shows: the tile waiting on it in its slot
-      const rack = [...myHand(me)];
-      if (waiting?.slot >= 0 && !rack[waiting.slot]) {
-        rack[waiting.slot] = waiting.tile;
-      }
-      const group = picking
-        ? (okey
-            .groupsOf(rack, okey.lineOf(okeyState, me))
-            .find((g) => g.some((t) => t.id === tile.id))
-            ?.map((t) => t.id) ?? [tile.id])
-        : [tile.id];
+    (tile) =>
       setSelected((ids) =>
         ids.includes(tile.id)
-          ? ids.filter((id) => !group.includes(id))
-          : [...ids, ...group.filter((id) => !ids.includes(id))],
-      );
-    },
-    [picking, myHand, me, okeyState, waiting],
+          ? ids.filter((id) => id !== tile.id)
+          : [...ids, tile.id],
+      ),
+    [],
   );
-  // a tap on the felt: nothing picked, and El aç let go
-  const unselectAll = useCallback(() => {
-    setSelected([]);
-    setPicking(false);
-  }, []);
+  // a tap on the felt: nothing picked
+  const unselectAll = useCallback(() => setSelected([]), []);
   // exactly these picked (a box drawn on the rack)
   const select = useCallback(
     (ids) => setSelected((old) => (old.join() === ids.join() ? old : ids)),
@@ -719,20 +613,13 @@ export function OkeyProvider({ children }) {
     [myHand, me, selected],
   );
 
-  // El aç's first press: picking, with what it would lay down picked
-  // (meldsToLay) unless you've picked tiles yourself
-  const startPicking = useCallback(() => {
-    setPicking(true);
-    setSelected((ids) => (ids.length ? ids : okey.meldsToLay(okeyState, me)));
-  }, [okeyState, me]);
-  // laying the pick, which ends picking; nothing at all while my draw
+  // laying the pick; nothing at all while my draw
   // waits out the others' time to take it: it's on my rack, not yet drawn
   // whether it went through
   const lay = useCallback(
     (...move) => {
       if (heldDraw || !act(...move)) return false;
       setSelected([]);
-      setPicking(false);
       return true;
     },
     [act, heldDraw],
@@ -741,7 +628,6 @@ export function OkeyProvider({ children }) {
     () => lay(okey.openHand, me, picked()),
     [lay, me, picked],
   );
-  const openAll = useCallback(() => lay(okey.openAll, me), [lay, me]);
   const layMelds = useCallback(
     () => lay(okey.layMelds, me, picked()),
     [lay, me, picked],
@@ -837,20 +723,6 @@ export function OkeyProvider({ children }) {
     hold: paused,
     go: okeyState.gameState === "finish" ? nextGame : nextRound,
   });
-
-  // your rack's rows, this device's (⋯ → Settings), on your seat at every
-  // game, where its rules take them (rowFits); the table's where they don't.
-  // In the lobby too, by the next game's rules, so its first deal lays your
-  // hand out on them
-  const { row } = useRackRow();
-  React.useEffect(() => {
-    const lobby = okeyState.gameState === "start";
-    const rules = lobby ? setupOf(okeyState) : okeyState.rules;
-    if (!me || !rules) return;
-    const want = row !== null && rowFits(rules, row) ? row : null;
-    const next = okey.setRow(okeyState, me, want);
-    if (next && typeof next !== "string") setOkeyState(next);
-  }, [me, row, okeyState, setOkeyState]);
 
   // the lobby's settings, anyone's to change (GameSettings.jsx), and a pile
   // of as many sets as they play
@@ -1155,15 +1027,11 @@ export function OkeyProvider({ children }) {
       toggleSelected,
       unselectAll,
       select,
-      picking,
-      startPicking,
       held,
       heldDraw,
       unhold,
-      flipHeld,
       waiting,
       openHand,
-      openAll,
       layMelds,
       addPick,
       playOnMeld,
@@ -1215,15 +1083,11 @@ export function OkeyProvider({ children }) {
       toggleSelected,
       unselectAll,
       select,
-      picking,
-      startPicking,
       held,
       heldDraw,
       unhold,
-      flipHeld,
       waiting,
       openHand,
-      openAll,
       layMelds,
       addPick,
       playOnMeld,

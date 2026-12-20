@@ -44,7 +44,7 @@ test("a ruleset that would break a game isn't played", () => {
   assert.equal(no({ seats: 8 }), "Not enough tiles for those hands");
   assert.isUndefined(no({ seats: 8, tileSets: 4 }));
   assert.equal(no({ seats: 5 }, ONE_O_ONE), "Not enough tiles for those hands");
-  assert.equal(no({ rowSlots: 10 }), "Make the rack's rows longer");
+  assert.equal(no({ handSize: 23 }), "Too many tiles for the rack");
   assert.equal(no({ maxTakes: null }), "Fill in every number");
   assert.equal(no({ rounds: [] }), "1 to 50 rounds");
   assert.equal(no({ okeySwapFromRound: 0 }), "Fill in every number");

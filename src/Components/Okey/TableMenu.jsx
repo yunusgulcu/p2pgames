@@ -10,7 +10,6 @@ import { t } from "../../i18n";
 import { Confirm } from "../Confirm";
 import { Dialog, SavedGames, useAutoSave } from "../Saves";
 import Settings from "../Settings";
-import { useRackRow } from "../../hooks/useStore";
 import { useDismiss } from "../../hooks/useKey";
 import "../TableMenus.css";
 
@@ -502,44 +501,8 @@ export default function TableMenu() {
       {dialog === "setup" && <SetUpDialog onClose={() => setDialog(null)} />}
       {dialog === "rules" && <TableSettings onClose={() => setDialog(null)} />}
       {dialog === "settings" && (
-        <Settings
-          device={<RackRow />}
-          watching={watching}
-          onClose={() => setDialog(null)}
-        />
+        <Settings watching={watching} onClose={() => setDialog(null)} />
       )}
     </div>
-  );
-}
-
-// Your rack's rows on this device (useRackRow), at every game you sit at;
-// empty: the table's. Taken on Enter or leaving the field, as a number
-// half typed doesn't fit; one this game's rules won't take says why, and
-// the table's is played meanwhile (OkeyContext).
-function RackRow() {
-  const { okeyState, me } = useContext(OkeyContext);
-  const { row, setRow } = useRackRow();
-  const [draft, setDraft] = useState(row ?? "");
-  const take = () => {
-    const v = draft === "" ? null : Number(draft);
-    if (v === row) return;
-    setRow(v);
-    const no = me && okey.setRow(okeyState, me, v);
-    if (typeof no === "string") toast(t(no));
-  };
-  return (
-    <label>
-      <span>{t("Slots in each row of your own rack; empty: the table's")}</span>
-      <input
-        type="number"
-        placeholder={String(
-          (okeyState.rules ?? okeyState.setup)?.rowSlots ?? 15,
-        )}
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={take}
-        onKeyDown={(e) => e.key === "Enter" && take()}
-      />
-    </label>
   );
 }

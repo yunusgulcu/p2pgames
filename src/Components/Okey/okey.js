@@ -34,7 +34,6 @@ export {
   withLine,
   seat,
   seatAt,
-  setRow,
   setsOf,
   shuffleDiscards,
   shuffledPile,
@@ -63,21 +62,10 @@ export const canFlip = (state, player, tile) =>
   state.gameState === "play" && tile.source === `hand-${player}`;
 export function flipTile(state, player, tileId) {
   const tile = seat(state, player)?.hand.find((t) => t?.id === tileId);
-  if (!tile) return flipClaim(state, player, tileId);
-  if (!canFlip(state, player, tile)) return;
+  if (!tile || !canFlip(state, player, tile)) return;
   const s = cloneDeep(state);
   const flipped = seat(s, player).hand.find((t) => t?.id === tileId);
   flipped.hidden = !flipped.hidden;
-  return s;
-}
-// the discard my claim waits on, its ghost on my rack, turned: it lands
-// as it lies (resolveOffer)
-function flipClaim(state, player, tileId) {
-  const offer = upForClaim(state);
-  const claim = seat(state, player)?.claim;
-  if (!offer || offer.tileId !== tileId || claim?.id !== offer.id) return;
-  const s = cloneDeep(state);
-  seat(s, player).claim.hidden = !claim.hidden;
   return s;
 }
 
@@ -679,8 +667,8 @@ export function openHand(state, player, groups, withPairs = true) {
   return s;
 }
 
-// El aç pressed twice with nothing picked: the sets and runs the whole
-// rack opens with, the highest tiles tried first (left on the rack they
+// The bots' opening (bot.js): the sets and runs the whole rack opens
+// with, the highest tiles tried first (left on the rack they
 // count against you) and the okeys last, so a meld without one goes
 // first; then laid as they lie on the rack, an okey where it stands,
 // kept back (still wild) when the opening lays all the rest without it
@@ -701,33 +689,6 @@ export function openAll(state, player) {
       laid = without;
   }
   return openHand(state, player, [laid], false);
-}
-
-// What El aç picks on its first press, to be seen before it's laid: the
-// opening openAll would make (on your turn or not), or once opened the
-// sets and runs as they lie on the rack, an okey only where its meld
-// needs it (not a küt's fourth, nor past a seri's end): kept, it's still
-// wild. Pairs are picked by hand only.
-export function meldsToLay(state, player) {
-  const hand = seat(state, player)?.hand ?? [];
-  const ind = state.okeyTile;
-  if (state.gameState !== "play" || state.openedWithPairs?.[player]) return [];
-  if (state.opened[player]) {
-    const needed = ({ type, tiles }) =>
-      tiles.reduce((kept, t) => {
-        const without = kept.filter((k) => k !== t);
-        return isOkey(t, ind) && meldOrder(without, type, ind, wrap(state))
-          ? without
-          : kept;
-      }, tiles);
-    return groupsOf(hand, game.lineOf(state, player))
-      .flatMap((g) => asLaid(g, ind, wrap(state)).melds)
-      .flatMap((m) => needed(m).map((t) => t.id));
-  }
-  const s = openAll({ ...state, currentPlayer: player, drawn: true }, player);
-  if (!s || typeof s === "string") return [];
-  const kept = seat(s, player).hand.map((t) => t?.id);
-  return hand.filter((t) => t && !kept.includes(t.id)).map((t) => t.id);
 }
 
 // puts the new melds on the table, in the order their tiles were picked
@@ -1161,10 +1122,10 @@ function resolveOffer(s, current) {
   if (!winner || !s.drawPile.length || isCaught(s, offer.tileId)) return;
   const from = seat(s, offer.from);
   if (from.discardPile.at(-1)?.id !== offer.tileId) return;
-  // each where its ghost was, the discard face down if it was turned
+  // each where its ghost was
   const { claim } = winner;
   const won = [
-    { ...from.discardPile.at(-1), slot: claim.slot, hidden: !!claim.hidden },
+    { ...from.discardPile.at(-1), slot: claim.slot, hidden: false },
     { ...s.drawPile.at(-1), slot: claim.penalty, hidden: false },
   ];
   from.discardPile = from.discardPile.slice(0, -1);
@@ -1348,7 +1309,7 @@ export function cantCatch(state, player) {
   }
   if (!state.melds.length) return DIDNT_FIT;
 }
-const DIDNT_FIT = "That tile didn't fit a meld when it was thrown";
+export const DIDNT_FIT = "That tile didn't fit a meld when it was thrown";
 
 // Seconds the others still have to catch the latest discard before
 // `player`, whose turn it is, takes it, or draws at all when a draw ends the
@@ -1370,12 +1331,7 @@ export function catchWait(
   const [, tile] = latestDiscard(state);
   if (!tile || !(state.discardFits ?? fitsTable(state, tile))) return 0;
   const catcher = state.players.some(
-    (p) =>
-      p.user &&
-      !p.user.bot &&
-      p.id !== player &&
-      !cantCatch(state, p.id) &&
-      !callLocked(state, p.id),
+    (p) => p.user && !p.user.bot && p.id !== player && !cantCatch(state, p.id),
   );
   const wait = state.rules.catchWaitSeconds - (now - turnStart) / 1000;
   return catcher && wait > 0 ? wait : 0;
@@ -1407,42 +1363,15 @@ export function fitsTable(state, tile) {
 }
 
 // Calling a tile that didn't fit costs no points (our own choice), but
-// everyone sees it: the first WARNINGS are warnings, each with CALL_PAUSE
-// seconds before the next call, so someone pressing Call! at everything
-// sees what's going on before it costs them; after those, each one locks
-// Call! until everyone has thrown once. Kept on the seat, `calls`:
-// { wrong: how many this game, tile: the last one, at: when, on the
-// caller's clock, lock: the discard count it's locked until }.
-const WARNINGS = 2;
-const CALL_PAUSE = 5;
-
-export const callLocked = (state, player) =>
-  (seat(state, player)?.calls?.lock ?? 0) > (state.discards ?? 0);
-
-// why `player` can't call just now, if they can't: locked, or the pause
-// after a warning
-export function callBlocked(state, player, now = Date.now()) {
-  if (callLocked(state, player)) {
-    return "Calling is locked until everyone has thrown once";
-  }
-  const calls = seat(state, player)?.calls;
-  const wait = calls ? CALL_PAUSE - (now - calls.at) / 1000 : 0;
-  if (wait > 0) return `Wait ${Math.ceil(wait)}s to call again`;
-}
-
-// what the caller is told about a wrong call, the `wrong`th this game
-export const wrongCallNote = (wrong) =>
-  wrong > WARNINGS
-    ? "That tile didn't fit: Call! is locked until everyone has thrown once"
-    : `That tile didn't fit: warning ${wrong} of ${WARNINGS}. After that, a wrong call locks Call! until everyone has thrown once`;
+// everyone sees it: kept on the seat, `calls`: { wrong: how many this
+// game, tile: the last one }.
 
 // The latest discard, while it's still on top of its pile, can be caught by
 // anyone else if it fits a meld on the table; called when it doesn't, a
-// wrong call (above): it pops over the caller (moves.js) and the caller's
-// told where it leads (wrongCallNote), but it isn't a message in the side
-// column, which a phone has little room for
-export function catchDiscard(state, player, now = Date.now()) {
-  const no = cantCatch(state, player) || callBlocked(state, player, now);
+// wrong call (above): it pops over the caller (moves.js), but it isn't a
+// message in the side column, which a phone has little room for
+export function catchDiscard(state, player) {
+  const no = cantCatch(state, player);
   if (no) return no;
   const [from, tile] = latestDiscard(state);
   const s = cloneDeep(state);
@@ -1453,10 +1382,7 @@ export function catchDiscard(state, player, now = Date.now()) {
     // the same tile again: they know already
     if (me.calls?.tile === tile.id) return DIDNT_FIT;
     const wrong = (me.calls?.wrong ?? 0) + 1;
-    me.calls = { wrong, tile: tile.id, at: now };
-    if (wrong > WARNINGS) {
-      me.calls.lock = (s.discards ?? 0) + s.players.length;
-    }
+    me.calls = { wrong, tile: tile.id };
     return s;
   }
   me.caught = [...(me.caught ?? []), tile.id];

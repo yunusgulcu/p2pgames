@@ -359,8 +359,8 @@ const TR = [
       "Açtıktan sonra yeni perler aç, herkesin perine işle; son taşını atarak bit.",
     ],
     [
-      "A discard can be claimed out of turn, with a tile from the middle as a penalty; a tile thrown that fits a meld on the table can be called (Call!), and its thrower pays 20. A wrong call costs nothing, but after two warnings each one locks Call! until everyone has thrown.",
-      "Atılan taş sırası gelmeden istenebilir, ceza olarak ortadan bir taşla; yerdeki bir pere işleyen atılan taşa işlek denebilir (İşlek!), atan 20 öder. Yanlış işlek bir şeye mal olmaz, ama iki uyarıdan sonra her biri İşlek!'i herkes bir taş atana dek kilitler.",
+      "A discard can be claimed out of turn, with a tile from the middle as a penalty; a tile thrown that fits a meld on the table can be called (Call!), and its thrower pays 20. A wrong call costs nothing, and everyone sees it.",
+      "Atılan taş sırası gelmeden istenebilir, ceza olarak ortadan bir taşla; yerdeki bir pere işleyen atılan taşa işlek denebilir (İşlek!), atan 20 öder. Yanlış işlek bir şeye mal olmaz, ama herkes görür.",
     ],
     [
       "Finishing scores −20, not opening 100, the rest their tiles (an okey 25); the okey thrown last doubles them. The lowest total after 13 hands wins.",
@@ -461,7 +461,7 @@ const TR = [
     "Sana dağıtacak kadar taş kalmadı",
   ],
   [/^Fill in every number$/, "Her sayıyı doldur"],
-  [/^Make the rack's rows longer$/, "Istaka sıralarını uzat"],
+  [/^Too many tiles for the rack$/, "Istakaya bu kadar taş sığmaz"],
   [/^1 to 50 rounds$/, "1 ile 50 arası el"],
   [
     /^Round (\d+) asks for more than a hand holds$/,
@@ -539,10 +539,6 @@ const TR = [
     "Çiftle açılan elde, atılan taşlara dokununca hepsi açılır, bakılabilir",
   ],
   [
-    /^Slots in each row of your own rack; empty: the table's$/,
-    "Kendi ıstakanın her sırasındaki yuva; boşsa masanınki",
-  ],
-  [
     /^Once someone has opened with pairs, a tap on a discard pile spreads its tiles out to look through$/,
     "Biri çifte gidince atılan taşlara dokununca hepsi açılır, herkes bakabilir",
   ],
@@ -566,10 +562,6 @@ const TR = [
   [
     /^Tiles dealt to each player; whoever starts gets one more$/,
     "Her oyuncuya dağıtılan taş; başlayan bir fazla alır",
-  ],
-  [
-    /^Slots in each of the rack's two rows$/,
-    "Istakanın iki sırasının her birindeki yer",
   ],
   [
     /^Out-of-turn takes each player has a round$/,
@@ -606,12 +598,8 @@ const TR = [
     "Yandan alıp geri bırakana yazılan",
   ],
   [
-    /^Times in 100 a bot misses a good move: a discard to take, a catch, an opening, the best tile to throw; 0: it plays its best$/,
-    "Bir botun 100 hamlede iyi bir hamleyi kaçırdığı sayı: yandan almak, yakalamak, açmak, atılacak en iyi taş; 0: en iyisini oynar",
-  ],
-  [
-    /^Times in 100 a bot catches a thrown tile that fits a table meld; 100: every one$/,
-    "Yerdeki bir pere işleyen atılan 100 taştan botun yakaladığı sayı; 100: hepsini",
+    /^How good the bots are, out of 100: lower, they miss good moves and catch fewer tiles$/,
+    "Botlar ne kadar iyi, 100 üzerinden: düştükçe iyi hamleleri kaçırır, daha az işlek yakalarlar",
   ],
   [/^default: (.+)$/, "varsayılan: $1"],
   [/^on$/, "açık"],
@@ -640,19 +628,6 @@ const TR = [
     "Bu taş atıldığında yerdekilere işlemiyordu",
   ],
   [/^(.+) called (.+)'s tile: \+(\d+)$/, "$1 işlek yakaladı: $2 +$3"],
-  [
-    /^That tile didn't fit: warning (\d+) of (\d+)\. After that, a wrong call locks Call! until everyone has thrown once$/,
-    "Bu taş işlemiyordu: uyarı $1/$2. Bundan sonra yanlış işlek, herkes bir taş atana dek İşlek!'i kilitler",
-  ],
-  [
-    /^That tile didn't fit: Call! is locked until everyone has thrown once$/,
-    "Bu taş işlemiyordu: herkes bir taş atana dek İşlek! kilitli",
-  ],
-  [
-    /^Calling is locked until everyone has thrown once$/,
-    "Herkes bir taş atana dek işlek diyemezsin",
-  ],
-  [/^Wait (\d+)s to call again$/, "Yeniden işlek demek için $1 sn bekle"],
   [/^Wrong call!$/, "Yanlış işlek!"],
   [
     /^Lay down your tiles, then throw the last one to the middle$/,

@@ -585,67 +585,6 @@ test("a game keeps its ruleset, synced and saved", async () => {
   assert.isNull(await game.decodeSave(await game.encodeSave(seated(2))));
 });
 
-test("a hand laid out on longer or shorter rack rows keeps its tiles and groups", () => {
-  const rows = (text) =>
-    text.split(" ").map((id) => (id === "_" ? null : { id }));
-  const ids = (hand) => hand.map((t) => t?.id ?? "_").join(" ");
-  // 9 a row; longer, the gaps come at each row's end, and shorter again
-  // they go
-  const hand = rows("a b c _ d e _ _ f _ _ _ g _ _ _ _ _");
-  const long = game.resizeRows(hand, 9, 11);
-  assert.equal(ids(long), "a b c _ d e _ _ f _ _ _ _ _ g _ _ _ _ _ _ _");
-  assert.equal(ids(game.resizeRows(long, 11, 9)), ids(hand));
-  // a row with no gap at its end: one of two side by side goes first,
-  // then the one between two groups
-  const gaps = rows("a _ _ b _ c _ _ _ _ _ _");
-  assert.equal(ids(game.resizeRows(gaps, 6, 5)), "a _ b _ c _ _ _ _ _");
-  assert.equal(ids(game.resizeRows(gaps, 6, 4)), "a _ b c _ _ _ _");
-  // a row of more tiles than the new one holds: its last goes to the last
-  // free slot
-  const full = rows("a b c d e f _ _");
-  assert.equal(ids(game.resizeRows(full, 4, 3)), "a b c e f d");
-});
-
-test("your own rack rows, set in the lobby, are the ones the first deal fills", () => {
-  let s = seated(2);
-  assert.equal(s.gameState, "start");
-  // by the next game's rules (Americano's till one's picked): 11 at least
-  assert.equal(game.setRow(s, 1, 10), "Make the rack's rows longer");
-  s = okey.startGame(game.setRow(s, 1, 11));
-  // the starter's 15: the top row's 11, then the bottom's first 4
-  const dealt = player(s, 1).hand.map(Boolean);
-  assert.deepEqual(dealt, [...Array(15).fill(true), ...Array(7).fill(false)]);
-  assert.equal(player(s, 2).hand.length, 30);
-});
-
-test("your own rack rows, set mid-round, lay out only your hand, and sync", () => {
-  let s = okey.startGame(seated(2));
-  const before = player(s, 1).hand.filter(Boolean).length;
-  // Americano's hand, a draw and three takes: rows of 11 at least
-  assert.equal(game.setRow(s, 1, 10), "Make the rack's rows longer");
-  s = game.setRow(s, 1, 11);
-  assert.equal(game.rowOf(s, 1), 11);
-  assert.equal(game.rowOf(s, 2), 15);
-  assert.equal(player(s, 1).hand.length, 22);
-  assert.equal(count(s, 1), before);
-  assertAllTiles(s);
-  // a move reads your rows: slot 11 starts the bottom one
-  const first = player(s, 1).hand.find(Boolean);
-  const moved = game.moveTiles(s, 1, [first.id], 11);
-  assert.equal(player(moved, 1).hand[11].id, first.id);
-  // synced in its own key, not the seats someone else may be writing
-  const map = new Y.Doc().getMap("okey-state");
-  replaceState(map, s);
-  assert.equal(readState(map).players[0].rowSlots, 11);
-  assert.notProperty(map.get(`${map.get("deal")}/seats`)[0], "rowSlots");
-  assert.notProperty(readState(map).players[1], "rowSlots");
-  // back to the table's
-  s = game.setRow(s, 1, null);
-  assert.notProperty(player(s, 1), "rowSlots");
-  assert.equal(player(s, 1).hand.length, 30);
-  assert.equal(count(s, 1), before);
-});
-
 // a 30-slot hand with tiles at the given slots, the rest empty
 function racked(slots, line) {
   const s = game.startGame(seated(2));
@@ -675,22 +614,4 @@ test("picked tiles move along the lines the owner's screen shows", () => {
   const at = ids.map((id) => player(s, 1).hand.findIndex((t) => t?.id === id));
   assert.isTrue(at.slice(0, 3).every((i) => i < 15));
   assert.isTrue(at.slice(3).every((i) => i >= 15));
-});
-
-test("a short last line ends the rack: nothing lands past its last slot", () => {
-  // 26 slots in lines of nine: the last line is 18 to 25
-  const s = game.startGame(seated(2));
-  const me = player(s, 1);
-  const tiles = me.hand.filter(Boolean);
-  me.hand = Array(26).fill(null);
-  me.hand[0] = tiles[0];
-  me.hand[1] = tiles[1];
-  const ids = [tiles[0].id, tiles[1].id];
-  const moved = game.moveTiles(game.withLine(s, 1, 9), 1, ids, 25, ids[1]);
-  const hand = player(moved, 1).hand;
-  assert.equal(hand.length, 26);
-  assert.deepEqual(
-    ids.map((id) => hand.findIndex((t) => t?.id === id)),
-    [24, 25],
-  );
 });

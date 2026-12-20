@@ -1294,10 +1294,9 @@ test("a catch counts what could go on the table as it lies", () => {
   ]);
 });
 
-// a wrong call costs no points: two warnings, a pause after each, then each
-// one locks calling until everyone has thrown once, for the round at most;
-// a new game forgets them
-test("wrong calls warn twice, then lock calling until everyone has thrown", () => {
+// a wrong call costs no points, and is counted; the same tile again isn't
+// another; a new game forgets them
+test("a wrong call is counted, and costs nothing", () => {
   const throws = (s, id) => ({
     ...s,
     players: s.players.map((p) =>
@@ -1308,47 +1307,23 @@ test("wrong calls warn twice, then lock calling until everyone has thrown", () =
     lastDiscard: id,
     discardFits: false,
   });
-  const no = "That tile didn't fit a meld when it was thrown";
-  const locked = "Calling is locked until everyone has thrown once";
-  let now = 1000;
   let s = throws(seriOnTable(["black6-1", "black7-1", "black8-1"]), "red2-1");
-  s = okey.catchDiscard(s, 2, now);
-  assert.deepEqual(player(s, 2).calls, { wrong: 1, tile: "red2-1", at: now });
+  s = okey.catchDiscard(s, 2);
+  assert.deepEqual(player(s, 2).calls, { wrong: 1, tile: "red2-1" });
   assert.deepEqual(player(s, 2).caught, []);
   // a pop over the caller says it, not a message in the side column
   assert.equal(s.message, "");
   assert.isUndefined(s.penalties[1]);
-  // the same tile again isn't another
-  assert.equal(okey.catchDiscard(s, 2, now + 60000), no);
-  s = throws(s, "red3-1");
-  assert.equal(okey.catchDiscard(s, 2, now + 1000), "Wait 4s to call again");
-  s = okey.catchDiscard(s, 2, (now += 5000));
+  assert.equal(okey.catchDiscard(s, 2), okey.DIDNT_FIT);
+  s = okey.catchDiscard(throws(s, "red3-1"), 2);
   assert.equal(player(s, 2).calls.wrong, 2);
-  s = throws(s, "red4-1");
-  s = okey.catchDiscard(s, 2, (now += 5000));
-  assert.isNumber(player(s, 2).calls.lock);
-  s = throws(s, "red5-1");
-  assert.equal(okey.catchDiscard(s, 2, now + 60000), locked);
-  assert.isTrue(okey.callLocked(s, 2));
-  // a discard short of everyone having thrown, still locked; then not
-  const thrown = s.discards;
-  s = { ...s, discards: thrown + s.players.length - 1 };
-  assert.equal(okey.catchDiscard(s, 2, now + 60000), locked);
-  s = { ...s, discards: thrown + s.players.length };
-  assert.equal(player(okey.catchDiscard(s, 2, now + 60000), 2).calls.wrong, 4);
-  // a fitting tile is caught as ever, warned or not
-  const fits = { ...s, discardFits: true };
-  assert.deepEqual(player(okey.catchDiscard(fits, 2, now + 60000), 2).caught, [
-    "red5-1",
-  ]);
-
-  // the next round lifts a lock, keeping the count; a new game forgets them
-  s = okey.catchDiscard(s, 2, now + 60000);
+  // a fitting tile is caught as ever
+  const fits = { ...throws(s, "red5-1"), discardFits: true };
+  assert.deepEqual(player(okey.catchDiscard(fits, 2), 2).caught, ["red5-1"]);
+  // the next round keeps the count; a new game forgets it
   const next = game.dealRound(s, game.shuffledPile(game.setsOf(s)));
-  assert.isFalse(okey.callLocked(next, 2));
-  assert.equal(player(next, 2).calls.wrong, 4);
+  assert.equal(player(next, 2).calls.wrong, 2);
   assert.isUndefined(player(okey.startGame(s), 2).calls);
-  assert.equal(okey.wrongCallNote(2).split(":")[0], "That tile didn't fit");
 });
 
 test("Americano runs stop at 13: no 12-13-1, to open or to add", () => {
@@ -1591,15 +1566,14 @@ test("a claim dropped on a tile is made room for; its penalty tile lands beside 
   assertAllTiles(s);
 });
 
-test("a claim's ghosts land where they were moved, the discard as it was turned", () => {
+test("a claim's ghosts land where they were moved", () => {
   let s = okey.startGame(seated(3));
   s = okey.discardTile(s, 1, player(s, 1).hand.find(Boolean));
   const offered = player(s, 1).discardPile.at(-1);
   s = okey.drawTile(s, 2, s.drawPile.at(-1), 25);
   s = okey.claimDiscard(s, 3, 20);
-  // turned face down, and again, and again: down
-  for (let i = 0; i < 3; i++) s = okey.flipTile(s, 3, offered.id);
-  assert.isTrue(player(s, 3).claim.hidden);
+  // a waiting tile can't be turned
+  assert.isUndefined(okey.flipTile(s, 3, offered.id));
   // its penalty tile moved off to the other row's end
   const { claim } = player(s, 3);
   const waiting = {
@@ -1616,29 +1590,13 @@ test("a claim's ghosts land where they were moved, the discard as it was turned"
   s = okey.collectInbox(s, 3);
   const hand = player(s, 3).hand;
   assert.equal(hand[20].id, offered.id);
-  assert.isTrue(hand[20].hidden);
+  assert.isFalse(hand[20].hidden);
   assert.equal(hand[end].id, drawnNext);
   assert.isFalse(hand[end].hidden);
   assertAllTiles(s);
 });
 
-test("a claim taken back leaves no turn behind; nothing else turns as a claim", () => {
-  let s = okey.startGame(seated(3));
-  s = okey.discardTile(s, 1, player(s, 1).hand.find(Boolean));
-  const offered = player(s, 1).discardPile.at(-1);
-  s = okey.drawTile(s, 2, s.drawPile.at(-1), 25);
-  // no claim of mine on it: not mine to turn
-  assert.isUndefined(okey.flipTile(s, 3, offered.id));
-  s = okey.claimDiscard(s, 3, 20);
-  assert.isUndefined(okey.flipTile(s, 3, "penalty"));
-  s = okey.flipTile(s, 3, offered.id);
-  s = okey.claimDiscard(s, 3, null);
-  assert.isNull(player(s, 3).claim);
-  s = okey.claimDiscard(s, 3, 20);
-  assert.isUndefined(player(s, 3).claim.hidden);
-});
-
-test("El aç with nothing picked: the round's melds out of the whole rack, the highest first, okeys last", () => {
+test("the bots' opening: the round's melds out of the whole rack, the highest first, okeys last", () => {
   const hand = ["blue1-0", ...deal.hands[0].slice(0, -1)];
   let s = okey.startGame(seated(2), { ...deal, hands: [hand, p2Hand] });
   s = okey.openAll(s, 1);
@@ -1657,39 +1615,14 @@ test("El aç with nothing picked: the round's melds out of the whole rack, the h
   assert.equal(okey.openAll(s, 2), "Draw a tile first");
 });
 
-test("El aç's first press picks the round's melds it finds, the highest first", () => {
-  let s = okey.startGame(seated(2), deal);
-  assert.sameMembers(okey.meldsToLay(s, 1), kut10);
-  // two küts: the 10s and the 5s
-  s = { ...s, round: 4 };
-  assert.sameMembers(okey.meldsToLay(s, 1), [...kut10, ...kut5]);
-  // laid as they lie on the rack, the 5s first
+test("the bots' opening lays two küts as they lie on the rack", () => {
+  // the 10s and the 5s, the 5s first
+  let s = { ...okey.startGame(seated(2), deal), round: 4 };
   s = okey.openAll(s, 1);
   assert.deepEqual(
     s.melds.map((m) => ids(m.tiles)),
     [kut5, kut10],
   );
-});
-
-test("El aç once opened picks an okey only where a meld needs it", () => {
-  const ones = ["red1-0", "black1-0", "yellow1-1"]; // blue1 is the okey
-  const run = ["black7-0", "black8-0", "black9-0"];
-  const pick = (hand) => {
-    const s = okey.startGame(seated(2), {
-      okeyTile: "blue13-1",
-      hands: [hand, p2Hand],
-    });
-    return okey.meldsToLay({ ...s, opened: { 1: true } }, 1);
-  };
-  // a küt of three, the okey beside it as a fourth, either side
-  assert.sameMembers(pick([...ones, "blue1-0", "yellow11-0"]), ones);
-  assert.sameMembers(pick(["blue1-0", ...ones, "yellow11-0"]), ones);
-  // at a seri's end it's spare; in its gap, or making it three, needed
-  assert.sameMembers(pick([...run, "blue1-0", "yellow11-0"]), run);
-  const gap = ["black7-0", "blue1-0", "black9-0", "black10-0"];
-  assert.sameMembers(pick([...gap, "yellow11-0"]), gap);
-  const two = ["black7-0", "black8-0", "blue1-0"];
-  assert.sameMembers(pick([...two, "yellow11-0"]), two);
 });
 
 test("4 çift: open with four pairs, then lay pairs, sets and runs", () => {

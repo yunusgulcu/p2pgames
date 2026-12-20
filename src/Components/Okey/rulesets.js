@@ -29,9 +29,6 @@ export const DEFAULTS = {
   seats: 4,
   tileSets: 2,
   handSize: 14, // the starter gets one more
-  // a rack row: as a real ıstaka's tier holds, and upright three lines of
-  // ten with no slot left over (rack.css)
-  rowSlots: 15,
   rounds: [{ name: "Elden", melds: null }],
   partners: false,
   doubling: false,
@@ -70,8 +67,7 @@ export const DEFAULTS = {
   okeyDiscardPenalty: 0,
   returnPenalty: 0,
   // bots (bot.js): times in 100 one misses a good move
-  botMistakes: 0,
-  botCatches: 30, // times in 100 one catches a tile it could
+  botSkill: 100, // bot.js
 };
 
 // Classic: one hand, finished from the hand; a pile that runs out is
@@ -249,16 +245,15 @@ export const SIZES = { kut: [3, 4], seri: [3, 13], pair: [2, 2] };
 const whole = (n, lo, hi = Infinity) =>
   Number.isInteger(n) && n >= lo && n <= hi;
 
-// Rack rows of `slots` hold the most a hand can: the hand, a draw and two
-// tiles a take, with a gap to spare
-export const rowFits = (r, slots) =>
-  whole(slots, 2, 20) &&
-  r.handSize + 2 + (r.outOfTurnTakes ? 2 * r.maxTakes : 0) <= 2 * slots;
+// The rack (two rows of 15) holds the most a hand can: the hand, a draw
+// and two tiles a take, with a gap to spare
+const rackFits = (r) =>
+  r.handSize + 2 + (r.outOfTurnTakes ? 2 * r.maxTakes : 0) <= 30;
 
 // What keeps a ruleset made in the editor from being played, or nothing:
 // the rules read it without checking, at every table it's played at.
 export function invalid(r) {
-  const { seats, handSize, rowSlots, tileSets } = r;
+  const { seats, handSize, tileSets } = r;
   if (!r.name?.trim()) return "Give the rules a name";
   if (!whole(seats, 2, 8)) return "2 to 8 players";
   if (!whole(tileSets, 1, 4)) return "1 to 4 sets of tiles";
@@ -267,7 +262,7 @@ export function invalid(r) {
     return "Not enough tiles for those hands";
   }
   if (r.outOfTurnTakes && !whole(r.maxTakes, 1)) return "Fill in every number";
-  if (!rowFits(r, rowSlots)) return "Make the rack's rows longer";
+  if (!rackFits(r)) return "Too many tiles for the rack";
   if (!whole(r.rounds?.length, 1, 50)) return "1 to 50 rounds";
   const from = r.okeySwapFromRound;
   if (from != null && !whole(from, 1)) return "Fill in every number";

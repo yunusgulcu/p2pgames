@@ -1066,11 +1066,6 @@ html:has(.fit) {
   left: calc(100% + var(--t) * 0.12);
 }
 
-/* locked after wrong calls (okey.catchDiscard): pressed, it says why */
-.board .discardPile .catch.locked {
-  opacity: 0.5;
-}
-
 /* a phone on its side: a smaller tile, the draw pile is close above */
 @media (min-height: 341px) and (max-height: 420px) {
   .board .discardPile :is(.catch, .take) {

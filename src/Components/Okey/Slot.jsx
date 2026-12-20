@@ -15,7 +15,6 @@ function Slot({
   canDiscard,
   disabled,
   onDragOff,
-  onFlip,
   // what lies under its tile (a pile's next tile, DiscardPile)
   under,
   // a place for the keys' cursor (useCursor) on your rack: { id, group,
@@ -85,7 +84,6 @@ function Slot({
           tile={tile}
           disabled={disabled}
           onDragOff={onDragOff}
-          onFlip={onFlip}
           still={type === "DISCARD"}
         />
       )}

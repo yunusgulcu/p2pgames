@@ -11,14 +11,16 @@ import { botName } from "../botName";
 // the pile; in 101 only one it can use this turn), takes a table okey for
 // its tile once opened, or before when that opens its hand, opens (101 with
 // pairs when the points aren't there), lays and adds what it can, catches
-// a tile thrown that fits the table (botCatches times in 100, decided once
+// a tile thrown that fits the table (at best 30 times in 100, decided once
 // a tile: it's no hawk), finishes, and otherwise throws the tile that helps it least.
 //
-// It can slip: each chance it gets (a discard to take, a claim, a catch, an
-// okey, an opening, the best tile to throw) it misses the
-// rules' botMistakes times in 100, decided once per chance so a second look
-// doesn't undo it. A game from before the setting: never (NaN).
-const mistakesOf = (state) => state.rules.botMistakes / 100;
+// How good it is, the rules' botSkill out of 100: below 100 it slips, each
+// chance it gets (a discard to take, a claim, a catch, an okey, an opening,
+// the best tile to throw) missed 100 - botSkill times in 100, decided once
+// per chance so a second look doesn't undo it, and it catches fewer tiles,
+// in step.
+const skillOf = (state) => (state.rules.botSkill ?? 100) / 100;
+const mistakesOf = (state) => 1 - skillOf(state);
 
 // the same answer for the same chance: a hash of what it is, 0 to 1
 function chance(...key) {
@@ -404,9 +406,9 @@ export function claim(state, player, mistakes = mistakesOf(state)) {
 // taş), caught, its thrower paying for it (okey.catchDiscard)
 export function catchTile(state, player, mistakes = mistakesOf(state)) {
   if (!state.discardFits || okey.cantCatch(state, player)) return;
-  const { gameId, round, discards, lastDiscard, rules } = state;
+  const { gameId, round, discards, lastDiscard } = state;
   const odds = chance(gameId, round, discards ?? 0, player, "eye", lastDiscard);
-  if (!(odds < rules.botCatches / 100)) return;
+  if (!(odds < 0.3 * skillOf(state))) return;
   if (slips(state, mistakes, player, "catch", state.lastDiscard)) return;
   return ok(okey.catchDiscard(state, player));
 }
@@ -545,8 +547,7 @@ const throwTile = (state, player, now, mistakes) =>
 
 // One move of the bot whose turn it is, through the rules: a new state, or
 // a message (nothing it may do yet: the others' time to take the discard).
-// `mistakes`: how often it slips (the rules' botMistakes; 0 plays its
-// best). `turnStart`: when the turn reached it, which the others' time to
+// `mistakes`: how often it slips (mistakesOf; 0 plays its best). `turnStart`: when the turn reached it, which the others' time to
 // take the discard runs from, as it does for a player (okey.drawTile).
 export function step(
   state,

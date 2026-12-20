@@ -536,12 +536,9 @@ test("a turn is played by keys", async ({ page }, info) => {
   await expect(cursor).toHaveCount(0);
 });
 
-// a wrong call costs no points: it pops over the caller, the caller's
-// warned where it leads, and after two warnings it locks Call! until
-// everyone has thrown, which a press says
-test("wrong calls are warned, twice, then lock Call!", async ({
-  page,
-}, info) => {
+// a wrong call costs no points: it pops over the caller, and the caller's
+// told the tile didn't fit
+test("a wrong call pops over the caller", async ({ page }, info) => {
   anySize(info);
   await sitDown(page);
   await stages.play(page);
@@ -549,8 +546,7 @@ test("wrong calls are warned, twice, then lock Call!", async ({
   await page.evaluate(() =>
     window.okey.set({ ...window.okey.get(), discardFits: false }),
   );
-  const call = page.locator(".foot .catch");
-  await call.click();
+  await page.locator(".foot .catch").click();
   await expect(page.locator(".flights .pop")).toHaveText(
     /^(Wrong call!|Yanlış işlek!)$/,
   );
@@ -558,27 +554,10 @@ test("wrong calls are warned, twice, then lock Call!", async ({
     /wrongly|yanlış/,
   );
   await expect(page.locator("[role=status]")).toContainText(
-    /warning 1 of 2|uyarı 1\/2/,
+    /didn't fit|işlemiyordu/,
   );
   expect((await state(page)).players[0].calls.wrong).toBe(1);
   expect((await state(page)).penalties).toEqual({});
-  // two warnings in, past the pause after the last: the next locks it
-  await page.evaluate(() => {
-    const s = window.okey.get();
-    const calls = { wrong: 2, tile: "none", at: 0 };
-    const players = s.players.map((p) => (p.id === 1 ? { ...p, calls } : p));
-    window.okey.set({ ...s, players });
-  });
-  await call.click();
-  await expect(call).toHaveClass(/locked/);
-  await page.keyboard.press("c");
-  await expect(
-    page.locator("[role=status]", {
-      hasText:
-        /^(Calling is locked until everyone has thrown once|Herkes bir taş atana dek işlek diyemezsin)$/,
-    }),
-  ).toBeVisible();
-  expect((await state(page)).players[0].calls.wrong).toBe(3);
 });
 
 // D draws from the middle pile, as dragging its top to the rack does; the
@@ -1618,60 +1597,6 @@ test("the rules can be changed mid-game, for the whole table", async ({
   await expect(
     other.getByText(/^(Ayşe changed the rules|Ayşe kuralları değiştirdi)$/),
   ).toBeVisible();
-});
-
-// your own rack's rows, apart from the table's: this device's, set any time
-// in ⋯ → Settings, your hand laid out on them, and kept for the next game
-test("your own rack's rows are set mid-round, and your hand moves onto them", async ({
-  page,
-}, info) => {
-  anySize(info);
-  await sitDown(page);
-  await table(page, "start", 2);
-  const tiles = (await handIds(page)).filter(Boolean).length;
-  await settings(page);
-  // Americano's: a hand, a draw and three takes want 11 at least
-  const rows = page.getByLabel(
-    /^(Slots in each row of your own rack|Kendi ıstakanın her sırasındaki)/,
-  );
-  await rows.fill("10");
-  await rows.press("Enter");
-  await expect(
-    page.getByText(/^(Make the rack's rows longer|Istaka sıralarını uzat)$/),
-  ).toBeVisible();
-  await rows.fill("11");
-  await rows.press("Enter");
-  await page.keyboard.press("Escape");
-  await expect(page.locator(".rack:not(.mini) .top > *")).toHaveCount(11);
-  expect((await handIds(page)).filter(Boolean)).toHaveLength(tiles);
-  expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
-  // kept on the device, for every game sat at (useRackRow)
-  const kept = () => JSON.parse(localStorage.getItem("rack-row")).state.row;
-  expect(await page.evaluate(kept)).toBe(11);
-});
-
-// your own rack's rows, set in the lobby: the game's first deal fills them,
-// the top row first, as on the table's
-test("your own rack's rows set in the lobby are the ones dealt onto", async ({
-  page,
-}, info) => {
-  anySize(info);
-  await sitDown(page);
-  await settings(page);
-  const rows = page.getByLabel(
-    /^(Slots in each row of your own rack|Kendi ıstakanın her sırasındaki)/,
-  );
-  await rows.fill("11");
-  await rows.press("Enter");
-  await page.keyboard.press("Escape");
-  await table(page, "seatBots", 4);
-  await page.getByRole("button", { name: START }).click();
-  await expect.poll(async () => (await state(page))?.gameState).toBe("play");
-  // the starter's 15: the top row's 11, then the bottom's first 4
-  const dealt = (await handIds(page)).map(Boolean);
-  expect(dealt).toEqual([...Array(15).fill(true), ...Array(7).fill(false)]);
-  await expect(page.locator(".rack:not(.mini) .top > *")).toHaveCount(11);
-  expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
 });
 
 // the settings: a game set up any way, started from them and kept on this
@@ -2811,30 +2736,6 @@ test("another player's move flies across the table", async ({ page }, info) => {
   await expect.poll(flights).toBeGreaterThan(before);
 });
 
-// a frame held up while a tile flies is a hitch, sent to Sentry (here, in
-// development, window.hitches), blamed on the page's own work where the
-// browser's long animation frames cover it (hitches.js)
-test("a frame held up while a tile flies is sent as a hitch", async ({
-  page,
-}, info) => {
-  anySize(info);
-  await sitDown(page);
-  await table(page, "start", 4);
-  await table(page, "play", 1); // my discard
-  await page.evaluate(async () => {
-    (await import("/e2e/table.js")).play(1); // Bora's, flying to his pile
-    const flying = () =>
-      document.getAnimations().some((a) => a.constructor === Animation);
-    while (!flying()) await new Promise(requestAnimationFrame);
-    await new Promise(requestAnimationFrame);
-    const until = performance.now() + 150;
-    while (performance.now() < until);
-  });
-  await expect
-    .poll(() => page.evaluate(() => window.hitches?.[0]?.tags))
-    .toEqual({ hitch: "main thread", moving: "move" });
-});
-
 test("tiles taken out of turn fly into their slots on my rack", async ({
   page,
 }, info) => {
@@ -2982,78 +2883,6 @@ test("a claim into the last free slot waits with no blank", async ({
   await expect(slot(page, free)).toHaveClass(/ghost/);
   await expect(page.locator('[data-tile-id="penalty"]')).toHaveCount(0);
   expect((await state(page)).players[0].claim.penalty).toBe(-1);
-});
-
-// a tile turned: a right click, or on a phone held still and let go
-async function turn(page, info, tile) {
-  if (info.project.name === "desktop") return tile.click({ button: "right" });
-  const touch = (type) =>
-    tile.evaluate((el, type) => {
-      const r = el.getBoundingClientRect();
-      const t = new Touch({
-        identifier: 1,
-        target: el,
-        clientX: r.left + r.width / 2,
-        clientY: r.top + r.height / 2,
-      });
-      const on = type === "touchstart" ? [t] : [];
-      el.dispatchEvent(
-        new TouchEvent(type, {
-          touches: on,
-          targetTouches: on,
-          changedTouches: [t],
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
-    }, type);
-  await touch("touchstart");
-  await page.waitForTimeout(800);
-  await touch("touchend");
-}
-
-// the tile waiting on the rack, a claim's or a draw's that waits out the
-// others' time, turns face down as any tile, and lands as it lies
-test("a claim waiting on the rack turns as any, and lands as it lies", async ({
-  page,
-}, info) => {
-  anySize(info);
-  await sitDown(page);
-  await table(page, "start", 4);
-  await table(page, "play", 2); // me, then Bora: Bora's discard on offer
-  const offered = (await state(page)).players[1].discardPile.at(-1).id;
-  const free = (await handIds(page)).indexOf(null);
-  await drag(page, page.locator('[data-pile="2"] .slot'), slot(page, free));
-  const ghost = page.locator(`.rack:not(.mini) [data-tile-id="${offered}"]`);
-  await turn(page, info, ghost);
-  await expect(ghost).toHaveClass(/back/);
-  await table(page, "play", 1);
-  const tile = async (id) =>
-    (await state(page)).players[0].hand.find((t) => t?.id === id);
-  await expect.poll(async () => (await tile(offered))?.hidden).toBe(true);
-});
-
-test("a draw waiting out the others' time turns, and is drawn as it lies", async ({
-  page,
-}, info) => {
-  anySize(info);
-  await sitDown(page);
-  await stages.play(page);
-  await table(page, "toMyTurn", false);
-  await page.evaluate(() => {
-    const s = window.okey.get();
-    const rules = { ...s.rules, catchWaitSeconds: 4 };
-    window.okey.set({ ...s, discardFits: true, rules });
-  });
-  const top = (await state(page)).players[3].discardPile.at(-1).id;
-  const gap = (await handIds(page)).indexOf(null);
-  await drag(page, page.locator('[data-pile="4"] .slot'), slot(page, gap));
-  await expect(slot(page, gap)).toHaveClass(/ghost/);
-  await turn(page, info, slot(page, gap).locator(".tile"));
-  await expect(slot(page, gap).locator(".tile")).toHaveClass(/back/);
-  const tile = async () =>
-    (await state(page)).players[0].hand.find((t) => t?.id === top);
-  await expect.poll(async () => (await tile())?.hidden, NET).toBe(true);
 });
 
 // Americano: a claim on the discard, dragged off the rack, is withdrawn

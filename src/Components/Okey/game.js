@@ -4,7 +4,6 @@ import { colorMap, colors, ranks } from "./constants";
 import { colorOf, isOkey, rankOf } from "./melds";
 import { checkFinished } from "./checkFinish";
 import { createTile } from "./utils";
-import { rowFits, setupOf } from "./rulesets";
 
 // A hand's moves and the table's facts, as pure functions: (state, player,
 // ...args) => new state, an error string to show the player, or undefined
@@ -72,9 +71,7 @@ export function placeTiles(
     return Object.entries(rows).reduce((h, [r, group]) => {
       const lead =
         group.find((t) => t.id === held) ?? _.minBy(group, (t) => at(t.id));
-      // a short last line (rows not split evenly into lines) ends early
-      const width = Math.min(row, hand.length - r * row);
-      const col = _.clamp((at(lead.id) % row) + shift, 0, width - 1);
+      const col = _.clamp((at(lead.id) % row) + shift, 0, row - 1);
       return placeTiles(h, row, group, r * row + col, lead.id);
     }, hand);
   }
@@ -103,8 +100,7 @@ export function placeTiles(
   for (const block of [spaced, moving]) {
     const k = block.length;
     const rowStart = toIndex - (toIndex % row);
-    // a short last line (rows not split evenly into lines) ends early
-    const rowEnd = Math.min(rowStart + row, h.length);
+    const rowEnd = rowStart + row;
     const fits = k <= rowEnd - rowStart;
     const [lo, hi] = fits ? [rowStart, rowEnd] : [0, h.length];
     const offset = gather
@@ -184,9 +180,9 @@ const handTile = (tile, player) => ({
   source: `hand-${player}`,
 });
 
-// slots a rack row has: the player's own (setRow), the ruleset's, or 15
-export const rowOf = (state, player) =>
-  seat(state, player)?.rowSlots ?? state.rules?.rowSlots ?? 15;
+// slots a rack row has: as a real ıstaka's tier holds, and held upright
+// three lines of ten with none left over (rack.css)
+export const rowOf = () => 15;
 
 // slots to a line of a player's rack as their own screen shows it: a row,
 // or held upright both rows running on in shorter lines (rack.css). Tiles
@@ -439,8 +435,6 @@ export function dealRound(state, drawPile, deal, starter = 0) {
       inbox: [],
       claim: null,
       caught: [],
-      // a lock on calling lasts the round at most (okey.catchDiscard)
-      ...(p.calls && { calls: _.omit(p.calls, "lock") }),
     };
   });
 
@@ -627,55 +621,6 @@ export function moveTiles(state, player, ids, toIndex, held, waiting, gather) {
   if (waiting.claim && claim && slot >= 0) claim.slot = slot;
   if (waiting.claim && claim && penalty >= 0) claim.penalty = penalty;
   return newState;
-}
-
-// A player's own rack rows (null: the table's), set any time from the
-// Rules: their hand laid out on them again (resizeRows). Only for rows long
-// enough for the most a hand holds (rowFits): in the lobby, by the rules
-// the next game starts with, which deals onto them.
-export function setRow(state, player, slots) {
-  const me = seat(state, player);
-  if (!me || (me.rowSlots ?? null) === slots) return;
-  const rules = state.gameState === "start" ? setupOf(state) : state.rules;
-  if (slots !== null && !rowFits(rules, slots)) {
-    return "Make the rack's rows longer";
-  }
-  const s = cloneDeep(state);
-  const mine = seat(s, player);
-  if (slots === null) delete mine.rowSlots;
-  else mine.rowSlots = slots;
-  mine.hand = resizeRows(me.hand, rowOf(state, player), rowOf(s, player));
-  return s;
-}
-
-// A hand on rows of `from` slots laid out on rows of `to`: each row keeps
-// its tiles in their slots, a longer one more gaps at its end; a shorter
-// one loses its gaps at the end first, then one of two side by side, then
-// one before its first tile, then any (two groups meet); a tile still past
-// its end goes to the last free slot.
-export function resizeRows(hand, from, to) {
-  const over = hand.slice(2 * from).filter(Boolean);
-  const rows = [0, from].map((start) => {
-    const row = Array.from({ length: from }, (_, i) => hand[start + i] ?? null);
-    while (row.length > to) {
-      const gap = [
-        row.at(-1) === null ? row.length - 1 : -1,
-        row.findLastIndex((t, i) => t === null && row[i - 1] === null),
-        row[0] === null ? 0 : -1,
-        row.lastIndexOf(null),
-      ].find((i) => i >= 0);
-      if (gap === undefined) over.unshift(row.pop());
-      else row.splice(gap, 1);
-    }
-    return [...row, ...Array(to - row.length).fill(null)];
-  });
-  const out = rows.flat();
-  for (const t of over.reverse()) {
-    const free = out.lastIndexOf(null);
-    if (free === -1) out.push(t);
-    else out[free] = t;
-  }
-  return out;
 }
 
 export function discardTile(state, player, tile) {

@@ -60,8 +60,7 @@ export const markOf = (moves, id) =>
   (id && moves.findLastIndex((m) => m.tiles.includes(id)) + 1) || null;
 
 // onDragOff: the tile is a pending draw's ghost (Rack.jsx), which only a
-// slot of the rack takes; let go anywhere else, it calls this. onFlip: how
-// that ghost turns, as it isn't in the hand yet (Rack.jsx)
+// slot of the rack takes; let go anywhere else, it calls this
 function Tile({
   tile,
   disabled,
@@ -69,7 +68,6 @@ function Tile({
   style,
   numbered = true,
   onDragOff,
-  onFlip,
   still,
 }) {
   const { me, view, act, okeyState, selected, toggleSelected, spun, spin } =
@@ -94,12 +92,11 @@ function Tile({
   // draw pile would show the next tile's
   const faceUp = (canSee || ended(okeyState)) && !tile.hidden && !okeyDown;
   // your tiles flip only while the round is played: once it's over, the
-  // hands are shown as they ended; the one waiting on your rack too
+  // hands are shown as they ended
   const flip =
-    onFlip ??
-    (myTile && okey.canFlip(okeyState, me, tile)
+    myTile && okey.canFlip(okeyState, me, tile)
       ? () => act(okey.flipTile, me, tile.id)
-      : null);
+      : null;
   function handleClick(e) {
     e.preventDefault();
     // Android long-presses fire contextmenu too; touch has its own hold below

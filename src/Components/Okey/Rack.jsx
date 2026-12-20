@@ -16,7 +16,6 @@ import { useKey } from "../../hooks/useKey";
 import { useCursor } from "../../hooks/useCursor";
 import {
   canPeek as peekable,
-  callLocked,
   catchDiscard,
   claimDiscard,
   drawTile as drawRule,
@@ -31,7 +30,6 @@ import {
   upForClaim,
   ended,
   partner,
-  flipTile,
   placeTiles,
   gathers,
   lineOf,
@@ -184,7 +182,6 @@ function Rack({ player, hands }) {
     takeBack,
     held,
     unhold,
-    flipHeld,
     waiting,
     selected,
   } = useContext(OkeyContext);
@@ -194,7 +191,7 @@ function Rack({ player, hands }) {
     offer?.tileId === tile.id && me !== okeyState.currentPlayer;
   // My claim on the discard, or my draw while the others have time to
   // catch the discard, waits as a ghost in the slot I dropped it on
-  // (OkeyContext's `waiting`): moved along the rack and turned as any tile,
+  // (OkeyContext's `waiting`): moved along the rack as any tile,
   // the others making room for it; dragged off the rack, it's withdrawn. A
   // claim's penalty tile, unknown till it's drawn, a blank ghost beside it,
   // moved and dragged off as any ghost too.
@@ -202,7 +199,6 @@ function Rack({ player, hands }) {
     waiting && {
       ...waiting,
       cancel: waiting.claim ? () => act(claimDiscard, me, null) : unhold,
-      flip: waiting.claim ? () => act(flipTile, me, waiting.tile.id) : flipHeld,
     };
   const isPenalty = (tile) => !!tile && tile.id === ghost?.penalty?.tile.id;
   const isGhost = (tile) =>
@@ -316,7 +312,6 @@ function Rack({ player, hands }) {
     const props = {
       tile: tile?.id === held ? null : tile,
       ...(ghostly && { onDragOff: ghost.cancel }),
-      ...(ghostly && !isPenalty(tile) && { onFlip: ghost.flip }),
     };
     // a line's ends reach over the rack's ends (rack.css)
     const ends = [
@@ -645,8 +640,6 @@ export function DiscardPile({ player, small }) {
   // see.
   const latest = okeyState.lastDiscard;
   const canCatch = !small && player !== me && me && !cantCatch(okeyState, me);
-  // wrong calls lock it a while (okey.catchDiscard): pressed, it says so
-  const locked = canCatch && callLocked(okeyState, me);
   // Take: the discard onto your rack, as dragging it there does
   // (Rack's onDrop), for whom a drag is hard. On your turn the previous
   // discard, waiting out the others' time to catch it; out of turn the one
@@ -760,10 +753,7 @@ export function DiscardPile({ player, small }) {
         </button>
       )}
       {canCatch && (
-        <button
-          className={locked ? "catch locked" : "catch"}
-          onClick={press.catch}
-        >
+        <button className="catch" onClick={press.catch}>
           {/* which tile: it may lie on another pile */}
           <TileFace id={latest} />
           {t("Call!")}

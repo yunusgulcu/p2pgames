@@ -3,7 +3,6 @@ import * as okey from "./okey";
 import * as game from "./game";
 import { isOkey, meldOrder } from "./melds";
 import { ONE_O_ONE } from "./rulesets";
-import { wentBack } from "./sync";
 import { createTile } from "./utils";
 
 const indicator = createTile("blue", 13, 1); // okey is blue1, fake okey = blue1
@@ -225,7 +224,7 @@ test("101: picked tiles that fit no set or run stay on the rack", () => {
   assert.isOk(tileIn(s, 2, "yellow4-0"));
 });
 
-test("101: El aç with nothing picked opens the sets and runs on the rack, never pairs", () => {
+test("101: the bots' opening lays the sets and runs on the rack, never pairs", () => {
   let s = okey.openAll(start(), 1);
   assert.deepEqual(
     s.melds.map((m) => ids(m.tiles)),
@@ -238,33 +237,14 @@ test("101: El aç with nothing picked opens the sets and runs on the rack, never
   assert.equal(okey.openAll(s, 2), "Open with 101+ or 5 pairs");
 });
 
-test("101: El aç's first press picks what it would lay: the opening, then the sets and runs on the rack, never pairs", () => {
-  // P1's opening, seen on P2's turn too
-  assert.sameMembers(okey.meldsToLay(start(), 1), opening);
-  let s = okey.discardTile(start(), 1, tileIn(start(), 1, "yellow11-0"));
-  assert.sameMembers(okey.meldsToLay(s, 1), opening);
-  // P2's six pairs aren't picked
-  assert.deepEqual(okey.meldsToLay(s, 2), []);
-  // once opened: the run as it lies, not the loose tiles
-  s = okey.openHand(start(), 1, [opening]);
-  s = holding(s, 1, ["red3-0", "red4-0", "red5-0", null, "black2-0"]);
-  assert.deepEqual(okey.meldsToLay(s, 1), ["red3-0", "red4-0", "red5-0"]);
-  // a pairs opener lays pairs by hand
-  s = okey.discardTile(start(), 1, tileIn(start(), 1, "yellow11-0"));
-  s = okey.drawTile(s, 2, s.drawPile.at(-1), 25);
-  s = okey.openHand(s, 2, [fivePairs]);
-  assert.deepEqual(okey.meldsToLay(s, 2), []);
-});
-
-test("101: El aç keeps back an okey the opening stands without", () => {
+test("101: the bots' opening keeps back an okey the opening stands without", () => {
   // red 10-11-12 and the okey as its 13: 116 with it, 103 without
   const run = ["red10-0", "red11-0", "red12-1"];
   const rack = [...run, "blue1-0", null, ...kut, null, ...yellow, null];
   const s = holding(start(), 1, [...rack, ...p1Rest.slice(1)]);
-  assert.sameMembers(okey.meldsToLay(s, 1), [...run, ...kut, ...yellow]);
   assert.isOk(tileIn(okey.openAll(s, 1), 1, "blue1-0"));
   // short of 101 without it, it's laid (the 12 of red 10-11-okey)
-  assert.include(okey.meldsToLay(start(), 1), "blue1-0");
+  assert.isNotOk(tileIn(okey.openAll(start(), 1), 1, "blue1-0"));
 });
 
 test("101: open with 5 pairs; then only pairs, or adding to sets and runs", () => {
@@ -354,30 +334,6 @@ test("101: once open, a discard can be taken as you like", () => {
   assertAllTiles(on);
   // and put back, it costs nothing
   assert.isUndefined(okey.returnDiscard(s, 1).penalties?.[1]);
-});
-
-test("101: a turn written from before the tile went back is told from a move", () => {
-  let s = start();
-  s = okey.discardTile(s, 1, tileIn(s, 1, "black9-0"));
-  const took = okey.drawTile(s, 2, player(s, 1).discardPile.at(-1), 25);
-  const back = okey.returnDiscard(took, 2);
-  const drawn = okey.drawTile(back, 2, back.drawPile.at(-1), 25);
-  const passed = okey.discardTile(drawn, 2, tileIn(drawn, 2, "yellow12-0"));
-  // the hand going on
-  for (const [a, b] of [
-    [s, took],
-    [took, back],
-    [back, drawn],
-    [drawn, passed],
-  ]) {
-    assert.isNull(wentBack(a, b));
-  }
-  // an older state written over it
-  assert.equal(wentBack(back, took), "penalties");
-  assert.equal(wentBack(passed, s), "discards");
-  const opened = okey.openHand(start(), 1, [opening]);
-  assert.equal(wentBack(opened, start()), "melds");
-  assert.equal(wentBack({ ...s, gameState: "roundEnd" }, s), "gameState");
 });
 
 test("101: a table okey goes to whoever holds its tile, once they've opened", () => {

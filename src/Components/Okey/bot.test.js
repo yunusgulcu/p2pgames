@@ -177,8 +177,8 @@ test("a bot takes out of turn for a new meld, not to lengthen one", () => {
     return s;
   };
   s = take(s, "red5-0");
-  // a table whose bots miss every good move (botMistakes) lets it go
-  const careless = { ...s, rules: { ...s.rules, botMistakes: 100 } };
+  // a table whose bots miss every good move (botSkill 0) lets it go
+  const careless = { ...s, rules: { ...s.rules, botSkill: 0 } };
   assert.isUndefined(bot.claim(careless, 3));
   s = bot.claim(s, 3);
   assert.isOk(game.seat(s, 3).claim);
@@ -389,14 +389,17 @@ test("a bot catches a tile thrown that fits the table", () => {
   // game's id): over a new game each run, 500 draws strayed past the margin
   // once in a few hundred runs, and failed CI
   s = { ...okey.discardTile(s, 1, game.seat(s, 1).hand[1]), gameId: "g" };
-  // botCatches times in 100 (30 unless the rules say), a draw a tile:
-  // never, about 30 in 100, or every one
-  const never = { ...s, rules: { ...s.rules, botCatches: 0 } };
+  // 30 times in 100 at most, a draw a tile; never at botSkill 0
+  const never = { ...s, rules: { ...s.rules, botSkill: 0 } };
   assert.isUndefined(bot.catchTile(never, 2, 0));
   const tries = Array.from({ length: 500 }, (_, i) => ({ ...s, discards: i }));
   const caught = tries.filter((x) => bot.catchTile(x, 2, 0)).length;
   assert.closeTo(caught / tries.length, 0.3, 0.06);
-  s = bot.catchTile({ ...s, rules: { ...s.rules, botCatches: 100 } }, 2, 0);
+  s = bot.catchTile(
+    tries.find((x) => bot.catchTile(x, 2, 0)),
+    2,
+    0,
+  );
   assert.deepEqual(game.seat(s, 2).caught, ["yellow13-0"]);
   assert.isUndefined(bot.catchTile(s, 2, 0)); // caught already
 });

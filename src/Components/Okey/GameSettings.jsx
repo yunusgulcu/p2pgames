@@ -39,7 +39,6 @@ const GROUPS = [
       ],
       ["tileSets", "Sets of 53 tiles: two as usual, more for a bigger table"],
       ["handSize", "Tiles dealt to each player; whoever starts gets one more"],
-      ["rowSlots", "Slots in each of the rack's two rows"],
     ],
   ],
   [
@@ -174,12 +173,8 @@ const GROUPS = [
     "Bots",
     [
       [
-        "botMistakes",
-        "Times in 100 a bot misses a good move: a discard to take, a catch, an opening, the best tile to throw; 0: it plays its best",
-      ],
-      [
-        "botCatches",
-        "Times in 100 a bot catches a thrown tile that fits a table meld; 100: every one",
+        "botSkill",
+        "How good the bots are, out of 100: lower, they miss good moves and catch fewer tiles",
       ],
     ],
   ],
