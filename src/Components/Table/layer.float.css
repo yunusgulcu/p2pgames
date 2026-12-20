@@ -1,13 +1,18 @@
 /* the box a layer covers at the shared tables (Table): the same at every
    game, in the middle of the screen, as wide and tall as Okey's centre
-   about, so a layer looks alike everywhere. Empty, it takes no touch. It
+   about, so a layer looks alike everywhere; on a short screen all its
+   height but an edge. Empty, it takes no touch. It
    lines up with no board, so nothing's dimmed under it: the plate alone. */
 .tb-fit > .tb-layer {
   position: fixed;
   z-index: 24;
   inset: 0;
   width: min(100% - 2 * var(--layer-edge), var(--layer-box-wide));
-  height: min(55%, var(--layer-box-tall));
+  height: min(
+    100% - 2 * var(--layer-edge),
+    max(55%, var(--layer-box-short)),
+    var(--layer-box-tall)
+  );
   margin: auto;
   pointer-events: none;
 }

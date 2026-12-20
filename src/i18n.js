@@ -145,6 +145,65 @@ const TR = [
     ["Backgammon", "Tavla"],
     ["Checkers", "Amerikan daması"],
     ["Dama", "Dama"],
+    // Tombala
+    [
+      "Any number of players, a card each: three rows of five numbers from 1 to 90.",
+      "İstediğiniz kadar oyuncu, herkese bir kart: 1'den 90'a, beşer sayılık üç sıra.",
+    ],
+    [
+      "To play, pick your card from the spread before the game, by its colour or a number you like; it stays yours for the next games, or pick another.",
+      "Oynamak için oyundan önce kartını serilenlerin arasından seç, renginden ya da sevdiğin bir sayıdan; sonraki oyunlarda da senindir, istersen başkasını seç.",
+    ],
+    ["Pick a card", "Kart seç"],
+    ["Pick a card to play", "Oynamak için bir kart seç"],
+    [
+      "Anyone at the table turns the cage for the next number, whenever they like: a whole turn of its crank, or a tap.",
+      "Masadaki herkes dilediği zaman çarkı çevirip sıradaki sayıyı çeker: kolunu bir tam tur döndürerek ya da dokunarak.",
+    ],
+    [
+      "Cover the numbers drawn on your card yourself: tap one, tap again to uncover it.",
+      "Çekilen sayıları kartında kendin kapat: bir sayıya dokun, açmak için yine dokun.",
+    ],
+    [
+      "On a small screen, tap the ball for every number drawn so far.",
+      "Küçük bir ekranda, şimdiye dek çekilen bütün sayılar için topa dokun.",
+    ],
+    [
+      "Your card is yours alone till you call: any call, right or wrong, shows it to everyone, checked together.",
+      "Kartını çağırana kadar yalnız sen görürsün: doğru ya da yanlış her çağrıda kartın herkese gösterilir, birlikte kontrol edilir.",
+    ],
+    [
+      "Call when a whole row is covered: the first to call takes the first line; then two rows take the second line, and the whole card Tombala, which ends the game.",
+      "Bir sıranın tamamı kapanınca Çinko! de: ilk diyen birinci çinkoyu alır; sonra iki sıra ikinci çinkoyu, kartın tamamı da oyunu bitiren tombalayı alır.",
+    ],
+    [
+      "A call made on the same draw as the first shares the prize. A wrong call costs nothing but a laugh.",
+      "İlkiyle aynı çekilişte yapılan çağrı ödülü paylaşır. Yanlış çağrının bedeli yok, birkaç kahkaha dışında.",
+    ],
+    [
+      "In ⋯ → Settings, the table can write down what each line and Tombala win.",
+      "⋯ → Ayarlar'da masa her çinkonun ve tombalanın ödülünü yazabilir.",
+    ],
+    [
+      "When the game ends, everyone's card shows as they left it, the closest first.",
+      "Oyun bitince herkesin kartı bıraktığı gibi görünür, bitirmeye en yakın olan önde.",
+    ],
+    [
+      "Open the room on a TV without sitting down: it shows the numbers drawn and every call. In ⋯ → Settings it can read them aloud.",
+      "Odayı oturmadan bir televizyonda aç: çekilen sayıları ve her çağrıyı gösterir. ⋯ → Ayarlar'dan bunları sesli de okuyabilir.",
+    ],
+    [
+      "Type a number on your card to cover it, or uncover it",
+      "Kartındaki bir sayıyı yazarak kapat ya da aç",
+    ],
+    ["Draw a number", "Sayı çek"],
+    ["Call", "Çinko ya da tombala de"],
+    ["Start, or the next game", "Başlat ya da sonraki oyun"],
+    ["Every number drawn", "Çekilen bütün sayılar"],
+    ["First line's reward", "Birinci çinkonun ödülü"],
+    ["Second line's reward", "İkinci çinkonun ödülü"],
+    ["Tombala's reward", "Tombalanın ödülü"],
+    ["None", "Yok"],
     [
       "Tap a checker, then where it goes, or drag it there; two quick taps on it and the game moves it.",
       "Bir pula, sonra gideceği yere dokun ya da pulu oraya sürükle; pula art arda iki kez dokunursan oyun onu oynar.",
@@ -845,6 +904,19 @@ const TR = [
   [/^Black$/, "Siyah"],
   // Four in a row
   [/^Column (\d)$/, "$1. sütun"],
+  // Tombala
+  [/^First line$/, "Birinci çinko"],
+  [/^Second line$/, "İkinci çinko"],
+  [/^Line!$/, "Çinko!"],
+  [/^Not yet!$/, "Daha değil!"],
+  [/^Read the numbers aloud$/, "Sayıları sesli oku"],
+  [/^Numbers drawn$/, "Çekilen sayılar"],
+  [/^(\d+) isn't on your card$/, "$1 kartında yok"],
+  [/^(\d+) hasn't been drawn$/, "$1 daha çekilmedi"],
+  [/^The cage is empty$/, "Çark boş"],
+  [/^Not a full row yet$/, "Henüz dolu bir sıran yok"],
+  [/^Not two full rows yet$/, "Henüz iki dolu sıran yok"],
+  [/^Not a full card yet$/, "Kartın henüz dolmadı"],
   [/^That column is full$/, "O sütun dolu"],
   [/^Roll$/, "Zar at"],
   [/^Undo$/, "Geri al"],

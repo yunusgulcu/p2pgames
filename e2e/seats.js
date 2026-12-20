@@ -59,6 +59,7 @@ const FIRST = {
   gomoku: /^(Five in a row|Sırada beş)$/,
   fourinarow: /^(Four in a row|Sırada dört)$/,
   batak: /^Batak$/,
+  tombala: /^Tombala$/,
 };
 const made = new Set();
 
@@ -66,9 +67,11 @@ const made = new Set();
 // takes it there (a room plays Okey till then), not waiting to hear from
 // others first (sessionStorage alone, root.jsx); the others find it there
 // once it comes over the network
-export async function enter(browser, info, room, game, name) {
+export async function enter(browser, info, room, game, name, init) {
   const { viewport, hasTouch, locale } = info.project.use;
   const context = await browser.newContext({ viewport, hasTouch, locale });
+  // run in the page before its own scripts, every time it loads
+  if (init) await context.addInitScript(init);
   const page = await context.newPage();
   await page.goto(`/${room}`);
   const first = !made.has(room);

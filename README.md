@@ -40,6 +40,12 @@ demo: <https://p2p.yunusgulcu.com/>
 - play Batak, four at the table, each on their own: bid the tricks you'll take, name trumps, follow suit
   - a match of 8 deals, or 4, 12, 16, 32 or endless (ended from ⋯), picked before it starts, with its score sheet a row a deal
   - 🤖 on an empty seat puts a bot in it
+- play Tombala, as many at the table as come: anyone seated turns the cage's crank for the next number (and anyone, for fun, when there's none to draw), every screen watching it turn live, the balls tumbling inside in 3D (three.js); each covers their own card by hand (a tap, or the number typed) and calls a line, two lines or Tombala
+  - a card picked from the spread of the room's box is a seat taken, by its colour or a number one likes; the spread starts as one strip of six that share no number and grows a card for each taken, so a shared prize is rarer
+  - each card is its player's alone till they call: any call shows it to everyone, checked together, a prize clapped (Tombala cheered under confetti), a wrong one "awww"ed
+  - a call on the same draw as the first shares the prize; what each prize wins can be written down in ⋯ → Settings
+  - at the end, everyone's card as they left it, the closest first; the next game starts with picking cards again
+  - a page that doesn't sit is the room's TV: the last number big, the board of all ninety, the prizes, and every check; ⋯ → Settings can read the numbers aloud there
 - your stats, from the bar chart in ☰: every game you sit at is recorded move by move on your device (IndexedDB) and the stats worked out from the record, so a stat added later counts the games already played: wins, streaks, time played, your nemesis, who takes the discard and who feeds the table at Okey, doubles and hits at backgammon, and more; Export and Import take the record to another device; each finished game's summary (its players' names and counts, the rules played and this device's settings) also goes to the site's own store
   - an Okey game over puts a title on the score sheet under anyone who stood out at that game (The Feeder, Hawk-eye…): at least 3 of a thing, and well beyond an even share of the table's; a tap on one says why
   - someone who stands up and sits back down on another device under the same name is one player, in that game and every game either device played

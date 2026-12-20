@@ -1,0 +1,139 @@
+// The balls in tombala's cage (Cage3D.jsx), moved by position-based
+// dynamics: each small step carries a ball on as it was going, under
+// gravity, then pushes apart any two that overlap and puts each back inside
+// the cage, a ball of wire turning on its axle (the z axis), and reads its
+// speed back from how far it went, the wires it touches dragging it round
+// as the cage turns, and two touching slowed as their rubbing would. In
+// the cage's own units: its radius CAGE.
+export const CAGE = 1;
+export const RADIUS = 0.12;
+const GRAVITY = 65; // a cage some 30 cm across
+const GRIP = 0.2; // of a ball's slide along the wires, they take each substep
+const RUB = 0.04; // of a ball's speed, lost each substep while it touches another
+const SUBSTEPS = 4;
+const ITERATIONS = 3;
+const ROOM = CAGE - RADIUS;
+const D2 = 4 * RADIUS * RADIUS;
+const TOUCH = 1e-3;
+
+// `n` balls, all in the cage (`on`), at rest at its bottom
+export function balls(n) {
+  const b = {
+    n,
+    p: new Float64Array(3 * n),
+    q: new Float64Array(3 * n),
+    on: new Uint8Array(n).fill(1),
+  };
+  fill(b);
+  return b;
+}
+
+// the balls in the cage put at its bottom again, in rows
+export function fill(b) {
+  const d = 2.04 * RADIUS;
+  const spots = [];
+  for (let y = -ROOM, row = 0; y <= ROOM; y += d * 0.87, row++)
+    for (let x = -ROOM + (row % 2) * (d / 2); x <= ROOM; x += d)
+      for (let z = -ROOM; z <= ROOM; z += d)
+        if (x * x + y * y + z * z <= ROOM * ROOM) spots.push([x, y, z]);
+  let k = 0;
+  for (let i = 0; i < b.n; i++) {
+    if (!b.on[i]) continue;
+    const [x, y, z] = spots[k++ % spots.length];
+    b.p.set([x, y, z], 3 * i);
+    b.q.set([x, y, z], 3 * i);
+  }
+}
+
+// `dt` seconds on, the cage turning from angle `from` to `to` (radians, about
+// z); the fastest ball's speed, in units a second
+export function step(b, from, to, dt) {
+  const { n, p, q, on } = b;
+  const h = dt / SUBSTEPS;
+  const turn = (to - from) / SUBSTEPS;
+  const fall = GRAVITY * h * h;
+  const touching = new Uint8Array(n);
+  let fastest = 0;
+  for (let s = 1; s <= SUBSTEPS; s++) {
+    for (let i = 0; i < n; i++) {
+      if (!on[i]) continue;
+      for (let c = 3 * i; c < 3 * i + 3; c++) {
+        const v = p[c] - q[c];
+        q[c] = p[c];
+        p[c] += v * 0.999;
+      }
+      p[3 * i + 1] -= fall;
+    }
+    touching.fill(0);
+    for (let it = 0; it < ITERATIONS; it++) {
+      for (let i = 0; i < n; i++) {
+        if (!on[i]) continue;
+        const a = 3 * i;
+        for (let j = i + 1; j < n; j++) {
+          if (!on[j]) continue;
+          const c = 3 * j;
+          const dx = p[c] - p[a];
+          const dy = p[c + 1] - p[a + 1];
+          const dz = p[c + 2] - p[a + 2];
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 >= D2 || d2 === 0) continue;
+          const d = Math.sqrt(d2);
+          const push = (2 * RADIUS - d) / (2 * d);
+          touching[i] = touching[j] = 1;
+          p[a] -= dx * push;
+          p[a + 1] -= dy * push;
+          p[a + 2] -= dz * push;
+          p[c] += dx * push;
+          p[c + 1] += dy * push;
+          p[c + 2] += dz * push;
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        if (!on[i]) continue;
+        const a = 3 * i;
+        const d = Math.hypot(p[a], p[a + 1], p[a + 2]);
+        if (d > ROOM) {
+          const k = ROOM / d;
+          p[a] *= k;
+          p[a + 1] *= k;
+          p[a + 2] *= k;
+        }
+      }
+    }
+    // the wires touched: the ball's slide along them taken up in part by
+    // the cage's own turn there; no step longer than a ball's radius
+    for (let i = 0; i < n; i++) {
+      if (!on[i]) continue;
+      const a = 3 * i;
+      let vx = p[a] - q[a];
+      let vy = p[a + 1] - q[a + 1];
+      let vz = p[a + 2] - q[a + 2];
+      const d = Math.hypot(p[a], p[a + 1], p[a + 2]);
+      if (d > ROOM - TOUCH) {
+        const [mx, my, mz] = [p[a] / d, p[a + 1] / d, p[a + 2] / d];
+        const wx = -turn * p[a + 1];
+        const wy = turn * p[a];
+        const rx = vx - wx;
+        const ry = vy - wy;
+        const rz = vz;
+        const rn = rx * mx + ry * my + rz * mz;
+        const keep = Math.min(rn, 0);
+        vx = wx + (rx - rn * mx) * (1 - GRIP) + keep * mx;
+        vy = wy + (ry - rn * my) * (1 - GRIP) + keep * my;
+        vz = (rz - rn * mz) * (1 - GRIP) + keep * mz;
+      }
+      if (touching[i]) {
+        vx *= 1 - RUB;
+        vy *= 1 - RUB;
+        vz *= 1 - RUB;
+      }
+      const len = Math.hypot(vx, vy, vz);
+      const cut = len > RADIUS ? RADIUS / len : 1;
+      q[a] = p[a] - vx * cut;
+      q[a + 1] = p[a + 1] - vy * cut;
+      q[a + 2] = p[a + 2] - vz * cut;
+      fastest = Math.max(fastest, (len * cut) / h);
+    }
+  }
+  return fastest;
+}

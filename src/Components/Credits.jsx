@@ -13,7 +13,19 @@ function Credits({ game }) {
       </div>
     );
   }
-  // the stones: backgammon's wooden toks
+  // the stones: backgammon's wooden toks (Tombala's numbers, and its
+  // clapping: Okey's, from Pixabay)
+  if (game === "tombala") {
+    return (
+      <div style={{ flexDirection: "column" }}>
+        {t("Sound Effects from")}{" "}
+        <a href="https://kenney.nl/assets/impact-sounds">Kenney</a> &amp;{" "}
+        <a href="https://pixabay.com/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=102855">
+          Pixabay
+        </a>
+      </div>
+    );
+  }
   if (["go", "gomoku", "fourinarow"].includes(game)) {
     return (
       <div style={{ flexDirection: "column" }}>

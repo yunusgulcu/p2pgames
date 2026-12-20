@@ -79,6 +79,8 @@
      its room from the screen's edges */
   --layer-box-wide: 720px;
   --layer-box-tall: 520px;
+  /* a short screen's layer box, all its height but an edge, up to this */
+  --layer-box-short: 400px;
   --layer-edge: 12px;
   /* how far a plate blurs the board under it there */
   --plate-blur: 6px;
@@ -101,4 +103,95 @@
   --help-top: 68px;
   /* a layer's whole width, to what it holds (Layer.css's container) */
   --layer-wide: 100cqw;
+
+  /* Tombala's (Tombala/tombala.css), by the table's box (cq…): a number
+     on your card, a finger's size at least where nine to a row fit, as
+     big as fits where not (a phone upright: its gaps and edges); the board of all ninety, small
+     beside your card, big on a screen that only watches (a TV); the number
+     drawn last, bigger there too, the ones before it, and the cage the
+     numbers come out of, bigger there too */
+  --tm-num: min(clamp(44px, 6cqmin, 60px), (100cqw - 20px) / 9.6);
+  --tm-pano: clamp(16px, 3.2cqmin, 30px);
+  --tm-pano-big: clamp(20px, 6cqh, 72px);
+  --tm-ball: clamp(56px, 12cqmin, 180px);
+  --tm-ball-big: clamp(56px, 16cqh, 240px);
+  --tm-recent: clamp(28px, 4.6cqmin, 64px);
+  --tm-cage: clamp(72px, 18cqmin, 240px);
+  --tm-cage-big: clamp(72px, 20cqh, 280px);
+  /* the table's whole height (Table's .tb-wrap, a size container): a
+     percentage of its row grows with what's in it */
+  --tm-high: 100cqh;
+  /* a card's white edge, in squares, the double line in it, and its
+     number in the box, in squares; the spread's cards, two across its box
+     (a phone's too), their numbers bigger in their squares */
+  --tm-edge: 0.3;
+  --tm-line: 3px;
+  --tm-box-text: 0.34;
+  --tm-spread-cell: clamp(
+    14px,
+    min((100cqw - 64px) / 19.2, (100cqh - 56px) / 10.8),
+    44px
+  );
+  --tm-spread-text: 0.5;
+  /* a card of the spread across: nine squares and its edges (0.3 of a
+     square each), its eight gaps and its two lines inside the edge; two
+     of them, their gap and the spread's own either side (the 64px of the
+     square's size above, the spread's box its container); three rows of
+     them down its box: a card 3.6 squares and 8px, the gaps and padding
+     (the 56px) */
+  --tm-spread-card: calc(var(--tm-spread-cell) * 9.6 + 20px);
+  --tm-spread-wide: calc(var(--tm-spread-card) * 2 + var(--tm-gap) * 3);
+  /* before the first game, on its side: the cage as tall as the table
+     less what's under it (Start, or two lines of words), a third of its
+     width at most */
+  --tm-cage-lobby: min(
+    34cqw,
+    100cqh - var(--strip) - max(var(--next-tall), var(--tm-prize-text) * 3) -
+      var(--tm-gap) * 2
+  );
+  /* upright: over the spread */
+  --tm-cage-upright: min(56cqw, 36cqh);
+  /* a game on, the cage in the call's box (a size container, cq…): as
+     big as it fits beside the last number, which is a third of the box at
+     most; the players over it, at most this much of the table's height */
+  --tm-cage-fill: min(92cqh, 62cqw);
+  /* a box taller than wide: the cage over the number, all its width */
+  --tm-cage-tall: min(96cqw, 100cqh - var(--tm-ball-tall) - var(--tm-gap) * 3);
+  --tm-ball-tall: clamp(56px, min(22cqh, 40cqw), 200px);
+  --tm-ball-fill: clamp(56px, min(36cqh, 30cqw), 240px);
+  /* a player's plate in the list, its least */
+  --tm-plate: 170px;
+  /* the check (the table's layer box, a size container: cq…): a number on
+     the caller's card, the verdict */
+  /* the board over the table: ten across and nine down its layer, with
+     its padding and gaps */
+  --tm-board-cell: clamp(
+    20px,
+    min((100cqw - 40px) / 10.4, (100cqh - 40px) / 9.4),
+    72px
+  );
+  --tm-check-cell: clamp(20px, min(8.6cqw, 15cqh), 64px);
+  --tm-verdict: clamp(26px, 13cqh, 72px);
+  /* a bit of tombala's confetti */
+  --tm-bit-wide: 10px;
+  --tm-bit-tall: 6px;
+  /* a seat's face (Table/Face.jsx) in its plate's mark (table.css), its
+     least, a phone on its side's */
+  --tm-face: 20px;
+  /* a piece's shadow on the felt: the cage, a ball, a card */
+  --tm-lift: 0 3px 6px rgba(0, 0, 0, 0.4);
+  /* a number's size in its cell, a ball's in it */
+  --tm-text: 0.46;
+  --tm-gap: 8px;
+  --tm-cell-gap: 2px;
+  --tm-radius: 6px;
+  /* the prizes' lines, bigger on a TV */
+  --tm-prize-text: clamp(14px, 2cqmin, 28px);
+  /* the column of the cage and the board: as wide as the board */
+  --tm-side: calc(
+    var(--tm-pano) * 10 + var(--tm-cell-gap) * 9 + var(--tm-gap) * 2
+  );
+  --tm-side-big: calc(
+    var(--tm-pano-big) * 10 + var(--tm-cell-gap) * 9 + var(--tm-gap) * 2
+  );
 }

@@ -1,0 +1,782 @@
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import useSound from "use-sound";
+import {
+  Table,
+  tell,
+  useChangedAt,
+  useHeard,
+  useRoundEnd,
+  useTable,
+  useTok,
+} from "../Table";
+import { Face } from "../Table/Face";
+import NextSign from "../Table/NextSign";
+import Layer from "../Layer";
+import { useDismiss, useKey } from "../../hooks/useKey";
+import { useAuthStore, useReadAloud, useVolume } from "../../hooks/useStore";
+import { t, turkish } from "../../i18n";
+import { useWebRtc } from "../../vendor/y-react";
+import { peerOpts, signalingServers } from "../../constants";
+import cheering from "../Okey/assets/won.mp3";
+import Cage from "./Cage";
+import {
+  ALL,
+  PRIZES,
+  aim,
+  call,
+  draw,
+  newGame,
+  newSpread,
+  owners,
+  seeded,
+  shownOf,
+  STRIP,
+  whyNotCall,
+  whyNotDraw,
+} from "./rules";
+import "./tombala.css";
+import "./tombala.float.css";
+
+// The room's Tombala table (Table: its own Yjs map, the seats, ⋯), the
+// rules' state in rules.js: from two players up, the cards picked before
+// each game and a Start dealing it, the next game back to picking. A casual game for a crowd: the calls are the show. Each
+// player sees only their own card, covers it by hand (a tap on a number, or
+// its digits typed) and calls when a row, two or the card are covered; any
+// call, right or wrong, shows the caller's card to everyone, checked
+// together (Check), a prize cheered, a wrong call laughed at. What a player
+// has covered and called is theirs alone, `marks-<seat>` in the table's map
+// ({ id: the game's, n: the numbers, call: { k: calls so far, prize: the
+// last one's, or null for a wrong one } }), written only by its player's
+// page, so covers made at once never overwrite each other; so is the card
+// they picked before the game, `pick-<seat>` ({ user, k: its place in the
+// spread, at }), kept for the games after. A page that doesn't sit is the
+// room's TV: the spread and who picked what, then the number drawn last
+// big, the board of all ninety, the prizes, each check, and at the end
+// everyone's card.
+// as many players as come (rules.js): shortcut: seats are fixed keys in the
+// room, 90 of them; a bigger SEATS if a room ever fills it
+const SEATS = 90;
+const SIDES = Array.from({ length: SEATS }, (_, i) => `Player ${i + 1}`);
+// the numbers drawn before the last, shown by it
+const RECENT = 4;
+// a prize's reward, as long as it's written (or comes from another page)
+const REWARD = 40;
+// a typed number's first digit waits this long for a second
+const DIGIT_MS = 700;
+// a number drawn: the cage turns this long, the balls clacking, before it
+// rolls out and shows; at once for those who'd rather nothing moved
+const SPIN_MS = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")
+  .matches
+  ? 0
+  : 2000;
+const CLACKS = [200, 500, 800, 1100, 1400, 1700];
+// the cage in 3D, three.js loaded with it, where the browser draws WebGL
+// on a graphics chip; the SVG one meanwhile, and where it draws it in
+// software (a turn of the drum would take a whole CPU) or not at all. An
+// e2e asks for it by name (`cage3d`), its browser's WebGL being software.
+const Cage3D = lazy(() => import("./Cage3D"));
+const SOFT = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+const GL = (() => {
+  if (import.meta.env.DEV && globalThis.cage3d) return true;
+  try {
+    const gl = document
+      .createElement("canvas")
+      .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    if (!gl) return false;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = gl.getParameter(
+      info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER,
+    );
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return !SOFT.test(name);
+  } catch {
+    return false;
+  }
+})();
+// a crank being turned, its angle sent to the others this often at most
+const CRANK_MS = 50;
+// tombala's confetti: where each bit falls from, how late, its colour
+const CONFETTI = Array.from({ length: 48 }, (_, i) => ({
+  "--x": `${(i * 37) % 100}%`,
+  "--d": `${((i * 53) % 100) / 60}s`,
+  "--c": ["#ffd54f", "#e53935", "#43a047", "#1e88e5", "#fb8c00", "#fff"][i % 6],
+}));
+
+// the cards' colours (rules: `color`), as a box of tombala cards has them
+const CARD_COLORS = [
+  "#f2c230",
+  "#f07f22",
+  "#e0559b",
+  "#3c6fd6",
+  "#7c45c4",
+  "#2e9a5b",
+  "#d93a3a",
+  "#169c9c",
+  "#b98ad6",
+  "#4bb4e6",
+  "#9bc53d",
+  "#a0703c",
+];
+
+// who sits at a seat; nobody, none
+const nameAt = (table, s) => table.seats[s] && table.names[s];
+// a seat's covers and calls in this game
+const recordOf = (map, game, s) => {
+  const m = map.get(`marks-${s}`);
+  return game && m?.id === game.id ? m : { n: [] };
+};
+
+// read out by the browser's own speech, at this device's sound level, in
+// its language; in a voice on the device where it has one (a browser's
+// online voices send what's said, players' names too, to their maker)
+function say(text, volume) {
+  const speech = globalThis.speechSynthesis;
+  if (!speech || !globalThis.SpeechSynthesisUtterance) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = turkish ? "tr-TR" : "en-GB";
+  const own = speech
+    .getVoices()
+    .find((v) => v.localService && v.lang.startsWith(turkish ? "tr" : "en"));
+  if (own) u.voice = own;
+  u.volume = volume;
+  speech.cancel();
+  speech.speak(u);
+}
+
+const verdict = (prize) =>
+  prize === null ? t("Not yet!") : `${t(PRIZES[prize])}!`;
+
+// a prize's reward, if the table's written one down, after a gift
+const Reward = ({ text }) =>
+  text ? <span className="tm-reward">🎁 {text}</span> : null;
+
+// A card: three rows of nine, a number or a blank, in its colour, its
+// number in the box in a blank of the middle row; the ones covered under a
+// red disc. Yours (`onCover`) a button a number. Checked (`drawn`, the
+// numbers out), a full row's discs gold and a number covered that hasn't
+// been drawn struck out.
+function Card({ card, marks, onCover, drawn }) {
+  const box = card.rows[1].indexOf(null);
+  return (
+    <span
+      className={`tm-card${onCover ? " mine" : ""}`}
+      style={{ "--card": CARD_COLORS[card.color] }}
+    >
+      {card.rows.map((row, r) => {
+        const full =
+          drawn &&
+          row.every((n) => n === null || (marks.includes(n) && drawn.has(n)));
+        return row.map((n, c) => {
+          const key = r * 9 + c;
+          if (n === null)
+            return (
+              <i key={key} className="tm-blank">
+                {r === 1 && c === box && card.no}
+              </i>
+            );
+          const on = marks.includes(n);
+          const className = [
+            "tm-num",
+            on && "on",
+            on && drawn && !drawn.has(n) && "wrong",
+            full && "full",
+          ]
+            .filter(Boolean)
+            .join(" ");
+          return onCover ? (
+            <button
+              key={key}
+              className={className}
+              aria-pressed={on}
+              onClick={() => onCover(n)}
+            >
+              {n}
+            </button>
+          ) : (
+            <span key={key} className={className}>
+              {n}
+            </span>
+          );
+        });
+      })}
+    </span>
+  );
+}
+
+// The spread before a game: the cards out of the
+// room's box face up (shownOf), and any picked past them, each a tap to
+// pick, and so to play, while a seat's `free` for a page not sitting; a
+// card someone has picked their face on it and no one else's to take;
+// yours pressed.
+function Spread({ spread, own, me, free, onPick, table }) {
+  const out = shownOf(own);
+  return (
+    <div className="tm-spread-box">
+      <div className="tm-spread" aria-label={t("Pick a card")}>
+        {spread.map((c, k) => {
+          const s = own.get(k);
+          if (k >= out && s === undefined) return null;
+          return (
+            <button
+              key={c.no}
+              className={`tm-pick${s !== undefined && s !== me ? " taken" : ""}`}
+              aria-pressed={me !== undefined && s === me}
+              disabled={
+                (me === undefined && !free) || (s !== undefined && s !== me)
+              }
+              onClick={() => onPick(k)}
+            >
+              <Card card={c} marks={[]} />
+              {s !== undefined && <Face seat={s} name={nameAt(table, s)} />}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// The game over: every player's card as they left it, their covers
+// checked against the numbers drawn (Card), the closest first, for the
+// table to see how near each came
+function Cards({ game, records, table }) {
+  const drawn = new Set(game.drawn);
+  const left = (s) =>
+    game.cards[s].rows.flat().filter((n) => n && !drawn.has(n)).length;
+  const played = game.cards.flatMap((c, s) => (c ? [s] : []));
+  return (
+    <div className="tm-spread-box">
+      <ul className="tm-spread">
+        {played
+          .sort((a, b) => left(a) - left(b))
+          .map((s) => (
+            <li key={s} className="tm-pick">
+              <Card card={game.cards[s]} marks={records[s].n} drawn={drawn} />
+              <Face seat={s} name={nameAt(table, s)} />
+            </li>
+          ))}
+      </ul>
+    </div>
+  );
+}
+
+// The check: a call, right or wrong, the caller's card on everyone's
+// screen over the table (Layer), the verdict over it. Gone at a tap, at
+// Escape, or once the next number's drawn (Tombala).
+function Check({ check, game, name, reward, onClose }) {
+  const plate = useRef(null);
+  useDismiss(plate, onClose);
+  const won = check.prize !== null;
+  return (
+    <Layer>
+      <div ref={plate} className={`tm-check${won ? " won" : ""}`}>
+        <b className="tm-verdict">{verdict(check.prize)}</b>
+        {won && <Reward text={reward} />}
+        <span className="tm-caller">{name}</span>
+        <Card
+          card={game.cards[check.seat]}
+          marks={check.marks}
+          drawn={new Set(game.drawn)}
+        />
+      </div>
+    </Layer>
+  );
+}
+
+// The board of all ninety, the numbers drawn lit, the last brightest:
+// in its place on a screen with room, and over the table at a tap on the
+// ball (Board)
+function Pano({ shown, last, className = "tm-pano", ref }) {
+  return (
+    <ol ref={ref} className={className} aria-label={t("Numbers drawn")}>
+      {Array.from({ length: ALL }, (_, i) => (
+        <li
+          key={i}
+          className={
+            i + 1 === last ? "last" : shown.includes(i + 1) ? "on" : ""
+          }
+        >
+          {i + 1}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// The board over the table (Layer), on every screen, a phone's too, which
+// has no room for it beside the cage and your card; open as the numbers
+// go on being drawn, gone at a tap, at Escape or at B again
+function Board({ shown, last, onClose }) {
+  const plate = useRef(null);
+  useDismiss(plate, onClose);
+  return (
+    <Layer>
+      <div ref={plate}>
+        <Pano shown={shown} last={last} className="tm-board" />
+      </div>
+    </Layer>
+  );
+}
+
+export default function Tombala() {
+  // the room's box of cards, the same on every page, each seat's pick from
+  // it dealt with the game
+  const { roomId } = useParams();
+  const box = useRef([]);
+  const picked = useRef([]);
+  const table = useTable(
+    "tombala",
+    (prev, ids, mode) =>
+      newGame(prev, ids, mode, Math.random, box.current, picked.current),
+    SIDES,
+    null,
+    null,
+    { lobby: true, min: 2 },
+  );
+  const { map, game, seats, mine } = table;
+  const me = mine[0];
+  const picks = seats.map((u, s) => {
+    const p = map.get(`pick-${s}`);
+    return u && p?.user === u.id ? p : null;
+  });
+  picked.current = picks;
+  const own = owners(picks);
+  // the box as big as the cards out, those picked and the seats need
+  const strips = Math.ceil(
+    Math.max(
+      shownOf(own),
+      Math.max(-1, ...own.keys()) + 1,
+      seats.filter(Boolean).length,
+    ) / STRIP,
+  );
+  const spread = useMemo(
+    () => newSpread(seeded(roomId ?? ""), strips),
+    [roomId, strips],
+  );
+  box.current = spread;
+  // each prize's reward, if the table writes one down (⋯ → Settings,
+  // everyone here): a key each in the table's map, `reward-<prize>`, kept
+  // for the games after
+  const rewards = PRIZES.map((_, i) =>
+    String(map.get(`reward-${i}`) ?? "").slice(0, REWARD),
+  );
+  const setReward = (i, text) => map.set(`reward-${i}`, text.slice(0, REWARD));
+  // no plates to sit at: a card picked from the spread is a seat taken,
+  // the first free one, for a page not sitting yet
+  const user = useAuthStore((s) => s.currentUser);
+  const free = seats.findIndex((u) => !u);
+  const pickIt = (k) => {
+    const s = me ?? free;
+    if (me === undefined) table.sit(s);
+    map.set(`pick-${s}`, { user: user.id, k, at: Date.now() });
+  };
+  const card = game?.cards[me];
+  const drawn = game?.drawn ?? [];
+  const over = !!game && game.turn === null;
+  const { volume } = useVolume();
+  const { aloud, setAloud } = useReadAloud();
+
+  // everyone sees the cage turn for a number drawn and hears its balls
+  // clack, then the one that rolls out, read out where this device does:
+  // till then it's shown nowhere (`shown`), not for a number that came with
+  // the game
+  const tok = useTok();
+  useHeard(
+    game?.last,
+    (last) => {
+      if (last.kind !== "draw") return;
+      for (const ms of CLACKS) if (ms < SPIN_MS) setTimeout(tok, ms);
+      setTimeout(() => {
+        tok();
+        if (aloud) say(String(last.number), volume);
+      }, SPIN_MS);
+    },
+    tok,
+  );
+  const drawnAt = useChangedAt(drawn.length, table.live);
+  const rolling =
+    drawnAt > 0 && game.last.kind === "draw" && Date.now() - drawnAt < SPIN_MS;
+  const [, rolled] = useState(0);
+  useEffect(() => {
+    if (!rolling) return;
+    const timer = setTimeout(
+      () => rolled((k) => k + 1),
+      drawnAt + SPIN_MS - Date.now(),
+    );
+    return () => clearTimeout(timer);
+  }, [drawnAt, rolling]);
+  const shown = rolling ? drawn.slice(0, -1) : drawn;
+
+  // your covers, yours to change: on and off, a number drawn or not
+  const records = seats.map((_, s) => recordOf(map, game, s));
+  const coverIt = (n) => {
+    const rec = records[me];
+    map.set(`marks-${me}`, {
+      ...rec,
+      id: game.id,
+      n: rec.n.includes(n) ? rec.n.filter((x) => x !== n) : [...rec.n, n],
+    });
+  };
+  // a call, said to everyone through your record (a check on every page),
+  // why it's wrong to you alone; a prize to the game. Not while a ready
+  // check holds the table (act says so).
+  // shortcut: a call and a draw written at the same moment keep only one
+  // (the game is one key) and the caller calls again; the prize through
+  // the caller's own record too, once players report losing one
+  const shout = () => {
+    if (table.check.open) return table.act(game);
+    const rec = records[me];
+    const next = call(game, me, rec.n);
+    map.set(`marks-${me}`, {
+      ...rec,
+      id: game.id,
+      call: { k: (rec.call?.k ?? 0) + 1, prize: next ? next.last.prize : null },
+    });
+    if (next) table.act(next);
+    else tell(whyNotCall(game, me, rec.n));
+  };
+
+  // each call seen made, checked on every page: the caller's card shown,
+  // a prize clapped, tombala cheered under confetti, a wrong call "awww"ed,
+  // read out where this device does; not the ones made before the page
+  // came. Shown till the next number, or a tap.
+  const roundEnd = useRoundEnd();
+  const [cheer] = useSound(cheering, { volume: 0.5 * volume });
+  const [check, setCheck] = useState(null);
+  const calls = records.map((r) => r.call?.k ?? 0);
+  const heard = useRef(null);
+  useEffect(() => {
+    const was = heard.current;
+    heard.current = calls;
+    if (!was || !game) return;
+    calls.forEach((k, s) => {
+      if (k <= was[s]) return;
+      const { prize } = records[s].call;
+      setCheck({ seat: s, prize, id: game.id, at: game.drawn.length });
+      if (prize === PRIZES.length - 1) cheer();
+      else roundEnd(prize !== null);
+      if (aloud) say(`${nameAt(table, s)}: ${verdict(prize)}`, volume);
+    });
+  }, [calls.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const checking =
+    check && check.id === game?.id && check.at === drawn.length ? check : null;
+  const drawIt = () => {
+    const why = whyNotDraw(game);
+    if (why) tell(why);
+    else table.act(draw(game, me));
+  };
+
+  // a number's digits typed cover it, as a tap does: two at once, or one
+  // and a pause
+  const typed = useRef({ text: "", timer: null });
+  const latest = useRef(null);
+  latest.current =
+    card &&
+    ((n) => {
+      if (card.rows.flat().includes(n)) coverIt(n);
+      else tell(`${n} isn't on your card`);
+    });
+  useEffect(() => {
+    const now = typed.current;
+    const onKey = (e) => {
+      const go = latest.current;
+      if (!go || !/^\d$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey)
+        return;
+      if (e.target.closest?.("input, textarea, select, [contenteditable]"))
+        return;
+      e.preventDefault();
+      clearTimeout(now.timer);
+      now.text += e.key;
+      const done = () => {
+        const n = Number(now.text);
+        now.text = "";
+        latest.current?.(n);
+      };
+      if (now.text.length === 2) done();
+      else now.timer = setTimeout(done, DIGIT_MS);
+    };
+    addEventListener("keydown", onKey);
+    return () => {
+      removeEventListener("keydown", onKey);
+      clearTimeout(now.timer);
+    };
+  }, []);
+
+  // the cage: Start, a number drawn (a tap, or a full turn of its crank:
+  // the knob dragged round), the next game; not while it's turning. Its
+  // crank turns for fun as well, live everywhere, drawing nothing, when
+  // there's nothing to draw
+  const start = !game && table.start;
+  const next = over && table.deal;
+  const canDraw = me !== undefined && game && !over && !rolling;
+  const bagPress = start || next || (canDraw ? drawIt : null);
+  useKey("n", start || next);
+  useKey("d", canDraw ? drawIt : null);
+  const [crank, setCrank] = useState({ angle: 0, held: false });
+  const turn = useRef(null);
+  // the crank turned here, sent through the room's awareness (as the
+  // pointers are, Awareness.jsx): how far round since it was taken, in
+  // degrees, null once let go; turned on another page, this drum turns by
+  // as much, live
+  const aware = useWebRtc(roomId, {
+    signaling: signalingServers,
+    peerOpts,
+  }).awareness;
+  const send = (deg) => aware.setLocalStateField("crank", deg);
+  useEffect(() => {
+    const was = new Map();
+    const onChange = () =>
+      aware.getStates().forEach(({ crank: deg }, id) => {
+        if (id === aware.clientID) return;
+        const before = was.get(id);
+        if (deg == null) return was.delete(id);
+        was.set(id, deg);
+        if (before != null && deg !== before)
+          setCrank((c) => ({ ...c, angle: c.angle + deg - before }));
+      });
+    aware.on("change", onChange);
+    return () => {
+      aware.off("change", onChange);
+      aware.setLocalStateField("crank", null);
+    };
+  }, [aware]);
+  const grab = (e) => {
+    if (rolling) return;
+    const cage = e.currentTarget.querySelector(".tm-cage");
+    const r = cage.getBoundingClientRect();
+    const [fx, fy] = cage.dataset.axle.split(" ").map(Number);
+    const at = { x: r.left + r.width * fx, y: r.top + r.height * fy };
+    const a = Math.atan2(e.clientY - at.y, e.clientX - at.x);
+    turn.current = { at, a, total: 0, moved: false, sent: 0, draws: canDraw };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    send(0);
+  };
+  const wind = (e) => {
+    const t = turn.current;
+    if (!t || t.done) return;
+    const a = Math.atan2(e.clientY - t.at.y, e.clientX - t.at.x);
+    const d = ((a - t.a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    t.a = a;
+    t.total += d;
+    t.moved ||= Math.abs(t.total) > 0.35;
+    setCrank((c) => ({ angle: c.angle + (d * 180) / Math.PI, held: t.moved }));
+    if (e.timeStamp - t.sent > CRANK_MS) {
+      t.sent = e.timeStamp;
+      send((t.total * 180) / Math.PI);
+    }
+    if (t.draws && Math.abs(t.total) >= 2 * Math.PI) {
+      t.done = true;
+      drawIt();
+    }
+  };
+  // a turn, not a tap: the click that ends it draws nothing more
+  const release = () => {
+    if (turn.current?.total != null) send(null);
+    turn.current = turn.current?.moved ? { cranked: true } : null;
+    setCrank((c) => ({ ...c, held: false }));
+  };
+  const press = () => {
+    if (turn.current?.cranked) turn.current = null;
+    else bagPress?.();
+  };
+  const canCall = !!card;
+  const shoutWord = t(
+    game && aim(game) < PRIZES.length - 1 ? "Line!" : "Tombala!",
+  );
+  useKey("enter", canCall ? shout : null);
+  // the board of all ninety over the table, a tap on the ball or B, where
+  // it isn't in its place already (tombala.css leaves it off a small
+  // screen); the tap on the ball that closes it closes it on the way down
+  // (useDismiss), so its click, just after, leaves it closed
+  const [board, setBoard] = useState(false);
+  const pano = useRef(null);
+  const closed = useRef(0);
+  const closeBoard = () => {
+    closed.current = performance.now();
+    setBoard(false);
+  };
+  const off = () => !pano.current?.offsetParent;
+  const tapBall = () =>
+    setBoard((b) => !b && off() && performance.now() - closed.current > 500);
+  useKey("b", game ? () => setBoard((b) => !b && off()) : null);
+
+  const last = shown.at(-1);
+  // a number seen drawn pops out; not one that came with the game
+  const fresh = drawnAt > 0;
+  const winners = over && game.winners;
+  const party = checking?.prize === PRIZES.length - 1;
+  const cage = (
+    <Cage
+      key={drawn.length}
+      left={ALL - drawn.length}
+      angle={crank.angle}
+      spin={rolling}
+      ms={SPIN_MS}
+      tumble={crank.held}
+    />
+  );
+  return (
+    <Table
+      table={table}
+      mark={(s) => <Face seat={s} name={nameAt(table, s)} />}
+      everyone={PRIZES.map((name, i) => (
+        <label key={name}>
+          <span>{t(`${name}'s reward`)}</span>
+          <input
+            type="text"
+            value={rewards[i]}
+            maxLength={REWARD}
+            placeholder={t("None")}
+            onChange={(e) => setReward(i, e.target.value)}
+          />
+        </label>
+      ))}
+      device={
+        <label>
+          <span>{t("Read the numbers aloud")}</span>
+          <input
+            type="checkbox"
+            checked={aloud}
+            onChange={(e) => setAloud(e.target.checked)}
+          />
+        </label>
+      }
+    >
+      {() => (
+        <div
+          className={`tm-table${me !== undefined ? " seated" : ""}${card && !over ? " dealt" : ""}${game ? (over ? "" : " playing") : " lobby"}`}
+          data-felt=""
+        >
+          <div className="tm-call" data-felt="">
+            <button
+              className={`tm-bag${start || next ? " sign" : ""}`}
+              aria-label={t(
+                start ? "Start" : next ? "Next game" : "Draw a number",
+              )}
+              aria-pressed={next && table.waits ? table.pressed : undefined}
+              // a crank to turn even with nothing to press
+              aria-disabled={!bagPress}
+              onClick={press}
+              onPointerDown={grab}
+              onPointerMove={wind}
+              onPointerUp={release}
+              onPointerCancel={release}
+            >
+              {GL ? (
+                <Suspense fallback={cage}>
+                  <Cage3D
+                    out={shown}
+                    angle={crank.angle}
+                    spin={rolling}
+                    ms={SPIN_MS}
+                  />
+                </Suspense>
+              ) : (
+                cage
+              )}
+              {start && <b className="tm-start">{t("Start")}</b>}
+              {next && <NextSign table={table} />}
+              {bagPress && <kbd>{start || next ? "N" : "D"}</kbd>}
+            </button>
+            {winners ? (
+              <p className="tm-said">
+                {t(
+                  `${winners.map((s) => nameAt(table, s)).join(" & ")} ${winners.length > 1 ? "win" : "wins"}!`,
+                )}
+              </p>
+            ) : last ? (
+              <>
+                <button
+                  className={`tm-ball${fresh ? " fresh" : ""}`}
+                  key={shown.length}
+                  aria-label={t("Numbers drawn")}
+                  aria-expanded={board}
+                  onClick={tapBall}
+                >
+                  {last}
+                  <kbd>B</kbd>
+                </button>
+                <ol className="tm-recent">
+                  {shown
+                    .slice(-RECENT - 1, -1)
+                    .reverse()
+                    .map((n) => (
+                      <li key={n}>{n}</li>
+                    ))}
+                </ol>
+              </>
+            ) : (
+              !start &&
+              table.note && (
+                <p className="tm-said">
+                  {seats.some(Boolean) ? table.note : t("Pick a card to play")}
+                </p>
+              )
+            )}
+          </div>
+          {game && (
+            <ol className="tm-prizes" data-felt="">
+              {PRIZES.map((name, i) => {
+                const p = game.prizes[i];
+                return (
+                  <li
+                    key={name}
+                    className={p ? "taken" : i === aim(game) ? "next" : ""}
+                  >
+                    <b>{t(name)}</b> <Reward text={rewards[i]} />{" "}
+                    {p ? p.seats.map((s) => nameAt(table, s)).join(", ") : "—"}
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          {game && <Pano shown={shown} last={last} ref={pano} />}
+          {over && <Cards game={game} records={records} table={table} />}
+          {!game && (
+            <Spread
+              spread={spread}
+              own={own}
+              me={me}
+              free={free >= 0}
+              onPick={pickIt}
+              table={table}
+            />
+          )}
+          {card && !over && (
+            <div className="tm-mine" data-felt="" data-private="">
+              <button
+                className="tm-shout"
+                aria-label={shoutWord}
+                onClick={shout}
+              >
+                {shoutWord}
+                <kbd>↵</kbd>
+              </button>
+              <Card card={card} marks={records[me].n} onCover={coverIt} />
+            </div>
+          )}
+          {board && last && (
+            <Board shown={shown} last={last} onClose={closeBoard} />
+          )}
+          {checking && (
+            <Check
+              check={{ ...checking, marks: records[checking.seat].n }}
+              game={game}
+              name={nameAt(table, checking.seat)}
+              reward={checking.prize !== null && rewards[checking.prize]}
+              onClose={() => setCheck(null)}
+            />
+          )}
+          {party && (
+            <div className="tm-confetti" aria-hidden="true">
+              {CONFETTI.map((style, i) => (
+                <i key={i} style={style} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </Table>
+  );
+}

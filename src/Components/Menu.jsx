@@ -247,6 +247,41 @@ export const PLAYS = [
       </>
     ),
   },
+  // a card, a number covered, and the bag's last
+  {
+    game: "tombala",
+    name: "Tombala",
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#2a6a1f" />
+        <rect x="3" y="8" width="34" height="18" rx="2" fill="#fdf6e3" />
+        <path
+          d="M3 14h34M3 20h34M9.8 8v18M16.6 8v18M23.4 8v18M30.2 8v18"
+          stroke="#d8c9a3"
+          strokeWidth="0.6"
+        />
+        <circle cx="13.2" cy="17" r="2.6" fill="#c62828" />
+        <circle
+          cx="29"
+          cy="31"
+          r="6"
+          fill="#fdf6e3"
+          stroke="#c62828"
+          strokeWidth="1.4"
+        />
+        <text
+          x="29"
+          y="33.6"
+          textAnchor="middle"
+          fontSize="7"
+          fontWeight="800"
+          fill="#c62828"
+        >
+          42
+        </text>
+      </>
+    ),
+  },
   // on Go's board
   {
     game: "gomoku",

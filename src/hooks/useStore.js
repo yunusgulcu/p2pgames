@@ -109,6 +109,15 @@ export const useHandRows = create(
   }),
 );
 
+// Tombala's numbers read out as they're drawn, on this device (⋯ →
+// Settings): for the screen everyone watches, a TV, not every phone at once
+export const useReadAloud = create(
+  persist((set) => ({ aloud: false, setAloud: (aloud) => set({ aloud }) }), {
+    name: "read-aloud",
+    storage: createJSONStorage(() => localStorage),
+  }),
+);
+
 // the room's "next round waits for" as this device last saw it:
 // { wait, at, by }, `at` when someone last switched it (0: never), carried
 // to every room this device joins, where the newest switch wins

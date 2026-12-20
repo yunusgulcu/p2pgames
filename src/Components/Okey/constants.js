@@ -23,6 +23,11 @@ export const seatColors = {
   6: "#558b2f",
   7: "#3949ab",
   8: "#546e7a",
+  // past Okey's eight, for Tombala's seats (Table/Face.jsx)
+  9: "#c0ca33",
+  10: "#0288d1",
+  11: "#8d6e63",
+  12: "#ad1457",
 };
 
 // a phone or tablet held upright (rack.css has the same query): the rack in three lines

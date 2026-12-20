@@ -9,7 +9,8 @@ export function Face({ seat, name, children }) {
   return (
     <span
       className={`tb-face${name ? "" : " empty"}`}
-      style={{ "--seat": seatColors[seat + 1] }}
+      // past the twelfth (Tombala's), the colours round again
+      style={{ "--seat": seatColors[(seat % 12) + 1] }}
     >
       {name && initial(name)}
       {children}

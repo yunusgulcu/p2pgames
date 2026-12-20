@@ -28,6 +28,7 @@ const GAMES = {
   gomoku: lazy(() => import("../Components/Gomoku")),
   fourinarow: lazy(() => import("../Components/FourInARow")),
   batak: lazy(() => import("../Components/Batak")),
+  tombala: lazy(() => import("../Components/Tombala")),
 };
 
 // Whether the room's game is known: it's come over the network, or this

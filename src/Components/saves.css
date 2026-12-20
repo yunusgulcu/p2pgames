@@ -98,6 +98,10 @@
   grid-template-columns: 1fr 110px;
 }
 
+.prefs .group input[type="text"] {
+  width: 100%;
+}
+
 .prefs .group :is(input[type="range"], select) {
   width: 100%;
   padding: 0;

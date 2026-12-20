@@ -1,0 +1,184 @@
+import { expect, test } from "./test";
+import { NET, START, enter, room } from "./seats";
+
+// Tombala at the table: players who cover their own cards and call, and a
+// page that only watches, as a TV would. Its state through the
+// dev-only window.tombala.
+const game = (page) => page.evaluate(() => window.tombala?.get());
+// the ball's number, its keycap (B) beside it in its text
+const ball = (n) => new RegExp(`^${n}(?!\\d)`);
+const LINE = /^(Line!|Çinko!)$/;
+const DRAW = /^(Draw a number|Sayı çek)$/;
+const NOT_YET = /^(Not yet!|Daha değil!)$/;
+// a card picked from the spread: a seat taken, no plates to sit at
+const pick = (page, k) => page.locator(".tm-pick").nth(k);
+const cell = (page, n) =>
+  page.locator(".tm-card.mine .tm-num").getByText(String(n), { exact: true });
+// the cage's crank: taken left of its axle, over the cage, and dragged
+// round, as a hand would, a twelfth of a turn a moment, from the twelfth
+// `from` to `to`; let go after a whole turn
+const crank = async (page, from, to) => {
+  const cage = page.locator(".tm-cage");
+  const box = await cage.boundingBox();
+  const [fx, fy] = (await cage.getAttribute("data-axle")).split(" ");
+  const x = box.x + box.width * fx;
+  const y = box.y + box.height * fy;
+  const r = box.width * 0.25;
+  const at = (k) => {
+    const a = Math.PI + (k / 12) * 2 * Math.PI;
+    return [x + r * Math.cos(a), y + r * Math.sin(a)];
+  };
+  if (!from) {
+    await page.mouse.move(...at(0));
+    await page.mouse.down();
+  }
+  for (let k = from + 1; k <= to; k++) {
+    await page.mouse.move(...at(k));
+    await page.waitForTimeout(30);
+  }
+  if (to > 12) await page.mouse.up();
+};
+// numbers out of the bag, as though drawn
+const drawn = (page, numbers) =>
+  page.evaluate((numbers) => {
+    const g = window.tombala.get();
+    const n = g.last.n + 1;
+    const number = numbers.at(-1);
+    window.tombala.set({
+      ...g,
+      drawn: numbers,
+      last: { n, kind: "draw", number, seat: 0 },
+    });
+  }, numbers);
+
+test("a card is its player's till they call; a call, wrong then right, is checked on every page, the first line taken", async ({
+  browser,
+}, info) => {
+  const at = room("tombala");
+  const ayse = await enter(browser, info, at, "tombala", "Ayşe");
+  // her card picked from the spread: hers on Bora's page too, not his to
+  // take, and dealt to her
+  await pick(ayse, 3).click();
+  await expect(pick(ayse, 3)).toHaveAttribute("aria-pressed", "true");
+  const numbers = await pick(ayse, 3).locator(".tm-num").allTextContents();
+  const bora = await enter(browser, info, at, "tombala", "Bora");
+  await expect(pick(bora, 3)).toBeDisabled(NET);
+  await pick(bora, 0).click();
+  await ayse.getByRole("button", { name: START }).click();
+  await expect.poll(() => game(bora), NET).toBeTruthy();
+  await expect(ayse.locator(".tm-card.mine .tm-num")).toHaveText(numbers);
+
+  // either draws: the bag's theirs
+  await bora.getByRole("button", { name: DRAW }).click();
+  await expect.poll(async () => (await game(ayse)).drawn.length, NET).toBe(1);
+  expect((await game(ayse)).turn).toBe(1);
+
+  const row = (await game(ayse)).cards[0].rows[0].filter((n) => n !== null);
+  await drawn(ayse, row.slice(0, 4));
+  // all five covered, one by its digits typed
+  for (const n of row.slice(1)) await cell(ayse, n).click();
+  await ayse.keyboard.type(String(row[0]));
+  await expect(ayse.locator(".tm-card.mine .tm-num.on")).toHaveCount(5);
+  // Bora sees his own card alone
+  await expect(bora.locator(".tm-card")).toHaveCount(1);
+  await expect(bora.locator(".tm-check")).toHaveCount(0);
+
+  // too soon: why to her alone, her card checked on both pages
+  await ayse.getByRole("button", { name: LINE }).click();
+  await expect(ayse.locator("[role=status]")).toHaveText(
+    `${row[4]} ${info.project.use.locale === "tr-TR" ? "daha çekilmedi" : "hasn't been drawn"}`,
+  );
+  for (const page of [ayse, bora]) {
+    const check = page.locator(".tm-check");
+    await expect(check.locator(".tm-verdict")).toHaveText(NOT_YET, NET);
+    await expect(check.locator(".tm-caller")).toHaveText("Ayşe");
+    await expect(check.locator(".tm-num.wrong")).toHaveText(String(row[4]));
+  }
+  expect((await game(ayse)).prizes).toHaveLength(0);
+
+  // the next number closes the check; then called right
+  await drawn(ayse, row);
+  await expect(bora.locator(".tm-check")).toHaveCount(0, NET);
+  await ayse.getByRole("button", { name: LINE }).click();
+  for (const page of [ayse, bora]) {
+    await expect
+      .poll(async () => (await game(page)).prizes[0]?.seats, NET)
+      .toEqual([0]);
+    await expect(page.locator(".tm-prizes .taken")).toHaveText(/Ayşe/);
+    const check = page.locator(".tm-check");
+    await expect(check.locator(".tm-verdict")).toHaveText(
+      /^(First line!|Birinci çinko!)$/,
+    );
+    await expect(check.locator(".tm-num.full")).toHaveCount(5);
+  }
+  // a tap closes it, on that page alone
+  await bora.locator(".tm-prizes").click();
+  await expect(bora.locator(".tm-check")).toHaveCount(0);
+  await expect(ayse.locator(".tm-check")).toHaveCount(1);
+  // Bora's card has no full row: his checked on hers
+  await bora.getByRole("button", { name: LINE }).click();
+  await expect(bora.locator("[role=status]")).toHaveText(
+    /^(Not two full rows yet|Henüz iki dolu sıran yok)$/,
+  );
+  await expect(ayse.locator(".tm-check .tm-caller")).toHaveText("Bora", NET);
+});
+
+test("a page that doesn't sit is the room's TV: the board of ninety, the cage turned live by a crank, no card till a call's checked", async ({
+  browser,
+}, info) => {
+  // four numbers wait for the cage to stop, one of the cages in software WebGL
+  test.slow();
+  const at = room("tombala");
+  // her cage in 3D, the others' the SVG one, as their WebGL's software
+  const ayse = await enter(browser, info, at, "tombala", "Ayşe", () => {
+    window.cage3d = true;
+  });
+  await pick(ayse, 0).click();
+  const bora = await enter(browser, info, at, "tombala", "Bora");
+  await expect(pick(bora, 0)).toBeDisabled(NET);
+  await pick(bora, 1).click();
+  await bora.getByRole("button", { name: START }).click();
+  await expect.poll(() => game(ayse), NET).toBeTruthy();
+  // each number shown once the cage has stopped, the next drawn after it
+  for (let k = 0; k < 3; k++) {
+    await ayse.getByRole("button", { name: DRAW }).click();
+    await expect.poll(async () => (await game(ayse)).drawn.length).toBe(k + 1);
+    await expect(ayse.locator(".tm-ball")).toHaveText(
+      ball((await game(ayse)).drawn[k]),
+    );
+  }
+  const tv = await enter(browser, info, at, "tombala", "TV");
+  await expect(tv.locator(".tm-pano li.on")).toHaveCount(2, NET);
+  await expect(tv.locator(".tm-card")).toHaveCount(0);
+  await expect(tv.locator(".tm-pano li.last")).toHaveText(
+    String((await game(ayse)).drawn[2]),
+  );
+  await expect(tv.locator(".tm-ball")).toHaveText(
+    ball((await game(ayse)).drawn[2]),
+  );
+  // the crank turned half way: the TV's drum turns with it; a whole turn
+  // draws one, the TV sees the cage spin, then the ball
+  await expect(ayse.locator("canvas.tm-cage")).toHaveCount(1);
+  await expect(tv.locator("svg.tm-cage")).toHaveCount(1);
+  await crank(ayse, 0, 6);
+  const turned = () =>
+    tv.locator(".tm-drum").evaluate((g) => parseFloat(g.style.rotate) || 0);
+  await expect.poll(turned, NET).toBeGreaterThan(60);
+  await crank(ayse, 6, 13);
+  await expect(tv.locator(".tm-cage.spin")).toHaveCount(1, NET);
+  expect((await game(ayse)).drawn).toHaveLength(4);
+  await expect(tv.locator(".tm-ball")).toHaveText(
+    ball((await game(ayse)).drawn[3]),
+  );
+  await ayse.getByRole("button", { name: LINE }).click();
+  await expect(tv.locator(".tm-check .tm-verdict")).toHaveText(NOT_YET, NET);
+  await expect(tv.locator(".tm-check .tm-card")).toHaveCount(1);
+});
+
+test("? in the corner: how to play", async ({ browser }, info) => {
+  const page = await enter(browser, info, room("tombala"), "tombala", "Ayşe");
+  await page
+    .getByRole("button", { name: /^(How to play|Nasıl oynanır)$/ })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText(/çinko|first line/i);
+});

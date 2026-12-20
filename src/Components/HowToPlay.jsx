@@ -126,6 +126,31 @@ export const RULES = {
       ],
     },
   },
+  tombala: {
+    tombala: {
+      title: "Tombala",
+      keys: [
+        ["0 … 9", "Type a number on your card to cover it, or uncover it"],
+        ["D", "Draw a number"],
+        ["Enter", "Call"],
+        ["N", "Start, or the next game"],
+        ["B", "Every number drawn"],
+      ],
+      lines: [
+        "Any number of players, a card each: three rows of five numbers from 1 to 90.",
+        "To play, pick your card from the spread before the game, by its colour or a number you like; it stays yours for the next games, or pick another.",
+        "Anyone at the table turns the cage for the next number, whenever they like: a whole turn of its crank, or a tap.",
+        "Cover the numbers drawn on your card yourself: tap one, tap again to uncover it.",
+        "On a small screen, tap the ball for every number drawn so far.",
+        "Your card is yours alone till you call: any call, right or wrong, shows it to everyone, checked together.",
+        "Call when a whole row is covered: the first to call takes the first line; then two rows take the second line, and the whole card Tombala, which ends the game.",
+        "A call made on the same draw as the first shares the prize. A wrong call costs nothing but a laugh.",
+        "In ⋯ → Settings, the table can write down what each line and Tombala win.",
+        "When the game ends, everyone's card shows as they left it, the closest first.",
+        "Open the room on a TV without sitting down: it shows the numbers drawn and every call. In ⋯ → Settings it can read them aloud.",
+      ],
+    },
+  },
   batak: {
     batak: {
       title: "Batak",

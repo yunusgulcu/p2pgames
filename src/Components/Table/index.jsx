@@ -34,7 +34,8 @@ import "../TableMenus.css";
 import "./layer.float.css";
 
 // A table in the room, for a game played in turns (Backgammon, Go,
-// TicTacToe for two, Batak for four): its own Yjs map, `name`, with a
+// TicTacToe for two, Batak for four; Tombala, as many as come, whose
+// players draw and call when they like): its own Yjs map, `name`, with a
 // `seat-0`, `seat-1`… for each of `sides`, who plays each, each written
 // by whoever sits or stands, and `game`, the rules' state, written by the player to move, or by its hosts for a
 // new game. Only one player moves at a time, so one key holds the whole
@@ -53,14 +54,15 @@ import "./layer.float.css";
 // in hands (Batak), `hand`: { over(state): one's over, the next to deal;
 // next(state): its deal }; a table that waits to start (`lobby`, Batak's):
 // a full table deals only at a player's Start (`start`), and a new game
-// goes back to that.
+// goes back to that. `min`: the players a table plays with,
+// its seats not all taken (Tombala's), every seat when not given.
 export function useTable(
   name,
   newGame,
   sides,
   first,
   bot,
-  { hand, lobby } = {},
+  { hand, lobby, min = sides.length } = {},
 ) {
   const { roomId } = useParams();
   const provider = useWebRtc(roomId, { signaling: signalingServers, peerOpts });
@@ -88,7 +90,7 @@ export function useTable(
     near,
     volume,
   );
-  const full = seats.every(Boolean);
+  const full = seats.filter(Boolean).length >= min;
   // no game in play: none yet, one over, or one no player has moved in yet
   // (a bot may have: a mode picked deals again)
   const idle = !game || game.turn === null || !!game.winner || !game.touched;
@@ -257,12 +259,20 @@ export function useTable(
         s.game.winner
           ? t(`${sat(s, s.game.winner.seat)} wins!`)
           : s.game.turn !== null && t(`${sat(s, s.game.turn)}'s turn`),
-        sides.map((_, i) => `${sat(s, i)} ${s.game.score[i]}`).join(", "),
+        sides
+          .flatMap((_, i) =>
+            s.seats[i] ? [`${sat(s, i)} ${s.game.score[i]}`] : [],
+          )
+          .join(", "),
       ]
         .filter(Boolean)
         .join(" · "),
     seats: (s) =>
-      sides.map((_, i) => [t(sides[i]), s.seats[i]?.name, seats[i]?.name]),
+      sides.flatMap((_, i) =>
+        s.seats[i] || seats[i]
+          ? [[t(sides[i]), s.seats[i]?.name, seats[i]?.name]]
+          : [],
+      ),
     load: (s) =>
       map.doc.transact(() => {
         map.set("mode", s.mode);

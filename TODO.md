@@ -64,7 +64,6 @@ Two-player board games can sit at the shared table (`Table/`), as Backgammon, Ch
 - **Dots and boxes.** On Tic-tac-toe's paper, with its pen sound.
 - **Kızma Birader (Ludo).** Two to four race their pieces round the board, sending each other home. Rolls Backgammon's dice.
 - **Yılan merdiven (Snakes and ladders).** Pure luck, for kids; rolls Backgammon's dice.
-- **Tombala.** Numbers drawn from a bag, marked on everyone's cards; any number of players.
 - **İsim Şehir Hayvan.** A letter drawn, everyone writes a name, a city, an animal… starting with it; a word someone else wrote too scores less. To settle: who judges a word.
 - **Amiral Battı (Sea battle).** Each fleet hidden from the other, as Okey's hands are.
 - **Adam asmaca (Hangman).** On Tic-tac-toe's paper, with its pen.

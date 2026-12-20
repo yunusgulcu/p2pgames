@@ -1,0 +1,65 @@
+/* Tombala's buttons that carry a keycap on their corner (table.css's
+   .tb-fit kbd), the box it's placed by */
+.tm-bag,
+.tm-shout,
+.tm-ball {
+  position: relative;
+}
+
+/* the next game's sign (Table/NextSign.jsx) beside the cage, in its
+   button's flow, not along a board's bottom edge */
+.tm-bag .tb-next {
+  position: static;
+}
+
+/* tombala's confetti, falling over the whole table, taking no touch: each
+   bit from its own place (--x), a little late (--d), its colour (--c) */
+.tm-table {
+  position: relative;
+}
+
+.tm-confetti {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@keyframes tm-fall {
+  from {
+    top: -5%;
+  }
+
+  to {
+    top: 105%;
+    rotate: 2turn;
+  }
+}
+
+.tm-confetti i {
+  position: absolute;
+  top: -5%;
+  left: var(--x);
+  width: var(--tm-bit-wide);
+  height: var(--tm-bit-tall);
+  background: var(--c);
+  animation: tm-fall 3s var(--d) ease-in infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-confetti {
+    display: none;
+  }
+}
+
+/* the face of whoever picked a card of the spread, on its corner */
+.tm-pick {
+  position: relative;
+}
+
+.tm-pick .tb-face {
+  position: absolute;
+  top: calc(var(--face) / -3);
+  right: calc(var(--face) / -3);
+}
