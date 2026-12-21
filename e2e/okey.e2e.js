@@ -10,10 +10,10 @@ import {
   WAITING,
   ALL_BACK,
   GO_ON,
+  player,
 } from "./seats";
 
 // Labels in English (desktop) or Turkish (phones)
-const GO = /^(Go|Gir)$/;
 const SIT = /^(Sit|Otur)$/;
 const MENU = /^(Table menu|Masa menüsü)$/;
 // the lobby's rules, their settings, and Start
@@ -88,18 +88,10 @@ async function sitDown(page, { name = "Ayşe", room, sit = true } = {}) {
   // the room's first page: not waiting to hear from others (root.jsx)
   const first = !room;
   room ??= `e2e-${Math.random().toString(36).slice(2, 10)}`;
-  await page.addInitScript((watch) => {
-    if (watch) sessionStorage.setItem("watch", "1");
-    if (sessionStorage.getItem("asked")) return;
-    sessionStorage.setItem("asked", "1");
-    localStorage.removeItem("user");
-  }, !sit);
+  if (!sit)
+    await page.addInitScript(() => sessionStorage.setItem("watch", "1"));
+  await player(page, name, first && room);
   await page.goto(`/${room}/okey`);
-  if (first) {
-    await page.evaluate((r) => sessionStorage.setItem("alone", r), room);
-  }
-  await page.getByRole("textbox").fill(name);
-  await page.getByRole("button", { name: GO }).click();
   if (sit) await sitInSeat1(page);
   return room;
 }
@@ -2544,9 +2536,34 @@ async function secondPlayer(page, room, build) {
   return other;
 }
 
-test("a reload keeps you logged in and in your seat", async ({
-  page,
+// a browser that's never played: in a room at once under a name picked for
+// it (useStore.js), ☰ and ✎ dotted till it's changed, then for good
+test("a new browser plays at once under a picked name, dotted till it's changed", async ({
+  browser,
 }, info) => {
+  test.skip(info.project.name !== "desktop", "not about the layout");
+  const page = await (await browser.newContext({ locale: "en-GB" })).newPage();
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/[0-9a-z]{4}$/);
+  const menu = page.getByRole("button", { name: SITE_MENU });
+  await expect(menu).toHaveClass(/nudge/);
+  await menu.click();
+  const me = page.locator(".site-menu .here .me");
+  await expect(me).toContainText(/[A-Z][a-z]+ [A-Z][a-z]+/);
+  const rename = page.getByRole("button", { name: RENAME });
+  await expect(rename).toHaveClass(/nudge/);
+  await rename.click();
+  const field = page.getByRole("textbox", { name: NAME });
+  await field.fill("Ece");
+  await field.press("Enter");
+  await expect(me).toContainText("Ece");
+  await expect(page.locator(".nudge")).toHaveCount(0);
+  await page.reload();
+  await expect(menu).toBeVisible();
+  await expect(page.locator(".nudge")).toHaveCount(0);
+});
+
+test("a reload keeps you yourself and in your seat", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "not about the layout");
   const room = await sitDown(page);
   const other = await secondPlayer(page, room);
@@ -2556,7 +2573,6 @@ test("a reload keeps you logged in and in your seat", async ({
     .poll(() => other.evaluate(() => window.okey.get().gameState))
     .toBe("play");
   await page.reload();
-  await expect(page.getByRole("button", { name: GO })).toHaveCount(0);
   // the game back from Bora's page, and Ayşe in her seat in it
   await expect
     .poll(async () => {
@@ -3275,9 +3291,8 @@ test("mid-round someone sits down from the menu, dealt from the middle pile", as
   const { drawPile, currentPlayer } = await state(page);
   // Deniz comes in mid-round: watching, the empty seat not at the table
   const deniz = await (await browser.newContext()).newPage();
+  await player(deniz, "Deniz");
   await deniz.goto(`/${room}/okey`);
-  await deniz.getByRole("textbox").fill("Deniz");
-  await deniz.getByRole("button", { name: GO }).click();
   await arrived(deniz);
   await expect(deniz.locator('[data-seat="4"]')).toHaveCount(0);
   expect((await state(page)).players).toHaveLength(3);
@@ -3333,9 +3348,8 @@ test("someone joining sits down by themselves, in the first free seat", async ({
   await other.waitForTimeout(1500);
   expect((await state(page)).players[1].user).toBeNull();
   const bora = await (await browser.newContext()).newPage();
+  await player(bora, "Bora");
   await bora.goto(`/${room}/okey`);
-  await bora.getByRole("textbox").fill("Bora");
-  await bora.getByRole("button", { name: GO }).click();
   await expect
     .poll(async () => (await state(page)).players[1].user?.name, NET)
     .toBe("Bora");
@@ -3863,9 +3877,8 @@ test("watching goes from one player to another by a tap on their seat", async ({
   anySize(info);
   const room = await sitDown(page);
   const bora = await (await browser.newContext()).newPage();
+  await player(bora, "Bora");
   await bora.goto(`/${room}/okey`);
-  await bora.getByRole("textbox").fill("Bora");
-  await bora.getByRole("button", { name: GO }).click();
   await expect
     .poll(async () => (await state(page)).players[1].user?.name, NET)
     .toBe("Bora");
@@ -3914,9 +3927,8 @@ test("a bot plays on when the page that added it closes", async ({
   await sitDown(can, { room, name: "Can", sit: false });
   const bora = await (await browser.newContext()).newPage();
   await bora.addInitScript(fast);
+  await player(bora, "Bora");
   await bora.goto(`/${room}/okey`);
-  await bora.getByRole("textbox").fill("Bora");
-  await bora.getByRole("button", { name: GO }).click();
   await expect
     .poll(async () => (await state(page)).players[1].user?.name, NET)
     .toBe("Bora");

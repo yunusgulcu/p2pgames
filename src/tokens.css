@@ -82,6 +82,11 @@
   /* a short screen's layer box, all its height but an edge, up to this */
   --layer-box-short: 400px;
   --layer-edge: 12px;
+  /* the orange dot on a button with something for you (nudge.float.css),
+     in from its corner; on ✎, by its icon */
+  --nudge: 10px;
+  --nudge-at: 2px;
+  --nudge-icon-at: 10px;
   /* how far a plate blurs the board under it there */
   --plate-blur: 6px;
   /* a finger's size: the least anything tapped shows, each way */

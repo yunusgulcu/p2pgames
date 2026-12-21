@@ -1,3 +1,5 @@
+import { t } from "../i18n";
+
 // Bots' names: the regulars at a coffeehouse table, each its own first
 // letter, so a seat's initial (its round face) tells one bot from another.
 // A bot takes one whose letter nobody in the room has; two people sharing a
@@ -42,3 +44,38 @@ export function botName(names, random = Math.random) {
     : BOT_NAMES.filter((n) => !there.includes(`🤖 ${n}`));
   return `🤖 ${pool[Math.floor(random() * pool.length)] ?? BOT_NAMES[0]}`;
 }
+
+// a new player's name till they change it (☰ → ✎, Menu.jsx): how an
+// animal is, and the animal, in this device's language
+export const MOODS = [
+  "Brave",
+  "Lucky",
+  "Swift",
+  "Sly",
+  "Calm",
+  "Merry",
+  "Wise",
+  "Sleepy",
+  "Curious",
+  "Proud",
+  "Shy",
+  "Clever",
+];
+export const ANIMALS = [
+  "Fox",
+  "Owl",
+  "Bear",
+  "Wolf",
+  "Deer",
+  "Hare",
+  "Eagle",
+  "Hedgehog",
+  "Squirrel",
+  "Falcon",
+  "Turtle",
+  "Lynx",
+  "Stork",
+  "Cat",
+];
+const any = (list) => list[Math.floor(Math.random() * list.length)];
+export const randomName = () => `${t(any(MOODS))} ${t(any(ANIMALS))}`;

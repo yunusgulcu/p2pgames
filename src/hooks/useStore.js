@@ -2,10 +2,13 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { customNanoid } from "../utils/customNanoid";
 import { speak } from "../i18n";
+import { randomName } from "../Components/botName";
 
-// define the initial state
+// No player till one's made (below); `named`: the name's the player's own,
+// not one picked for them
 const initialState = {
   currentUser: null,
+  named: true,
 };
 
 const colors = ["red", "green", "blue", "orange", "yellow"];
@@ -29,8 +32,7 @@ export function deviceSecret() {
 }
 
 // Kept on this browser for good (localStorage): every tab and every visit
-// is the same player, under the name given once. None in a private window
-// that won't keep it: asked again next time.
+// is the same player. A new one in a private window that won't keep it.
 export const useAuthStore = create(
   persist(
     (set) => ({
@@ -38,7 +40,10 @@ export const useAuthStore = create(
       login: (currentUser) => set(() => ({ currentUser })),
       // a new name (the sidebar): the same player
       rename: (name) =>
-        set(({ currentUser }) => ({ currentUser: { ...currentUser, name } })),
+        set(({ currentUser }) => ({
+          currentUser: { ...currentUser, name },
+          named: true,
+        })),
       logout: () => set(initialState),
     }),
     { name: "user", storage: createJSONStorage(() => localStorage) },
@@ -164,5 +169,11 @@ try {
   }
   localStorage.removeItem("name");
 } catch {
-  // blocked storage: asked for a name
+  // blocked storage: a name picked for them (below)
+}
+
+// a browser with no player yet plays at once, under a name picked for it,
+// changed where it likes (☰ → ✎), the menu dotted till it is (SiteButtons)
+if (!useAuthStore.getState().currentUser) {
+  useAuthStore.setState({ currentUser: newUser(randomName()), named: false });
 }

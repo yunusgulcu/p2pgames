@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { assert, test } from "vitest";
 import { t } from "./i18n";
 import { RULES } from "./Components/HowToPlay";
+import { ANIMALS, MOODS } from "./Components/botName";
 
 test("every message the rules return has a Turkish version", () => {
   const rules = [
@@ -101,5 +102,11 @@ test("every game's How to play reads in Turkish, and in English as written", () 
       }
       assert.equal(t(line, false), line, line);
     }
+  }
+});
+
+test("a name picked for a new player reads in Turkish", () => {
+  for (const word of [...MOODS, ...ANIMALS]) {
+    assert.notEqual(t(word, true), word, word);
   }
 });

@@ -25,6 +25,7 @@ import {
   ALL_BACK,
   CHECK_ENDED,
   GO_ON,
+  player,
 } from "./seats";
 
 // Tic-tac-toe at the table: two browsers, or one device playing both
@@ -816,10 +817,8 @@ for (const [how, refuse] of [
     await context.addInitScript(refuse);
     const page = await context.newPage();
     const at = room("ttt");
+    await player(page, "Ayşe", at);
     await page.goto(`/${at}`);
-    await page.evaluate((r) => sessionStorage.setItem("alone", r), at);
-    await page.getByRole("textbox").fill("Ayşe");
-    await page.getByRole("button", { name: /^(Go|Gir)$/ }).click();
     await pick(page, CLASSIC);
     await page
       .locator(".tb-plate")

@@ -164,14 +164,37 @@ const phase = (p) =>
 // a mouse move a frame, as a mouse polled faster than the screen gives
 const frame = () => new Promise((r) => setTimeout(r, 1000 / fps));
 
+// a page's player before it loads, named, as the site makes one
+// (useStore.js); `alone`, the room's first page, not waiting to hear from
+// others (root.jsx), once
+const named = (p, name, alone) =>
+  p.addInitScript(
+    ([name, alone]) => {
+      if (!localStorage.getItem("user")) {
+        const currentUser = {
+          id: name.replace(/\W/g, ""),
+          name,
+          color: "blue",
+        };
+        localStorage.setItem(
+          "user",
+          JSON.stringify({ state: { currentUser, named: true }, version: 0 }),
+        );
+      }
+      if (alone && !sessionStorage.getItem("player")) {
+        sessionStorage.setItem("alone", alone);
+      }
+      sessionStorage.setItem("player", "1");
+    },
+    [name, alone],
+  );
+
 // in a new room, three bots or the peers, started
 const cdp = gecko ? null : await ctx.newCDPSession(page);
+await named(page, "Perf", !peer && room);
 await page.goto(`${base}/${room}`);
 // CSS: a style added to the page, to see what a rule costs by taking it away
 if (process.env.CSS) await page.addStyleTag({ content: process.env.CSS });
-if (!peer) await page.evaluate((r) => sessionStorage.setItem("alone", r), room);
-await page.getByRole("textbox").fill("Perf");
-await page.getByRole("button", { name: /^(Go|Gir)$/ }).click();
 await page
   .locator(".playerName", { hasText: /Player 1(?!\d)/ })
   .getByRole("button", { name: /^Sit$/ })
@@ -187,9 +210,8 @@ for (let seat = 2; seat < 2 + peer; seat++) {
       JSON.stringify({ state: { volume: 0 }, version: 0 }),
     ),
   );
+  await named(other, `Peer ${seat}`);
   await other.goto(`${base}/${room}`);
-  await other.getByRole("textbox").fill(`Peer ${seat}`);
-  await other.getByRole("button", { name: /^(Go|Gir)$/ }).click();
   // it sits down by itself once the game has come (DRIVING.md)
   await page.locator(".playerName", { hasText: `Peer ${seat}` }).waitFor();
   others.push(other);

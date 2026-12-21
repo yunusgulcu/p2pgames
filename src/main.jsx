@@ -13,8 +13,7 @@ import { toast, Toaster } from "react-hot-toast";
 import Root from "./routes/root";
 import ErrorPage from "./error-page";
 import "./index.css";
-import Login from "./routes/login";
-import { RequireAuth } from "./routes/RequireAuth";
+import NewRoom from "./routes/newRoom";
 import { peerOpts, webrtc } from "./constants";
 import { t } from "./i18n";
 import { useAuthStore } from "./hooks/useStore";
@@ -99,17 +98,11 @@ function ToRoom() {
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route errorElement={<ErrorPage />}>
-      <Route path="/" element={<Login />} />
-      <Route path="/login" element={<Login />} />
+      <Route path="/" element={<NewRoom />} />
+      {/* where a name was asked before: a new room too */}
+      <Route path="/login" element={<NewRoom />} />
       {/* the room, at the game it's playing (root.jsx) */}
-      <Route
-        path="/:roomId"
-        element={
-          <RequireAuth>
-            <Root />
-          </RequireAuth>
-        }
-      />
+      <Route path="/:roomId" element={<Root />} />
       <Route path="/:roomId/*" element={<ToRoom />} />
     </Route>,
   ),

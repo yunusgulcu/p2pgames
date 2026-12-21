@@ -73,16 +73,37 @@ export async function enter(browser, info, room, game, name, init) {
   // run in the page before its own scripts, every time it loads
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
-  await page.goto(`/${room}`);
   const first = !made.has(room);
   made.add(room);
-  if (first)
-    await page.evaluate((r) => sessionStorage.setItem("alone", r), room);
-  await page.getByRole("textbox").fill(name);
-  await page.getByRole("button", { name: /^(Go|Gir)$/ }).click();
+  await player(page, name, first && room);
+  await page.goto(`/${room}`);
   if (first && FIRST[game]) await pick(page, FIRST[game]);
   return page;
 }
+
+// A page's player before it loads, named `name`, as the site makes one
+// (useStore.js) but under the name they'd have changed it to; a browser's
+// one player, so a second tab is the same. `alone`, a room's first page
+// there, not waiting to hear from others (root.jsx, which clears it): set
+// once, a reload coming back without it.
+export const player = (page, name, alone) =>
+  page.addInitScript(
+    ([name, alone]) => {
+      if (!localStorage.getItem("user")) {
+        const id = () => Math.random().toString(36).slice(2, 15);
+        const currentUser = { id: id() + id(), name, color: "blue" };
+        localStorage.setItem(
+          "user",
+          JSON.stringify({ state: { currentUser, named: true }, version: 0 }),
+        );
+      }
+      if (alone && !sessionStorage.getItem("player")) {
+        sessionStorage.setItem("alone", alone);
+      }
+      sessionStorage.setItem("player", "1");
+    },
+    [name, alone],
+  );
 
 // a page at `game` in `room`, named, its seat taken (0 or 1)
 export async function sitDown(browser, info, room, game, name, seat) {

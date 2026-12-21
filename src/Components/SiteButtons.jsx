@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { useKeyHints, useSiteButtons } from "../hooks/useStore";
+import { useAuthStore, useKeyHints, useSiteButtons } from "../hooks/useStore";
 import { t } from "../i18n";
 import "./SiteButtons.css";
+import "./nudge.float.css";
 import HowToPlay, { RULES, usePlaying } from "./HowToPlay";
 import { useRoomGame } from "./Menu";
 
@@ -10,10 +11,12 @@ import { useRoomGame } from "./Menu";
 // table's top row (TopRow.jsx), or root's corner where there's none.
 export function SiteButtons() {
   const open = useSiteButtons((s) => s.menu);
+  const named = useAuthStore((s) => s.named);
   return (
     <>
       <button
-        className="menu-toggle"
+        // a dot till the name picked for you is changed (useStore.js)
+        className={named ? "menu-toggle" : "menu-toggle nudge"}
         aria-label={t("Menu")}
         aria-expanded={open}
         onClick={() => useSiteButtons.setState({ menu: !open })}

@@ -258,6 +258,10 @@
   box-shadow: none;
 }
 
+.site-menu .rename {
+  --nudge-at: var(--nudge-icon-at);
+}
+
 .site-menu .rename svg {
   width: 15px;
   height: 15px;

@@ -12,6 +12,7 @@ import { usePlaying } from "./HowToPlay";
 import coffee from "../assets/coffee.svg";
 import { t } from "../i18n";
 import "./menu.css";
+import "./nudge.float.css";
 
 // Each way to play a game the room can (root.jsx): the game, the room's
 // `game`, and the mode its table plays (Table's useTable, Okey's preset;
@@ -334,6 +335,7 @@ function Here() {
   const { states } = useAwareness(provider.awareness);
   const me = useAuthStore((s) => s.currentUser);
   const rename = useAuthStore((s) => s.rename);
+  const named = useAuthStore((s) => s.named);
   const [editing, setEditing] = useState(false);
   const mine = (u) => u.id === me.id;
   const here = uniqBy(
@@ -381,7 +383,10 @@ function Here() {
               {mine(u) && (
                 <>
                   <small>({t("you")})</small>
-                  <button className="rename" aria-label={t("Change your name")}>
+                  <button
+                    className={named ? "rename" : "rename nudge"}
+                    aria-label={t("Change your name")}
+                  >
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
