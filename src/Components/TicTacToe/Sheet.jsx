@@ -303,7 +303,6 @@ export default function Sheet({ state, table }) {
           title={nextOf(state)}
           onClick={deal}
         >
-          <kbd>N</kbd>
           <NextSign table={table} />
         </button>
       )}

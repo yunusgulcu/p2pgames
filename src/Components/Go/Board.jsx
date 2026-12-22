@@ -195,7 +195,6 @@ export default function Board({ state, table, rules = go }) {
             title={nextOf(state)}
             onClick={deal}
           >
-            <kbd>N</kbd>
             <NextSign table={table} />
           </button>
         )}

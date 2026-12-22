@@ -9,3 +9,8 @@
 .tt-next .tb-next {
   inset: var(--apart) 0 auto;
 }
+
+/* its key on its corner */
+.tb-next b {
+  position: relative;
+}

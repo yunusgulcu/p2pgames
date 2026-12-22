@@ -209,10 +209,12 @@ function Card({ card, marks, onCover, drawn }) {
   );
 }
 
-// `n` cards' rows in two, three and four columns, for their size
+// `n` cards' rows in one, two, three and four columns, for their size
 // (tokens.css, .tm-spread)
 const rowsOf = (n) =>
-  Object.fromEntries([2, 3, 4].map((c) => [`--rows-${c}`, Math.ceil(n / c)]));
+  Object.fromEntries(
+    [1, 2, 3, 4].map((c) => [`--rows-${c}`, Math.ceil(n / c)]),
+  );
 
 // The spread before a game: the cards out of the
 // room's box face up (shownOf), and any picked past them, each a tap to
@@ -281,9 +283,10 @@ function Cards({ game, records, table }) {
 }
 
 // The check: a call, right or wrong, the caller's card on everyone's
-// screen over the table (Layer), the verdict over it. Gone at a tap, at
-// Escape, or once the next number's drawn (Tombala).
-function Check({ check, game, name, reward, onClose }) {
+// screen over the table (Layer), the verdict over it, and on the caller's
+// own (`mine`) why it's wrong. Gone at a tap, at Escape, or once the next
+// number's drawn (Tombala).
+function Check({ check, game, name, reward, mine, onClose }) {
   const plate = useRef(null);
   useDismiss(plate, onClose);
   const won = check.prize !== null;
@@ -293,6 +296,11 @@ function Check({ check, game, name, reward, onClose }) {
         <b className="tm-verdict">{verdict(check.prize)}</b>
         {won && <Reward text={reward} />}
         <span className="tm-caller">{name}</span>
+        {mine && !won && (
+          <span role="status">
+            {t(whyNotCall(game, check.seat, check.marks))}
+          </span>
+        )}
         <Card
           card={game.cards[check.seat]}
           marks={check.marks}
@@ -438,8 +446,8 @@ export default function Tombala() {
     });
   };
   // a call, said to everyone through your record (a check on every page),
-  // why it's wrong to you alone; a prize to the game. Not while a ready
-  // check holds the table (act says so).
+  // why it's wrong on yours alone (Check); a prize to the game. Not while a
+  // ready check holds the table (act says so).
   // shortcut: a call and a draw written at the same moment keep only one
   // (the game is one key) and the caller calls again; the prize through
   // the caller's own record too, once players report losing one
@@ -453,7 +461,6 @@ export default function Tombala() {
       call: { k: (rec.call?.k ?? 0) + 1, prize: next ? next.last.prize : null },
     });
     if (next) table.act(next);
-    else tell(whyNotCall(game, me, rec.n));
   };
 
   // each call seen made, checked on every page: the caller's card shown,
@@ -697,9 +704,14 @@ export default function Tombala() {
               ) : (
                 cage
               )}
-              {start && <b className="tm-start">{t("Start")}</b>}
+              {start && (
+                <b className="tm-start">
+                  {t("Start")}
+                  <kbd>N</kbd>
+                </b>
+              )}
               {next && <NextSign table={table} />}
-              {bagPress && <kbd>{start || next ? "N" : "D"}</kbd>}
+              {bagPress && !start && !next && <kbd>D</kbd>}
             </button>
             {winners ? (
               <p className="tm-said">
@@ -783,6 +795,7 @@ export default function Tombala() {
               check={{ ...checking, marks: records[checking.seat].n }}
               game={game}
               name={nameAt(table, checking.seat)}
+              mine={checking.seat === me}
               reward={checking.prize !== null && rewards[checking.prize]}
               onClose={() => setCheck(null)}
             />

@@ -37,9 +37,10 @@
 
 /* Tombala's: over your face, left of ? and ⋯, where the others have their
    score sheet's button (table.css) */
+/* under a layer (Table/layer.float.css), as the buttons beside it */
 .tb-talk {
   position: fixed;
-  z-index: 40;
+  z-index: 22;
   right: calc(var(--edge) + (var(--btn) + var(--apart)) * 2);
   bottom: var(--edge);
 }

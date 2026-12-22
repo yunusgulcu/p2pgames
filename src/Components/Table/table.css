@@ -386,12 +386,6 @@ html:has(.tb-fit) {
   white-space: nowrap;
 }
 
-/* the next game's tap is the whole board: inside its corner */
-.tb-fit :is(.ck-next, .go-next, .tt-next, .fr-next) kbd {
-  top: 8px;
-  right: 8px;
-}
-
 /* a round bowl's on its rim */
 .tb-fit .go-bowl kbd {
   top: 8%;

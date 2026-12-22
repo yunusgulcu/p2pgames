@@ -208,7 +208,7 @@ test("the next game waits for both players, once the room says so", async ({
   const next = (page) => page.getByRole("button", { name: NEXT });
   // the tap's sign on the board, with how many have pressed
   const sign = (page) => page.locator(".tb-next");
-  await expect(sign(o)).toHaveText(/^(Next game|Sonraki oyun) 0\/2$/);
+  await expect(sign(o)).toHaveText(/^(Next game|Sonraki oyun)N 0\/2$/);
   await next(o).click();
   await expect(next(o)).toHaveAttribute("aria-pressed", "true");
   for (const page of [x, o]) {
@@ -216,9 +216,9 @@ test("the next game waits for both players, once the room says so", async ({
   }
   // Bora's says it waits for Ayşe, hers that one of two has pressed
   await expect(sign(o)).toHaveText(
-    /^✓ (Next game|Sonraki oyun)(Waiting for the others|Diğerleri bekleniyor) 1\/2$/,
+    /^✓ (Next game|Sonraki oyun)N(Waiting for the others|Diğerleri bekleniyor) 1\/2$/,
   );
-  await expect(sign(x)).toHaveText(/^(Next game|Sonraki oyun) 1\/2$/, NET);
+  await expect(sign(x)).toHaveText(/^(Next game|Sonraki oyun)N 1\/2$/, NET);
   await x.waitForTimeout(500);
   expect((await game(x)).winner?.seat).toBe(0);
   // Ayşe's: the next game, O to start

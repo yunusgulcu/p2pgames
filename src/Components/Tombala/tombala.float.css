@@ -1,9 +1,20 @@
 /* Tombala's buttons that carry a keycap on their corner (table.css's
    .tb-fit kbd), the box it's placed by */
 .tm-bag,
+.tm-start,
 .tm-shout,
 .tm-ball {
   position: relative;
+}
+
+/* the crank's under its handle */
+.tb-fit .tm-bag > kbd {
+  top: var(--tm-crank-key-flat);
+  right: 6%;
+}
+
+.tb-fit .tm-bag:has(canvas) > kbd {
+  top: var(--tm-crank-key);
 }
 
 /* the next game's sign (Table/NextSign.jsx) beside the cage, in its

@@ -19,3 +19,9 @@
   font-style: normal;
   opacity: 0.85;
 }
+
+/* an empty seat's two buttons as far apart as any (its plate's own gap is
+   4px on a phone) */
+.tb-plate .tb-sit + .tb-bot {
+  margin-left: var(--seat-gap);
+}

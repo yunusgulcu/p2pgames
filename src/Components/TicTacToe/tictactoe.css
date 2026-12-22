@@ -10,7 +10,8 @@
 .tt-sheet {
   position: relative;
   container-type: inline-size;
-  width: min(100cqw, 100cqh * 100 / 124);
+  /* turned a little, its corners still inside the box */
+  width: min(97cqw, 98cqh * 100 / 124);
   aspect-ratio: 100 / 124;
   rotate: -1.2deg;
   border-radius: 0.6cqw;

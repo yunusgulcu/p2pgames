@@ -18,7 +18,9 @@
   align-items: start;
   width: 100%;
   height: var(--tm-high);
-  /* clear of the corner buttons, bottom left and right */
+  /* as far from the screen's edges as the corner buttons, and clear of
+     them, bottom left and right */
+  padding: var(--tm-inset);
   padding-bottom: var(--strip);
 }
 
@@ -40,7 +42,7 @@
     grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     grid-template-areas: "call" "prizes" "pano" "spread" "mine";
     /* the table keeps a row for them upright (table.css) */
-    padding-bottom: 0;
+    padding-bottom: var(--tm-inset);
   }
 }
 
@@ -54,6 +56,7 @@
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     grid-template-areas: "call spread";
+    align-items: center;
   }
 
   .tm-table.lobby .tm-call,
@@ -64,6 +67,10 @@
 
   .tm-table.lobby .tm-call {
     text-align: center;
+  }
+
+  .tm-table.lobby .tm-bag {
+    gap: var(--tm-sign-gap);
   }
 
   .tm-table.lobby .tm-said {
@@ -155,9 +162,17 @@
       "pano mine";
   }
 
+  /* the card itself in the middle, under the cage */
   .tm-table.playing.seated .tm-mine {
-    flex-direction: row;
-    justify-self: center;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: var(--tm-sign-gap);
+    align-items: center;
+    justify-self: stretch;
+  }
+
+  .tm-table.playing.seated .tm-shout {
+    justify-self: end;
   }
 }
 
@@ -268,7 +283,10 @@
 /* the sign under the cage where the two don't fit side by side */
 .tm-bag.sign {
   flex-wrap: wrap;
+  gap: var(--tm-sign-gap);
   min-width: 0;
+  /* its glow clear of the screen's edge */
+  padding: 0 var(--tm-gap);
 }
 
 .tm-bag[aria-disabled="true"] {
@@ -573,8 +591,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--seat-gap);
-  padding: var(--tm-gap) var(--plate-pad-big);
+  gap: var(--apart);
+  padding: var(--tm-gap) var(--tm-sign-gap) var(--tm-sign-gap);
   border-radius: var(--tm-radius);
   color: #fff;
 }
@@ -603,6 +621,7 @@
   container-type: size;
   grid-area: spread;
   align-self: stretch;
+  align-content: safe center;
   min-height: 0;
   overflow-y: auto;
 }
@@ -626,7 +645,7 @@
   justify-content: center;
   gap: var(--tm-gap);
   width: 100%;
-  padding: var(--tm-gap);
+  padding: var(--apart);
   list-style: none;
 }
 
@@ -661,12 +680,35 @@
     --tm-ball-tap: pointer;
     --tm-ball-key: visible;
   }
+
+  /* the game over: the next game's sign, who won and the prizes have the
+     cage's room */
+  .tm-table:not(.playing, .lobby) .tm-cage {
+    display: none;
+  }
+
+  .tm-table:not(.playing, .lobby) .tm-bag {
+    padding: var(--tm-gap);
+  }
+
+  /* cards that scroll fade out at the bottom, the last one clear of it */
+  .tm-spread-box {
+    mask-image: linear-gradient(#000 calc(100% - var(--tm-fade)), transparent);
+  }
+
+  .tm-spread {
+    padding-bottom: var(--tm-fade);
+  }
 }
 
 /* on its side, too narrow for the board beside your card: the cage over
    the prizes beside it, the board left off, the spread between games
    under them */
 @container (orientation: landscape) and (max-width: 780px) {
+  .tm-table.dealt .tm-mine {
+    --cell: var(--tm-num-beside);
+  }
+
   .tm-table.dealt {
     grid-template-columns: var(--tm-side) minmax(0, 1fr);
     grid-template-areas:
@@ -684,7 +726,8 @@
 
   /* Line! over your card, the two too wide side by side */
   .tm-table.dealt.playing .tm-mine {
-    flex-direction: column;
+    display: flex;
+    gap: var(--tm-gap);
     align-self: center;
   }
 
