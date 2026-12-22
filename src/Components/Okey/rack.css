@@ -120,8 +120,21 @@ html:has(.fit) {
   min-height: 0;
 }
 
-/* under the pile, the melds have the rest of the middle: neither moves as
-   more come in */
+/* the pile keeps the lobby's place (over the invite's button, a tap tall)
+   till the melds under it need the room: the space over it gives way first,
+   and only then do they shrink. Five hands or more at a round's end rise
+   over the foot of the middle: it's at the top then */
+.fit:not(:has(.hands > :nth-child(5))) .center:has(> .draw + .melds)::before {
+  content: "";
+  flex: 0 9999
+    calc(
+      50% -
+        (var(--t) * (var(--tile-tall) + 0.3) + var(--pile-depth) + var(--tap)) /
+        2
+    );
+  margin-bottom: calc(var(--t) * -0.3);
+}
+
 .center > .draw + .melds {
   flex: 1 1 auto;
 }

@@ -222,8 +222,8 @@ function usePileAside(deal) {
 // them, up to its own height; --rise is what the room gives up (the melds
 // under it rise too). The pile keeps to the middle, or slides to the nearest
 // place along the table that none of the buttons is over (a free seat in the
-// middle gives it a side); with none, it stays under them. Decided on where
-// they are across the table, never down it, so it can't change its mind.
+// middle gives it a side) once it's up beside them; with none, it stays under
+// them.
 function useHangRise(fit) {
   useLayoutEffect(() => {
     const box = fit.current;
@@ -267,7 +267,10 @@ function useHangRise(fit) {
       const rise = Math.min(room, pile.height + t * 0.3);
       if (!(rise > 0)) return;
       head.style.setProperty("--rise", `${rise}px`);
-      if (place !== pile.left)
+      const lowest = Math.max(
+        ...buttons.map((e) => e.getBoundingClientRect().bottom),
+      );
+      if (draw.getBoundingClientRect().top < lowest + 8)
         draw.style.translate = `${place - pile.left}px 0`;
     };
     set();

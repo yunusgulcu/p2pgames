@@ -1112,7 +1112,12 @@ test("eight at a table fit, in play and once the round is over", async ({
     () => matchMedia("(orientation: portrait) and (max-width: 1100px)").matches,
   );
   expect(new Set(lefts).size).toBe(upright ? 1 : 2);
-  // the hands rise over the table's melds on purpose
+  // the hands rise over the middle, clear of its first line of melds; over
+  // more of them on purpose
+  const [meld, over] = await Promise.all(
+    [".meld", ".rack .hands"].map((q) => page.locator(q).boundingBox()),
+  );
+  expect(meld.y + meld.height).toBeLessThanOrEqual(over.y);
   expect(await table(page, "check", [".scores", ".meld"])).toEqual({
     overlaps: [],
     offscreen: [],
@@ -1386,15 +1391,28 @@ test("picking a tile keeps the melds' size", async ({ page }) => {
   expect(await fit()).toBe(before);
 });
 
-// a table with room has the draw pile in the middle until the melds need
-// it (phones keep the pile on the left: see their screenshots)
+// a table with room has the draw pile in the middle, where the lobby has it:
+// it rises only as the melds under it need the room, then goes aside
+// (phones keep the pile on the left: see their screenshots)
 test("the draw pile makes way as the table fills", async ({ page }, info) => {
   anySize(info);
-  await page.setViewportSize({ width: 1100, height: 700 });
+  await page.setViewportSize({ width: 1348, height: 870 });
   await sitDown(page);
-  await stages.play(page);
   const inMiddle = page.locator(".center .draw");
-  await expect(inMiddle).toHaveCount(1);
+  const top = async () => {
+    await table(page, "settled");
+    return (await inMiddle.boundingBox()).y;
+  };
+  const lobby = await top();
+  await table(page, "start", 4);
+  await table(page, "toMyTurn");
+  expect(Math.abs((await top()) - lobby)).toBeLessThan(5);
+  await table(page, "openKut");
+  await expect(page.locator(".meld")).toHaveCount(1);
+  expect(Math.abs((await top()) - lobby)).toBeLessThan(5);
+  await table(page, "crowd", 2);
+  await expect(page.locator(".meld")).not.toHaveCount(1);
+  expect(await top()).toBeLessThan(lobby - 20);
   await table(page, "crowd", 16);
   await expect(inMiddle).toHaveCount(0);
   await expect(page.locator(".middle > .left > .draw")).toHaveCount(1);
