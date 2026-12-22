@@ -33,14 +33,16 @@ const ROWS = /^(Hand in two rows|Eldeki kartlar iki sırada)$/;
 const CORNER = { position: { x: 8, y: 14 } };
 
 // the table full, waiting for its Start; the match's length (`deals`)
-// picked in the settings first, if given, then started
-async function withBots(browser, info, deals) {
+// picked in the settings first, if given, then started; the bots moving
+// `pace` ms apart (SLOW: as good as never)
+const SLOW = "60000";
+async function withBots(browser, info, deals, pace = "100") {
   const page = await enter(browser, info, room("batak"), "batak", "Ayşe");
   await page
     .locator('[data-seat="0"]')
     .getByRole("button", { name: SIT })
     .click();
-  await page.evaluate(() => sessionStorage.setItem("botPace", "100"));
+  await page.evaluate((pace) => sessionStorage.setItem("botPace", pace), pace);
   for (const seat of [1, 2, 3]) {
     await page
       .locator(`[data-seat="${seat}"]`)
@@ -541,9 +543,7 @@ test("a bid taken back by its bidder, till the next one speaks", async ({
 test("trumps named by the bidder alone, the others shown a ? by the bid", async ({
   browser,
 }, info) => {
-  const page = await withBots(browser, info);
-  // the bots slow to name theirs
-  await page.evaluate(() => sessionStorage.setItem("botPace", "60000"));
+  const page = await withBots(browser, info, null, SLOW);
   const won = (bidder) =>
     page.evaluate((bidder) => {
       const g = window.batak.get();
@@ -573,8 +573,7 @@ test("upright on a phone: the bids in two lines from Pass, each its own tap", as
   browser,
 }, info) => {
   test.skip(info.project.name !== "upright", "a phone held upright");
-  const page = await withBots(browser, info);
-  await page.evaluate(() => sessionStorage.setItem("botPace", "60000"));
+  const page = await withBots(browser, info, null, SLOW);
   await expect(page.locator(".bk-hand .cd-card")).toHaveCount(13, NET);
   await expect(page.locator(".cd-flights .cd-card")).toHaveCount(0, NET);
   const ask = () =>
@@ -631,8 +630,7 @@ test("a hand in two rows, as this device's settings say", async ({
   browser,
 }, info) => {
   test.skip(info.project.name === "upright", "two rows there anyway");
-  const page = await withBots(browser, info);
-  await page.evaluate(() => sessionStorage.setItem("botPace", "60000"));
+  const page = await withBots(browser, info, null, SLOW);
   const cards = page.locator(".bk-hand .cd-card");
   await expect(cards).toHaveCount(13, NET);
   await expect(page.locator(".cd-flights .cd-card")).toHaveCount(0, NET);
@@ -664,7 +662,7 @@ const ranks = (from, suit) =>
 test("a card picked before your turn is played once it comes, if it may be", async ({
   browser,
 }, info) => {
-  const page = await withBots(browser, info);
+  const page = await withBots(browser, info, null, SLOW);
   // seat 1 bid, spades trumps, its lead; Ayşe holds hearts and the two of
   // clubs, seat 1 the other clubs and the two of hearts, seat 2 diamonds,
   // seat 3 spades: seat 1 leads the ace of clubs, Ayşe has to follow

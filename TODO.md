@@ -75,9 +75,3 @@ Two-player board games can sit at the shared table (`Table/`), as Backgammon, Ch
   - The Buy me a coffee button's font (Google Fonts, `index.html`) holds up the first paint too: load it without blocking, or serve it from here.
   - No Content-Security-Policy (`public/_headers`). To settle on a preview deploy: one that lets the signalling, TURN, Sentry and the fonts through.
   - The sounds are 500 KB of MP3, `dice.mp3` 181 KB of it: a lower bitrate.
-
-## Flaky tests
-
-These failed once on CI or in a full run in Docker here, unrelated to the push, and passed on rerunning. A red run emails whoever pushed and blocks the deploy, so a rerun each time isn't a fix.
-
-- **Tic-tac-toe: a reload shows the sheet as it is, no ink being drawn** (`e2e/tictactoe.e2e.js`, phone). Timed out once on CI inside a click. Not reproduced in 80 runs here; the reload now waits for the move to reach the other page, the one race in it. If it fails again, the trace says which click.

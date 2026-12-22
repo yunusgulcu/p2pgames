@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import useSound from "use-sound";
 import { toast } from "react-hot-toast";
+import { useTestGame } from "../../hooks/useTestGame";
 import { useAwareness, useDoc, useMap, useWebRtc } from "../../vendor/y-react";
 import {
   useAuthStore,
@@ -383,15 +384,12 @@ export function useTable(
     }
   });
 
-  // development: read and write the game (window.backgammon, window.go…)
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    window[name] = {
-      ...window[name],
-      get: () => map.get("game"),
-      set: (g) => map.set("game", g),
-    };
-  }, [map, name]);
+  useTestGame(
+    name,
+    map,
+    () => map.get("game"),
+    (g) => map.set("game", g),
+  );
 
   // one name on both seats says nothing: the sides, then
   const named = (s) => (!both && seats[s]?.name) || t(sides[s]);

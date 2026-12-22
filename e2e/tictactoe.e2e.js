@@ -601,8 +601,10 @@ test("two bots play each other for whoever's watching", async ({
 }, info) => {
   const page = await enter(browser, info, room("ttt"), "tictactoe", "Can");
   await page.evaluate(() => sessionStorage.setItem("botPace", "50"));
-  await page.getByRole("button", { name: BOT }).first().click();
-  await page.getByRole("button", { name: BOT }).click();
+  const bots = page.getByRole("button", { name: BOT });
+  await bots.first().click();
+  await expect(bots).toHaveCount(1);
+  await bots.click();
   // each a bot, with the Sit that takes it over, their letters neither
   // Can's nor each other's
   const BOT_NAME = /^🤖 (?!C)\p{L}+$/u;

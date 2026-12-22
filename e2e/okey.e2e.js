@@ -11,6 +11,7 @@ import {
   ALL_BACK,
   GO_ON,
   player,
+  drawn,
 } from "./seats";
 
 // Labels in English (desktop) or Turkish (phones)
@@ -131,6 +132,9 @@ async function drag(page, from, to) {
   await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
   await page.mouse.up();
+  // put down on the page too: till then a press on it picks nothing up
+  await drawn(page);
+  await expect(page.locator(".slot.moving, .dragPreview")).toHaveCount(0);
 }
 
 // bare felt, at every size: just above my rack, a quarter along it, clear
@@ -1591,6 +1595,7 @@ test("a group carried by keys stops where it still fits the row", async ({
   for (const key of ["x", "ArrowRight", "x", "ArrowRight", "x"]) {
     await page.keyboard.press(key);
   }
+  await expect(page.locator(".rack .tile.selected")).toHaveCount(3);
   await page.keyboard.press("Space");
   await expect(page.locator(".tile.lifted")).toHaveCount(3);
   // lifted with the cursor on the last of them: it goes to the first
@@ -2076,25 +2081,23 @@ test("holding a tile still flips it, moving drags it", async ({
       [id, type, dx],
     );
   const hidden = async () => (await state(page)).players[0].hand[0].hidden;
+  const armed = page.locator(`.rack [data-tile-id="${id}"].armed`);
   // held still (a finger shakes a little): it wiggles, then flips on letting go
   await touch("touchstart");
   await touch("touchmove", 3);
-  await page.waitForTimeout(800);
-  await expect(page.locator(`.rack [data-tile-id="${id}"].armed`)).toHaveCount(
-    1,
-  );
+  await expect(armed).toHaveCount(1);
   expect(await hidden()).toBe(false);
   await touch("touchend", 3);
   await expect.poll(hidden).toBe(true);
   // and back, through a touch the phone cancels
   await touch("touchstart");
-  await page.waitForTimeout(800);
+  await expect(armed).toHaveCount(1);
   await touch("touchcancel");
   await expect.poll(hidden).toBe(false);
   // held, then moved: a drag, no flip, whether the touch ends or is cancelled
   for (const end of ["touchend", "touchcancel"]) {
     await touch("touchstart");
-    await page.waitForTimeout(800);
+    await expect(armed).toHaveCount(1);
     await touch("touchmove", 20);
     await touch(end, 20);
     expect(await hidden()).toBe(false);

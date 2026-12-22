@@ -1,3 +1,5 @@
+import { expect } from "@playwright/test";
+
 // The table's seats in the e2e tests (Table, src/Components/Table): labels
 // in English (desktop) or Turkish (phones)
 
@@ -112,16 +114,24 @@ export async function sitDown(browser, info, room, game, name, seat) {
   // the board lists the far seat first, the first seat's for a page that
   // hasn't sat
   await sit.nth(seat ? 0 : 1).click();
+  await drawn(page);
   return page;
 }
 
 export const BOT = /^(Add a bot|Bot ekle)$/;
 
+// the page shows its game as it is: what a tap just did, before the next
+// one is told by what's on it (any evaluate waits for it, test.js)
+export const drawn = (page) => page.evaluate(() => {});
+
 // a page in the first seat, a bot in the other, its moves 100 ms apart
 export async function againstBot(browser, info, room, game) {
   const page = await sitDown(browser, info, room, game, "Ayşe", 0);
   await page.evaluate(() => sessionStorage.setItem("botPace", "100"));
-  await page.getByRole("button", { name: BOT }).click();
+  // the other seat's, once this one's taken
+  const bot = page.getByRole("button", { name: BOT });
+  await expect(bot).toHaveCount(1);
+  await bot.click();
   return page;
 }
 

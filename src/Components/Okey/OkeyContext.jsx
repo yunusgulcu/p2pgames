@@ -21,6 +21,7 @@ import { signalingServers, peerOpts } from "../../constants";
 import { BUILD, useSiteBuild } from "../../version";
 import { useKnock } from "../knock";
 import { useBell } from "../../hooks/useBell";
+import { useTestGame } from "../../hooks/useTestGame";
 import { useRoll } from "../../hooks/useRoll";
 import { useWatch } from "../../hooks/useWatch";
 import { useTurnTimer } from "./turnTimer";
@@ -121,29 +122,29 @@ export function OkeyProvider({ children }) {
     [map, shared],
   );
 
-  // in development, and in a build for tests (perf/okey.mjs), never the site's
-  if (import.meta.env.DEV || import.meta.env.MODE === "e2e") {
-    window.okey = {
-      get: () => readState(map),
-      set: (value) => writeState(map, readState(map), value),
+  useTestGame(
+    "okey",
+    map,
+    () => readState(map),
+    (value) => writeState(map, readState(map), value),
+    {
       // the most crowded table the game can come to, at a moment (worst.js),
       // for a seat: yours; watching, seat 1, where you sit first if there's
       // no game yet (an empty room, a lobby)
       worst: (moment, seat = me) => {
-        const now = readState(map);
-        let s = now ?? okey.initialState;
+        let s = readState(map) ?? okey.initialState;
         if (seat === undefined) {
           seat = 1;
           const sat =
             s.gameState !== "play" && okey.sit(s, 1, currentUser, localID);
           if (sat && typeof sat !== "string") s = sat;
         }
-        writeState(map, now, worstCase(s, seat, moment));
+        window.okey.set(worstCase(s, seat, moment));
       },
       // an ordinary table, its third round, your turn (worst.js)
       typical: (seat) => window.okey.worst("typical", seat),
-    };
-  }
+    },
+  );
 
   const allTiles = useMemo(
     () => [
