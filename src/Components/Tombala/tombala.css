@@ -72,7 +72,7 @@
   }
 }
 
-/* and upright: the cage over the spread, as big as leaves the spread three
+/* and upright: the cage over the spread, as big as leaves the spread five
    rows, Start or the words beside it, theirs on lines of their own where
    they're long */
 @media (orientation: portrait) {
@@ -607,6 +607,15 @@
   overflow-y: auto;
 }
 
+/* what a player's to do first, over the cards */
+.tm-ask {
+  margin: 0;
+  padding-top: var(--tm-gap);
+  font-size: var(--plate-says-big);
+  font-weight: 700;
+  text-align: center;
+}
+
 .tm-spread {
   --cell: var(--tm-spread-cell);
   --tm-text: var(--tm-spread-text);
@@ -617,7 +626,6 @@
   justify-content: center;
   gap: var(--tm-gap);
   width: 100%;
-  max-width: var(--tm-spread-wide);
   padding: var(--tm-gap);
   list-style: none;
 }

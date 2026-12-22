@@ -63,7 +63,12 @@ test("a card is its player's till they call; a call, wrong then right, is checke
   const numbers = await pick(ayse, 3).locator(".tm-num").allTextContents();
   const bora = await enter(browser, info, at, "tombala", "Bora");
   await expect(pick(bora, 3)).toBeDisabled(NET);
+  // told to pick one, with her at the table already, till he has
+  await expect(bora.locator(".tm-pick")).toHaveCount(10);
+  await expect(bora.locator(".tm-ask")).toBeVisible();
+  await expect(ayse.locator(".tm-ask")).toHaveCount(0);
   await pick(bora, 0).click();
+  await expect(bora.locator(".tm-ask")).toHaveCount(0);
   await ayse.getByRole("button", { name: START }).click();
   await expect.poll(() => game(bora), NET).toBeTruthy();
   await expect(ayse.locator(".tm-card.mine .tm-num")).toHaveText(numbers);

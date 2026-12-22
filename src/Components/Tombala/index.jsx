@@ -209,6 +209,11 @@ function Card({ card, marks, onCover, drawn }) {
   );
 }
 
+// `n` cards' rows in two, three and four columns, for their size
+// (tokens.css, .tm-spread)
+const rowsOf = (n) =>
+  Object.fromEntries([2, 3, 4].map((c) => [`--rows-${c}`, Math.ceil(n / c)]));
+
 // The spread before a game: the cards out of the
 // room's box face up (shownOf), and any picked past them, each a tap to
 // pick, and so to play, while a seat's `free` for a page not sitting; a
@@ -216,9 +221,18 @@ function Card({ card, marks, onCover, drawn }) {
 // yours pressed.
 function Spread({ spread, own, me, free, onPick, table }) {
   const out = shownOf(own);
+  const n = spread.filter((_, k) => k < out || own.has(k)).length;
   return (
     <div className="tm-spread-box">
-      <div className="tm-spread" aria-label={t("Pick a card")}>
+      {/* till you have one, or no seat's left */}
+      {me === undefined && free && (
+        <p className="tm-ask">{t("Pick a card to play")}</p>
+      )}
+      <div
+        className="tm-spread"
+        aria-label={t("Pick a card")}
+        style={rowsOf(n)}
+      >
         {spread.map((c, k) => {
           const s = own.get(k);
           if (k >= out && s === undefined) return null;
@@ -252,7 +266,7 @@ function Cards({ game, records, table }) {
   const played = game.cards.flatMap((c, s) => (c ? [s] : []));
   return (
     <div className="tm-spread-box">
-      <ul className="tm-spread">
+      <ul className="tm-spread" style={rowsOf(played.length)}>
         {played
           .sort((a, b) => left(a) - left(b))
           .map((s) => (
@@ -674,11 +688,11 @@ export default function Tombala() {
                 <Suspense fallback={cage}>
                   <Cage3D
                     out={shown}
+                    pick={rolling ? drawn.at(-1) : null}
                     angle={crank.angle}
                     spin={rolling}
                     ms={SPIN_MS}
                   />
-                    pick={rolling ? drawn.at(-1) : null}
                 </Suspense>
               ) : (
                 cage
@@ -716,11 +730,8 @@ export default function Tombala() {
               </>
             ) : (
               !start &&
-              table.note && (
-                <p className="tm-said">
-                  {seats.some(Boolean) ? table.note : t("Pick a card to play")}
-                </p>
-              )
+              seats.some(Boolean) &&
+              table.note && <p className="tm-said">{table.note}</p>
             )}
           </div>
           {game && (

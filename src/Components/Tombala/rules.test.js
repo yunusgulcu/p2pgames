@@ -82,11 +82,11 @@ test("the box: twenty-four cards, four strips, two of each colour, numbered; the
   assert.lengthOf(new Set(first.flatMap((c) => numbersOf(c.rows))), ALL);
 });
 
-test("the spread: a strip out, then a card more for each taken past two", () => {
+test("the spread: ten cards out, then one more for each taken past six", () => {
   const taken = (n) => new Map(Array.from({ length: n }, (_, k) => [k, k]));
   assert.deepEqual(
-    [0, 1, 2, 3, 4, 12, 40].map((n) => shownOf(taken(n))),
-    [6, 6, 6, 7, 8, 16, 44],
+    [0, 1, 6, 7, 8, 12, 40].map((n) => shownOf(taken(n))),
+    [10, 10, 10, 11, 12, 16, 44],
   );
 });
 

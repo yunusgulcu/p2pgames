@@ -15,9 +15,9 @@
 //   strip more whenever the players need it, the same box all evening in a
 //   room (`seeded`)
 // - the players pick their cards before the game, face up from a spread
-//   (each its colour and its number in the box); the spread starts as one
-//   strip and a card more comes out of the box for each taken, FREE always
-//   to choose from, so the picks mostly stay in one strip; each strip
+//   (each its colour and its number in the box); the spread starts as OUT
+//   cards and one more comes out of the box for each taken, FREE always
+//   to choose from, so the picks stay in few strips; each strip
 //   chosen so that its rows share as few numbers as they can with those
 //   before it, and a seat that picked none dealt the first free card that
 //   shares fewest with those dealt
@@ -67,6 +67,7 @@ const column = (c) =>
   );
 export const STRIP = 6;
 export const COLORS = 12;
+const OUT = 10;
 const FREE = 4;
 
 // the same numbers, from 0 to 1, every time for the same text (a room's
@@ -183,9 +184,9 @@ export function newSpread(rand = Math.random, strips = 4) {
   return box;
 }
 
-// how many of the box's cards are out, `own` of them taken: a strip, then
+// how many of the box's cards are out, `own` of them taken: OUT, then
 // one more for each taken past what leaves FREE
-export const shownOf = (own) => Math.max(STRIP, own.size + FREE);
+export const shownOf = (own) => Math.max(OUT, own.size + FREE);
 
 // who holds each card of the spread (its index → a seat): the first to
 // pick it, by `at`, then by seat. `picks`: each seat's { k, at }, or null
