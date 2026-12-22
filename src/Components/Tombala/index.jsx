@@ -407,7 +407,8 @@ export default function Tombala() {
   const { aloud, setAloud } = useReadAloud();
 
   // everyone sees the cage turn for a number drawn and hears its balls
-  // clack, then the one that rolls out, read out where this device does:
+  // clack, then the one that rolls out (the 3D cage by itself, unless it's
+  // out of sight and so still), read out where this device does:
   // till then it's shown nowhere (`shown`), not for a number that came with
   // the game
   const tok = useTok();
@@ -415,9 +416,10 @@ export default function Tombala() {
     game?.last,
     (last) => {
       if (last.kind !== "draw") return;
-      for (const ms of CLACKS) if (ms < SPIN_MS) setTimeout(tok, ms);
+      const still = !GL || document.hidden;
+      if (still) for (const ms of CLACKS) if (ms < SPIN_MS) setTimeout(tok, ms);
       setTimeout(() => {
-        tok();
+        if (still) tok();
         if (aloud) say(String(last.number), volume);
       }, SPIN_MS);
     },
@@ -701,6 +703,7 @@ export default function Tombala() {
                     angle={crank.angle}
                     spin={rolling}
                     ms={SPIN_MS}
+                    volume={volume}
                   />
                 </Suspense>
               ) : (

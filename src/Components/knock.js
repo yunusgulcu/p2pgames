@@ -60,6 +60,9 @@ for (const type of ["pointerdown", "keydown"]) {
   );
 }
 
+// the page's sound, or null till it may make any
+export const ears = () => (audio?.state === "running" ? audio : null);
+
 // a knuckle on wood, twice: a short click over a low thud
 export function playKnock(pan, volume) {
   if (import.meta.env.DEV) window.knocks = [...(window.knocks ?? []), pan];

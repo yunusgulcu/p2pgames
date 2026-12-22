@@ -29,6 +29,7 @@ import {
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { ALL } from "./rules";
+import { clatter, ting } from "./clatter";
 import {
   CAGE,
   RADIUS,
@@ -49,7 +50,7 @@ import {
 // till the holder is at the top: a small cup with room for one ball, hung on
 // two pegs in a ring of the wire, so it faces up all the way round. That ball
 // drops into it on its last way through the pile, and at the top rolls out of
-// it over the front into the cup on the stand and sits there, big, till the next. `out`: the numbers out of the cage. It draws only while
+// it over the front into the cup on the stand and sits there, big, till the next. It's heard as it goes (clatter.js), at `volume`. `out`: the numbers out of the cage. It draws only while
 // something moves. Its axle's hub, where the crank turns, marked on the
 // canvas (`data-axle`) for the hand that turns it.
 const TURNS = 2;
@@ -429,6 +430,7 @@ function build(canvas) {
   seen.observe(canvas);
 
   let props = null;
+  let volume = 0;
   let raf = 0;
   let then = 0;
   let quiet = 0;
@@ -461,6 +463,8 @@ function build(canvas) {
     }
     theta += (target - theta) * Math.min(1, dt * 18);
     const fast = move(b, clock, theta, dt);
+    clatter(b.hits, volume);
+    b.hits.length = 0;
     drum.rotation.x = theta;
     holder.rotation.x = -theta;
     // the holder's last time at the bottom: half a turn before it stops
@@ -473,6 +477,7 @@ function build(canvas) {
         c.copy(was);
       });
       last.set(b.p);
+      ting(0.25, volume);
       held = { i, at: now, from: new Vector3().fromArray(b.p, 3 * i) };
       held.from.set(held.from.z, held.from.y, -held.from.x);
     }
@@ -509,7 +514,10 @@ function build(canvas) {
         .addScaledVector(CUP, k * k);
       m.scale.setScalar(1 + (BIG - 1) * t);
       m.quaternion.slerpQuaternions(roll.turned, facing.quaternion, t);
-      if (t === 1) roll = null;
+      if (t === 1) {
+        roll = null;
+        ting(0.5, volume);
+      }
     }
     renderer.render(scene, camera);
     const moving =
@@ -537,6 +545,7 @@ function build(canvas) {
   return {
     // the numbers out, the crank's angle, a spin to start
     set(next) {
+      volume = next.volume;
       const first = !props;
       const before = props;
       if (
@@ -562,6 +571,7 @@ function build(canvas) {
         }
         fill(b);
         for (let f = 0; f < 180; f++) step(b, theta, theta, 1 / 60);
+        b.hits.length = 0;
         last.set(b.p);
         cupped = next.out.length ? newest : null;
         if (cupped !== null) toCup(cupped);
@@ -608,7 +618,7 @@ function build(canvas) {
   };
 }
 
-export default function Cage3D({ out, pick, angle, spin, ms }) {
+export default function Cage3D({ out, pick, angle, spin, ms, volume }) {
   const ref = useRef(null);
   const world = useRef(null);
   useEffect(() => {
@@ -616,8 +626,8 @@ export default function Cage3D({ out, pick, angle, spin, ms }) {
     return () => world.current.stop();
   }, []);
   useEffect(() => {
-    world.current.set({ out, pick, angle, spin, ms });
-  }, [out, pick, angle, spin, ms]);
+    world.current.set({ out, pick, angle, spin, ms, volume });
+  }, [out, pick, angle, spin, ms, volume]);
   return (
     <canvas
       ref={ref}

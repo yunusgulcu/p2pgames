@@ -1,5 +1,6 @@
 import { assert, test } from "vitest";
 import { CAGE, RADIUS, balls, frame, step, takeLowest } from "./drum";
+import { heardOf } from "./clatter";
 
 // every ball in the cage, none sunk into another
 function inside(b) {
@@ -94,4 +95,18 @@ test("a ball taken out leaves the rest to it", () => {
   const was = b.p.slice(0, 3);
   run(b, 1, 0.5);
   assert.deepEqual([...b.p.slice(0, 3)], [...was]);
+});
+
+test("they're heard as they tumble, the hardest few hits, and not lying still", () => {
+  const b = balls(90);
+  run(b, 3);
+  b.hits.length = 0;
+  run(b, 1);
+  assert.equal(b.hits.length, 0);
+  run(b, 1, 1);
+  assert.isAbove(b.hits.length, 100);
+  const heard = heardOf([1, 14, 3, 2, 5, 4, 30]);
+  assert.lengthOf(heard, 5);
+  assert.equal(heard[0], 1);
+  assert.isBelow(heard[4], heard[2]);
 });

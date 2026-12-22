@@ -18,16 +18,21 @@ const TOUCH = 1e-3;
 // the balls moved in steps of the same length, however long a frame
 // takes (an uneven step sets them shaking), as many as a frame needs up
 // to MOST
+// a touch faster than this, in units a second, is a hit: a ball lying on
+// another is let down on it again and again, far slower
+const HIT = 1;
 const STEP = 1 / 60;
 const MOST = 3;
 
-// `n` balls, all in the cage (`on`), at rest at its bottom
+// `n` balls, all in the cage (`on`), at rest at its bottom; `hits`, how fast
+// each hit since it was last emptied, on another ball or the wires
 export function balls(n) {
   const b = {
     n,
     p: new Float64Array(3 * n),
     q: new Float64Array(3 * n),
     on: new Uint8Array(n).fill(1),
+    hits: [],
   };
   fill(b);
   return b;
@@ -80,7 +85,7 @@ export function frame(b, clock, to, dt) {
 // `dt` seconds on, the cage turning from angle `from` to `to` (radians, about
 // z); the fastest ball's speed, in units a second
 export function step(b, from, to, dt) {
-  const { n, p, q, on } = b;
+  const { n, p, q, on, hits } = b;
   const h = dt / SUBSTEPS;
   const turn = (to - from) / SUBSTEPS;
   const fall = GRAVITY * h * h;
@@ -112,6 +117,14 @@ export function step(b, from, to, dt) {
           const d = Math.sqrt(d2);
           const push = (2 * RADIUS - d) / (2 * d);
           touching[i] = touching[j] = 1;
+          if (!it) {
+            const v =
+              ((p[a] - q[a] - p[c] + q[c]) * dx +
+                (p[a + 1] - q[a + 1] - p[c + 1] + q[c + 1]) * dy +
+                (p[a + 2] - q[a + 2] - p[c + 2] + q[c + 2]) * dz) /
+              (d * h);
+            if (v > HIT) hits.push(v);
+          }
           p[a] -= dx * push;
           p[a + 1] -= dy * push;
           p[a + 2] -= dz * push;
@@ -125,6 +138,14 @@ export function step(b, from, to, dt) {
         const a = 3 * i;
         const d = Math.hypot(p[a], p[a + 1], p[a + 2]);
         if (d > ROOM) {
+          if (!it) {
+            const v =
+              ((p[a] - q[a]) * p[a] +
+                (p[a + 1] - q[a + 1]) * p[a + 1] +
+                (p[a + 2] - q[a + 2]) * p[a + 2]) /
+              (d * h);
+            if (v > HIT) hits.push(v);
+          }
           const k = ROOM / d;
           p[a] *= k;
           p[a + 1] *= k;
