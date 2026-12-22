@@ -65,8 +65,8 @@ In [TODO.md](TODO.md).
 
 ## Running locally
 
-- `npm install`
-- `npm run dev`
+- `bun install` ([Bun](https://bun.sh); the tools themselves run on Node)
+- `bun run dev`
 
 ## License
 

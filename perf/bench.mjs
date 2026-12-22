@@ -1,7 +1,7 @@
 // The Okey table's benchmark: what each phase of
 // okey.mjs costs, against the numbers recorded in perf/baseline.json.
-//   npm run bench               measure, compare with the baseline
-//   npm run bench -- --save     and record these as the new baseline
+//   bun run bench               measure, compare with the baseline
+//   bun run bench --save        and record these as the new baseline
 // RUNS=7 (default) timing runs. It builds the site in e2e mode, serves it
 // and a signaling server, and plays four people at a table in its third
 // round, melds and all (PEER=3 TABLE=typical): first once in headless
@@ -29,7 +29,7 @@ const since = () => `${Math.round((Date.now() - started) / 1000)}s`;
 const log = (...a) => console.log(`[${since()}]`, ...a);
 
 const children = [];
-// each server in a process group of its own, stopped whole (npx starts vite
+// each server in a process group of its own, stopped whole (bunx starts vite
 // as a child of its own)
 const stop = () =>
   children.splice(0).forEach((c) => {
@@ -62,12 +62,12 @@ const serve = (cmd, args) =>
 
 log("building in e2e mode");
 const build = path.join(tmp, "build");
-execFileSync("npx", ["vite", "build", "--mode", "e2e", "--outDir", build], {
+execFileSync("bunx", ["vite", "build", "--mode", "e2e", "--outDir", build], {
   cwd: root,
   stdio: "pipe",
 });
 const port = await free();
-serve("npx", [
+serve("bunx", [
   "vite",
   "preview",
   "--outDir",

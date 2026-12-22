@@ -3,8 +3,8 @@ import { defineConfig } from "@playwright/test";
 // The Okey table in a real browser: phones in Turkish, desktop in English.
 // Runs against the dev server, because the tests set up positions with the
 // dev-only window.okey. Screenshots are compared only in Playwright's Linux
-// image (npm run test:e2e, e2e/docker.sh) or a CI job in it: fonts render
-// differently elsewhere. A plain `npx playwright test` skips them.
+// image (bun run test:e2e, e2e/docker.sh) or a CI job in it: fonts render
+// differently elsewhere. A plain `bunx playwright test` skips them.
 export default defineConfig({
   testDir: "e2e",
   testMatch: "*.e2e.js",
@@ -22,7 +22,7 @@ export default defineConfig({
   use: { baseURL: "http://localhost:5174" },
   // the dev server in e2e mode, which finds pages through a signaling
   // server here (src/constants.js), on a port of its own so a plain
-  // `npm run dev` is never taken for it
+  // `bun run dev` is never taken for it
   webServer: [
     {
       command: "node node_modules/y-webrtc/bin/server.js",
@@ -30,7 +30,8 @@ export default defineConfig({
       reuseExistingServer: true,
     },
     {
-      command: "npm run dev -- --port 5174 --strictPort --mode e2e",
+      command:
+        "node node_modules/vite/bin/vite.js --port 5174 --strictPort --mode e2e",
       url: "http://localhost:5174",
       reuseExistingServer: true,
     },

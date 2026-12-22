@@ -3,7 +3,7 @@
 // profile while it drags along the rack, discards by a drag and takes a
 // discard with Take, each a phase marked in the trace.
 //
-//   B=$(mktemp -d); npx vite build --outDir $B; npx vite preview --outDir $B
+//   B=$(mktemp -d); bunx vite build --outDir $B; bunx vite preview --outDir $B
 //   node perf/okey.mjs http://localhost:4173 [out-dir] [--headless]
 //
 // Built outside dist/, whose source maps the Sentry plugin deletes.

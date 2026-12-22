@@ -1,0 +1,8 @@
+[install]
+# no package version younger than 3 days: a hijacked release is usually
+# caught and pulled by then
+minimumReleaseAge = 259200
+
+[install.lockfile]
+# bun.lock kept up to date here even where a machine's own bunfig turns it off
+save = true

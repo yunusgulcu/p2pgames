@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -14,7 +15,7 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
-    "check": "vitest run && npm run lint && vite build",
+    "check": "vitest run && bun run lint && vite build",
     "test:e2e": "e2e/docker.sh",
     "bench": "node perf/bench.mjs",
     "lint": "eslint src e2e functions *.js && stylelint \"src/**/*.css\""

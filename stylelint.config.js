@@ -1,4 +1,4 @@
-// The CSS's rules (npm run lint). Layout flows: a box takes its place in
+// The CSS's rules (bun run lint). Layout flows: a box takes its place in
 // its parent's grid or flex cell, sized by its content and the room it's
 // given. Every size is a token (src/tokens.css), named for its job, its
 // reason beside it. Two layouts: wide, and upright (UPRIGHT, constants.js).
