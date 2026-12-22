@@ -1,0 +1,56 @@
+/* along the bottom of the table's middle, over whatever's there: only its
+   button takes a touch */
+.first-hint {
+  position: absolute;
+  z-index: 4;
+  bottom: var(--layer-edge);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.first-hint button {
+  pointer-events: auto;
+}
+
+/* the shared tables': the foot of the screen, right of the site's buttons,
+   clear of Go's bowl on the other side */
+.tb-fit > .first-hint {
+  position: fixed;
+  z-index: 22;
+  left: calc(var(--hint-corners) / 2);
+  translate: none;
+  max-width: calc(100% - var(--hint-corners));
+}
+
+/* on a phone the board reaches the foot: on its side, the room right of it;
+   upright, over the corners' buttons */
+@media (pointer: coarse) and (orientation: landscape) {
+  .tb-fit:not(:has(.tm-cage)) > .first-hint {
+    inset: var(--layer-edge) var(--layer-edge) auto auto;
+    max-width: var(--hint-aside);
+  }
+}
+
+@media (orientation: portrait) {
+  .tb-fit > .first-hint {
+    bottom: calc(var(--tap) + 2 * var(--layer-edge));
+    left: var(--layer-edge);
+    max-width: 62%;
+  }
+}
+
+/* Tombala's card is there upright: over the cage */
+@media (orientation: portrait) {
+  .tb-fit:has(.tm-cage) > .first-hint {
+    top: var(--layer-edge);
+    bottom: auto;
+  }
+}
+
+/* none while a layer's up, or the table's drawn on */
+body:has(.layer, .draw-bar) .first-hint {
+  display: none;
+}

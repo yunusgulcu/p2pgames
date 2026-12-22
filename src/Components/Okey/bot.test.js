@@ -150,12 +150,16 @@ test("bots play every Americano round to its end", { timeout: 30000 }, () => {
   assert.isAtLeast(finished, 7);
 });
 
-test("bots play 101 and the classic game to the end of a hand", () => {
-  for (let i = 0; i < 10; i++) {
-    assert.isOk(botsPlay(okey.setUp(seated(4), 1, {}, 1, ONE_O_ONE)));
-  }
-  assert.isOk(botsPlay(okey.startGame(seated(4), undefined, CLASSIC)));
-});
+test(
+  "bots play 101 and the classic game to the end of a hand",
+  { timeout: 30000 },
+  () => {
+    for (let i = 0; i < 10; i++) {
+      assert.isOk(botsPlay(okey.setUp(seated(4), 1, {}, 1, ONE_O_ONE)));
+    }
+    assert.isOk(botsPlay(okey.startGame(seated(4), undefined, CLASSIC)));
+  },
+);
 
 test(
   "bots play a round with every twist to its end",

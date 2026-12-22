@@ -73,6 +73,23 @@ export const useKeyHints = create(
   ),
 );
 
+// first-game hints on this device (Components/Hint.jsx): `done`, those whose
+// move's been made; turned on again, they start over
+export const useHints = create(
+  persist(
+    (set) => ({
+      on: true,
+      done: [],
+      set: (on) => set({ on, done: [] }),
+    }),
+    { name: "hints", storage: createJSONStorage(() => localStorage) },
+  ),
+);
+export const made = (id) => {
+  const { on, done } = useHints.getState();
+  if (on && !done.includes(id)) useHints.setState({ done: [...done, id] });
+};
+
 // a ready check someone else starts while this page is hidden, notified by
 // the browser (⋯ → Settings, a computer's): off till it's asked for, as the
 // browser asks then whether it may

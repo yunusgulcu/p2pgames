@@ -55,6 +55,7 @@ import { GlassDefs } from "../TeaGlass";
 import ReadyCheck from "../ReadyCheck";
 import StartRoll from "../StartRoll";
 import "./next.css";
+import Hint from "../Hint";
 
 // The table is laid out in tile widths: --t, the width of a tile in your
 // rack, is as big as the box allows for the rack and the piles beside it
@@ -586,8 +587,12 @@ function useTablePick() {
   ];
 }
 
+// first-game hints (Hint.jsx)
+const TIPS = ["several", "turn", "pile", "knock"];
+
 function Board() {
-  const { okeyState, view, knock, check, rolling } = useContext(OkeyContext);
+  const { okeyState, me, view, knock, check, rolling } =
+    useContext(OkeyContext);
   const name = (id) => {
     const p = okeyState.players.find((p) => p.id === id);
     return okey.nameOf(p) ?? p?.awayName;
@@ -693,6 +698,10 @@ function Board() {
                 clear of your rack */}
             <ReadyCheck check={check} name={name} />
             {!check.open && <StartRoll roll={rolling} name={name} />}
+            {/* till melds need the room */}
+            {me &&
+              okeyState.gameState === "play" &&
+              !okeyState.melds.length && <Hint tips={TIPS} />}
           </div>
           <div className="side" ref={side}>
             <RoundInfo />

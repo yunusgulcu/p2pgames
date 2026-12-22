@@ -4,7 +4,7 @@ import { useAwareness, useDoc, useMap, useWebRtc } from "../../vendor/y-react";
 import { toast } from "react-hot-toast";
 import useSound from "use-sound";
 import { useParams } from "react-router-dom";
-import { useAuthStore, useVolume } from "../../hooks/useStore";
+import { useAuthStore, useVolume, made } from "../../hooks/useStore";
 import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
 import * as okey from "./okey";
 import Drawing from "../Drawing";
@@ -503,6 +503,12 @@ export function OkeyProvider({ children }) {
       }),
     [inHand],
   );
+
+  // several picked: the hint that they can be, done with (Hint.jsx)
+  const several = selected.length > 1;
+  React.useEffect(() => {
+    if (several) made("several");
+  }, [several]);
 
   // the tiles a drag along my rack moves: the picked ones, or just it
   const movedWith = useCallback(

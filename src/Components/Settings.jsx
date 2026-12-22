@@ -2,6 +2,7 @@ import { toast } from "react-hot-toast";
 import { t, turkish } from "../i18n";
 import {
   computer,
+  useHints,
   useKeyHints,
   useLanguage,
   useNotify,
@@ -19,6 +20,7 @@ import { Dialog } from "./Saves";
 export default function Settings({ device, everyone, watching, onClose }) {
   const { volume, setVolume } = useVolume();
   const { hints, setHints } = useKeyHints();
+  const tips = useHints();
   const setLang = useLanguage((s) => s.setLang);
   const { notify, setNotify } = useNotify();
   // the browser asks whether it may, once
@@ -62,6 +64,15 @@ export default function Settings({ device, everyone, watching, onClose }) {
             type="checkbox"
             checked={hints}
             onChange={(e) => setHints(e.target.checked)}
+          />
+        </label>
+        {/* a game's hidden gestures, a line at a time (Hint.jsx) */}
+        <label>
+          <span>{t("Hints")}</span>
+          <input
+            type="checkbox"
+            checked={tips.on}
+            onChange={(e) => tips.set(e.target.checked)}
           />
         </label>
         {computer && "Notification" in window && (

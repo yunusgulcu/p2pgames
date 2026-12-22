@@ -4141,6 +4141,40 @@ test("a hand is watched by its player's leave, and touched by no one else", asyn
   await expect(page.locator(".badge.eyes")).toHaveCount(0);
 });
 
+// first-game hints (Hint.jsx): one at a time, each gone at its move
+test("a hint goes once its move's made, and none show once they're off", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await page.addInitScript(() => sessionStorage.setItem("hints", "1"));
+  await sitDown(page);
+  await table(page, "start", 4);
+  const hint = page.locator(".first-hint");
+  await expect(hint).toContainText(/box round tiles|kutu çiz/);
+  const button = hint.getByRole("button");
+  await expect(button).toBeVisible();
+  // two tiles picked, a tap each
+  await page.locator(".rack:not(.mini) .tile").nth(0).click();
+  await expect(hint).toContainText(/box round tiles|kutu çiz/);
+  await page.locator(".rack:not(.mini) .tile").nth(1).click();
+  await expect(hint).toContainText(/turn it over|çevirmek/);
+  // the one who's made a move knows them: no button beside the rest
+  await expect(button).toHaveCount(0);
+  // off, and on again from the first
+  const set = async (on) => {
+    await page.getByRole("button", { name: MENU }).click();
+    await page.getByRole("button", { name: /^(Settings|Ayarlar)$/ }).click();
+    await page.getByLabel(/^(Hints|İpuçları)$/).setChecked(on);
+    await page.keyboard.press("Escape");
+  };
+  await set(false);
+  await expect(hint).toHaveCount(0);
+  await set(true);
+  await expect(hint).toContainText(/box round tiles|kutu çiz/);
+  await button.click();
+  await expect(hint).toHaveCount(0);
+});
+
 // drawing (Drawing.jsx): ⋯ turns the table to paper, a line lands on the
 // same thing on every screen, a right click rubs it out, the next deal too
 test("a ring drawn round a meld rings it for everyone, and moves no tile", async ({

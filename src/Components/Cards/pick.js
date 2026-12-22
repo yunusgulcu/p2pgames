@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { made } from "../../hooks/useStore";
 
 // A card picked ahead: tapped while it isn't your turn yet (again to put it
 // back, another to change it), it's played once your turn comes, `wait` ms
@@ -27,7 +28,10 @@ export function usePick({ deal, turn, open, wait, held, n, play }) {
     if (turn) {
       setPick({ deal, card: null });
       play(c);
-    } else if (open) setPick({ deal, card: c === card ? null : c });
+    } else if (open) {
+      made("ahead");
+      setPick({ deal, card: c === card ? null : c });
+    }
   };
   return [card, tap];
 }

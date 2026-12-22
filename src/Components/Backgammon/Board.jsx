@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import useSound from "use-sound";
-import { useVolume } from "../../hooks/useStore";
+import { useVolume, made } from "../../hooks/useStore";
 import {
   BAR,
   OFF,
@@ -438,6 +438,7 @@ export default function Board({
     tapped.current = { pos, till: Date.now() + TWICE_MS };
     if (twice && from.includes(pos)) {
       tapped.current = {};
+      made("best");
       act(move(state, me, pos, best(state, pos)));
       setPicked(null);
     } else if (sel !== null && to.has(pos)) {

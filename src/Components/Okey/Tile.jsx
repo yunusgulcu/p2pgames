@@ -8,6 +8,7 @@ import { isOkey } from "./melds";
 import { symbols } from "./constants";
 import * as okey from "./okey";
 import { ended } from "./okey";
+import { made } from "../../hooks/useStore";
 
 // how far a finger can wander and still be holding a tile; past it, a drag
 export const SLOP = 8;
@@ -95,7 +96,10 @@ function Tile({
   // hands are shown as they ended
   const flip =
     myTile && okey.canFlip(okeyState, me, tile)
-      ? () => act(okey.flipTile, me, tile.id)
+      ? () => {
+          made("turn");
+          act(okey.flipTile, me, tile.id);
+        }
       : null;
   function handleClick(e) {
     e.preventDefault();

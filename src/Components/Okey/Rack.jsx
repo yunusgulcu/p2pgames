@@ -45,6 +45,7 @@ import {
 import { seatColors, UPRIGHT, useUpright } from "./constants";
 import TeaGlass from "../TeaGlass";
 import { initial } from "../botName";
+import { made } from "../../hooks/useStore";
 
 const turnOf = (s, player) => s.gameState === "play" && awaited(s) === player;
 
@@ -678,6 +679,7 @@ export function DiscardPile({ player, small }) {
   const all = useHeld("Control", canPeek);
   useEffect(() => {
     if (!peek) return;
+    made("pile");
     const away = (e) => !pileRef.current?.contains(e.target) && setPeek(false);
     addEventListener("pointerdown", away);
     return () => removeEventListener("pointerdown", away);

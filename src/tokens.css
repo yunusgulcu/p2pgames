@@ -111,6 +111,13 @@
   --draw-pad: 16px;
   --draw-wide: 104px;
 
+  /* a first-game hint (Hint.jsx), and the corners' buttons it keeps clear of */
+  --hint-text: 13px;
+  --hint-pad: 2px 12px;
+  --hint-round: 14px;
+  --hint-corners: 240px;
+  --hint-aside: 124px;
+
   /* How to play's pin, beside its × (32px, 8px in) */
   --pin: 32px;
   --pin-in: 48px;

@@ -14,7 +14,12 @@ import { Face } from "../Table/Face";
 import NextSign from "../Table/NextSign";
 import Layer from "../Layer";
 import { useDismiss, useKey } from "../../hooks/useKey";
-import { useAuthStore, useReadAloud, useVolume } from "../../hooks/useStore";
+import {
+  useAuthStore,
+  useReadAloud,
+  useVolume,
+  made,
+} from "../../hooks/useStore";
 import { t, turkish } from "../../i18n";
 import { useWebRtc } from "../../vendor/y-react";
 import { peerOpts, signalingServers } from "../../constants";
@@ -567,6 +572,7 @@ export default function Tombala() {
     }
     if (t.draws && Math.abs(t.total) >= 2 * Math.PI) {
       t.done = true;
+      made("crank");
       drawIt();
     }
   };
@@ -619,6 +625,7 @@ export default function Tombala() {
   return (
     <Table
       table={table}
+      tips={["crank"]}
       mark={(s) => <Face seat={s} name={nameAt(table, s)} />}
       everyone={PRIZES.map((name, i) => (
         <label key={name}>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useKey } from "../hooks/useKey";
+import { made } from "../hooks/useStore";
 import "./knock.float.css";
 
 // A knock on the table, at every table: two quick taps on the felt
@@ -127,8 +128,10 @@ export function useKnock(awareness, players, me, volume) {
     return () => awareness.off("change", onChange);
   }, [awareness]);
   const knock = useCallback(
-    (x, y) =>
-      awareness.setLocalStateField("knock", { x, y, by: me, at: Date.now() }),
+    (x, y) => {
+      made("knock");
+      awareness.setLocalStateField("knock", { x, y, by: me, at: Date.now() });
+    },
     [awareness, me],
   );
   // -0.8 … 0.8: clear of the edges

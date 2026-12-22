@@ -367,6 +367,7 @@ export default function Batak() {
     <Table
       table={table}
       draws={on}
+      tips={["ahead"]}
       device={
         <label>
           <span>{t("Hand in two rows")}</span>

@@ -1,0 +1,26 @@
+/* a first-game hint (Hint.jsx): a line on a dark plate */
+.first-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--apart);
+  padding: var(--hint-pad);
+  border-radius: var(--hint-round);
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: var(--hint-text);
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.first-hint button {
+  min-height: var(--tap);
+  padding: 0;
+  white-space: nowrap;
+  border: none;
+  background: none;
+  color: #ffd54f;
+  font-size: var(--hint-text);
+}

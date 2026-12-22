@@ -900,6 +900,40 @@ const TR = [
   [/^Drag here to open$/, "Açmak için buraya sürükle"],
   [/^Drag here to lay down$/, "İşlemek için buraya sürükle"],
   [/^Call!$/, "İşlek!"],
+  [/^Hints$/, "İpuçları"],
+  [/^Don't show hints$/, "İpucu gösterme"],
+  [
+    /^Draw a box round tiles to pick up several$/,
+    "Birkaç taşı almak için çevrelerine kutu çiz",
+  ],
+  [
+    /^Right-click your tile to turn it over$/,
+    "Taşını çevirmek için ona sağ tıkla",
+  ],
+  [
+    /^Hold your tile, then let go, to turn it over$/,
+    "Taşını çevirmek için basılı tutup bırak",
+  ],
+  [
+    /^Tap a pile of discards to look through it$/,
+    "Atılan taşlara bakmak için desteye dokun",
+  ],
+  [
+    /^Tap a checker twice to have it moved$/,
+    "Pula iki kez dokun, kendi oynasın",
+  ],
+  [
+    /^Tap a card early to play it on your turn$/,
+    "Karta önceden dokun, sıranda oynansın",
+  ],
+  [
+    /^Turn the crank right round to draw a number$/,
+    "Sayı çekmek için kolu tam tur çevir",
+  ],
+  [
+    /^Tap the bare table twice to knock$/,
+    "Masaya vurmak için boş yere iki kez dokun",
+  ],
   [/^Key hints$/, "Tuş ipuçları"],
   [/^Space$/, "Boşluk"],
   [/^Take$/, "Al"],

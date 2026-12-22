@@ -83,6 +83,7 @@ export default function Backgammon() {
     <Table
       table={table}
       draws={on}
+      tips={tavla ? ["best"] : []}
       mark={(s) => <i className={`bg-dot ${s ? "black" : "white"}`} />}
       info={
         tavla

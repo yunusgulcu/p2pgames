@@ -14,6 +14,7 @@ import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
 import { useRoll } from "../../hooks/useRoll";
 import ReadyCheck from "../ReadyCheck";
 import StartRoll from "../StartRoll";
+import Hint from "../Hint";
 import Drawing, { DrawItems } from "../Drawing";
 import { signalingServers, peerOpts } from "../../constants";
 import { Confirm } from "../Confirm";
@@ -622,7 +623,8 @@ function Menu({
 // totals are the rows', so the score isn't reset on its own. A game with
 // no end of its own (Batak's endless match) is ended from ⋯: `end`.
 // `draws`: where lines drawn on it are (Drawing.jsx), its board's selector
-// as `area`, and as the pointers', `sent` and `turn`.
+// as `area`, and as the pointers', `sent` and `turn`. `tips`: its own
+// first-game hints (Hint.jsx).
 export function Table({
   table,
   mark,
@@ -632,6 +634,7 @@ export function Table({
   sheet,
   end,
   draws = { area: "[data-knocks]" },
+  tips = [],
   children,
 }) {
   const { seats, game, mine, seated, both, full, near, far, across } = table;
@@ -755,6 +758,9 @@ export function Table({
           the middle of the screen whatever the board (layer.float.css) */}
       <div className="tb-layer" data-middle="" />
       <Drawing deal={deal} draws={draws} />
+      {seated && game && !game.winner && !game.winners && (
+        <Hint tips={[...tips, "knock"]} />
+      )}
     </div>
   );
 }
