@@ -277,12 +277,15 @@ const DRINKS = [TEA, PERGE, RAKI_GLASS];
 // One at every seat while a round is on (Okey/Rack.jsx), shown at whoever's turn
 // it is: a glass made at the next seat and taken down at the last, its 80
 // elements laid out anew, held up the frame of every discard by half
-export default function TeaGlass({ idle }) {
+export default function TeaGlass({ idle, onPour }) {
   // one drink for the whole room, whoever's tap was last
   useMap("room");
   const room = useDoc().getMap("room");
   const n = room.get("drink") ?? 0;
-  const pour = () => room.set("drink", (n + 1) % DRINKS.length);
+  const pour = () => {
+    room.set("drink", (n + 1) % DRINKS.length);
+    onPour?.();
+  };
   return (
     <svg
       className={idle ? "glass idle" : "glass"}

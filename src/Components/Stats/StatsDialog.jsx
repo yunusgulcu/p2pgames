@@ -258,7 +258,7 @@ function Stats({ all, label }) {
           "Titles won",
           Object.entries(countBy(titles))
             .sort((a, b) => b[1] - a[1])
-            .map(([k, n]) => `${t(TITLES[k])} ×${n}`)
+            .map(([k, n]) => `${t(TITLES[k].name)} ×${n}`)
             .join(", "),
         ],
       ];

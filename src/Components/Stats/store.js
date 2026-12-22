@@ -418,10 +418,13 @@ export async function summaries() {
   const stale = games.filter(
     (g) => g.over && !g.pruned && byId.get(g.id)?.v !== VERSION,
   );
-  const fresh = await Promise.all(
-    stale.map((g) => summarizeGame(g.id).catch(() => null)),
-  );
-  for (const s of fresh) if (s) byId.set(s.id, s);
+  // one by one: a long Okey game takes a phone a second or so (missed.js),
+  // and the page goes on between them
+  for (const g of stale) {
+    const s = await summarizeGame(g.id).catch(() => null);
+    if (s) byId.set(s.id, s);
+    await new Promise((next) => setTimeout(next));
+  }
   return [...byId.values()];
 }
 

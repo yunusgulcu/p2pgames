@@ -102,8 +102,9 @@ export function playKnock(pan, volume) {
 // A knock sent round as this page's presence (`awareness`), not the game,
 // and heard once by every page already at the table, at this device's
 // sound `volume`. `players`: the seats round the table, in order ({ id }),
-// `me` the one this page hears as. The knock: knock(x, y), each -1 … 1.
-export function useKnock(awareness, players, me, volume) {
+// `me` the one this page hears as; `onKnock` as it knocks itself. The
+// knock: knock(x, y), each -1 … 1.
+export function useKnock(awareness, players, me, volume, onKnock) {
   // as this render has the table and the sound level
   const hear = useRef();
   hear.current = (k) => {
@@ -127,9 +128,12 @@ export function useKnock(awareness, players, me, volume) {
     awareness.on("change", onChange);
     return () => awareness.off("change", onChange);
   }, [awareness]);
+  const mine = useRef();
+  mine.current = onKnock;
   const knock = useCallback(
     (x, y) => {
       made("knock");
+      mine.current?.();
       awareness.setLocalStateField("knock", { x, y, by: me, at: Date.now() });
     },
     [awareness, me],

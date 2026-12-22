@@ -1,0 +1,86 @@
+/* The game's titles in full (Awards.jsx), in a dialog of Saves.jsx's */
+.dialog.awards {
+  width: var(--awards-wide);
+}
+
+/* a tab each their share of the line, a finger tall */
+.award-tabs {
+  display: flex;
+  gap: var(--apart);
+}
+
+.award-tabs button {
+  flex: 1 1 auto;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-bottom: var(--next-edge) solid transparent;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+
+.award-tabs button[aria-selected="true"] {
+  border-color: currentColor;
+  font-weight: 700;
+}
+
+.awards table {
+  width: 100%;
+  table-layout: fixed;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.awards :is(th, td) {
+  padding: var(--award-pad);
+  text-align: center;
+}
+
+/* the titles' column, as wide as a few players' */
+.awards thead td {
+  width: var(--award-name);
+}
+
+.awards tbody th {
+  text-align: left;
+  font-weight: 400;
+}
+
+.awards tbody small {
+  color: #666;
+}
+
+/* a long name cut at its column's edge */
+.awards thead th {
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--c);
+  /* the next name kept off it */
+  border-right: var(--next-edge) solid transparent;
+}
+
+/* on its side, a phone has the width for a line a title, not the height
+   for two */
+@media (orientation: landscape) {
+  .awards thead td {
+    width: var(--award-name-wide);
+  }
+
+  .awards tbody th {
+    white-space: nowrap;
+  }
+}
+
+.awards tbody tr {
+  border-top: var(--hairline) solid #eee;
+}
+
+.awards tr.tapped {
+  background: #f3e5f5;
+}
+
+.awards td.best {
+  color: #1b5e20;
+  font-weight: 700;
+}

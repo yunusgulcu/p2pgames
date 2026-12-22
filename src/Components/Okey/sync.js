@@ -15,7 +15,8 @@ import { isEqual, omit } from "lodash";
 // Outside the state, at the map's root and each its writer's: the fake okeys'
 // spin (`spun`, kept through every deal), each player's press for the next
 // round (`ready-<seat>`, hooks/useRoom.js), gone with the deal, and a ready
-// check (`check`, and each press `back-<seat>`), kept till it's over.
+// check (`check`, and each press `back-<seat>`), kept till it's over; and
+// what each did besides play (`life-<seat>`, OkeyContext.jsx), by game.
 function parts(s) {
   return {
     seats: s.players.map((p) =>
@@ -74,7 +75,7 @@ export function readState(map) {
   );
 }
 
-const KEPT = /^(spun|check|back-.*)$/;
+const KEPT = /^(spun|check|back-.*|life-.*)$/;
 
 export function replaceState(map, next) {
   const deal = Math.random().toString(36).slice(2);

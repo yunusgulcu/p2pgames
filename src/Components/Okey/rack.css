@@ -1872,29 +1872,3 @@ div.flights > * {
 .rack .slot.moving > .tile {
   visibility: hidden;
 }
-
-/* why a title was won: a card over the screen, the browser's popover (in
-   the sheet, so it sets what it would take from there) */
-.why {
-  text-align: left;
-  max-width: min(320px, calc(100vw - 32px));
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: #fff;
-  color: #222;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
-  font-size: 14px;
-  line-height: 1.4;
-  white-space: normal;
-}
-
-.why:popover-open {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.why b {
-  color: #6a1b9a;
-}

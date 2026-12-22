@@ -2213,21 +2213,27 @@ test("the last round finished ends the game: the long applause only", async ({
   );
   await expect.poll(async () => (await state(page)).gameState).toBe("finish");
   expect(await page.evaluate(() => window.okeyApplause)).toEqual(["game"]);
-  // the score sheet stays a tap away, clear of New Game; no titles under
-  // its names, as nobody stood out at a game of one round (she opened
-  // first and finished, once)
+  // the score sheet stays a tap away, clear of New Game; a title under each
+  // name
   await expect(page.locator(".scores")).not.toHaveAttribute("open");
-  await expect(page.locator(".scores thead .title")).toHaveCount(0);
+  await expect(page.locator(".scores thead .title")).toHaveCount(4);
 });
 
-// a title won at the game: earned by standing out (three tiles caught,
-// nobody else catching any), and a tap on it says why, with the numbers
-test("a title won says why when it's tapped", async ({ page }, info) => {
+// a title for each at the game's end, where they stood out most (three
+// tiles caught, nobody else catching any), and a tap on one opens them all:
+// a tab with its row in it, everyone's numbers
+test("a title tapped opens them all, everyone's numbers beside it", async ({
+  page,
+}, info) => {
   anySize(info);
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
   await table(page, "openKut");
+  // two knocks and a drink poured, which count for a title too
+  await page.keyboard.press("k");
+  await page.keyboard.press("k");
+  await page.locator(".glass:not(.idle)").click();
   const last = await page.evaluate(() => {
     const s = window.okey.get();
     const thrown = s.players.slice(1).flatMap((p) => p.discardPile);
@@ -2256,18 +2262,34 @@ test("a title won says why when it's tapped", async ({ page }, info) => {
   await expect.poll(async () => (await state(page)).gameState).toBe("finish");
   await page.locator(".scores > summary").click();
   const title = page.locator(".scores thead .title");
-  await expect(title).toHaveText([/^(Hawk-eye|Şahin Göz)$/]);
-  await title.click();
-  const why = page.locator(".why:popover-open");
-  await expect(why).toContainText(
-    /Caught a thrown tile 3 times|3 kez atılan taşı yakaladı/,
-  );
-  await expect(why).toContainText(
-    /(The others|Diğerleri): Bora 0, Can 0, Deniz 0/,
-  );
+  await expect(title).toHaveCount(4);
+  const hers = title.filter({ hasText: /^(Hawk-eye|Şahin Göz)$/ });
+  await hers.click();
+  const awards = page.locator(".dialog.awards");
+  const row = awards.locator("tr.tapped");
+  await expect(row).toContainText(/Hawk-eye|Şahin Göz/);
+  await expect(row.locator("td")).toHaveText(["3", "0", "0", "0"]);
+  await expect(row.locator("td.best")).toHaveText(["3"]);
+  // another tab, its rows
+  await awards.getByRole("tab", { name: /^(Melds|Perler)$/ }).click();
+  await expect(
+    awards.getByRole("row", { name: /Early Bird|Erkenci/ }),
+  ).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await awards.getByRole("tab", { name: /^(The table|Masa)$/ }).click();
+  const done = (name) =>
+    awards.getByRole("row", { name }).locator("td").first();
+  await expect(done(/Knock Knock|Tıktıkçı/)).toHaveText("2");
+  await expect(done(/The Tea Maker|Ocakçı/)).toHaveText("1");
+  // it fits, nothing to scroll
+  const dialog = await awards.evaluate((e) => [
+    e.scrollHeight - e.clientHeight,
+    e.scrollWidth - e.clientWidth,
+  ]);
+  expect(dialog).toEqual([0, 0]);
   // a tap anywhere else closes it
-  await page.mouse.click(5, 5);
-  await expect(why).toHaveCount(0);
+  await page.mouse.click(2, 2);
+  await expect(awards).toHaveCount(0);
 });
 
 // the titles the same on every page: Bora's page was hidden (a phone
@@ -2332,8 +2354,8 @@ test("a title won shows on every page, one that missed it too", async ({
       .poll(async () => (await state(p))?.gameState, NET)
       .toBe("finish");
     await p.locator(".scores > summary").click();
-    await expect(p.locator(".scores thead .title")).toHaveText(
-      [/^(Hawk-eye|Şahin Göz)$/],
+    await expect(p.locator(".scores thead .title").first()).toHaveText(
+      /^(Hawk-eye|Şahin Göz)$/,
       NET,
     );
   }

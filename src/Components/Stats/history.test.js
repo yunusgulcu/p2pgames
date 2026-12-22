@@ -4,6 +4,7 @@ import * as okey from "../Okey/okey";
 import * as bot from "../Okey/bot";
 import * as game from "../Okey/game";
 import { AMERICANO } from "../Okey/rulesets";
+import { isOkey } from "../Okey/melds";
 import * as tictactoe from "../TicTacToe/rules";
 import * as backgammon from "../Backgammon/rules";
 import backgammonBot from "../Backgammon/bot";
@@ -22,6 +23,7 @@ import {
   withTitles,
   unfinishedGone,
 } from "./history";
+import { couldFinish } from "./missed";
 
 // four bots play an Americano round out from `s`, every state a page
 // would see
@@ -224,44 +226,157 @@ test("after a gap, the game starts over whole and nothing is counted across it",
   assert.isAtMost(count(less), count(full));
 });
 
-test("a title only for standing out: 3 or more, well beyond an even share", () => {
-  const titles = (players) => withTitles(players).map((p) => p.title);
-  // opened first once, nobody else did: nothing; 3 times to 2: nothing;
-  // every round of three: the title
-  assert.deepEqual(titles([{ id: "a", first: 1 }, { id: "b" }]), [null, null]);
-  assert.deepEqual(
-    titles([
-      { id: "a", first: 3 },
-      { id: "b", first: 2 },
-    ]),
-    [null, null],
-  );
-  assert.deepEqual(titles([{ id: "a", first: 3 }, { id: "b" }]), [
+test("everyone gets a title, each one player's: where they stand out most", () => {
+  const titles = (...players) =>
+    withTitles(players.map((p, i) => ({ id: `${i}`, ...p }))).map(
+      (p) => p.title,
+    );
+  // however narrowly; more of a thing stands out more than once of another
+  assert.deepEqual(titles({ first: 1, took: 8 }, { first: 1, took: 1 }), [
+    "took",
     "first",
-    null,
   ]);
-  // level with someone: nothing; well ahead: the title
+  // the most of nothing: the one they come nearest in, no one else's
+  assert.deepEqual(titles({ took: 5, fed: 4 }, { took: 1 }, { fed: 3 }), [
+    "took",
+    null,
+    "fed",
+  ]);
+  // the quickest and the slowest by their average turn, bots in neither
   assert.deepEqual(
-    titles([
-      { id: "a", took: 4, fed: 1 },
-      { id: "b", took: 4, fed: 5 },
-      { id: "c", caught: 2 },
-    ]),
-    [null, "fed", null],
+    titles(
+      { turns: 10, turnMs: 50000 },
+      { turns: 2, turnMs: 60000 },
+      { turns: 10, turnMs: 1000, bot: true, late: 1 },
+    ),
+    ["quick", "slow", "late"],
   );
-  // a little ahead of an even share: nothing; far ahead, though not twice
-  // the next player's: the title
-  const took = (...n) => titles(n.map((took, i) => ({ id: `${i}`, took })));
-  assert.deepEqual(took(16, 15, 13, 12), [null, null, null, null]);
-  assert.deepEqual(took(25, 15, 10, 10), ["took", null, null, null]);
-  // ahead at two things: the one they stood out at most, the other nobody's
+  // eight players, all with something: eight titles, none twice
+  const eight = titles(
+    ...Array.from({ length: 8 }, (_, i) => ({
+      took: i,
+      fed: 8 - i,
+      heavy: 100 + i,
+      turns: 9,
+      turnMs: 9000 * (i + 1),
+      late: 1,
+      okeys: i % 3,
+      moved: 50 + i,
+      built: i % 2,
+    })),
+  );
+  assert.equal(new Set(eight).size, 8);
+  assert.notInclude(eight, null);
+});
+
+test("a round's turns, okeys, melds and score sheet are counted as they happened", () => {
+  for (const number of [1, 5, 13]) {
+    const states = round(number);
+    const { players } = summarize(
+      { id: "g", kind: "okey", me: "u1" },
+      record("okey", states),
+    );
+    const end = states.at(-1);
+    const passes = states.filter(
+      (s, i) =>
+        i &&
+        states[i - 1].gameState === "play" &&
+        (s.currentPlayer !== states[i - 1].currentPlayer ||
+          s.gameState !== "play"),
+    ).length;
+    assert.equal(
+      players.reduce((n, p) => n + (p.turns ?? 0), 0),
+      passes,
+    );
+    for (const p of players) {
+      const { hand } = game.seat(end, p.seat);
+      const okeys = hand.filter((x) => x && isOkey(x, end.okeyTile)).length;
+      assert.equal(p.hoarded ?? 0, okeys, `okeys left ${p.seat}`);
+      const late = !okey.isElden(end) && !end.opened[p.seat];
+      assert.equal(p.late ?? 0, late ? 1 : 0, `unopened ${p.seat}`);
+      assert.equal(p.heavy, Math.max(...end.scores[p.seat], 0));
+      // what's on others' melds that this seat didn't lay: none negative
+      assert.isAtLeast(p.built ?? 0, 0);
+      assert.equal(p.climbed, 0);
+    }
+  }
+});
+
+test("places climbed: from the lowest a total stood to the end", () => {
+  const states = round(1);
+  const scores = {
+    1: [100, 0, 0],
+    2: [10, 50, 50],
+    3: [20, 5, 90],
+    4: [0, 90, 0],
+  };
+  const { players } = summarize(
+    { id: "g", kind: "okey", me: "u1" },
+    record("okey", [...states, { ...states.at(-1), scores }]),
+  );
+  // the totals after each round: 100 10 20 0, 100 60 25 90, 100 110 115 90
   assert.deepEqual(
-    titles([
-      { id: "a", fed: 9, caught: 4 },
-      { id: "b", fed: 1 },
-    ]),
-    ["fed", null],
+    players.map((p) => p.climbed),
+    [2, 0, 0, 2],
   );
+});
+
+test("a finish that was there and thrown away is missed, a bot's isn't", () => {
+  // Elden, the whole hand at once from the rack, till a round of it is won
+  // and not the pile run out
+  let states;
+  do states = round(13);
+  while (!states.at(-1).finishTile);
+  const last = states.findLast((s) => s.gameState === "play" && s.drawn);
+  const p = last.currentPlayer;
+  assert.isTrue(couldFinish(snapshot("okey", last).view));
+  const thrown = okey.discardTile(
+    last,
+    p,
+    game.seat(last, p).hand.find(Boolean),
+    Number.MAX_SAFE_INTEGER,
+  );
+  const before = { ...last, drawn: false };
+  const missed = (user) => {
+    const as = (s) => ({
+      ...s,
+      players: s.players.map((q) =>
+        q.id === p ? { ...q, user: { ...q.user, ...user } } : q,
+      ),
+    });
+    return summarize(
+      { id: "g", kind: "okey", me: "u1" },
+      record("okey", [before, last, thrown].map(as)),
+    ).players.find((q) => q.seat === p).missed;
+  };
+  assert.equal(missed({}), 1);
+  assert.isUndefined(missed({ bot: true }));
+});
+
+test("knocks, drinks, spun okeys and time away are counted by who did them", () => {
+  const states = round(1);
+  const n = states.length;
+  const marked = states.map((s, i) => ({
+    ...s,
+    gameId: "g",
+    life: i < n / 2 ? {} : { 2: { game: "g", knocks: 3, pours: 1 } },
+    players:
+      i < 5 || i > 7
+        ? s.players
+        : s.players.map((p) =>
+            p.id === 3
+              ? { ...p, user: null, away: p.user.id, awayName: p.user.name }
+              : p,
+          ),
+  }));
+  const { players } = summarize(
+    { id: "g", kind: "okey", me: "u1" },
+    record("okey", marked),
+  );
+  const of = (seat) => players.find((p) => p.seat === seat);
+  assert.deepEqual([of(2).knocks, of(2).pours], [3, 1]);
+  assert.equal(of(3).awayMs, 3000);
+  assert.isUndefined(of(1).awayMs);
 });
 
 // a game of Tic-tac-toe, X winning, as a table records it: the game and

@@ -133,7 +133,7 @@
 }
 
 /* the title a player won at the game, under their name once it's over:
-   a tap on it says why (.why) */
+   a tap on it opens them all (Stats/Awards.jsx) */
 .scores thead .title {
   display: block;
   margin: 0 0 0 auto;

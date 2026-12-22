@@ -109,8 +109,17 @@ function RackPoints({ player }) {
 // seat to sit in or put a bot in; a bot's seat is anyone's to take over
 // (a seat round the table, on its avatar: `avatarSits`)
 function Name({ player, avatarSits, children }) {
-  const { okeyState, me, sit, seatBot, together, check, watch, playersHere } =
-    useContext(OkeyContext);
+  const {
+    okeyState,
+    me,
+    sit,
+    seatBot,
+    together,
+    check,
+    watch,
+    playersHere,
+    pour,
+  } = useContext(OkeyContext);
   const seat = seatAt(okeyState, player);
   // upright, more than five seats have no room for every empty one's 🤖
   // under its name: only an away player's seat has it (the others' in ⋯)
@@ -177,7 +186,7 @@ function Name({ player, avatarSits, children }) {
         )}
         {sitHere}
       </span>
-      {playing && <TeaGlass idle={!turn} />}
+      {playing && <TeaGlass idle={!turn} onPour={pour} />}
       {children}
     </h1>
   );

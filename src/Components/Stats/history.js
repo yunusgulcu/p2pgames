@@ -1,6 +1,9 @@
 import { groupBy, isEqual, isPlainObject, omit, sortBy, sum } from "lodash";
-import { outcome } from "../Okey/okey";
+import { MELDS } from "../Okey/game";
+import { isOkey } from "../Okey/melds";
+import { isElden, outcome, totalOf } from "../Okey/okey";
 import { BAR } from "../Backgammon/rules";
+import { couldFinish, tilesById } from "./missed";
 
 // A game as this device records it (store.js): after every change seen, a
 // step with what changed (`ops`) since the one before, a short hash of the
@@ -150,12 +153,29 @@ export function replay(steps) {
   return out;
 }
 
-// What each seat did, by game, from two steps in a row: add(seat, count)
+const MINUTE = 60 * 1000;
+
+// What each seat did, by game, from two steps in a row: add(seat, count),
+// `ms` apart, `memo` kept from step to step
+
+// what's counted of the table's life as well as the play (useLife,
+// Okey/OkeyContext.jsx)
+const LIFE = ["knocks", "pours", "spins", "moved"];
 
 // Okey, within a round in play: who took whose discard (from the side, or
 // claimed out of turn), whose tiles were caught by whom, who called wrongly,
-// who finished the round and who opened first
-function okeyCounts(prev, view, add) {
+// who finished the round and who opened first; who drew an okey, added to
+// someone else's meld, took how long over their turns, could have finished
+// but threw, and was left at a round's end unopened or holding an okey
+function okeyCounts(prev, view, add, ms, memo) {
+  if (prev.gameId === view.gameId) {
+    for (const [seat, now] of Object.entries(view.life ?? {})) {
+      for (const k of LIFE) {
+        const more = (now[k] ?? 0) - (prev.life?.[seat]?.[k] ?? 0);
+        if (more > 0) add(seat, k, more);
+      }
+    }
+  }
   // a deal, a round dealt again, a game set up: tiles dealt, not played
   if (
     prev.gameState !== "play" ||
@@ -163,6 +183,46 @@ function okeyCounts(prev, view, add) {
     prev.round !== view.round
   ) {
     return;
+  }
+  const byId = tilesById(view.rules);
+  const okey = (id) => byId.has(id) && isOkey(byId.get(id), view.okeyTile);
+  for (const p of prev.players) {
+    if (!p.user && p.away) add(p.id, "awayMs", ms);
+  }
+  const player = prev.currentPlayer;
+  const at = prev.players.find((p) => p.id === player);
+  const over = view.gameState !== "play";
+  const passed = over || view.currentPlayer !== player;
+  if (at?.user && !prev.owes) {
+    add(player, "turnMs", ms);
+    if (passed) add(player, "turns");
+  }
+  // a turn's tiles laid, once it's over, if it opened
+  if (passed) {
+    const moves = (over ? view : prev).turnMoves ?? [];
+    const mine = moves.filter((m) => m.by === player);
+    if (mine.some((m) => m.move === "opened")) {
+      const laid = mine.filter(
+        (m) => MELDS.includes(m.move) && m.move !== "swapped",
+      );
+      add(player, "big", sum(laid.map((m) => m.tiles.length)));
+    }
+  }
+  if (!prev.drawn && view.drawn && !passed) memo.drawn = view;
+  if (passed) {
+    const { drawn } = memo;
+    memo.drawn = null;
+    if (!over && drawn?.currentPlayer === player && at?.user && !at.user.bot) {
+      if (couldFinish(drawn)) add(player, "missed");
+    }
+  }
+  if (over) {
+    for (const p of view.players) {
+      if (!isElden(view) && !view.opened?.[p.id]) add(p.id, "late");
+    }
+    for (const [id, where] of Object.entries(view.tiles)) {
+      if (where[0] === "h" && okey(id)) add(where.slice(1), "hoarded");
+    }
   }
   for (const [id, to] of Object.entries(view.tiles)) {
     const from = prev.tiles[id];
@@ -178,6 +238,16 @@ function okeyCounts(prev, view, add) {
       add(y, "fed", -1);
     }
     if (b === "f") add(x, "finished");
+    if (a === "p" && (b === "h" || b === "i") && okey(id)) add(y, "okeys");
+    // onto someone else's meld, and off it again (an okey swapped out for
+    // its tile is one on and one off)
+    const added = a === "h" && b === "m";
+    const back = a === "m" && b === "h";
+    if (added || back) {
+      const [seat, meld] = added ? [x, y] : [y, x];
+      const { owner } = prev.melds?.[meld] ?? {};
+      if (owner && String(owner) !== seat) add(seat, "built", added ? 1 : -1);
+    }
   }
   for (const p of view.players) {
     const was = prev.players.find((q) => q.id === p.id);
@@ -212,49 +282,117 @@ function backgammonCounts(prev, view, add) {
   }
 }
 
+// Okey's, from the score sheet at the game's end: the most points in one
+// round, and the most places climbed from the lowest a player's total stood
+function okeyEnd(end, seat) {
+  const scores = end.scores?.[seat] ?? [];
+  const seats = Object.keys(end.scores ?? {}).filter((s) =>
+    end.players.some((p) => String(p.id) === s),
+  );
+  if (!scores.length || !seats.includes(String(seat))) return {};
+  const place = (n) => {
+    const then = {
+      ...end,
+      scores: Object.fromEntries(
+        seats.map((s) => [s, end.scores[s].slice(0, n)]),
+      ),
+    };
+    const mine = totalOf(then, Number(seat));
+    return seats.filter((s) => totalOf(then, Number(s)) < mine).length;
+  };
+  const places = scores.map((_, i) => place(i + 1));
+  return {
+    heavy: Math.max(...scores, 0),
+    climbed: Math.max(...places) - places.at(-1),
+  };
+}
+
 const COUNTS = { okey: okeyCounts, backgammon: backgammonCounts };
 
 // the stats a game's summary has, worked out again for every game recorded
 // whenever this changes
-export const VERSION = 3;
+export const VERSION = 4;
 
-// Okey's titles, a count each: who did it most at that game's table
+// Okey's titles, in the order the full table shows them (Awards.jsx), each
+// for whoever did the most of it at that game's table: `of`, a player's
+// number, else their count of that name; `least`, the smallest wins
+const pace = (p) => (p.bot || !p.turns ? null : p.turnMs / p.turns);
 export const TITLES = {
-  took: "The Scavenger",
-  fed: "The Feeder",
-  claimed: "The Snatcher",
-  caught: "Hawk-eye",
-  dropped: "Butterfingers",
-  finished: "The Closer",
-  first: "Early Bird",
-  wrong: "Cries Wolf",
+  took: { name: "The Scavenger" },
+  fed: { name: "The Feeder" },
+  claimed: { name: "The Snatcher" },
+  caught: { name: "Hawk-eye" },
+  dropped: { name: "Butterfingers" },
+  wrong: { name: "Cries Wolf" },
+  first: { name: "Early Bird" },
+  big: { name: "Big Opener" },
+  built: { name: "The Builder" },
+  finished: { name: "The Closer" },
+  late: { name: "Late Bloomer" },
+  missed: { name: "Missed It" },
+  quick: { name: "Quick Draw", of: pace, least: true },
+  slow: { name: "The Thinker", of: pace },
+  okeys: { name: "Lucky Draw" },
+  hoarded: { name: "The Hoarder" },
+  heavy: { name: "Heavy Hand", amount: true },
+  climbed: { name: "Comeback Kid" },
+  knocks: { name: "Knock Knock" },
+  pours: { name: "The Tea Maker" },
+  spins: { name: "Spinning Top" },
+  moved: { name: "The Tidier", amount: true },
+  away: {
+    name: "Be Right Back",
+    of: (p) => Math.floor((p.awayMs ?? 0) / MINUTE),
+  },
 };
 
-// A title goes only to someone who stood out at this game, by its counts
-// alone: at least LEAST of a thing, and more than chance gives, Z standard
-// deviations over an even share of the table's (as if everyone seated were
-// as likely to do each one), so doing it once, or about as often as the
-// others, earns nothing; a tie at the top neither. One title a player,
-// where they stood out most.
-// one bar for every count; give a count its own if some title
-// turns out never, or always, to be earned
-const LEAST = 3;
-const Z = 1.5;
+// a player's number for title `k`, or null for none (a bot's pace)
+export const numberOf = (p, k) =>
+  TITLES[k].of ? TITLES[k].of(p) : Math.max(p[k] ?? 0, 0);
 
+// who has the most of title `k` (or the least), of the `players` with any
+export function winners(players, k) {
+  const numbers = players.map((p) => numberOf(p, k)).filter((n) => n > 0);
+  if (!numbers.length) return [];
+  const best = (TITLES[k].least ? Math.min : Math.max)(...numbers);
+  return players.filter((p) => numberOf(p, k) === best);
+}
+
+// How far a player stands out at title `k`: for a count, the standard
+// deviations over an even share of the table's (as if everyone were as
+// likely to do each one), so 8 of 9 is more than 1 of 1; for an amount or a
+// time, how far off the average, as a share of it (3 of them as one)
+function standing(players, p, k) {
+  const { of, amount, least } = TITLES[k];
+  const all = players.map((q) => numberOf(q, k)).filter((n) => n !== null);
+  const mean = sum(all) / all.length;
+  const off = (numberOf(p, k) - mean) * (least ? -1 : 1);
+  if (amount || of === pace) return (3 * off) / mean;
+  return off / Math.sqrt(mean * (1 - 1 / players.length));
+}
+
+// A title for everyone, each going to one player: whoever has the most of
+// it, where they stand out most, however narrowly; whoever has the most of
+// nothing left gets the one they come nearest in
 export function withTitles(players) {
-  const n = players.length;
-  const picks = Object.keys(TITLES)
-    .flatMap((k) => {
-      const counts = players.map((p) => Math.max(p[k] ?? 0, 0));
-      const total = sum(counts);
-      const [top, next = 0] = [...counts].sort((a, b) => b - a);
-      const z = (top - total / n) / Math.sqrt((total * (n - 1)) / n ** 2);
-      if (top < LEAST || top === next || !(z >= Z)) return [];
-      return [{ id: players[counts.indexOf(top)].id, k, z }];
-    })
-    .sort((a, b) => b.z - a.z);
+  const picks = sortBy(
+    Object.keys(TITLES).flatMap((k) => {
+      const best = winners(players, k);
+      return players
+        .filter((p) => numberOf(p, k) > 0)
+        .map((p) => ({
+          id: p.id,
+          k,
+          short: !best.includes(p),
+          z: players.length > 1 ? standing(players, p, k) : 0,
+        }));
+    }),
+    ["short", (x) => -x.z],
+  );
   const titles = {};
-  for (const { id, k } of picks) titles[id] ??= k;
+  for (const { id, k } of picks) {
+    if (!titles[id] && !Object.values(titles).includes(k)) titles[id] = k;
+  }
   return players.map((p) => ({ ...p, title: titles[p.id] ?? null }));
 }
 
@@ -276,16 +414,14 @@ export function together(posts) {
         byId.set(p.id, { ...p });
         continue;
       }
-      for (const k of Object.keys(TITLES)) {
-        const most = Math.max(was[k] ?? -Infinity, p[k] ?? -Infinity);
-        if (most > -Infinity) was[k] = most;
+      for (const [k, n] of Object.entries(p)) {
+        if (typeof n !== "number" || k === "seat") continue;
+        was[k] = Math.max(was[k] ?? n, n);
       }
     }
   }
   return withTitles([...byId.values()]);
 }
-
-const MINUTE = 60 * 1000;
 
 // who sits where, seat → { id, name, bot }: Okey's seats, a table's as it
 // records them beside its game (`seats`)
@@ -313,6 +449,11 @@ function resultOf(kind, view, seat) {
   return view.winner.seat === seat ? "won" : "lost";
 }
 
+// the time from one step to the next: at most five minutes, so a table left
+// open over dinner doesn't count, and none across a gap
+const between = (views, i) =>
+  views[i].gap ? 0 : Math.min(views[i].at - views[i - 1].at, 5 * MINUTE);
+
 const sameName = (a, b) =>
   !!a && !!b && a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
 
@@ -327,9 +468,12 @@ function people(kind, views) {
   const byId = {};
   const lastIn = {};
   const count = COUNTS[kind];
+  const memo = {};
+  // `big`, the most tiles in one opening, isn't added up
+  const plus = (k, a = 0, b = 0) => (k === "big" ? Math.max(a, b) : a + b);
   const add = (seat, key, by = 1) => {
     const p = lastIn[seat];
-    if (p) p.n[key] = (p.n[key] ?? 0) + by;
+    if (p) p.n[key] = plus(key, p.n[key], by);
   };
   views.forEach(({ view, gap }, i) => {
     for (const [seat, u] of Object.entries(seatsIn(kind, view))) {
@@ -338,7 +482,10 @@ function people(kind, views) {
       p.last = i;
       lastIn[seat] = p;
     }
-    if (count && i > 0 && !gap) count(views[i - 1].view, view, add);
+    if (gap) memo.drawn = null;
+    else if (count && i > 0) {
+      count(views[i - 1].view, view, add, between(views, i), memo);
+    }
   });
   const end = views.at(-1).view;
   const seats =
@@ -348,7 +495,9 @@ function people(kind, views) {
         Array.from(end.seats ?? [0, 1], (_, i) => i);
   for (const seat of seats) {
     const p = lastIn[seat];
-    if (p) p.result = p.result === undefined ? resultOf(kind, end, seat) : null;
+    if (!p) continue;
+    p.result = p.result === undefined ? resultOf(kind, end, seat) : null;
+    if (kind === "okey") Object.assign(p.n, okeyEnd(end, seat));
   }
   const merged = [];
   for (const p of sortBy(Object.values(byId), "first")) {
@@ -360,7 +509,7 @@ function people(kind, views) {
       continue;
     }
     same.ids.push(...p.ids);
-    for (const [k, v] of Object.entries(p.n)) same.n[k] = (same.n[k] ?? 0) + v;
+    for (const [k, v] of Object.entries(p.n)) same.n[k] = plus(k, same.n[k], v);
     Object.assign(same, { name: p.name, seat: p.seat, last: p.last });
     same.result = p.result ?? same.result;
   }
@@ -377,9 +526,7 @@ function people(kind, views) {
 
 // A finished game's summary from its record (`meta`: its id, kind, mode,
 // who recorded it, `me`), or null with nothing to replay: when it was
-// played, for how long (the time between steps, at most five minutes each,
-// so a table left open over dinner doesn't count, and none across a gap),
-// and who played it (people), with Go's stones taken at the end, and
+// played, for how long (between), and who played it (people), with Go's stones taken at the end, and
 // Okey's titles.
 // each page summarizes its own record, so a page with a gap can
 // count fewer and give other titles; copies put together later fix that
@@ -402,11 +549,7 @@ export function summarize(meta, steps) {
     mars: last.view.winner?.points === 2,
     start: views[0].at,
     end: last.at,
-    ms: sum(
-      views
-        .slice(1)
-        .map((v, i) => (v.gap ? 0 : Math.min(v.at - views[i].at, 5 * MINUTE))),
-    ),
+    ms: sum(views.slice(1).map((_, i) => between(views, i + 1))),
     players: meta.kind === "okey" ? withTitles(players) : players,
   };
 }

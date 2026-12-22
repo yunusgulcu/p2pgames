@@ -105,10 +105,12 @@ export function OkeyProvider({ children }) {
   // an easter egg: anyone's right click turns a fake okey upside down, or
   // back, for the whole room and every game in it (apart from the game state)
   const spun = map.get("spun") ?? NONE_SPUN;
+  const lived = React.useRef();
   const spin = useCallback(
     (tile) => {
       const now = map.get("spun") ?? {};
       map.set("spun", { ...now, [tile.id]: !now[tile.id] });
+      lived.current("spins");
     },
     [map],
   );
@@ -278,11 +280,34 @@ export function OkeyProvider({ children }) {
     }
   }, [okeyState.gameState, finishTile, over, playFinished, playWon]);
 
+  // What I do besides play counts for a title too (Stats/history.js): each
+  // knock, drink poured, fake okey spun and tile moved on my rack, kept
+  // beside the game under my seat, so every page records them. The rack's
+  // go in as the turn passes: it's rearranged all game long.
+  const { gameId } = okeyState;
+  const lives = okeyState.gameState === "play";
+  lived.current = (what, n = 1) => {
+    if (!me || !lives) return;
+    const was = map.get(`life-${me}`);
+    const mine = was?.game === gameId ? was : { game: gameId };
+    map.set(`life-${me}`, { ...mine, [what]: (mine[what] ?? 0) + n });
+  };
+  const moved = React.useRef(0);
+  React.useEffect(() => {
+    if (moved.current) lived.current("moved", moved.current);
+    moved.current = 0;
+  }, [okeyState.currentPlayer]);
+  const life = Object.fromEntries(
+    okeyState.players
+      .map((p) => [p.id, map.get(`life-${p.id}`)])
+      .filter(([, l]) => l && l.game === gameId),
+  );
+
   // every game played at this seat recorded on the device, for the stats
   // and the titles on the score sheet once it's over (Stats/store.js)
   useRecord(
     okeyState.gameState === "start" ? null : okeyState.gameId,
-    okeyState,
+    { ...okeyState, life },
     {
       kind: "okey",
       mode: okeyState.rules?.id ?? okeyState.rules?.name,
@@ -545,6 +570,7 @@ export function OkeyProvider({ children }) {
         waiting,
         gather,
       );
+      if (ok) moved.current += ids.length;
       // put down, the picked tiles are picked no longer
       if (ok && ids.length > 1) setSelected([]);
       if (ok && heldDraw) {
@@ -702,7 +728,9 @@ export function OkeyProvider({ children }) {
     okey.tableSeats(okeyState),
     me,
     volume,
+    () => lived.current("knocks"),
   );
+  const pour = useCallback(() => lived.current("pours"), []);
 
   const playOnMeld = useCallback(
     (tile, meldIndex, atEnd) =>
@@ -1094,6 +1122,7 @@ export function OkeyProvider({ children }) {
       spun,
       spin,
       knock,
+      pour,
       selected,
       toggleSelected,
       unselectAll,
@@ -1152,6 +1181,7 @@ export function OkeyProvider({ children }) {
       spun,
       spin,
       knock,
+      pour,
       selected,
       toggleSelected,
       unselectAll,

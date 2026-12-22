@@ -605,22 +605,10 @@ function tidy(state, player) {
 const throwTile = (state, player, now, mistakes) =>
   okey.discardTile(state, player, worst(state, player, mistakes), now);
 
-// One move of the bot whose turn it is, through the rules: a new state, or
-// a message (nothing it may do yet: the others' time to take the discard).
-// `mistakes`: how often it slips (mistakesOf; 0 plays its best). `turnStart`: when the turn reached it, which the others' time to
-// take the discard runs from, as it does for a player (okey.drawTile).
-export function step(
-  state,
-  player,
-  now = Date.now(),
-  mistakes = mistakesOf(state),
-  turnStart = now,
-) {
-  if (state.gameState !== "play" || state.currentPlayer !== player) return;
-  if (state.owes) return;
-  if (okey.pileOut(state, player)) return okey.shuffleDiscards(state, player);
+// Its next move with a tile drawn, short of throwing one: finishing,
+// opening, laying or adding, or null with nothing left to do
+export function build(state, player, mistakes) {
   const slip = (what) => slips(state, mistakes, player, what);
-  if (!state.drawn) return draw(state, player, now, mistakes, turnStart);
   const tiles = hand(state, player);
   const opened = state.opened?.[player];
   // a discard taken to open with (101) opens: the same slip each time it's
@@ -640,7 +628,27 @@ export function step(
     (tiles.length === 1 && ok(okey.finishGame(state, player, tiles[0]))) ||
     (opened && ok(addOkey(state, player))) ||
     // 101: a discard it took and couldn't use goes back
-    (took && ok(okey.returnDiscard(state, player))) ||
+    (took && ok(okey.returnDiscard(state, player)))
+  );
+}
+
+// One move of the bot whose turn it is, through the rules: a new state, or
+// a message (nothing it may do yet: the others' time to take the discard).
+// `mistakes`: how often it slips (mistakesOf; 0 plays its best). `turnStart`: when the turn reached it, which the others' time to
+// take the discard runs from, as it does for a player (okey.drawTile).
+export function step(
+  state,
+  player,
+  now = Date.now(),
+  mistakes = mistakesOf(state),
+  turnStart = now,
+) {
+  if (state.gameState !== "play" || state.currentPlayer !== player) return;
+  if (state.owes) return;
+  if (okey.pileOut(state, player)) return okey.shuffleDiscards(state, player);
+  if (!state.drawn) return draw(state, player, now, mistakes, turnStart);
+  return (
+    build(state, player, mistakes) ||
     throwTile(tidy(state, player), player, now, mistakes)
   );
 }

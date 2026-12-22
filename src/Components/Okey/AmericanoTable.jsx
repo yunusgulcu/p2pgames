@@ -48,6 +48,7 @@ import { ScoreSheet } from "../ScoreSheet";
 import { initial } from "../botName";
 import { setupOf } from "./rulesets";
 import { TITLES } from "../Stats/history";
+import { Awards } from "../Stats/Awards";
 import "./fresh.css";
 
 // What the tiles held over a meld (one, or a pick: `ids`) would do there, by
@@ -599,49 +600,12 @@ export function Melds({ underPile }) {
   );
 }
 
-// what each title is for, as its count says it (Stats/history.js)
-const WHY = {
-  took: (n) => `Took the discard from the side ${n} times`,
-  fed: (n) => `Had their discards taken ${n} times`,
-  claimed: (n) => `Claimed a discard out of turn ${n} times`,
-  caught: (n) => `Caught a thrown tile ${n} times`,
-  dropped: (n) => `Had a thrown tile caught ${n} times`,
-  finished: (n) => `Finished ${n} rounds`,
-  first: (n) => `Opened first in ${n} rounds`,
-  wrong: (n) => `Called a tile that didn't fit ${n} times`,
-};
-
-// A title won at the game, under its winner's name: a tap (or click) on it
-// says why, their count and everyone else's at the table, in a card over
-// the screen (the browser's own popover: a tap anywhere else closes it)
-function Title({ won, all }) {
-  const k = won.title;
-  const card = `why-${won.seat}`;
-  const others = all
-    .filter((p) => p.id !== won.id)
-    .map((p) => `${p.name} ${Math.max(p[k] ?? 0, 0)}`)
-    .join(", ");
-  return (
-    <>
-      <button className="title" popoverTarget={card}>
-        {t(TITLES[k])}
-      </button>
-      <div popover="auto" id={card} className="why">
-        <b>
-          {won.name}: {t(TITLES[k])}
-        </b>
-        <span>{t(WHY[k](won[k]))}</span>
-        <span>{t(`The others: ${others}`)}</span>
-      </div>
-    </>
-  );
-}
-
 // the score sheet, from its button at the table's top right: a column a
 // player, or a pair's when four play in pairs; the hand being played shows
 // what's owed so far (a caught tile, an okey thrown…), scored at its end.
-// Once the game's over, a title under anyone who stood out at it
-// (Stats/history.js), the same on every page in the room (useSharedSummary).
+// Once the game's over, each player's title under their name
+// (Stats/history.js), the same on every page in the room (useSharedSummary);
+// a tap on one opens them all in full (Stats/Awards.jsx).
 export function Scores() {
   const { okeyState } = useContext(OkeyContext);
   const { round, gameState } = okeyState;
@@ -656,6 +620,7 @@ export function Scores() {
   // has no result there), and their title, if they won one
   const at = (p) => all?.find((x) => x.seat === p.id && x.result);
   const titleOf = (p) => at(p)?.title;
+  const [award, setAward] = useState(null);
   // every seat at the table, empty ones too (between games: P1, P2…); a
   // freed seat keeps its column: whoever sits there next carries it on
   const seated = tableSeats(okeyState).map((p) => p.id);
@@ -667,6 +632,8 @@ export function Scores() {
         .filter((p) => p.id < partner(okeyState.players, p.id).id)
         .map((p) => [p, partner(okeyState.players, p.id)])
     : players.map((p) => [p]);
+  // upright, more than four columns have no room for the titles' names
+  const narrow = useUpright() && columns.length > 4;
   const live = gameState === "play" ? round - 1 : -1;
   // a player's line, with what they owe so far on the hand being played
   const line = (p, i) => {
@@ -695,51 +662,63 @@ export function Scores() {
   const totals = columns.map(total).filter((v) => v !== null);
   const lead = totals.some((v) => v !== totals[0]) && Math.min(...totals);
   return (
-    <ScoreSheet
-      columns={columns.map((team) => ({
-        key: team[0].id,
-        head: (
-          <>
-            {team.map((p, j) => (
-              <span key={p.id} style={{ "--c": seatColors[p.id] }}>
-                {j > 0 && " & "}
-                {/* a dot in their seat's colour; upright their avatar, in
+    <>
+      <ScoreSheet
+        columns={columns.map((team) => ({
+          key: team[0].id,
+          head: (
+            <>
+              {team.map((p, j) => (
+                <span key={p.id} style={{ "--c": seatColors[p.id] }}>
+                  {j > 0 && " & "}
+                  {/* a dot in their seat's colour; upright their avatar, in
                     place of the name (rack.css) */}
-                <i aria-hidden="true">
-                  <b>{p.user ? initial(name(p)) : name(p)}</b>
-                </i>
-                <span className="name">{name(p)}</span>
+                  <i aria-hidden="true">
+                    <b>{p.user ? initial(name(p)) : name(p)}</b>
+                  </i>
+                  <span className="name">{name(p)}</span>
+                </span>
+              ))}
+              {team.filter(titleOf).map((p) => (
+                <button
+                  key={p.id}
+                  className="title"
+                  aria-label={t(TITLES[titleOf(p)].name)}
+                  onClick={() => setAward(titleOf(p))}
+                >
+                  {narrow ? "🏆" : t(TITLES[titleOf(p)].name)}
+                </button>
+              ))}
+            </>
+          ),
+        }))}
+        rows={rules.rounds.map((r, i) => ({
+          // by place: 101's eleven rounds all have the same name
+          key: i,
+          // rounds still to come, dimmed
+          className:
+            i === live
+              ? "running"
+              : lobby || (i >= round && gameState !== "finish")
+                ? "later"
+                : "",
+          // its melds a line each upright, after each + (rack.css)
+          label: t(r.name)
+            .split(" + ")
+            .map((part, k, all) => (
+              <span key={k} className="part">
+                {part}
+                {k < all.length - 1 && " + "}
               </span>
-            ))}
-            {team.filter(titleOf).map((p) => (
-              <Title key={p.id} won={at(p)} all={all} />
-            ))}
-          </>
-        ),
-      }))}
-      rows={rules.rounds.map((r, i) => ({
-        // by place: 101's eleven rounds all have the same name
-        key: i,
-        // rounds still to come, dimmed
-        className:
-          i === live
-            ? "running"
-            : lobby || (i >= round && gameState !== "finish")
-              ? "later"
-              : "",
-        // its melds a line each upright, after each + (rack.css)
-        label: t(r.name)
-          .split(" + ")
-          .map((part, k, all) => (
-            <span key={k} className="part">
-              {part}
-              {k < all.length - 1 && " + "}
-            </span>
-          )),
-        cells: columns.map((team) => cell(team, i)),
-      }))}
-      totals={columns.map(total)}
-      lead={lead}
-    />
+            )),
+          cells: columns.map((team) => cell(team, i)),
+        }))}
+        totals={columns.map(total)}
+        lead={lead}
+      />
+      {award && all && (
+        <Awards all={all} title={award} onClose={() => setAward(null)} />
+      )}
+    </>
   );
 }
