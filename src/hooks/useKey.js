@@ -74,6 +74,21 @@ export const MOD = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform)
   ? "⌘"
   : "Ctrl ";
 
+// Outlined as it takes the focus (index.css), only what Tab moved it to: a
+// button pressed with the mouse keeps the focus, and the browser would
+// outline it at the next key, whatever that's for
+let tabbed = false;
+globalThis.addEventListener?.("keydown", (e) => {
+  tabbed = e.key === "Tab";
+});
+globalThis.addEventListener?.("focusin", () => {
+  if (tabbed) document.documentElement.dataset.tabbed = "";
+});
+globalThis.addEventListener?.("pointerdown", () => {
+  tabbed = false;
+  delete document.documentElement.dataset.tabbed;
+});
+
 // Escape closes what opened last, a dialog before the menu it opened
 // from: `close`, null while it's shut
 const open = [];

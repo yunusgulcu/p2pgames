@@ -454,3 +454,8 @@ body:not(:has(.centered, #error-page)) {
   left: 50%;
   transform: translate(-50%, -50%);
 }
+
+/* the focus outlined only where Tab moved it (hooks/useKey.js) */
+:where(:root:not([data-tabbed])) :where(button, a, summary):focus-visible {
+  outline: none;
+}
