@@ -155,7 +155,7 @@ export const RULES = {
       ],
       lines: [
         "Any number of players, a card each: three rows of five numbers from 1 to 90.",
-        "To play, pick your card from the spread before the game, by its colour or a number you like; it stays yours for the next games, or pick another.",
+        "To play, pick your card from the spread before the game, by its colour or a number you like; it stays yours for the next games, or pick another. Tap it again to put it back.",
         "Anyone at the table turns the cage for the next number, whenever they like: a whole turn of its crank, or a tap.",
         "Cover the numbers drawn on your card yourself: tap one, tap again to uncover it.",
         "On a small screen, tap the ball for every number drawn so far.",

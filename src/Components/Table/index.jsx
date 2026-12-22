@@ -796,7 +796,8 @@ export function Table({
               )}
             </>
           }
-          stand={seated && table.stand}
+          // not where there's no plate to sit down at again (Tombala's)
+          stand={seated && !nameless && table.stand}
           // two seats only: a hand of cards isn't for passing round
           playBoth={
             seats.length === 2 &&

@@ -390,11 +390,13 @@ export default function Tombala() {
   );
   const setReward = (i, text) => map.set(`reward-${i}`, text.slice(0, REWARD));
   // no plates to sit at: a card picked from the spread is a seat taken,
-  // the first free one, for a page not sitting yet
+  // the first free one, for a page not sitting yet; yours tapped again put
+  // back, the seat with it
   const user = useAuthStore((s) => s.currentUser);
   const free = seats.findIndex((u) => !u);
   const pickIt = (k) => {
     const s = me ?? free;
+    if (own.get(k) === me && me !== undefined) return table.stand();
     if (me === undefined) table.sit(s);
     map.set(`pick-${s}`, { user: user.id, k, at: Date.now() });
   };

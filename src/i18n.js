@@ -152,8 +152,8 @@ const TR = [
       "İstediğiniz kadar oyuncu, herkese bir kart: 1'den 90'a, beşer sayılık üç sıra.",
     ],
     [
-      "To play, pick your card from the spread before the game, by its colour or a number you like; it stays yours for the next games, or pick another.",
-      "Oynamak için oyundan önce kartını serilenlerin arasından seç, renginden ya da sevdiğin bir sayıdan; sonraki oyunlarda da senindir, istersen başkasını seç.",
+      "To play, pick your card from the spread before the game, by its colour or a number you like; it stays yours for the next games, or pick another. Tap it again to put it back.",
+      "Oynamak için oyundan önce kartını serilenlerin arasından seç, renginden ya da sevdiğin bir sayıdan; sonraki oyunlarda da senindir, istersen başkasını seç. Geri koymak için yeniden dokun.",
     ],
     ["Pick a card", "Kart seç"],
     ["Pick a card to play", "Oynamak için bir kart seç"],
