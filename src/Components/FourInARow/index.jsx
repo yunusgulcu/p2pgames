@@ -19,6 +19,7 @@ export default function FourInARow() {
   return (
     <Table
       table={table}
+      draws={{ area: ".fr-rack" }}
       mark={(seat) => <i className={`fr-dot ${seat ? "white" : "black"}`} />}
     >
       <Board state={state} table={table} />

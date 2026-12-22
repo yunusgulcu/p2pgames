@@ -14,6 +14,7 @@ import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
 import { useRoll } from "../../hooks/useRoll";
 import ReadyCheck from "../ReadyCheck";
 import StartRoll from "../StartRoll";
+import Drawing, { DrawItems } from "../Drawing";
 import { signalingServers, peerOpts } from "../../constants";
 import { Confirm } from "../Confirm";
 import { usePlaying } from "../HowToPlay";
@@ -506,6 +507,7 @@ function Menu({
   saves,
   check,
   force,
+  deal,
   watching,
 }) {
   const [open, setOpen] = useState(false);
@@ -563,6 +565,7 @@ function Menu({
                   {t("End the ready check")}
                 </button>
               )}
+              {deal && <DrawItems deal={deal} then={then} />}
               {/* a player who can't press for the next game: on without */}
               {force && (
                 <Confirm
@@ -618,6 +621,8 @@ function Menu({
 // sheet (`sheet`: its rounds' `rows`, ScoreSheet.jsx), above ⋯; its
 // totals are the rows', so the score isn't reset on its own. A game with
 // no end of its own (Batak's endless match) is ended from ⋯: `end`.
+// `draws`: where lines drawn on it are (Drawing.jsx), its board's selector
+// as `area`, and as the pointers', `sent` and `turn`.
 export function Table({
   table,
   mark,
@@ -626,12 +631,15 @@ export function Table({
   everyone,
   sheet,
   end,
+  draws = { area: "[data-knocks]" },
   children,
 }) {
   const { seats, game, mine, seated, both, full, near, far, across } = table;
   useApplause(game);
   const { hints } = useKeyHints();
   const score = game?.score ?? seats.map(() => 0);
+  // a line drawn goes at the next deal
+  const deal = `${game?.id}/${game?.round}`;
   const around = typeof children === "function";
   // two quick taps on the felt knock (knock.js): only where it's bare,
   // marked data-felt, as beside the board, never on a piece or a button
@@ -722,6 +730,7 @@ export function Table({
           newGame={!table.watching && table.newGame}
           saves={!table.watching && table.saves}
           check={table.watching ? {} : table.check}
+          deal={!table.watching && deal}
           force={!table.watching && table.force}
           end={!table.watching && end}
           resetScore={
@@ -745,6 +754,7 @@ export function Table({
       {/* the box a layer covers (Layer.jsx): one for every game here, in
           the middle of the screen whatever the board (layer.float.css) */}
       <div className="tb-layer" data-middle="" />
+      <Drawing deal={deal} draws={draws} />
     </div>
   );
 }

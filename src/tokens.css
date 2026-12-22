@@ -105,6 +105,12 @@
   /* a finger's size: the least anything tapped shows, each way */
   --tap: 44px;
 
+  /* a line drawn on the table, and the dark round it (Drawing.jsx) */
+  --ink-wide: 4px;
+  --ink-edge: 7px;
+  --draw-pad: 16px;
+  --draw-wide: 104px;
+
   /* How to play's pin, beside its × (32px, 8px in) */
   --pin: 32px;
   --pin-in: 48px;

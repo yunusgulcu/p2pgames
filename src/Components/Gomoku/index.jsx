@@ -20,6 +20,7 @@ export default function Gomoku() {
   return (
     <Table
       table={table}
+      draws={{ area: ".go-board" }}
       mark={(seat) => <i className={`go-dot ${seat ? "white" : "black"}`} />}
     >
       <Board state={state} table={table} rules={rules} />

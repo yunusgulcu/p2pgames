@@ -1,0 +1,38 @@
+/* over the tiles and under the menus (LayerStack.css has the order) */
+.drawing {
+  position: fixed;
+  z-index: 23;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* the bar that says you're drawing: at Okey over the site's two buttons, the
+   one place along the top that's no use meanwhile */
+.draw-bar {
+  position: fixed;
+  z-index: 51;
+  top: var(--layer-edge);
+  left: var(--layer-edge);
+}
+
+/* the shared tables' boards take the middle: beside them, or upright in the
+   row the corner's buttons keep */
+body:has(.tb-fit) > .draw-bar {
+  top: var(--layer-edge);
+  right: var(--layer-edge);
+  left: auto;
+}
+
+@media (orientation: portrait) {
+  body:has(.tb-fit) > .draw-bar {
+    inset: auto auto var(--layer-edge) 50%;
+    translate: -50% 0;
+  }
+}
+
+/* none under a layer, as the pointers */
+body:has(.layer) > .drawing {
+  display: none;
+}

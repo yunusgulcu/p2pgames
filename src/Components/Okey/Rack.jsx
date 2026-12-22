@@ -463,6 +463,7 @@ export function Seat({ player, from }) {
     >
       <Avatar
         className={`avatar ${name ? "" : "empty"} ${takeOver ? "sit" : ""} ${asks ? "asks" : ""}`}
+        data-of={player}
         style={{ "--c": seatColors[player] }}
         {...(takeOver && {
           "aria-label": t("Sit"),

@@ -7,6 +7,7 @@ import { useParams } from "react-router-dom";
 import { useAuthStore, useVolume } from "../../hooks/useStore";
 import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
 import * as okey from "./okey";
+import Drawing from "../Drawing";
 import Pointers, { ACROSS } from "../Pointers";
 import { useUpright } from "./constants";
 
@@ -31,6 +32,17 @@ import { invalid, setupOf } from "./rulesets";
 // what's still yours to do on your rack while a ready check holds the
 // table: arrange it, flip a tile, take in tiles won before it
 const OWN = [okey.moveTiles, okey.flipTile, okey.collectInbox];
+
+// what a line drawn is on, each screen laying the table out its own way
+// (Drawing.jsx): a meld, a discard pile, a player's avatar, or the felt
+const DRAWS = {
+  area: "[data-middle]",
+  pins: [
+    [".meld", "data-meld"],
+    [".discardPile", "data-pile"],
+    [".avatar", "data-of"],
+  ],
+};
 
 export const OkeyContext = createContext({});
 const NONE_SPUN = {};
@@ -1100,6 +1112,7 @@ export function OkeyProvider({ children }) {
       redealRound,
       dragged,
       newVersion,
+      awareness: provider.awareness,
       volume,
       setVolume,
     }),
@@ -1156,6 +1169,7 @@ export function OkeyProvider({ children }) {
       nextRound,
       redealRound,
       newVersion,
+      provider.awareness,
       volume,
       setVolume,
     ],
@@ -1170,6 +1184,7 @@ export function OkeyProvider({ children }) {
         seated={me !== undefined}
         turn={ACROSS}
       />
+      <Drawing deal={okeyState.deal} draws={DRAWS} />
     </OkeyContext.Provider>
   );
 }

@@ -47,7 +47,11 @@ export default function TicTacToe() {
   // the sheet before a game: empty, the game chosen, no one's turn
   const blank = { ...newGame(null, [], table.mode), turn: null };
   return (
-    <Table table={table} mark={(seat) => <Glyph seat={seat} />}>
+    <Table
+      table={table}
+      draws={{ area: ".tt-sheet" }}
+      mark={(seat) => <Glyph seat={seat} />}
+    >
       <Sheet state={table.game ?? blank} table={table} />
     </Table>
   );

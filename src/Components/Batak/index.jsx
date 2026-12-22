@@ -357,9 +357,16 @@ export default function Batak() {
   }, [dealtAt]); // eslint-disable-line react-hooks/exhaustive-deps
   // your hand in two rows on this device, if you'd like (batak.css)
   const { rows, setRows } = useHandRows();
+  // the others' pointers and lines turned as each sits, as their knocks are
+  const on = {
+    area: "[data-knocks]",
+    sent: { by: viewer },
+    turn: (spot) => spotOf(spot, ROUND, viewer),
+  };
   return (
     <Table
       table={table}
+      draws={on}
       device={
         <label>
           <span>{t("Hand in two rows")}</span>
@@ -447,12 +454,10 @@ export default function Batak() {
           {table.mine.includes(viewer) && (
             <Hand state={state} table={table} seat={viewer} from={from} />
           )}
-          {/* the others' pointers turned as each sits, as their knocks are */}
           <Pointers
             awareness={table.awareness}
             seated={table.mine.length > 0}
-            sent={{ by: viewer }}
-            turn={(spot) => spotOf(spot, ROUND, viewer)}
+            {...on}
           />
         </div>
       )}

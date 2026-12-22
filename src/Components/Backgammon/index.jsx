@@ -63,9 +63,26 @@ export default function Backgammon() {
   const state = game ?? (tavla ? SET_UP : blank(mode));
   useTableSounds(game?.last);
   const { left, setLeft } = useLeftHome();
+  // where a pointer, or a line drawn, is on the board as this page sees it:
+  // the backgammon board's halves change sides (your home's always at the
+  // bottom, on the right or the left as each likes), the checkers board
+  // turns round (Checkers/Board.jsx)
+  const on = {
+    area: tavla ? ".bg-board" : ".ck-board",
+    sent: { by: table.near, left },
+    turn: (spot) => {
+      const theirs = spot.by !== table.near;
+      if (!tavla) return theirs ? ACROSS(spot) : spot;
+      return {
+        x: spot.left === left ? spot.x : -spot.x,
+        y: theirs ? -spot.y : spot.y,
+      };
+    },
+  };
   return (
     <Table
       table={table}
+      draws={on}
       mark={(s) => <i className={`bg-dot ${s ? "black" : "white"}`} />}
       info={
         tavla
@@ -101,23 +118,10 @@ export default function Backgammon() {
       ) : (
         <Checkers state={state} table={table} />
       )}
-      {/* the other's pointer on the board as this page sees it: the
-          backgammon board's halves change sides (your home's always at the
-          bottom, on the right or the left as each likes), the checkers
-          board turns round (Checkers/Board.jsx) */}
       <Pointers
         awareness={table.awareness}
         seated={table.mine.length > 0}
-        area={tavla ? ".bg-board" : ".ck-board"}
-        sent={{ by: table.near, left }}
-        turn={(spot) => {
-          const theirs = spot.by !== table.near;
-          if (!tavla) return theirs ? ACROSS(spot) : spot;
-          return {
-            x: spot.left === left ? spot.x : -spot.x,
-            y: theirs ? -spot.y : spot.y,
-          };
-        }}
+        {...on}
       />
     </Table>
   );

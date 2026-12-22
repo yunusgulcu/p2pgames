@@ -168,7 +168,7 @@ try {
 
 // another tab's login or new name, here too: one player, one name; and a
 // switch another tab saw, so this one never saves an older one over it
-addEventListener("storage", (e) => {
+globalThis.addEventListener?.("storage", (e) => {
   if (e.key === "user") useAuthStore.persist.rehydrate();
   if (e.key === "wait-all") useWaitAllSeen.persist.rehydrate();
 });

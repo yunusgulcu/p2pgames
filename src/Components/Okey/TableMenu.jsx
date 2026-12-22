@@ -1,3 +1,4 @@
+import { DrawItems } from "../Drawing";
 import { useContext, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { sum, uniqBy } from "lodash";
@@ -431,6 +432,7 @@ export default function TableMenu() {
                 {t("End the ready check")}
               </button>
             )}
+            {!watching && <DrawItems deal={okeyState.deal} then={then} />}
             {/* a player who can't press Next Round: on without them */}
             {!watching && together.force && (
               <Confirm

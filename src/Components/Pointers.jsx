@@ -9,6 +9,15 @@ import { useEffect, useReducer, useRef } from "react";
 // A pointer left still IDLE_MS is taken away, and nothing more sent for it
 // till it moves.
 export const POINTER_MS = 50;
+// a player's colour (useStore.js), clear on the felt, wood and paper: their
+// pointer's, and the lines they draw (Drawing.jsx)
+export const INK = {
+  red: "#ff5252",
+  green: "#b2ff59",
+  blue: "#40c4ff",
+  orange: "#ffab40",
+  yellow: "#ffeb3b",
+};
 export const IDLE_MS = 10000;
 export const CROWD = 8;
 export const crowded = (awareness) => awareness.getStates().size > CROWD;
@@ -51,8 +60,9 @@ export function sender(send) {
   return call;
 }
 
-// the pointers drawn over the page, each a dot and its player's name;
-// none under a layer (LayerStack.css)
+// the pointers drawn over the page, each a dot in its player's colour and
+// their name, light with a dark edge to read on anything; none under a layer
+// (LayerStack.css)
 export function PointerMarks({ marks }) {
   return (
     <svg
@@ -69,10 +79,26 @@ export function PointerMarks({ marks }) {
         pointerEvents: "none",
       }}
     >
-      {marks.map(({ id, x, y, name }) => (
+      {marks.map(({ id, x, y, name, color }) => (
         <g key={id}>
-          <circle cx={x} cy={y} r={5} />
-          <text x={x + 7} y={y - 7} style={{ fontSize: 10 }}>
+          <circle
+            cx={x}
+            cy={y}
+            r={6}
+            fill={INK[color] ?? INK.yellow}
+            stroke="#000"
+            strokeWidth={2}
+          />
+          <text
+            x={x + 9}
+            y={y - 7}
+            fill="#fff"
+            stroke="#000"
+            strokeWidth={3}
+            strokeLinejoin="round"
+            paintOrder="stroke"
+            style={{ fontSize: 12, fontWeight: 700 }}
+          >
             {name}
           </text>
         </g>
@@ -143,7 +169,7 @@ export default function Pointers({
     const px = r.left + ((x + 1) / 2) * r.width;
     const py = r.top + ((1 - y) / 2) * r.height;
     if (overPrivate(document.elementFromPoint(px, py))) return [];
-    return [{ id, x: px, y: py, name: s.user?.name }];
+    return [{ id, x: px, y: py, name: s.user?.name, color: s.user?.color }];
   });
   return <PointerMarks marks={marks} />;
 }

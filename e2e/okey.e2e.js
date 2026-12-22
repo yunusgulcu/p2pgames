@@ -4075,6 +4075,35 @@ test("a hand is watched by its player's leave, and touched by no one else", asyn
   for (const p of [page, guest]) {
     await expect(p.locator(".badge.eyes")).toHaveText("👁 Ece", NET);
   }
+  // her hand over her rack, on the same slot of it, and the tile it holds
+  const hers = page.locator(".rack:not(.mini) .slot");
+  const middle = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+  const from = middle(await hers.nth(1).boundingBox());
+  const to = middle(await hers.nth(4).boundingBox());
+  const holds = guest.locator(
+    ".dragPreview [data-tile-id], .dragPreview .tile",
+  );
+  if (!info.project.use.hasTouch) {
+    const mark = guest.locator(".pointers circle");
+    const over = async (n) => {
+      const slot = guest.locator(".rack:not(.mini) .slot").nth(n);
+      const { x } = middle(await slot.boundingBox());
+      await expect
+        .poll(async () => Number(await mark.last().getAttribute("cx")), NET)
+        .toBeCloseTo(x, 0);
+    };
+    await page.mouse.move(from.x, from.y);
+    await over(1);
+    await expect(holds).toHaveCount(0);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y, { steps: 6 });
+    await over(4);
+    await expect(holds).toHaveCount(1);
+    // back where it was
+    await page.mouse.move(from.x, from.y, { steps: 6 });
+    await page.mouse.up();
+    await expect(holds).toHaveCount(0);
+  }
   // the table as the watcher has it: fits, and looks as before
   await expect(guest.getByText(/^(Asked|Soruldu): Ayşe$/)).toHaveCount(0, {
     timeout: 8000,
@@ -4110,6 +4139,61 @@ test("a hand is watched by its player's leave, and touched by no one else", asyn
   await item(page, /^(No more watching for|Artık izlemesin): Ece$/).click();
   await expect(rack).toHaveCount(0, NET);
   await expect(page.locator(".badge.eyes")).toHaveCount(0);
+});
+
+// drawing (Drawing.jsx): ⋯ turns the table to paper, a line lands on the
+// same thing on every screen, a right click rubs it out, the next deal too
+test("a ring drawn round a meld rings it for everyone, and moves no tile", async ({
+  page,
+}, info) => {
+  anySize(info);
+  const room = await sitDown(page);
+  const other = await secondPlayer(page, room);
+  await table(page, "start", 4);
+  await table(page, "crowd", 4);
+  await expect(other.locator(".meld")).toHaveCount(4, NET);
+  const menu = async (name) => {
+    await page.getByRole("button", { name: MENU }).click();
+    await page
+      .locator(".table-menu .menu")
+      .getByRole("button", { name })
+      .click();
+  };
+  await menu(/^(Draw on the table|Masaya çiz)$/);
+  await expect(page.locator(".draw-bar")).toBeVisible();
+  const before = await handIds(page);
+  const b = await page.locator('[data-meld="2"]').boundingBox();
+  // over its tiles, corner to corner; and over your own: nothing
+  await page.mouse.move(b.x + 4, b.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width - 4, b.y + b.height - 4, { steps: 9 });
+  await page.mouse.up();
+  await slot(page, 0).hover({ force: true });
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 5 });
+  await page.mouse.up();
+  for (const p of [page, other]) {
+    await expect(p.locator(".drawing > g")).toHaveCount(1, NET);
+    const [line, meld] = await p.evaluate(() =>
+      [".drawing > g path:last-child", '[data-meld="2"]'].map((q) => {
+        const r = document.querySelector(q).getBoundingClientRect();
+        return [r.x + r.width / 2, r.y + r.height / 2];
+      }),
+    );
+    expect(Math.hypot(line[0] - meld[0], line[1] - meld[1])).toBeLessThan(6);
+  }
+  expect(await handIds(page)).toEqual(before);
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, {
+    button: "right",
+  });
+  await expect(other.locator(".drawing > g")).toHaveCount(0, NET);
+  // a tap is a dot; the next deal wipes it
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(other.locator(".drawing > g")).toHaveCount(1, NET);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".draw-bar")).toHaveCount(0);
+  await table(page, "start", 4);
+  await expect(page.locator(".drawing > g")).toHaveCount(0);
 });
 
 // several players asked, each by a tap on their seat; once they've said

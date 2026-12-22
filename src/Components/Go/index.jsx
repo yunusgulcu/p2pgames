@@ -35,6 +35,7 @@ export default function Go() {
   return (
     <Table
       table={table}
+      draws={{ area: ".go-board" }}
       mark={(seat) => <i className={`go-dot ${seat ? "white" : "black"}`} />}
       info={(seat) => ({ value: state.taken[seat], title: t("Prisoners") })}
       // the size, the rules the same on each: a setting, not a game of

@@ -1,0 +1,42 @@
+/* lines drawn on the table (Drawing.jsx): in their player's colour, dark
+   round the edge to read on anything */
+.drawing path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--ink-wide);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.drawing .edge {
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: var(--ink-edge);
+}
+
+/* while drawing, the table's paper: a finger neither scrolls nor zooms */
+body:has(> .draw-bar) :is(#detail, #detail *) {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.draw-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--apart);
+  min-width: var(--draw-wide);
+  padding: 0 0 0 var(--layer-edge);
+  border-radius: var(--pill);
+  background: #163f10;
+}
+
+.draw-bar button {
+  min-height: var(--tap);
+  padding: 0 var(--draw-pad);
+  border: none;
+  border-radius: var(--pill);
+  background: #ffd54f;
+  color: #000;
+  font-size: var(--plate-text);
+  font-weight: 700;
+}

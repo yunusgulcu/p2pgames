@@ -13,6 +13,7 @@ import Board from "./Board";
 import { OkeyContext, OkeyProvider } from "./OkeyContext";
 import { PRESETS } from "./rulesets";
 import Tile, { SLOP } from "./Tile";
+import Watched from "./Watched";
 import "./rack.css";
 
 // The table to the site's menu (Menu.jsx, Table's useTable does the same):
@@ -166,6 +167,7 @@ function Okey(props) {
       >
         <Board />
         <DragPreview />
+        <Watched />
         <MenuPicks />
       </DndProvider>
     </OkeyProvider>

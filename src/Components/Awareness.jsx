@@ -101,6 +101,7 @@ export default function Awareness() {
           x: state.x,
           y: state.y,
           name: state.user?.name,
+          color: state.user?.color,
         }))}
     />
   );
