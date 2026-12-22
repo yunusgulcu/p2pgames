@@ -74,3 +74,17 @@
   top: calc(var(--face) / -3);
   right: calc(var(--face) / -3);
 }
+
+/* a disc on your card, over its number and, dragged aside, the ones round it */
+.tm-card.mine .tm-num {
+  position: relative;
+}
+
+.tm-disc {
+  position: absolute;
+  inset: 6%;
+}
+
+.tm-card.mine .tm-num.aside {
+  z-index: 1;
+}

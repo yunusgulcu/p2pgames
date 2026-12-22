@@ -99,6 +99,22 @@ test("a card is its player's till they call; a call, wrong then right, is checke
   for (const n of row.slice(1)) await cell(ayse, n).click();
   await ayse.keyboard.type(String(row[0]));
   await expect(ayse.locator(".tm-card.mine .tm-num.on")).toHaveCount(5);
+  // a disc hides its number: dragged aside it shows, let go it's back
+  const spot = await cell(ayse, row[1]).boundingBox();
+  const [x, y] = [spot.x + spot.width / 2, spot.y + spot.height / 2];
+  const disc = () =>
+    ayse.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y).className === "tm-disc",
+      [x, y],
+    );
+  expect(await disc()).toBe(true);
+  await ayse.mouse.move(x, y);
+  await ayse.mouse.down();
+  await ayse.mouse.move(x, y - spot.height, { steps: 4 });
+  await expect.poll(disc).toBe(false);
+  await ayse.mouse.up();
+  await expect.poll(disc).toBe(true);
+  await expect(ayse.locator(".tm-card.mine .tm-num.on")).toHaveCount(5);
   // Bora sees his own card alone
   await expect(bora.locator(".tm-card")).toHaveCount(1);
   await expect(bora.locator(".tm-check")).toHaveCount(0);

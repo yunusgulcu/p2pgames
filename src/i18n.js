@@ -162,8 +162,8 @@ const TR = [
       "Masadaki herkes dilediği zaman çarkı çevirip sıradaki sayıyı çeker: kolunu bir tam tur döndürerek ya da dokunarak.",
     ],
     [
-      "Cover the numbers drawn on your card yourself: tap one, tap again to uncover it.",
-      "Çekilen sayıları kartında kendin kapat: bir sayıya dokun, açmak için yine dokun.",
+      "Cover the numbers drawn on your card yourself: tap one, tap again to uncover it. The disc hides its number: drag it aside to check.",
+      "Çekilen sayıları kartında kendin kapat: bir sayıya dokun, açmak için yine dokun. Pul sayıyı gizler: bakmak için kenara sürükle.",
     ],
     [
       "On a small screen, tap the ball for every number drawn so far.",
@@ -956,6 +956,10 @@ const TR = [
   [
     /^Tap a card early to play it on your turn$/,
     "Karta önceden dokun, sıranda oynansın",
+  ],
+  [
+    /^Drag a disc aside to see the number under it$/,
+    "Altındaki sayıyı görmek için pulu kenara sürükle",
   ],
   [
     /^Turn the crank right round to draw a number$/,

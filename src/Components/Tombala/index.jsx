@@ -156,9 +156,52 @@ const verdict = (prize) =>
 const Reward = ({ text }) =>
   text ? <span className="tm-reward">🎁 {text}</span> : null;
 
+// How far a disc's dragged before it's a drag, not a tap, in px
+const SLIP = 6;
+// A number on your card: tapped, covered with a disc that hides it, or
+// uncovered; the disc dragged aside, by a finger or the mouse, shows it till
+// it's let go
+function Num({ n, on, onCover }) {
+  const [at, setAt] = useState(null);
+  const from = useRef(null);
+  const put = () => {
+    if (from.current) from.current.held = false;
+    setAt(null);
+  };
+  return (
+    <button
+      className={`tm-num${on ? " on" : ""}${at ? " aside" : ""}`}
+      aria-pressed={on}
+      onClick={() => {
+        if (!from.current?.moved) onCover(n);
+        from.current = null;
+      }}
+      onPointerDown={(e) => {
+        from.current = { x: e.clientX, y: e.clientY, held: on };
+        if (on) e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        const f = from.current;
+        if (!f?.held) return;
+        const [x, y] = [e.clientX - f.x, e.clientY - f.y];
+        if (!f.moved && Math.hypot(x, y) < SLIP) return;
+        f.moved = true;
+        made("peek");
+        setAt({ translate: `${x}px ${y}px` });
+      }}
+      onPointerUp={put}
+      onPointerCancel={put}
+    >
+      {n}
+      {on && <i className="tm-disc" style={at} />}
+    </button>
+  );
+}
+
 // A card: three rows of nine, a number or a blank, in its colour, its
 // number in the box in a blank of the middle row; the ones covered under a
-// red disc. Yours (`onCover`) a button a number. Checked (`drawn`, the
+// red disc. Yours (`onCover`) a button a number (Num), hidden by its disc.
+// Anyone's to see, the numbers read through them. Checked (`drawn`, the
 // numbers out), a full row's discs gold and a number covered that hasn't
 // been drawn struck out.
 function Card({ card, marks, onCover, drawn }) {
@@ -190,14 +233,7 @@ function Card({ card, marks, onCover, drawn }) {
             .filter(Boolean)
             .join(" ");
           return onCover ? (
-            <button
-              key={key}
-              className={className}
-              aria-pressed={on}
-              onClick={() => onCover(n)}
-            >
-              {n}
-            </button>
+            <Num key={key} n={n} on={on} onCover={onCover} />
           ) : (
             <span key={key} className={className}>
               {n}
@@ -649,7 +685,9 @@ export default function Tombala() {
   return (
     <Table
       table={table}
-      tips={["crank"]}
+      tips={
+        me !== undefined && records[me].n.length ? ["peek", "crank"] : ["crank"]
+      }
       nameless
       mark={(s) => <Face seat={s} name={nameAt(table, s)} />}
       everyone={PRIZES.map((name, i) => (

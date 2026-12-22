@@ -19,6 +19,7 @@ const HINTS = {
   best: "Tap a checker twice to have it moved",
   ahead: "Tap a card early to play it on your turn",
   crank: "Turn the crank right round to draw a number",
+  peek: "Drag a disc aside to see the number under it",
   talk: "Tap your name to say something",
   knock: "Tap the bare table twice to knock",
 };

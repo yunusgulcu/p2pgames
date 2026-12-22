@@ -567,6 +567,25 @@
   color: #fff;
 }
 
+/* your own: a disc over it that hides it, put back where it lay once it's let
+   go (Num) */
+.tm-card.mine .tm-num.on {
+  background: #fffdf5;
+  color: #3e2723;
+  touch-action: none;
+}
+
+.tm-disc {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ef5350, #c62828 45%, #8e1b1b);
+  box-shadow: var(--tm-lift);
+  transition: translate 0.18s ease-out;
+}
+
+.tm-num.aside .tm-disc {
+  transition: none;
+}
+
 /* checked: a full row's discs gold, a number covered that hasn't been
    drawn grey and struck out */
 .tm-num.on.full {
