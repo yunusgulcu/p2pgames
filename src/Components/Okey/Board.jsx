@@ -45,6 +45,7 @@ import { t } from "../../i18n";
 import TableMenu from "./TableMenu";
 import { Lobby } from "./GameSettings";
 import { useMoves } from "./moves";
+import { useFullRun } from "./fullRun";
 import * as okey from "./okey";
 import { ended, freeSlot, lineOf, pileOut, rowOf, tableSeats } from "./okey";
 import { useKeyHints } from "../../hooks/useStore";
@@ -613,6 +614,7 @@ function Board() {
   const [table, pileAside] = usePileAside(okeyState.deal);
   const side = useSideFit();
   useMoves();
+  useFullRun();
   useKeyPlay();
   // on the felt, off anything to pick up or press, and the racks
   const onKnock = useKnockTaps(

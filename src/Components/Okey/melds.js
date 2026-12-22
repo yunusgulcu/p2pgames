@@ -116,6 +116,14 @@ export function okeyStandsFor(meld, i, indicator) {
   return { rank: ((rank + i - a - 1) % high) + 1, colors: [color] };
 }
 
+// A run of every number of a colour, 1 to the highest, an okey counting as
+// the tile it stands for; not 2 round to 1
+export function isFullRun({ type, tiles }, indicator) {
+  if (type !== "seri" || tiles.length !== topOf(indicator)) return false;
+  const i = tiles.findIndex((t) => !isOkey(t, indicator));
+  return i >= 0 && rankOf(tiles[i], indicator) === i + 1;
+}
+
 // The melds in the order the table shows them (Melds, AmericanoTable.jsx),
 // as their places in `melds`, which stay as laid for every move to name:
 // by kind, the kind first laid first, each as laid, so a new meld goes at the

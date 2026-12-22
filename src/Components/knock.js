@@ -99,6 +99,25 @@ export function playKnock(pan, volume) {
   }
 }
 
+// a soft bell, two notes a fifth apart (a full run at Okey, Okey/fullRun.js)
+export function playChime(volume) {
+  if (import.meta.env.DEV) window.chimes = (window.chimes ?? 0) + 1;
+  if (!volume) return;
+  audio ??= new AudioContext();
+  audio.resume();
+  for (const [i, frequency] of [880, 1320].entries()) {
+    const t = audio.currentTime + i * 0.12;
+    const gain = new GainNode(audio, { gain: 0.0001 });
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.15 * volume, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    const note = new OscillatorNode(audio, { frequency });
+    note.connect(gain).connect(audio.destination);
+    note.start(t);
+    note.stop(t + 1.5);
+  }
+}
+
 // A knock sent round as this page's presence (`awareness`), not the game,
 // and heard once by every page already at the table, at this device's
 // sound `volume`. `players`: the seats round the table, in order ({ id }),

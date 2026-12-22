@@ -14,7 +14,8 @@ import { t } from "../../i18n";
 // WebKit both report right inside `zoom` (small piles, melds, shown hands).
 
 const EASE = "cubic-bezier(.2,.8,.2,1)";
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const reduced = () =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // the tab was hidden since the last diff: the next one is a catch-up
 let wasHidden = false;

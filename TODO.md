@@ -20,7 +20,6 @@
 ### To design
 
 - **Watching a hand: what's left.** Okey has it (`hooks/useWatch.js`: asked by a tap on a seat or in ⋯, an eye by the name, the player ends it in ⋯); the other tables with a hidden hand (Batak) take it up with a call. An accept is a courtesy, not a lock: every hand reaches every browser.
-- **An easter egg for a full run, 1 to 13,** of one colour on the table. To settle: what happens (a sound, the tiles lighting up in turn, a pop at the seat), whether an okey or a wrap from 13 to 1 counts. Quiet enough not to slow the table.
 
 
 ### Known

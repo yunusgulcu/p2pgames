@@ -2219,6 +2219,45 @@ test("the last round finished ends the game: the long applause only", async ({
   await expect(page.locator(".scores thead .title")).toHaveCount(4);
 });
 
+// a full run of a colour lights up tile by tile with one chime on every page
+// at the table, once: not again as the table changes, nor as a page comes
+// back to it
+test("a run of 1 to 13 lights up and chimes once, on every page", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "not about the layout");
+  const room = await sitDown(page);
+  const guest = await secondPlayer(page, room);
+  await table(page, "start", 4);
+  await expect
+    .poll(async () => (await state(guest))?.gameState, NET)
+    .toBe("play");
+  for (const p of [page, guest]) {
+    await p.evaluate(() => {
+      window.lit = new Set();
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (frames, options) {
+        if (this.closest?.("[data-meld]") && frames[1]?.filter) {
+          window.lit.add(`${this.dataset.tileId} ${options.delay}`);
+        }
+        return animate.call(this, frames, options);
+      };
+    });
+  }
+  await table(page, "longRun", 13);
+  const lit = (p) => p.evaluate(() => [window.chimes ?? 0, window.lit.size]);
+  for (const p of [page, guest])
+    await expect.poll(() => lit(p), NET).toEqual([1, 13]);
+  // the table moves on
+  await table(page, "toMyTurn");
+  await page.waitForTimeout(2500);
+  for (const p of [page, guest]) expect(await lit(p)).toEqual([1, 13]);
+  await guest.reload();
+  await expect(guest.locator(".meld .tile")).toHaveCount(13, NET);
+  await guest.waitForTimeout(2500);
+  expect(await guest.evaluate(() => window.chimes ?? 0)).toBe(0);
+});
+
 // a title for each at the game's end, where they stood out most (three
 // tiles caught, nobody else catching any), and a tap on one opens them all:
 // a tab with its row in it, everyone's numbers
