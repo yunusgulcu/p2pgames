@@ -8,7 +8,7 @@
   z-index: 199;
 }
 
-/* above the corner buttons' row, which every table keeps at the bottom:
+/* above the corner buttons' row, which the shared tables keep at the bottom:
    --t, the tile width the tables size them by (index.css) */
 .site-menu {
   position: fixed;
@@ -28,9 +28,10 @@
   box-shadow: 0 6px 30px rgba(0, 0, 0, 0.45);
 }
 
-/* a page with no table keeps the buttons top left: under them */
-#root:not(:has(.fit, .tb-fit)) .site-menu {
-  top: calc(var(--edge) + 48px);
+/* Okey (TopRow.jsx) and a page with no table have the buttons along the top:
+   under them */
+#root:not(:has(.tb-fit)) .site-menu {
+  top: var(--strip);
   bottom: auto;
 }
 

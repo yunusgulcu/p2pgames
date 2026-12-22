@@ -636,6 +636,14 @@ test("Escape closes what's open, the last first; Tab held shows the scores", asy
   // the key left of 1 opens it and closes it, whatever it prints
   await page.keyboard.press("Backquote");
   await expect(page.locator(".site-menu")).toBeVisible();
+  // it opens under its button
+  const menu = await page.locator(".site-menu").boundingBox();
+  const button = await page
+    .getByRole("button", { name: SITE_MENU })
+    .boundingBox();
+  const under = menu.y - button.y - button.height;
+  expect(under).toBeGreaterThan(0);
+  expect(under).toBeLessThan(20);
   await page.keyboard.press("Backquote");
   await expect(page.locator(".site-menu")).toHaveCount(0);
 });

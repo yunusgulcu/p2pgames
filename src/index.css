@@ -154,9 +154,9 @@ form[action$="destroy"] button {
   font-size: calc(var(--btn) * 0.5);
 }
 
-/* At every table the same: the site's buttons in the bottom left corner,
-   the game's in the bottom right, ? beside its ⋯; each table keeps the
-   two corners free (Okey's rack.css, the others' table.css). The table's
+/* At every table but Okey, which has them along the top (TopRow.jsx): the
+   site's buttons in the bottom left corner, the game's in the bottom right,
+   ? beside its ⋯, both corners kept free (table.css). The table's
    buttons are dark see-through pills, those in the corners circles, a
    little smaller: two side by side fit beside Okey's rack on a phone */
 #root:has(.fit, .tb-fit) .corner {
