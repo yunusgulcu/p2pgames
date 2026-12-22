@@ -1,15 +1,16 @@
+import { useEffect, useRef } from "react";
 import { ALL } from "./rules";
 
 // The cage the numbers come out of, as Cage3D's seen along its axle: a ball
 // of wire, its rings through the axle spokes from here, on a red post and a
 // black board, a crank on its axle, the balls left piled at its bottom,
-// fewer as they go (`left`). `angle`: how far this page's player
-// has turned it by its crank; `spin`: a number seen drawn, the cage going
-// round three more times, `ms` long; `tumble`: the balls tossed about
-// inside while it turns (tombala.css). Drawn in a 100 × 100 box round its
+// fewer as they go (`left`), tossed about inside while it turns
+// (tombala.css) with its `crank` (crank.js). Drawn in a 100 × 100 box round its
 // axle (AXLE), marked for the hand that turns it (`data-axle`).
 const AXLE = [50, 44];
 const R = 32;
+// not turned for this long, its balls lie still again
+const STILL_MS = 250;
 const WIRE = "#d32f2f";
 const STEEL = "#c4cacf";
 // the rings through the axle, end on: a diameter each
@@ -49,15 +50,35 @@ const BALLS = REST.map(([x, y], i) => {
   return { x, y, style };
 });
 
-export default function Cage({ left, angle, spin, ms, tumble }) {
+export default function Cage({ left, crank }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const cage = ref.current;
+    let timer;
+    const turn = () => {
+      cage.querySelector(".tm-drum").style.rotate = `${crank.angle}deg`;
+    };
+    const move = () => {
+      turn();
+      cage.classList.add("tumble");
+      clearTimeout(timer);
+      timer = setTimeout(() => cage.classList.remove("tumble"), STILL_MS);
+    };
+    turn();
+    crank.on.add(move);
+    return () => {
+      crank.on.delete(move);
+      clearTimeout(timer);
+    };
+  }, [crank]);
   const shown = BALLS.slice(0, Math.ceil((left / ALL) * BALLS.length));
   return (
     <svg
-      className={`tm-cage${tumble || spin ? " tumble" : ""}${spin ? " spin" : ""}`}
+      ref={ref}
+      className="tm-cage"
       viewBox="0 0 100 100"
       aria-hidden="true"
       data-axle={`${AXLE[0] / 100} ${AXLE[1] / 100}`}
-      style={{ "--from": `${angle}deg`, "--spin": `${ms}ms` }}
     >
       <rect
         x={AXLE[0] - 4}
@@ -81,10 +102,7 @@ export default function Cage({ left, angle, spin, ms, tumble }) {
           />
         ))}
       </g>
-      <g
-        className="tm-drum"
-        style={spin ? undefined : { rotate: `${angle}deg` }}
-      >
+      <g className="tm-drum">
         <circle
           cx={AXLE[0]}
           cy={AXLE[1]}

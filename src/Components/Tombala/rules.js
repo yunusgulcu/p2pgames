@@ -39,8 +39,8 @@
 //   tombala), `at` the draws there were when it was called
 // - start: who held the bag first; turn: who holds it, null once it's over
 // - winner, winners: tombala's, once it's called
-// - last: { n, kind, number, prize, seat }, what happened last: a number
-//   drawn, a call
+// - last: { n, kind, number, prize, seat, spin }, what happened last: a
+//   number drawn, a call
 // What each player has covered is theirs alone (index.jsx's `marks`),
 // numbers handed to a call; so is the card they picked (its `pick`).
 
@@ -244,18 +244,23 @@ export function newGame(
   };
 }
 
-// a number out of the bag, by a seated player
-export function draw(state, seat, rand = Math.random) {
+// any number still in the bag, or null
+export function anyLeft(state, rand = Math.random) {
   const left = Array.from({ length: ALL }, (_, i) => i + 1).filter(
     (n) => !state.drawn.includes(n),
   );
-  if (state.turn === null || !left.length) return;
-  const number = left[Math.floor(rand() * left.length)];
+  return left[Math.floor(rand() * left.length)] ?? null;
+}
+
+// a number out of the bag, by a seated player; `spin`, how long the cage
+// turns itself for it, in ms, 0 for one brought up by its crank (crank.js)
+export function draw(state, seat, number = anyLeft(state), spin = 0) {
+  if (state.turn === null || !number || state.drawn.includes(number)) return;
   return {
     ...state,
     drawn: [...state.drawn, number],
     turn: seat,
-    last: { n: state.last.n + 1, kind: "draw", number, seat },
+    last: { n: state.last.n + 1, kind: "draw", number, seat, spin },
   };
 }
 

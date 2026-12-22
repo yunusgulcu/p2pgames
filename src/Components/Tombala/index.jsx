@@ -29,6 +29,7 @@ import {
   ALL,
   PRIZES,
   aim,
+  anyLeft,
   call,
   draw,
   newGame,
@@ -40,6 +41,18 @@ import {
   whyNotCall,
   whyNotDraw,
 } from "./rules";
+import {
+  GAP_MS,
+  follow,
+  moved,
+  nearest,
+  newCrank,
+  spinFor,
+  stopAt,
+  takeHold,
+  toTop,
+  turnBy,
+} from "./crank";
 import "./tombala.css";
 import "./tombala.float.css";
 
@@ -69,13 +82,14 @@ const RECENT = 4;
 const REWARD = 40;
 // a typed number's first digit waits this long for a second
 const DIGIT_MS = 700;
-// a number drawn: the cage turns this long, the balls clacking, before it
-// rolls out and shows; at once for those who'd rather nothing moved
-const SPIN_MS = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")
-  .matches
-  ? 0
-  : 2000;
-const CLACKS = [200, 500, 800, 1100, 1400, 1700];
+// a number drawn by a tap: the cage turns itself (`last.spin`, crank.js's
+// spinFor), once round each TURN_MS or so, the balls clacking, before it
+// rolls out and shows, on every page at once; for those who'd rather nothing
+// moved, without turning
+const TURN_MS = 1000;
+const STILL = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")
+  .matches;
+const CLACK_MS = 300;
 // the cage in 3D, three.js loaded with it, where the browser draws WebGL
 // on a graphics chip; the SVG one meanwhile, and where it draws it in
 // software (a turn of the drum would take a whole CPU) or not at all. An
@@ -99,8 +113,20 @@ const GL = (() => {
     return false;
   }
 })();
+// a prize called is on everyone's screen this long at least
+const CHEER_MS = 5000;
 // a crank being turned, its angle sent to the others this often at most
 const CRANK_MS = 50;
+// let go it runs on, slowing: after this long, in ms, e times slower, and
+// stopped at this many degrees a ms
+const RUN_MS = 350;
+const STOPPED = 0.02;
+// but with a ball in its holder it goes on at this many or faster, till the
+// ball's at the top and out, and stops there
+const BRING = 0.36;
+// the flat cage's crank, of its box (Cage.jsx)
+const FLAT_ARM = 0.4;
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
 // tombala's confetti: where each bit falls from, how late, its colour
 const CONFETTI = Array.from({ length: 48 }, (_, i) => ({
   "--x": `${(i * 37) % 100}%`,
@@ -321,7 +347,7 @@ function Cards({ game, records, table }) {
 // The check: a call, right or wrong, the caller's card on everyone's
 // screen over the table (Layer), the verdict over it, and on the caller's
 // own (`mine`) why it's wrong. Gone at a tap, at Escape, or once the next
-// number's drawn (Tombala).
+// number's drawn, a prize's not before CHEER_MS (Tombala).
 function Check({ check, game, name, reward, mine, onClose }) {
   const plate = useRef(null);
   useDismiss(plate, onClose);
@@ -442,7 +468,8 @@ export default function Tombala() {
   const { volume } = useVolume();
   const { aloud, setAloud } = useReadAloud();
 
-  // everyone sees the cage turn for a number drawn and hears its balls
+  // everyone sees the cage turn for a number drawn by a tap (one brought up by
+  // the crank they saw turned already) and hears its balls
   // clack, then the one that rolls out (the 3D cage by itself, unless it's
   // out of sight and so still), read out where this device does:
   // till then it's shown nowhere (`shown`), not for a number that came with
@@ -453,26 +480,26 @@ export default function Tombala() {
     (last) => {
       if (last.kind !== "draw") return;
       const still = !GL || document.hidden;
-      if (still) for (const ms of CLACKS) if (ms < SPIN_MS) setTimeout(tok, ms);
+      const wait = last.spin || 0;
+      if (still)
+        for (let ms = CLACK_MS; ms < wait; ms += CLACK_MS) setTimeout(tok, ms);
       setTimeout(() => {
         if (still) tok();
         if (aloud) say(String(last.number), volume);
-      }, SPIN_MS);
+      }, wait);
     },
     tok,
   );
   const drawnAt = useChangedAt(drawn.length, table.live);
-  const rolling =
-    drawnAt > 0 && game.last.kind === "draw" && Date.now() - drawnAt < SPIN_MS;
+  // when it's out: `drawnAt` and its spin
+  const outAt = drawnAt && drawnAt + (game?.last.spin || 0);
+  const rolling = Date.now() < outAt;
   const [, rolled] = useState(0);
   useEffect(() => {
     if (!rolling) return;
-    const timer = setTimeout(
-      () => rolled((k) => k + 1),
-      drawnAt + SPIN_MS - Date.now(),
-    );
+    const timer = setTimeout(() => rolled((k) => k + 1), outAt - Date.now());
     return () => clearTimeout(timer);
-  }, [drawnAt, rolling]);
+  }, [outAt, rolling]);
   const shown = rolling ? drawn.slice(0, -1) : drawn;
 
   // your covers, yours to change: on and off, a number drawn or not
@@ -509,7 +536,21 @@ export default function Tombala() {
   // came. Shown till the next number, or a tap.
   const roundEnd = useRoundEnd();
   const [cheer] = useSound(cheering, { volume: 0.5 * volume });
-  const [check, setCheck] = useState(null);
+  const [checks, setChecks] = useState([]);
+  const [check] = checks;
+  // a prize's stays up CHEER_MS, whatever's tapped, drawn or called; a call
+  // made meanwhile has its turn after
+  const [cheered, setCheered] = useState(false);
+  useEffect(() => {
+    const won = check && check.prize !== null;
+    setCheered(!!won);
+    if (!won) return;
+    const timer = setTimeout(() => {
+      setCheered(false);
+      setChecks((list) => (list.length > 1 ? list.slice(1) : list));
+    }, CHEER_MS);
+    return () => clearTimeout(timer);
+  }, [check]);
   const calls = records.map((r) => r.call?.k ?? 0);
   const heard = useRef(null);
   useEffect(() => {
@@ -519,18 +560,27 @@ export default function Tombala() {
     calls.forEach((k, s) => {
       if (k <= was[s]) return;
       const { prize } = records[s].call;
-      setCheck({ seat: s, prize, id: game.id, at: game.drawn.length });
+      const next = { seat: s, prize, id: game.id, at: game.drawn.length };
+      setChecks((list) => (cheered ? [...list, next] : [next]));
       if (prize === PRIZES.length - 1) cheer();
       else roundEnd(prize !== null);
       if (aloud) say(`${nameAt(table, s)}: ${verdict(prize)}`, volume);
     });
   }, [calls.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const checking =
-    check && check.id === game?.id && check.at === drawn.length ? check : null;
-  const drawIt = () => {
+    check?.id === game?.id && (cheered || check?.at === drawn.length)
+      ? check
+      : null;
+  // the crank (crank.js), one for the page; a number `up` by it drawn, or
+  // by a tap any, the one waiting in its holder first
+  const [crank] = useState(newCrank);
+  const drawIt = (up) => {
     const why = whyNotDraw(game);
     if (why) tell(why);
-    else table.act(draw(game, me));
+    else {
+      const spin = up ? 0 : spinFor(Date.now() - outAt);
+      table.act(draw(game, me, up ?? crank.pick ?? undefined, spin));
+    }
   };
 
   // a number's digits typed cover it, as a tap does: two at once, or one
@@ -569,78 +619,173 @@ export default function Tombala() {
     };
   }, []);
 
-  // the cage: Start, a number drawn (a tap, or a full turn of its crank:
-  // the knob dragged round), the next game; not while it's turning. Its
-  // crank turns for fun as well, live everywhere, drawing nothing, when
-  // there's nothing to draw
+  // the cage: Start, a number drawn (a tap, or its crank turned till a ball
+  // drops in the holder and is brought to the top), the next game. Its crank
+  // turns for fun as well, live everywhere, drawing nothing, when there's
+  // nothing to draw; not while the cage turns by itself
   const start = !game && table.start;
   const next = over && table.deal;
   const canDraw = me !== undefined && game && !over && !rolling;
-  const bagPress = start || next || (canDraw ? drawIt : null);
+  const bagPress = start || next || (canDraw ? () => drawIt() : null);
   useKey("n", start || next);
-  useKey("d", canDraw ? drawIt : null);
-  const [crank, setCrank] = useState({ angle: 0, held: false });
-  const turn = useRef(null);
-  // the crank turned here, sent through the room's awareness: how far round since it was taken, in
-  // degrees, null once let go; turned on another page, this drum turns by
-  // as much, live
+  useKey("d", canDraw ? () => drawIt() : null);
+  // the crank turned here, sent through the room's awareness: { deg, pick },
+  // null once it's stopped with nothing in the holder
   const aware = useWebRtc(roomId, {
     signaling: signalingServers,
     peerOpts,
   }).awareness;
-  const send = (deg) => aware.setLocalStateField("crank", deg);
+  const turn = useRef(null);
+  const run = useRef(null);
+  const sent = useRef(0);
+  const send = (done) => {
+    sent.current = performance.now();
+    const { angle: deg, pick } = crank;
+    aware.setLocalStateField(
+      "crank",
+      done && pick === null ? null : { deg, pick },
+    );
+  };
+  const at = useRef();
+  at.current = {
+    rolling,
+    choose: () =>
+      canDraw && Date.now() - outAt >= GAP_MS ? anyLeft(game) : null,
+    drawIt,
+  };
+  const turnOn = (deg) => {
+    if (at.current.rolling) return;
+    const had = crank.pick;
+    crank.near = true;
+    const up = turnBy(crank, deg, () => at.current.choose());
+    moved(crank);
+    if (up !== null) {
+      made("crank");
+      at.current.drawIt(up);
+    }
+    if (crank.pick !== had || performance.now() - sent.current > CRANK_MS)
+      send();
+  };
+  const stopRun = () => {
+    cancelAnimationFrame(run.current);
+    run.current = null;
+  };
   useEffect(() => {
-    const was = new Map();
-    const onChange = () =>
-      aware.getStates().forEach(({ crank: deg }, id) => {
-        if (id === aware.clientID) return;
-        const before = was.get(id);
-        if (deg == null) return was.delete(id);
-        was.set(id, deg);
-        if (before != null && deg !== before)
-          setCrank((c) => ({ ...c, angle: c.angle + deg - before }));
-      });
+    const onChange = ({ added, updated }) => {
+      if (turn.current || run.current || at.current.rolling) return;
+      for (const id of [...added, ...updated]) {
+        const theirs = aware.getStates().get(id)?.crank;
+        if (id === aware.clientID || !theirs) continue;
+        crank.near = false;
+        crank.angle = nearest(theirs.deg, crank.angle);
+        crank.pick = theirs.pick;
+        moved(crank);
+      }
+    };
     aware.on("change", onChange);
     return () => {
       aware.off("change", onChange);
       aware.setLocalStateField("crank", null);
+      stopRun();
     };
-  }, [aware]);
-  const grab = (e) => {
-    if (rolling) return;
+  }, [aware]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a number out, or a game begun: nothing in the holder, the balls to mix
+  // again; a tap's, once the cage has turned for it, that ball picked up on
+  // its last way through them
+  useEffect(() => {
+    let frame;
+    if (rolling && !STILL) {
+      stopRun();
+      crank.near = true;
+      const [from, began] = [crank.angle, performance.now()];
+      const { spin } = game.last;
+      const to = stopAt(from, Math.round(spin / TURN_MS));
+      const go = (now) => {
+        const t = Math.min(Math.max(now - began, 0) / spin, 1);
+        crank.angle = from + (to - from) * ease(t);
+        if (crank.angle > to - 180) crank.pick = drawn.at(-1);
+        moved(crank);
+        if (t < 1) frame = requestAnimationFrame(go);
+      };
+      go(began);
+    }
+    const settle = () => {
+      if (rolling) crank.angle = stopAt(crank.angle, 0);
+      crank.pick = null;
+      crank.from = crank.angle;
+      if (!turn.current && !run.current) send(true);
+      moved(crank);
+    };
+    if (!rolling) settle();
+    return () => {
+      cancelAnimationFrame(frame);
+      if (rolling) settle();
+    };
+  }, [drawn.length, rolling]); // eslint-disable-line react-hooks/exhaustive-deps
+  // where a pointer is by the crank, as crank.js's hand is: the 3D cage's
+  // seen from the side (Cage3D's `handAt`), the flat one's to its right
+  const handAt = (e) => {
     const cage = e.currentTarget.querySelector(".tm-cage");
+    if (cage.handAt) return cage.handAt(e.clientX, e.clientY);
     const r = cage.getBoundingClientRect();
     const [fx, fy] = cage.dataset.axle.split(" ").map(Number);
-    const at = { x: r.left + r.width * fx, y: r.top + r.height * fy };
-    const a = Math.atan2(e.clientY - at.y, e.clientX - at.x);
-    turn.current = { at, a, total: 0, moved: false, sent: 0, draws: canDraw };
+    return [
+      (e.clientY - r.top - r.height * fy) / (r.width * FLAT_ARM),
+      (e.clientX - r.left - r.width * fx) / (r.width * FLAT_ARM),
+    ];
+  };
+  const grab = (e) => {
+    if (rolling) return;
+    stopRun();
+    turn.current = {
+      x: e.clientX,
+      y: e.clientY,
+      hand: takeHold(handAt(e), crank.angle),
+      then: e.timeStamp,
+      speed: 0,
+      moved: false,
+    };
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    send(0);
   };
   const wind = (e) => {
-    const t = turn.current;
-    if (!t || t.done) return;
-    const a = Math.atan2(e.clientY - t.at.y, e.clientX - t.at.x);
-    const d = ((a - t.a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
-    t.a = a;
-    t.total += d;
-    t.moved ||= Math.abs(t.total) > 0.35;
-    setCrank((c) => ({ angle: c.angle + (d * 180) / Math.PI, held: t.moved }));
-    if (e.timeStamp - t.sent > CRANK_MS) {
-      t.sent = e.timeStamp;
-      send((t.total * 180) / Math.PI);
-    }
-    if (t.draws && Math.abs(t.total) >= 2 * Math.PI) {
-      t.done = true;
-      made("crank");
-      drawIt();
-    }
+    const h = turn.current;
+    if (!h || h.cranked) return;
+    h.moved ||= Math.hypot(e.clientX - h.x, e.clientY - h.y) > SLIP;
+    if (!h.moved || rolling) return;
+    const by = follow(h.hand, handAt(e));
+    const ms = e.timeStamp - h.then;
+    if (ms > 0) h.speed += (by / ms - h.speed) * Math.min(1, ms / 50);
+    h.then = e.timeStamp;
+    if (by) h.way = Math.sign(by);
+    turnOn(by);
   };
-  // a turn, not a tap: the click that ends it draws nothing more
-  const release = () => {
-    if (turn.current?.total != null) send(null);
-    turn.current = turn.current?.moved ? { cranked: true } : null;
-    setCrank((c) => ({ ...c, held: false }));
+  // let go, it runs on a little, or as far as brings up the ball it has; a turn, not a tap: the click that ends it
+  // draws nothing more
+  const release = (e) => {
+    const h = turn.current;
+    if (!h || h.cranked) return;
+    turn.current = h.moved ? { cranked: true } : null;
+    if (!h.moved) return;
+    let speed = e.timeStamp - h.then > 80 || rolling || STILL ? 0 : h.speed;
+    let then = performance.now();
+    const go = (now) => {
+      const ms = Math.max(now - then, 0);
+      then = now;
+      speed *= Math.exp(-ms / RUN_MS);
+      const way = h.way ?? 1;
+      const bringing = crank.pick !== null;
+      if (bringing) speed = way * Math.max(Math.abs(speed), BRING);
+      if (at.current.rolling || Math.abs(speed) < STOPPED) {
+        run.current = null;
+        send(true);
+        return;
+      }
+      run.current = requestAnimationFrame(go);
+      const left = bringing ? toTop(crank.angle, way) : Infinity;
+      turnOn(way * Math.min(Math.abs(speed) * ms, left));
+      if (bringing && crank.pick === null) speed = 0;
+    };
+    go(then);
   };
   const press = () => {
     if (turn.current?.cranked) turn.current = null;
@@ -672,16 +817,7 @@ export default function Tombala() {
   const fresh = drawnAt > 0;
   const winners = over && game.winners;
   const party = checking?.prize === PRIZES.length - 1;
-  const cage = (
-    <Cage
-      key={drawn.length}
-      left={ALL - drawn.length}
-      angle={crank.angle}
-      spin={rolling}
-      ms={SPIN_MS}
-      tumble={crank.held}
-    />
-  );
+  const cage = <Cage left={ALL - drawn.length} crank={crank} />;
   return (
     <Table
       table={table}
@@ -737,10 +873,8 @@ export default function Tombala() {
                 <Suspense fallback={cage}>
                   <Cage3D
                     out={shown}
-                    pick={rolling ? drawn.at(-1) : null}
-                    angle={crank.angle}
-                    spin={rolling}
-                    ms={SPIN_MS}
+                    crank={crank}
+                    still={STILL}
                     volume={volume}
                   />
                 </Suspense>
@@ -840,7 +974,7 @@ export default function Tombala() {
               name={nameAt(table, checking.seat)}
               mine={checking.seat === me}
               reward={checking.prize !== null && rewards[checking.prize]}
-              onClose={() => setCheck(null)}
+              onClose={() => cheered || setChecks([])}
             />
           )}
           {party && (

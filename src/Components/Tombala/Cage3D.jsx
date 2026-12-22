@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import {
-  Box3,
   CanvasTexture,
   CatmullRomCurve3,
   CylinderGeometry,
@@ -16,7 +15,9 @@ import {
   PCFShadowMap,
   PMREMGenerator,
   PerspectiveCamera,
+  Plane,
   Quaternion,
+  Raycaster,
   SRGBColorSpace,
   Scene,
   SphereGeometry,
@@ -30,51 +31,48 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { ALL } from "./rules";
 import { clatter, ting } from "./clatter";
+import { BIG, CUP as IN_CUP, LIFT, wayOut } from "./wayOut";
 import {
   CAGE,
+  HOLDER,
   RADIUS,
   balls,
   fill,
   frame as move,
   step,
-  takeLowest,
+  takeNear,
 } from "./drum";
 
 // Tombala's cage in 3D (index.jsx; the SVG one, Cage.jsx, stands in while
 // three.js loads and where there's no WebGL): a ball of wire on its axle
 // between two posts, on a board, a crank on its right, the balls not drawn
 // yet tumbling inside as it turns (drum.js, whose axle, its z, is the x
-// here: its x, y, z are z, y, -x), each with its number. It turns by
-// `angle` (degrees, clockwise, its crank here or on another page) and, for
-// a number drawn (`spin`, its ball `pick`), about TURNS times round in `ms`,
-// till the holder is at the top: a small cup with room for one ball, hung on
-// two pegs in a ring of the wire, so it faces up all the way round. That ball
-// drops into it on its last way through the pile, and at the top rolls out of
-// it over the front into the cup on the stand and sits there, big, till the next. It's heard as it goes (clatter.js), at `volume`. `out`: the numbers out of the cage. It draws only while
-// something moves. Its axle's hub, where the crank turns, marked on the
-// canvas (`data-axle`) for the hand that turns it.
-const TURNS = 2;
-const ROLL_MS = 700;
+// here: its x, y, z are z, y, -x), each with its number. It turns with its
+// `crank` (crank.js), here or on another page. On it the holder, a small cup
+// with room for one ball, hung on two pegs in a ring of the wire, so it faces
+// up all the way round: the crank's `pick` drops into it down among the
+// balls, and, out (`out`, the numbers out of the cage), rolls from it at the
+// top over the front into the cup on the stand and sits there, big, till the
+// next; at once if it's to be `still`. It's heard as it goes (clatter.js), at
+// `volume`. It draws only while something moves. The canvas carries the
+// axle's hub, where the crank turns (`data-axle`), and `handAt`, for the
+// hand that turns it.
+const ROLL_MS = 900;
 const WIRE = 0.016;
 const R = CAGE + WIRE;
 const POST = R + 0.3;
 const FLOOR = -R - 0.42;
 const HUB = new Vector3(POST + 0.2, 0, 0);
 const ARM = 0.5;
-const CUP = new Vector3(0, FLOOR + 0.3, 1.1);
-// the holder: how wide its cup and the ring it swings in, where a ball in it
-// (and its pegs) lies out from the axle,
-// how long one takes to drop in, and what the ball out of it
-// passes over on its way to the cup
-const HELD = { wide: 0.15, ring: 0.21, at: R - 0.02 };
+const CUP = new Vector3(0, ...IN_CUP);
+// how long a ball takes to drop in the holder
 const DROP_MS = 150;
-const OVER = new Vector3(0, 2.1, 1.6);
-const BIG = 2.4;
+// a ball in it no longer the crank's pick is out, if the game hears of it in
+// this long, or else goes back to the others
+const LOST_MS = 500;
 // the balls lie still when the fastest is slower than REST (units a second)
 const REST = 0.1;
 const UP = new Vector3(0, 1, 0);
-const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
-
 // the balls' numbers, ten across, nine down: each twice round its ball's
 // middle, a cell as wide as twice its height as a sphere's map needs
 function numbers() {
@@ -101,7 +99,7 @@ function numbers() {
   return map;
 }
 
-function build(canvas) {
+function build(canvas, crank) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new Scene();
@@ -210,7 +208,7 @@ function build(canvas) {
     drum.add(ring);
   }
   // across it, and a bead of solder wherever two wires cross
-  const across = [-0.6, -HELD.ring / R, HELD.ring / R, 0.6];
+  const across = [-0.6, -HOLDER.ring / R, HOLDER.ring / R, 0.6];
   const beads = new InstancedMesh(
     new SphereGeometry(WIRE * 1.7, 8, 6),
     wire,
@@ -268,7 +266,8 @@ function build(canvas) {
     0.2,
   );
   drum.add(new Mesh(new TubeGeometry(bar, 60, 0.032, 12), steel));
-  // its handle, turned wood between two brass rings
+  // its handle, turned wood between two brass rings, brighter under the mouse
+  const gripWood = redWood.clone();
   const handle = turned(
     [
       [0, 0],
@@ -282,7 +281,7 @@ function build(canvas) {
       [0.035, 0.55],
       [0, 0.555],
     ],
-    redWood,
+    gripWood,
   );
   handle.position.set(grip, -ARM, 0);
   handle.rotation.z = -Math.PI / 2;
@@ -297,23 +296,26 @@ function build(canvas) {
   // the holder, at the top as the crank hangs: its ring part of the cage's
   // wire, and in it the cup on its two pegs, turned back as the drum turns
   // (frame), its weight under them
-  const rim = new Mesh(new TorusGeometry(HELD.ring, WIRE * 1.4, 10, 48), wire);
+  const rim = new Mesh(
+    new TorusGeometry(HOLDER.ring, WIRE * 1.4, 10, 48),
+    wire,
+  );
   rim.rotation.x = Math.PI / 2;
-  rim.position.y = HELD.at;
+  rim.position.y = HOLDER.at;
   drum.add(rim);
   const holder = new Group();
-  holder.position.y = HELD.at;
+  holder.position.y = HOLDER.at;
   const lip = new Mesh(
-    new TorusGeometry(HELD.wide - 0.005, 0.014, 10, 40),
+    new TorusGeometry(HOLDER.wide - 0.005, 0.014, 10, 40),
     brass,
   );
   lip.rotation.x = Math.PI / 2;
-  holder.add(turned(bowl(HELD.wide - 0.015, 0.02, 0.5), brass), lip);
+  holder.add(turned(bowl(HOLDER.wide - 0.015, 0.02, 0.5), brass), lip);
   for (const side of [-1, 1])
     holder.add(
       rod(
-        new Vector3(side * HELD.wide, 0, 0),
-        new Vector3(side * (HELD.ring + 0.035), 0, 0),
+        new Vector3(side * HOLDER.wide, 0, 0),
+        new Vector3(side * (HOLDER.ring + 0.035), 0, 0),
         0.018,
         steel,
       ),
@@ -344,10 +346,10 @@ function build(canvas) {
     scene.add(post, foot, bearing);
   }
   const board = new Mesh(
-    new RoundedBoxGeometry(2 * POST + 0.9, 0.16, 2.3, 4, 0.06),
+    new RoundedBoxGeometry(2 * POST + 0.4, 0.14, 1.75, 4, 0.05),
     black,
   );
-  board.position.set(0, FLOOR - 0.08, 0.3);
+  board.position.set(0, FLOOR - 0.07, 0.45);
   scene.add(board);
   const cup = turned(
     [
@@ -362,32 +364,59 @@ function build(canvas) {
   cup.position.copy(CUP);
   scene.add(cup);
 
-  // from the front right, a little above, as near as shows it all (its
-  // box's corners inside the square frame)
-  const box = new Box3().setFromObject(scene);
-  const centre = box.getCenter(new Vector3());
-  const from = new Vector3(4, 1.9, 5.6).normalize();
-  const corners = [0, 1, 2, 3, 4, 5, 6, 7].map(
-    (k) =>
-      new Vector3(
-        k & 1 ? box.max.x : box.min.x,
-        k & 2 ? box.max.y : box.min.y,
-        k & 4 ? box.max.z : box.min.z,
-      ),
-  );
-  let far = 8;
-  for (let k = 0; k < 4; k++) {
-    camera.position.copy(centre).addScaledVector(from, far);
-    camera.lookAt(centre);
-    camera.updateMatrixWorld();
-    const most = Math.max(
-      ...corners.map((c) => {
-        const v = c.clone().project(camera);
-        return Math.max(Math.abs(v.x), Math.abs(v.y));
-      }),
+  // what has to show: the drum and its stand, the crank and the holder all
+  // the way round, the ball drawn on its way out
+  const points = [];
+  scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    const at = o.isMesh && !o.isInstancedMesh && o.geometry.attributes.position;
+    for (let i = 0; at && i < at.count; i += 5)
+      points.push(
+        new Vector3().fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld),
+      );
+  });
+  for (let k = 0; k < 24; k++) {
+    const [y, z] = [Math.cos((k * Math.PI) / 12), Math.sin((k * Math.PI) / 12)];
+    points.push(
+      new Vector3(grip + 0.56, (ARM + 0.08) * y, (ARM + 0.08) * z),
+      new Vector3(HOLDER.ring, (R + HOLDER.wide) * y, (R + HOLDER.wide) * z),
+      new Vector3(-HOLDER.ring, (R + HOLDER.wide) * y, (R + HOLDER.wide) * z),
     );
-    far *= most / 0.96;
   }
+  for (let t = 0.1; t < 1; t += 0.1) {
+    const { up, front, size } = wayOut(0, t);
+    points.push(new Vector3(0, up + RADIUS * size, front));
+  }
+  // from the front right, a little above, as near as shows it all, whatever
+  // the shape of its box
+  const from = new Vector3(4, 1.9, 5.6).normalize();
+  const centre = new Vector3();
+  let far = 8;
+  const frameIt = () => {
+    const half = Math.tan((camera.fov * Math.PI) / 360);
+    const seen = new Vector3();
+    for (let k = 0; k < 8; k++) {
+      camera.position.copy(centre).addScaledVector(from, far);
+      camera.lookAt(centre);
+      camera.updateMatrixWorld();
+      const [lo, hi] = [new Vector2(9, 9), new Vector2(-9, -9)];
+      for (const p of points) {
+        seen.copy(p).project(camera);
+        lo.min(seen);
+        hi.max(seen);
+      }
+      // the middle of it to the middle, its longer way to the edges
+      const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+      const up = new Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+      centre
+        .addScaledVector(
+          right,
+          ((lo.x + hi.x) / 2) * half * far * camera.aspect,
+        )
+        .addScaledVector(up, ((lo.y + hi.y) / 2) * half * far);
+      far *= Math.max(hi.x - lo.x, hi.y - lo.y) / 2 / 0.98;
+    }
+  };
 
   // a ball for each number, its cell of the map round it
   const sphere = new SphereGeometry(RADIUS, 20, 14);
@@ -411,11 +440,19 @@ function build(canvas) {
   // the ball in the cup, its number to the camera
   const facing = new Object3D();
   facing.position.copy(CUP);
-  facing.lookAt(camera.position);
 
-  const hub = () => {
-    const v = HUB.clone().project(camera);
-    canvas.dataset.axle = `${(v.x + 1) / 2} ${(1 - v.y) / 2}`;
+  // where the crank turns, for the hand on it, and its handle's end as it
+  // hangs, for its keycap (tombala.float.css)
+  const mark = () => {
+    const at = (p) => {
+      const v = p.clone().project(camera);
+      return [(v.x + 1) / 2, (1 - v.y) / 2];
+    };
+    canvas.dataset.axle = at(HUB).join(" ");
+    const [x, y] = at(new Vector3(grip + 0.56, -ARM, 0));
+    const { style } = canvas.parentElement;
+    style.setProperty("--grip-x", x);
+    style.setProperty("--grip-y", y);
   };
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
@@ -423,7 +460,10 @@ function build(canvas) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    hub();
+    frameIt();
+    facing.lookAt(camera.position);
+    if (cupped !== null && !roll) toCup(cupped);
+    mark();
     wake();
   };
   const seen = new ResizeObserver(resize);
@@ -431,20 +471,56 @@ function build(canvas) {
 
   let props = null;
   let volume = 0;
+  // a point on the page as the camera sees it
+  const ray = new Raycaster();
+  const lookAt = (x, y) => {
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(
+      new Vector2(
+        ((x - r.left) / r.width) * 2 - 1,
+        1 - ((y - r.top) / r.height) * 2,
+      ),
+      camera,
+    );
+    return ray.ray;
+  };
+  // where that is by the crank, as crank.js's hand is: on the circle its
+  // handle makes, SEEN as wide as it looks from here, more or less
+  const circle = new Plane(new Vector3(1, 0, 0), -(grip + 0.28));
+  const hit = new Vector3();
+  const SEEN = 0.75;
+  canvas.handAt = (x, y) =>
+    lookAt(x, y).intersectPlane(circle, hit)
+      ? [(hit.z / ARM) * SEEN, -hit.y / ARM]
+      : [0, 1];
+  // the mouse over the handle: a hand to take it with, the wood brighter
+  const over = (e) => {
+    if (e.buttons || e.pointerType !== "mouse") return;
+    handle.getWorldPosition(hit);
+    hit.x += 0.28;
+    const near =
+      e.type !== "pointerleave" &&
+      lookAt(e.clientX, e.clientY).distanceToPoint(hit) < 0.34;
+    if (near === "grip" in canvas.dataset) return;
+    if (near) canvas.dataset.grip = "";
+    else delete canvas.dataset.grip;
+    gripWood.emissive.setHex(near ? 0x4a0f08 : 0);
+    wake();
+  };
+  canvas.addEventListener("pointermove", over);
+  canvas.addEventListener("pointerleave", over);
   let raf = 0;
   let then = 0;
   let quiet = 0;
   const clock = { due: 0, at: 0, fast: 0 };
   let theta = 0;
-  let extra = 0;
-  let spin = null;
   let roll = null;
   let cupped = null;
-  // the ball in the holder: { i, at, from }
+  // the ball in the holder: { i, at, from, lost: since when it's not `pick` }
   let held = null;
   const seat = new Vector3();
   const inHolder = () =>
-    seat.set(0, Math.cos(theta), Math.sin(theta)).multiplyScalar(HELD.at);
+    seat.set(0, Math.cos(theta), Math.sin(theta)).multiplyScalar(HOLDER.at);
   const roll3 = new Quaternion();
   const axis = new Vector3();
 
@@ -452,32 +528,32 @@ function build(canvas) {
     raf = 0;
     const dt = then ? Math.min((now - then) / 1000, 0.05) : 1 / 60;
     then = now;
-    let target = (-props.angle * Math.PI) / 180 + extra;
-    if (spin) {
-      const t = Math.min((now - spin.at) / spin.ms, 1);
-      target -= spin.by * ease(t);
-      if (t === 1) {
-        extra -= spin.by;
-        spin = null;
-      }
-    }
-    theta += (target - theta) * Math.min(1, dt * 18);
+    const target = (-crank.angle * Math.PI) / 180;
+    // what comes over the network, a few times a second, smoothed
+    theta += (target - theta) * (crank.near ? 1 : Math.min(1, dt * 18));
     const fast = move(b, clock, theta, dt);
     clatter(b.hits, volume);
     b.hits.length = 0;
     drum.rotation.x = theta;
     holder.rotation.x = -theta;
-    // the holder's last time at the bottom: half a turn before it stops
-    if (spin && !held && b.on[props.pick - 1] && theta < spin.end + Math.PI) {
-      const i = props.pick - 1;
-      const low = takeLowest(b, i);
+    if (held && held.i !== crank.pick - 1) held.lost ??= now;
+    else if (held) held.lost = null;
+    if (held?.lost && (crank.pick || now - held.lost > LOST_MS)) {
+      const { x, y, z } = inHolder().multiplyScalar(0.8);
+      b.p.set([-z, y, x], 3 * held.i);
+      b.q.set([-z, y, x], 3 * held.i);
+      b.on[held.i] = 1;
+      held = null;
+    }
+    if (!held && b.on[crank.pick - 1]) {
+      const i = crank.pick - 1;
+      const low = takeNear(b, i, theta);
       [meshes[i].quaternion, meshes[low].quaternion].reduce((a, c) => {
         const was = a.clone();
         a.copy(c);
         c.copy(was);
       });
       last.set(b.p);
-      ting(0.25, volume);
       held = { i, at: now, from: new Vector3().fromArray(b.p, 3 * i) };
       held.from.set(held.from.z, held.from.y, -held.from.x);
     }
@@ -505,14 +581,13 @@ function build(canvas) {
     if (roll) {
       const t = Math.min((now - roll.at) / ROLL_MS, 1);
       const m = meshes[roll.i];
-      // out at the top and down the front: a curve by way of OVER
-      const k = t * t;
-      m.position
-        .copy(roll.from)
-        .multiplyScalar((1 - k) * (1 - k))
-        .addScaledVector(OVER, 2 * k * (1 - k))
-        .addScaledVector(CUP, k * k);
-      m.scale.setScalar(1 + (BIG - 1) * t);
+      // out of the holder, going on with it till it's clear (round from the
+      // top, either way), over the front and down
+      if (t < LIFT || roll.angle === undefined)
+        roll.angle = Math.atan2(Math.sin(theta), Math.cos(theta));
+      const { up, front, size } = wayOut(roll.angle, t);
+      m.position.set(0, up, front);
+      m.scale.setScalar(size);
       m.quaternion.slerpQuaternions(roll.turned, facing.quaternion, t);
       if (t === 1) {
         roll = null;
@@ -521,7 +596,7 @@ function build(canvas) {
     }
     renderer.render(scene, camera);
     const moving =
-      spin || roll || Math.abs(target - theta) > 1e-3 || fast > REST;
+      roll || held?.lost || Math.abs(target - theta) > 1e-3 || fast > REST;
     quiet = moving ? 0 : quiet + 1;
     if (quiet < 30) raf = requestAnimationFrame(frame);
     else then = 0;
@@ -542,19 +617,15 @@ function build(canvas) {
     m.quaternion.copy(facing.quaternion);
   };
 
+  crank.on.add(wake);
+
   return {
-    // the numbers out, the crank's angle, a spin to start
+    // the numbers out
     set(next) {
       volume = next.volume;
       const first = !props;
       const before = props;
-      if (
-        !first &&
-        next.angle === before.angle &&
-        next.spin === before.spin &&
-        next.out.length === before.out.length
-      )
-        return;
+      if (!first && next.out.length === before.out.length) return;
       props = next;
       const out = new Set(next.out);
       const newest = next.out.at(-1) - 1;
@@ -586,30 +657,25 @@ function build(canvas) {
           if (roll) toCup(roll.i);
           if (cupped !== null) hide(cupped);
           cupped = i;
-          if (next.ms)
+          if (!next.still)
             roll = {
               i,
               at: performance.now(),
-              from: inHolder().clone(),
               turned: meshes[i].quaternion.clone(),
             };
           else toCup(i);
           held = null;
         }
-      if (next.spin && !before?.spin && !first) {
-        // to the whole turn nearest TURNS on, the holder at the top
-        const now = (-next.angle * Math.PI) / 180 + extra;
-        const end = 2 * Math.PI * Math.round(now / (2 * Math.PI) - TURNS);
-        spin = { at: performance.now(), ms: next.ms, by: now - end, end };
-      }
       wake();
     },
     stop() {
+      crank.on.delete(wake);
       cancelAnimationFrame(raf);
       seen.disconnect();
       scene.traverse((o) => o.geometry?.dispose());
       sphere.dispose();
-      for (const m of [wire, steel, brass, redWood, black, ivory]) m.dispose();
+      for (const m of [wire, steel, brass, redWood, black, ivory, gripWood])
+        m.dispose();
       map.dispose();
       lit.dispose();
       sun.shadow.dispose();
@@ -618,21 +684,15 @@ function build(canvas) {
   };
 }
 
-export default function Cage3D({ out, pick, angle, spin, ms, volume }) {
+export default function Cage3D({ out, crank, still, volume }) {
   const ref = useRef(null);
   const world = useRef(null);
   useEffect(() => {
-    world.current = build(ref.current);
+    world.current = build(ref.current, crank);
     return () => world.current.stop();
-  }, []);
+  }, [crank]);
   useEffect(() => {
-    world.current.set({ out, pick, angle, spin, ms, volume });
-  }, [out, pick, angle, spin, ms, volume]);
-  return (
-    <canvas
-      ref={ref}
-      className={`tm-cage${spin ? " spin" : ""}`}
-      aria-hidden="true"
-    />
-  );
+    world.current.set({ out, still, volume });
+  }, [out, still, volume]);
+  return <canvas ref={ref} className="tm-cage" aria-hidden="true" />;
 }

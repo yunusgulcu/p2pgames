@@ -158,8 +158,8 @@ const TR = [
     ["Pick a card", "Kart seç"],
     ["Pick a card to play", "Oynamak için bir kart seç"],
     [
-      "Anyone at the table turns the cage for the next number, whenever they like: a whole turn of its crank, or a tap.",
-      "Masadaki herkes dilediği zaman çarkı çevirip sıradaki sayıyı çeker: kolunu bir tam tur döndürerek ya da dokunarak.",
+      "Anyone at the table turns the cage for the next number: its crank, till a ball drops into the small cup, then on till that's at the top. Or a tap, and it turns by itself.",
+      "Sıradaki sayıyı masadaki herkes çekebilir: küçük kaba bir top düşene kadar kolu çevir, sonra onu en üste getir. Ya da dokun, çark kendi döner.",
     ],
     [
       "Cover the numbers drawn on your card yourself: tap one, tap again to uncover it. The disc hides its number: drag it aside to check.",
@@ -962,8 +962,8 @@ const TR = [
     "Altındaki sayıyı görmek için pulu kenara sürükle",
   ],
   [
-    /^Turn the crank right round to draw a number$/,
-    "Sayı çekmek için kolu tam tur çevir",
+    /^Turn the crank till a ball drops in the small cup, then bring it to the top$/,
+    "Küçük kaba bir top düşene kadar kolu çevir, sonra onu en üste getir",
   ],
   [
     /^Tap the bare table twice to knock$/,

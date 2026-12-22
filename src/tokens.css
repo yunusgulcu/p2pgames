@@ -187,7 +187,7 @@
     (100cqw - var(--tm-side) - var(--tm-gap) - 28px) / 9.6
   );
   --tm-pano: clamp(16px, 3.2cqmin, 30px);
-  --tm-pano-big: clamp(20px, 6cqh, 72px);
+  --tm-pano-big: clamp(20px, 5cqh, 72px);
   --tm-ball: clamp(56px, 12cqmin, 180px);
   --tm-ball-big: clamp(56px, 16cqh, 240px);
   --tm-recent: clamp(28px, 4.6cqmin, 64px);
@@ -204,23 +204,19 @@
   --tm-box-text: 0.34;
   --tm-spread-text: 0.5;
   /* before the first game, on its side: the cage as tall as the table
-     less what's under it (Start, or two lines of words), a third of its
-     width at most */
+     less what's under it (Start, or two lines of words), two fifths
+     of its width at most */
   --tm-cage-lobby: min(
-    34cqw,
+    42cqw,
     100cqh - var(--strip) - max(var(--next-tall), var(--tm-prize-text) * 3) -
       var(--tm-sign-gap) - var(--tm-gap) - var(--tm-inset)
   );
   /* upright: over the spread */
-  --tm-cage-upright: min(56cqw, 22cqh);
-  /* a game on, the cage in the call's box (a size container, cq…): as
-     big as it fits beside the last number, which is a third of the box at
-     most; the players over it, at most this much of the table's height */
-  --tm-cage-fill: min(92cqh, 62cqw);
-  /* a box taller than wide: the cage over the number, all its width */
-  --tm-cage-tall: min(96cqw, 100cqh - var(--tm-ball-tall) - var(--tm-gap) * 3);
-  --tm-ball-tall: clamp(56px, min(22cqh, 40cqw), 200px);
-  --tm-ball-fill: clamp(56px, min(36cqh, 30cqw), 240px);
+  --tm-cage-upright: min(60cqw, 30cqh);
+  /* a game on: the flat cage as big as its box (a size container, cq…)
+     lets it be; the board beside your card upright */
+  --tm-cage-fill: 100cqmin;
+  --tm-pano-beside: 2.8cqmin;
   /* a player's plate in the list, its least */
   --tm-plate: 170px;
   /* the check (the table's layer box, a size container: cq…): a number on
@@ -251,10 +247,9 @@
   --tm-inset: 4px;
   /* Start's glow (ready-pulse) clear of the cage over it */
   --tm-sign-gap: 20px;
-  /* the crank's keycap, by its handle as it hangs: the 3D cage's, the flat
-     one's */
-  --tm-crank-key: 53%;
-  --tm-crank-key-flat: 51%;
+  /* the crank's keycap, by its handle as it hangs, from its box's middle:
+     the flat cage's (the 3D one says where, Cage3D.jsx) */
+  --tm-grip-aside: 40cqmin;
   /* how far up the cards fade out on a phone, where they scroll */
   --tm-fade: 20px;
   --tm-cell-gap: 2px;

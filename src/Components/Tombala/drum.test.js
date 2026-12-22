@@ -1,5 +1,14 @@
 import { assert, test } from "vitest";
-import { CAGE, RADIUS, balls, frame, step, takeLowest } from "./drum";
+import {
+  CAGE,
+  HOLDER,
+  RADIUS,
+  balls,
+  frame,
+  holderAt,
+  step,
+  takeNear,
+} from "./drum";
 import { heardOf } from "./clatter";
 
 // every ball in the cage, none sunk into another
@@ -80,13 +89,38 @@ test("the ball drawn leaves from the bottom, the pile as it lay", () => {
       .filter((i) => b.on[i])
       .map((i) => [...b.p.slice(3 * i, 3 * i + 3)].join());
   const before = places();
-  const lowest = Math.min(...b.p.filter((_, c) => c % 3 === 1));
-  takeLowest(b, 41);
+  // the holder down among them
+  takeNear(b, 41, Math.PI);
   assert.equal(b.on[41], 0);
-  assert.equal(b.p[3 * 41 + 1], lowest);
+  assert.isBelow(b.p[3 * 41 + 1], -0.6);
   const after = new Set(places());
   assert.equal(after.size, 89);
   assert.equal(before.filter((at) => !after.has(at)).length, 1);
+});
+
+test("the balls go round the holder, never through it, and still lie still with it among them", () => {
+  const b = balls(90);
+  const clear = (angle) => {
+    const [x, y] = holderAt(angle);
+    for (let i = 0; i < 90; i++) {
+      const d = Math.hypot(b.p[3 * i] - x, b.p[3 * i + 1] - y, b.p[3 * i + 2]);
+      assert.isAbove(d, (HOLDER.wide + RADIUS) * 0.9, `ball ${i}`);
+    }
+  };
+  let angle = 0;
+  for (let f = 0; f < 300; f++) {
+    const to = angle + (2 * Math.PI * 1.5) / 60;
+    step(b, angle, to, 1 / 60);
+    angle = to;
+    clear(angle);
+  }
+  // stopped at any angle, one caught between it and the wires too
+  for (const at of [0.5, 2, 3.14, 4.1, 5.1]) {
+    run(b, 1, at / 2 / Math.PI);
+    const fast = run(b, 3, 0, at);
+    clear(at);
+    assert.isBelow(fast, 0.1, `at ${at}`);
+  }
 });
 
 test("a ball taken out leaves the rest to it", () => {

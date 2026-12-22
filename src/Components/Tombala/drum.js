@@ -1,15 +1,29 @@
 // The balls in tombala's cage (Cage3D.jsx), moved by position-based
 // dynamics: each small step carries a ball on as it was going, under
 // gravity, then pushes apart any two that overlap and puts each back inside
-// the cage, a ball of wire turning on its axle (the z axis), and reads its
+// the cage, a ball of wire turning on its axle (the z axis), clear of the
+// holder that turns with it, and reads its
 // speed back from how far it went, the wires it touches dragging it round
 // as the cage turns, and two touching slowed as their rubbing would. In
 // the cage's own units: its radius CAGE.
 export const CAGE = 1;
 export const RADIUS = 0.12;
+// the holder (Cage3D.jsx), a cup in the wires at the top of the cage as it
+// hangs: how far out its middle is, how wide the cup, a ball in it or not,
+// that the others go round, and the ring it swings in
+export const HOLDER = { at: 0.996, wide: 0.15, ring: 0.21 };
+export const holderAt = (angle) => [
+  -Math.sin(angle) * HOLDER.at,
+  Math.cos(angle) * HOLDER.at,
+];
 const GRAVITY = 65; // a cage some 30 cm across
 const GRIP = 0.2; // of a ball's slide along the wires, they take each substep
 const RUB = 0.04; // of a ball's speed, lost each substep while it touches another
+// the cage stopped this long, in seconds, the balls keep only this much of
+// their speed each substep: one caught between the holder and the wires
+// would shake on
+const SETTLED = 1;
+const KEPT = 0.2;
 const SUBSTEPS = 4;
 const ITERATIONS = 3;
 const ROOM = CAGE - RADIUS;
@@ -25,7 +39,8 @@ const STEP = 1 / 60;
 const MOST = 3;
 
 // `n` balls, all in the cage (`on`), at rest at its bottom; `hits`, how fast
-// each hit since it was last emptied, on another ball or the wires
+// each hit since it was last emptied, on another ball, the wires or the
+// holder; `still`, how long the cage has stood, in seconds
 export function balls(n) {
   const b = {
     n,
@@ -33,6 +48,7 @@ export function balls(n) {
     q: new Float64Array(3 * n),
     on: new Uint8Array(n).fill(1),
     hits: [],
+    still: 0,
   };
   fill(b);
   return b;
@@ -55,17 +71,20 @@ export function fill(b) {
   }
 }
 
-// Ball `i` taken out as the lowest one, wherever it was: the two change
-// places, so the pile goes on as it lay; the lowest one's index
-export function takeLowest(b, i) {
-  let low = i;
-  for (let j = 0; j < b.n; j++)
-    if (b.on[j] && b.p[3 * j + 1] < b.p[3 * low + 1]) low = j;
+// Ball `i` taken out as the one nearest the holder, the cage at `angle`,
+// wherever it was: the two change places, so the pile goes on as it lay; the
+// nearest one's index
+export function takeNear(b, i, angle) {
+  const [x, y] = holderAt(angle);
+  const far = (j) =>
+    Math.hypot(b.p[3 * j] - x, b.p[3 * j + 1] - y, b.p[3 * j + 2]);
+  let near = i;
+  for (let j = 0; j < b.n; j++) if (b.on[j] && far(j) < far(near)) near = j;
   for (const v of [b.p, b.q])
     for (let c = 0; c < 3; c++)
-      [v[3 * i + c], v[3 * low + c]] = [v[3 * low + c], v[3 * i + c]];
+      [v[3 * i + c], v[3 * near + c]] = [v[3 * near + c], v[3 * i + c]];
   b.on[i] = 0;
-  return low;
+  return near;
 }
 
 // A frame `dt` seconds after the last, the cage now at angle `to`: the steps
@@ -90,8 +109,11 @@ export function step(b, from, to, dt) {
   const turn = (to - from) / SUBSTEPS;
   const fall = GRAVITY * h * h;
   const touching = new Uint8Array(n);
+  b.still = Math.abs(turn) > 1e-4 ? 0 : b.still + dt;
+  const calm = b.still > SETTLED ? KEPT : 1;
   let fastest = 0;
   for (let s = 1; s <= SUBSTEPS; s++) {
+    const [hx, hy] = holderAt(from + turn * s);
     for (let i = 0; i < n; i++) {
       if (!on[i]) continue;
       for (let c = 3 * i; c < 3 * i + 3; c++) {
@@ -136,6 +158,24 @@ export function step(b, from, to, dt) {
       for (let i = 0; i < n; i++) {
         if (!on[i]) continue;
         const a = 3 * i;
+        // out of the holder's way
+        const [ox, oy, oz] = [p[a] - hx, p[a + 1] - hy, p[a + 2]];
+        const o = Math.hypot(ox, oy, oz);
+        if (o < HOLDER.wide + RADIUS && o > 0) {
+          if (!it) {
+            const v =
+              ((q[a] - p[a] - turn * hy) * ox +
+                (q[a + 1] - p[a + 1] + turn * hx) * oy +
+                (q[a + 2] - p[a + 2]) * oz) /
+              (o * h);
+            if (v > HIT) hits.push(v);
+          }
+          // half way each time: at once, it would throw one caught by the wires
+          const push = 1 + ((HOLDER.wide + RADIUS) / o - 1) / 2;
+          p[a] = hx + ox * push;
+          p[a + 1] = hy + oy * push;
+          p[a + 2] = oz * push;
+        }
         const d = Math.hypot(p[a], p[a + 1], p[a + 2]);
         if (d > ROOM) {
           if (!it) {
@@ -181,7 +221,7 @@ export function step(b, from, to, dt) {
         vz *= 1 - RUB;
       }
       const len = Math.hypot(vx, vy, vz);
-      const cut = len > RADIUS ? RADIUS / len : 1;
+      const cut = len > RADIUS ? RADIUS / len : calm;
       q[a] = p[a] - vx * cut;
       q[a + 1] = p[a + 1] - vy * cut;
       q[a + 2] = p[a + 2] - vz * cut;

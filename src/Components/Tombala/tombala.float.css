@@ -9,12 +9,14 @@
 
 /* the crank's under its handle */
 .tb-fit .tm-bag > kbd {
-  top: var(--tm-crank-key-flat);
-  right: 6%;
+  top: 50%;
+  right: auto;
+  left: calc(50% + var(--tm-grip-aside));
 }
 
 .tb-fit .tm-bag:has(canvas) > kbd {
-  top: var(--tm-crank-key);
+  top: calc(var(--grip-y) * 100% + var(--tm-gap));
+  left: calc(var(--grip-x) * 100%);
 }
 
 /* the next game's sign (Table/NextSign.jsx) beside the cage, in its

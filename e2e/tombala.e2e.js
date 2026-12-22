@@ -20,14 +20,14 @@ const cell = (page, n) =>
   page.locator(".tm-card.mine .tm-num").getByText(String(n), { exact: true });
 // the cage's crank: taken left of its axle, over the cage, and dragged
 // round, as a hand would, a twelfth of a turn a moment, from the twelfth
-// `from` to `to`; let go after a whole turn
+// `from` to `to`, not let go
 const crank = async (page, from, to) => {
   const cage = page.locator(".tm-cage");
   const box = await cage.boundingBox();
   const [fx, fy] = (await cage.getAttribute("data-axle")).split(" ");
   const x = box.x + box.width * fx;
   const y = box.y + box.height * fy;
-  const r = box.width * 0.25;
+  const r = box.width * 0.4;
   const at = (k) => {
     const a = Math.PI + (k / 12) * 2 * Math.PI;
     return [x + r * Math.cos(a), y + r * Math.sin(a)];
@@ -38,9 +38,9 @@ const crank = async (page, from, to) => {
   }
   for (let k = from + 1; k <= to; k++) {
     await page.mouse.move(...at(k));
-    await page.waitForTimeout(30);
+    // drawn, however slow the page, before it goes on
+    await page.evaluate(() => new Promise(requestAnimationFrame));
   }
-  if (to > 12) await page.mouse.up();
 };
 // numbers out of the bag, as though drawn
 const drawn = (page, numbers) =>
@@ -147,9 +147,13 @@ test("a card is its player's till they call; a call, wrong then right, is checke
     );
     await expect(check.locator(".tm-num.full")).toHaveCount(5);
   }
-  // a tap closes it, on that page alone
+  // a tap closes it, on that page alone, once it's been up five seconds
   await bora.locator(".tm-prizes").click();
-  await expect(bora.locator(".tm-check")).toHaveCount(0);
+  await expect(bora.locator(".tm-check")).toHaveCount(1);
+  await expect(async () => {
+    await bora.locator(".tm-prizes").click();
+    await expect(bora.locator(".tm-check")).toHaveCount(0, { timeout: 200 });
+  }).toPass();
   await expect(ayse.locator(".tm-check")).toHaveCount(1);
   // Bora's card has no full row: his checked on hers
   await bora.getByRole("button", { name: LINE }).click();
@@ -162,53 +166,52 @@ test("a card is its player's till they call; a call, wrong then right, is checke
 test("a page that doesn't sit is the room's TV: the board of ninety, the cage turned live by a crank, no card till a call's checked", async ({
   browser,
 }, info) => {
-  // one of the cages in software WebGL
   test.slow();
   const at = room("tombala");
-  // her cage in 3D, the others' the SVG one, as their WebGL's software
-  const ayse = await enter(browser, info, at, "tombala", "Ayşe", () => {
-    window.cage3d = true;
-  });
+  // the cages the SVG one, as their WebGL's software
+  const ayse = await enter(browser, info, at, "tombala", "Ayşe");
   await pick(ayse, 0).click();
   const bora = await enter(browser, info, at, "tombala", "Bora");
   await expect(pick(bora, 0)).toBeDisabled(NET);
   await pick(bora, 1).click();
   await bora.getByRole("button", { name: START }).click();
   await expect.poll(() => game(ayse), NET).toBeTruthy();
-  // two out already, a third drawn: shown once the cage has stopped
-  await drawn(ayse, [1, 2]);
-  await ayse.getByRole("button", { name: DRAW }).click();
-  await expect.poll(async () => (await game(ayse)).drawn.length).toBe(3);
-  await expect(ayse.locator(".tm-ball")).toHaveText(
-    ball((await game(ayse)).drawn[2]),
-  );
   const tv = await enter(browser, info, at, "tombala", "TV");
-  await expect(tv.locator(".tm-pano li.on")).toHaveCount(2, NET);
+  await expect(tv.locator(".tm-pano")).toHaveCount(1, NET);
   await expect(tv.locator(".tm-card")).toHaveCount(0);
-  await expect(tv.locator(".tm-pano li.last")).toHaveText(
-    String((await game(ayse)).drawn[2]),
-  );
-  await expect(tv.locator(".tm-ball")).toHaveText(
-    ball((await game(ayse)).drawn[2]),
-  );
-  // the crank turned half way: the TV's drum turns with it; a whole turn
-  // draws one, the TV sees the cage spin, then the ball
-  await expect(ayse.locator("canvas.tm-cage")).toHaveCount(1);
-  await expect(tv.locator("svg.tm-cage")).toHaveCount(1);
+  // the crank turned half way: the TV's drum turns with it
   await crank(ayse, 0, 6);
   const turned = () =>
     tv.locator(".tm-drum").evaluate((g) => parseFloat(g.style.rotate) || 0);
   await expect.poll(turned, NET).toBeGreaterThan(60);
-  // looked for from before: on a slow page it's over by the crank's end
-  await Promise.all([
-    expect(tv.locator(".tm-cage.spin")).toHaveCount(1, NET),
-    crank(ayse, 6, 13),
-  ]);
-  expect((await game(ayse)).drawn).toHaveLength(4);
-  await expect(tv.locator(".tm-ball")).toHaveText(
-    ball((await game(ayse)).drawn[3]),
-  );
+  // once round and down again a ball drops in the holder; let go there, the
+  // drum brings it to the top, where it comes out
+  await crank(ayse, 6, 20);
+  expect((await game(ayse)).drawn).toHaveLength(0);
+  await ayse.mouse.up();
+  await expect.poll(async () => (await game(ayse)).drawn.length, NET).toBe(1);
+  const [first] = (await game(ayse)).drawn;
+  await expect(tv.locator(".tm-ball")).toHaveText(ball(first), NET);
+  await expect(tv.locator(".tm-pano li.last")).toHaveText(String(first));
+  // one more by a tap, right after: the cage turns itself longer for it, and
+  // it's shown nowhere till that's done
+  await ayse.getByRole("button", { name: DRAW }).click();
+  await expect.poll(async () => (await game(tv)).drawn.length, NET).toBe(2);
+  expect((await game(tv)).last.spin).toBeGreaterThan(5000);
+  await expect(tv.locator(".tm-ball")).toHaveText(ball(first));
   await ayse.getByRole("button", { name: LINE }).click();
   await expect(tv.locator(".tm-check .tm-verdict")).toHaveText(NOT_YET, NET);
   await expect(tv.locator(".tm-check .tm-card")).toHaveCount(1);
+  // the 3D cage's crank turned too: a little, a frame of it taking a second
+  // in software
+  await ayse.addInitScript(() => (window.cage3d = true));
+  await ayse.setViewportSize({ width: 667, height: 320 });
+  await ayse.reload();
+  await expect(ayse.locator("canvas.tm-cage")).toHaveCount(1, NET);
+  await expect(ayse.getByRole("button", { name: DRAW })).toBeEnabled(NET);
+  const was = await turned();
+  await crank(ayse, 0, 3);
+  await expect
+    .poll(async () => Math.abs((await turned()) - was), NET)
+    .toBeGreaterThan(20);
 });

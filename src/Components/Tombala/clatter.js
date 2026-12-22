@@ -4,8 +4,8 @@ import balls from "./assets/balls.wav";
 // What tombala's cage sounds like: each hit in it heard as it happens
 // (drum.js's `hits`), on a ball or the wires, as one of a ping pong ball's
 // bounces: balls.wav, TAKES of them end to end, cut from Freesound's 444372
-// by cj_ascoli (CC0). The ball drawn drops in its brass cup with a bounce and
-// the cup's ring over it.
+// by cj_ascoli (CC0). The ball drawn lands in the stand's brass cup with a
+// bounce and the cup's ring over it.
 const TAKES = 10;
 // [a note in Hz, how loud, how long it rings in seconds]
 const RING = [
