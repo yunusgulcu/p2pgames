@@ -264,7 +264,7 @@ export default function Root() {
     );
   return (
     <Fragment key={lang}>
-      {/* you to the others, and their pointers: open or not, the menu */}
+      {/* you to the others */}
       <Awareness />
       <RoomSync />
       {menuOpen && <Menu onClose={closeMenu} />}

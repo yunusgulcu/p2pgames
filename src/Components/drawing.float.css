@@ -32,7 +32,7 @@ body:has(.tb-fit) > .draw-bar {
   }
 }
 
-/* none under a layer, as the pointers */
+/* none under a layer */
 body:has(.layer) > .drawing {
   display: none;
 }

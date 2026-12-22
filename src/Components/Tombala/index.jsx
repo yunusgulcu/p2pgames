@@ -520,8 +520,7 @@ export default function Tombala() {
   useKey("d", canDraw ? drawIt : null);
   const [crank, setCrank] = useState({ angle: 0, held: false });
   const turn = useRef(null);
-  // the crank turned here, sent through the room's awareness (as the
-  // pointers are, Awareness.jsx): how far round since it was taken, in
+  // the crank turned here, sent through the room's awareness: how far round since it was taken, in
   // degrees, null once let go; turned on another page, this drum turns by
   // as much, live
   const aware = useWebRtc(roomId, {

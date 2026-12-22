@@ -1,15 +1,13 @@
 import { useContext, useEffect, useReducer, useRef } from "react";
 import { useDragDropManager } from "react-dnd";
 import { useAuthStore } from "../../hooks/useStore";
-import { PointerMarks, sender } from "../Pointers";
 import { OkeyContext } from "./OkeyContext";
 import { TileFace } from "./Tile";
 
-// A player's hand over their own rack, shown to those they let watch
-// (useWatch), and the tile it holds: sent as presence only while someone
-// watches, and only as it goes from one place to another: a slot of the rack,
-// a meld or a pile, never the pixels, so it's right on a rack laid out
-// another way.
+// The tile a player holds, shown over their own rack to those they let watch
+// (useWatch): sent as presence only while someone watches, and only as it
+// goes from one place to another: a slot of the rack, a meld or a pile, never
+// the pixels, so it's right on a rack laid out another way.
 const SLOTS = ".rack:not(.mini) .slot";
 const NAMED = ["meld", "pile"]; // by its data-
 const elementAt = ({ at, n }) =>
@@ -44,21 +42,14 @@ export default function Watched() {
   useEffect(() => {
     if (!watched) return;
     let last = "null";
-    const send = sender((hand) => {
-      if (!hand) last = "null";
-      awareness.setLocalStateField("hand", hand);
-    });
     const look = (e) => {
-      const place = placeAt(e.clientX, e.clientY);
-      const held = monitor.isDragging() ? monitor.getItem().tile.id : null;
-      const hand = place && {
-        ...place,
-        holds: held && mine.current(held) ? held : null,
-      };
+      const held = monitor.isDragging() && monitor.getItem().tile.id;
+      const place = held && mine.current(held) && placeAt(e.clientX, e.clientY);
+      const hand = place ? { ...place, holds: held } : null;
       const now = JSON.stringify(hand);
       if (now === last) return;
       last = now;
-      send(hand);
+      awareness.setLocalStateField("hand", hand);
     };
     // once the drag's ended
     const up = (e) => setTimeout(look, 0, e);
@@ -67,7 +58,6 @@ export default function Watched() {
     return () => {
       removeEventListener("pointermove", look);
       removeEventListener("pointerup", up);
-      send.cancel();
       awareness.setLocalStateField("hand", null);
     };
   }, [watched, awareness, monitor]);
@@ -87,20 +77,14 @@ export default function Watched() {
   if (!el) return null;
   const r = el.getBoundingClientRect();
   const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
-  const { holds } = theirs.hand;
   return (
-    <>
-      {holds && (
-        <div
-          className="dragPreview"
-          style={{
-            transform: `translate(${x}px, ${y}px) translate(-50%, -80%)`,
-          }}
-        >
-          <TileFace id={holds} />
-        </div>
-      )}
-      <PointerMarks marks={[{ id: sees, x, y, ...theirs.user }]} />
-    </>
+    <div
+      className="dragPreview"
+      style={{
+        transform: `translate(${x}px, ${y}px) translate(-50%, -80%)`,
+      }}
+    >
+      <TileFace id={theirs.hand.holds} />
+    </div>
   );
 }

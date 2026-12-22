@@ -407,8 +407,6 @@ export function useTable(
     near,
     far: 1 - near,
     knock,
-    // the room's presence, for a table's own pointers (Pointers.jsx)
-    awareness: provider.awareness,
     // the two on this device sit face to face (Table's ⋯ menu): what's
     // one's to read is turned to them (`.over`)
     across: both && facing,
@@ -657,7 +655,7 @@ function Menu({
 // totals are the rows', so the score isn't reset on its own. A game with
 // no end of its own (Batak's endless match) is ended from ⋯: `end`.
 // `draws`: where lines drawn on it are (Drawing.jsx), its board's selector
-// as `area`, and as the pointers', `sent` and `turn`. `tips`: its own
+// as `area`, or with `sent` and `turn` too. `tips`: its own
 // first-game hints (Hint.jsx).
 export function Table({
   table,

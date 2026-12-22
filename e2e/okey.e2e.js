@@ -1186,9 +1186,9 @@ test("classic: an empty pile is shuffled again, or the hand dealt again", async 
   expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
 });
 
-// melds go by kind, each kind from a line of its own: a run, then a set,
-// then a run again, each past the last of its kind
-test("a meld laid moves none laid before it", async ({ page }, info) => {
+// melds go by kind, each kind on a line of its own, centred: a run, then a
+// set, then a run again, each past the last of its kind
+test("a meld laid moves only the line it goes on", async ({ page }, info) => {
   anySize(info);
   await sitDown(page);
   await table(page, "start", 4);
@@ -1224,9 +1224,10 @@ test("a meld laid moves none laid before it", async ({ page }, info) => {
   const two = await places(2);
   await lay("seri", "blue", [4, 5, 6]);
   const three = await places(3);
-  expect([two[0], three[0], three[1]]).toEqual([one[0], one[0], two[1]]);
   // with room, the run beside the run and the set under them
   if (info.project.name === "desktop") {
+    expect(two[0]).toEqual(one[0]);
+    expect(three[1]).toEqual(two[1]);
     expect(three[2][1]).toBe(three[0][1]);
     expect(three[1][1]).toBeGreaterThan(three[0][1]);
   }
@@ -4140,7 +4141,7 @@ test("a hand is watched by its player's leave, and touched by no one else", asyn
   for (const p of [page, guest]) {
     await expect(p.locator(".badge.eyes")).toHaveText("👁 Ece", NET);
   }
-  // her hand over her rack, on the same slot of it, and the tile it holds
+  // the tile she holds, over the same slot of her rack
   const hers = page.locator(".rack:not(.mini) .slot");
   const middle = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   const from = middle(await hers.nth(1).boundingBox());
@@ -4149,21 +4150,16 @@ test("a hand is watched by its player's leave, and touched by no one else", asyn
     ".dragPreview [data-tile-id], .dragPreview .tile",
   );
   if (!info.project.use.hasTouch) {
-    const mark = guest.locator(".pointers circle");
-    const over = async (n) => {
-      const slot = guest.locator(".rack:not(.mini) .slot").nth(n);
-      const { x } = middle(await slot.boundingBox());
-      await expect
-        .poll(async () => Number(await mark.last().getAttribute("cx")), NET)
-        .toBeCloseTo(x, 0);
-    };
     await page.mouse.move(from.x, from.y);
-    await over(1);
-    await expect(holds).toHaveCount(0);
     await page.mouse.down();
     await page.mouse.move(to.x, to.y, { steps: 6 });
-    await over(4);
-    await expect(holds).toHaveCount(1);
+    await expect(holds).toHaveCount(1, NET);
+    const { x } = middle(
+      await guest.locator(".rack:not(.mini) .slot").nth(4).boundingBox(),
+    );
+    await expect
+      .poll(async () => Math.abs(middle(await holds.boundingBox()).x - x))
+      .toBeLessThan(2);
     // back where it was
     await page.mouse.move(from.x, from.y, { steps: 6 });
     await page.mouse.up();
@@ -4172,10 +4168,6 @@ test("a hand is watched by its player's leave, and touched by no one else", asyn
   // the table as the watcher has it: fits, and looks as before
   await expect(guest.getByText(/^(Asked|Soruldu): Ayşe$/)).toHaveCount(0, {
     timeout: 8000,
-  });
-  // her pointer, still for a while, gone
-  await expect(guest.locator(".pointers circle")).toHaveCount(0, {
-    timeout: 15000,
   });
   expect(await table(guest, "check")).toEqual({ overlaps: [], offscreen: [] });
   await expect(guest).toHaveScreenshot("watching.png");

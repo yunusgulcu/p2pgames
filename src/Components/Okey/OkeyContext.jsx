@@ -8,7 +8,6 @@ import { useAuthStore, useVolume, made } from "../../hooks/useStore";
 import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
 import * as okey from "./okey";
 import Drawing from "../Drawing";
-import Pointers, { ACROSS } from "../Pointers";
 import { useUpright } from "./constants";
 
 import * as bots from "./bot";
@@ -1214,12 +1213,6 @@ export function OkeyProvider({ children }) {
   return (
     <OkeyContext.Provider value={contextValue}>
       {children}
-      {/* the others' pointers, as a hand reaching in from across */}
-      <Pointers
-        awareness={provider.awareness}
-        seated={me !== undefined}
-        turn={ACROSS}
-      />
       <Drawing deal={okeyState.deal} draws={DRAWS} />
     </OkeyContext.Provider>
   );

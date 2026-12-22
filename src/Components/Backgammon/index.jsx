@@ -7,7 +7,6 @@ import { newGame, pips } from "./rules";
 import "./backgammon.css";
 import "./roll.css";
 import Checkers from "../Checkers/Board";
-import Pointers, { ACROSS } from "../Pointers";
 import checkersBot from "../Checkers/bot";
 import { newGame as newCheckers } from "../Checkers/rules";
 
@@ -64,7 +63,7 @@ export default function Backgammon() {
   const state = game ?? (tavla ? SET_UP : blank(mode));
   useTableSounds(game?.last);
   const { left, setLeft } = useLeftHome();
-  // where a pointer, or a line drawn, is on the board as this page sees it:
+  // where a line drawn is on the board as this page sees it:
   // the backgammon board's halves change sides (your home's always at the
   // bottom, on the right or the left as each likes), the checkers board
   // turns round (Checkers/Board.jsx)
@@ -73,7 +72,7 @@ export default function Backgammon() {
     sent: { by: table.near, left },
     turn: (spot) => {
       const theirs = spot.by !== table.near;
-      if (!tavla) return theirs ? ACROSS(spot) : spot;
+      if (!tavla) return theirs ? { x: -spot.x, y: -spot.y } : spot;
       return {
         x: spot.left === left ? spot.x : -spot.x,
         y: theirs ? -spot.y : spot.y,
@@ -120,11 +119,6 @@ export default function Backgammon() {
       ) : (
         <Checkers state={state} table={table} />
       )}
-      <Pointers
-        awareness={table.awareness}
-        seated={table.mine.length > 0}
-        {...on}
-      />
     </Table>
   );
 }

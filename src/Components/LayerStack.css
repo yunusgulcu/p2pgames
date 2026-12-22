@@ -5,9 +5,3 @@
 .layer {
   z-index: 24;
 }
-
-/* the others' pointers (Awareness.jsx) off while a layer's up: one would
-   sit on its button */
-body:has(.layer) .pointers {
-  display: none;
-}

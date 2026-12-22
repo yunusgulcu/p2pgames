@@ -5,7 +5,6 @@ import { useDoc, useMap } from "../vendor/y-react";
 import { useAuthStore } from "../hooks/useStore";
 import { useEscape } from "../hooks/useKey";
 import { t } from "../i18n";
-import { INK, overPrivate } from "./Pointers";
 import "./drawing.css";
 import "./drawing.float.css";
 
@@ -17,6 +16,14 @@ import "./drawing.float.css";
 // with it.
 const useDrawing = create(() => ({ on: false }));
 
+// a player's colour (useStore.js), clear on the felt, wood and paper
+const INK = {
+  red: "#ff5252",
+  green: "#b2ff59",
+  blue: "#40c4ff",
+  orange: "#ffab40",
+  yellow: "#ffeb3b",
+};
 const GAP = 3; // px between two points kept
 const MOST = 400; // points in a line
 const NEAR = 14; // px from a line a right click still rubs out
@@ -71,8 +78,9 @@ export function nearest(drawn, point) {
 }
 
 // Where a line is, the same on every screen. A table laid out alike for
-// everyone, or turned to each seat: on its `area`, -1 … 1 each way as a
-// pointer's (Pointers.jsx), `sent` and `turn` as there. Okey's, each screen
+// everyone, or turned to each seat: on its `area`, x to the right and y up,
+// -1 … 1 each way, with what `sent` adds (whose side it's drawn from) for
+// `turn` to put it where this page sees it. Okey's, each screen
 // its own way: on what's under the line's middle (`pins`, selectors, each
 // with the attribute that names it), in that thing's heights from its
 // corner; or with none there, in tiles from the area's middle.
@@ -129,10 +137,25 @@ function toScreen({ at, points, ...sent }, { area, turn, pins }) {
   }
   const [cx, cy] = [r.left + r.width / 2, r.top + r.height / 2];
   const [ux, uy] = pins ? [tile(), -tile()] : [r.width / 2, r.height / 2];
-  return points.map(([x, y]) => {
+  const line = points.map(([x, y]) => {
     const p = turn ? turn({ ...sent, x, y }) : { x, y };
     return [cx + p.x * ux, cy - p.y * uy];
   });
+  return pins ? inside(line, r) : line;
+}
+
+// a line on a wide table's felt, moved as little as brings it onto a
+// narrower one's (from its start, if it's longer than that)
+export function inside(line, { left, top, right, bottom }) {
+  const [dx, dy] = [
+    [left, right],
+    [top, bottom],
+  ].map(([from, to], i) => {
+    const at = line.map((p) => p[i]);
+    const [low, high] = [Math.min(...at), Math.max(...at)];
+    return Math.max(from - low, Math.min(0, to - high));
+  });
+  return line.map(([x, y]) => [x + dx, y + dy]);
 }
 
 const path = (points) =>
@@ -200,8 +223,10 @@ export default function Drawing({ deal, draws }) {
       }
       if (e.type !== "pointerdown") return;
       right = e.button === 2 || e.ctrlKey;
-      // your tiles are yours alone (Pointers.jsx), and one finger draws
-      if (right || e.button || points || overPrivate(e.target)) return;
+      // a part of the page one player's alone (Tombala's card, your rack at
+      // Okey, your hand at Batak) takes no line; and one finger draws
+      const own = e.target.closest?.("[data-private]");
+      if (right || e.button || points || own) return;
       id = e.pointerId;
       points = [[e.clientX, e.clientY]];
       setMine(points);
