@@ -124,7 +124,7 @@ export default function StatsDialog({ plays, onClose }) {
           </label>
           <small className="keep">
             {t(
-              "Other devices get the last 100 games' recordings, and every game's stats",
+              "An export has the last 100 games' recordings, and every game's stats",
             )}
           </small>
           <p className="io">

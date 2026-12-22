@@ -83,8 +83,8 @@ const TR = [
     "Her oyunun kaydını bu cihazda sakla",
   ],
   [
-    /^Other devices get the last 100 games' recordings, and every game's stats$/,
-    "Diğer cihazlara son 100 oyunun kaydı ve her oyunun istatistikleri gider",
+    /^An export has the last 100 games' recordings, and every game's stats$/,
+    "Dışa aktarılan dosyada son 100 oyunun kaydı ve her oyunun istatistikleri olur",
   ],
   [/^(\d+) h (\d+) min$/, "$1 sa $2 dk"],
   [/^(\d+) min$/, "$1 dk"],
