@@ -2,23 +2,17 @@ import { defineConfig } from "@playwright/test";
 
 // The Okey table in a real browser: phones in Turkish, desktop in English.
 // Runs against the dev server, because the tests set up positions with the
-// dev-only window.okey. Screenshots are compared only in Playwright's Linux
-// image (bun run test:e2e, e2e/docker.sh) or a CI job in it: fonts render
-// differently elsewhere. A plain `bunx playwright test` skips them.
+// dev-only window.okey. The screenshots are taken only by `bun run look`
+// (e2e/look.sh), before and after a change; the tests alone skip them.
 export default defineConfig({
   testDir: "e2e",
   testMatch: "*.e2e.js",
   fullyParallel: true,
   // Playwright's default, half the cores: at 75% the suite kept every core
-  // busy, and what waits on time (a drag inside the others' wait, two
-  // screenshots alike) failed now and then
+  // busy, and what waits on time (a drag inside the others' wait) failed now
+  // and then
   workers: "50%",
-  ignoreSnapshots: process.platform !== "linux",
-  // flat felt in the screenshots: its grain and dithered light make every
-  // PNG ~6x bigger
-  expect: {
-    toHaveScreenshot: { stylePath: "e2e/screenshot.css" },
-  },
+  ignoreSnapshots: true,
   use: { baseURL: "http://localhost:5174" },
   // the dev server in e2e mode, which finds pages through a signaling
   // server here (src/constants.js), on a port of its own so a plain

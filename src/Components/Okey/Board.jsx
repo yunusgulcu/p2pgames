@@ -89,7 +89,7 @@ function useTileSize(across, deal) {
     const head = fit.querySelector(".head");
     const page = document.documentElement.style;
     // set from the observer only: sized in the effect itself as well, a
-    // lobby button's text sat a hair off in the Docker screenshots
+    // lobby button's text sat a hair off in the screenshots
     // `exact`: a share Melds tries, the size it calls for even a pixel up
     const resize = (exact) => {
       // the top: the others between the buttons at its ends (TopRow), which

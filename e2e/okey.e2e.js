@@ -195,7 +195,7 @@ const stages = {
 };
 
 for (const [stage, setUp] of Object.entries(stages)) {
-  test(`${stage}: everything fits and looks as before`, async ({ page }) => {
+  test(`${stage}: everything fits @look`, async ({ page }) => {
     await sitDown(page);
     await setUp(page);
     // the score sheet opens over the table at round end on purpose
@@ -204,7 +204,7 @@ for (const [stage, setUp] of Object.entries(stages)) {
       overlaps: [],
       offscreen: [],
     });
-    await expect(page).toHaveScreenshot(`${stage}.png`);
+    await expect.soft(page).toHaveScreenshot(`${stage}.png`);
   });
 }
 
@@ -1074,7 +1074,7 @@ test("three at the table fit, in play and once the round is over", async ({
 
 // a fifth seat: four others and three piles along the top, five hands on
 // the rack at round end
-test("five at a table fit, in play and once the round is over", async ({
+test("five at a table fit, in play and once the round is over @look", async ({
   page,
 }) => {
   await sitDown(page);
@@ -1082,18 +1082,18 @@ test("five at a table fit, in play and once the round is over", async ({
   await table(page, "toMyTurn");
   await table(page, "openKut");
   expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
-  await expect(page).toHaveScreenshot("five-play.png");
+  await expect.soft(page).toHaveScreenshot("five-play.png");
   await table(page, "playToEnd");
   await expect(page.locator(".rack .hands [data-hand]")).toHaveCount(5);
   expect(await table(page, "check", [".scores"])).toEqual({
     overlaps: [],
     offscreen: [],
   });
-  await expect(page).toHaveScreenshot("five-round-end.png");
+  await expect.soft(page).toHaveScreenshot("five-round-end.png");
 });
 
 // eight, with four sets of tiles: a phone too can play it
-test("eight at a table fit, in play and once the round is over", async ({
+test("eight at a table fit, in play and once the round is over @look", async ({
   page,
 }) => {
   await sitDown(page);
@@ -1101,7 +1101,7 @@ test("eight at a table fit, in play and once the round is over", async ({
   await table(page, "toMyTurn");
   await table(page, "openKut");
   expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
-  await expect(page).toHaveScreenshot("eight-play.png");
+  await expect.soft(page).toHaveScreenshot("eight-play.png");
   await table(page, "playToEnd");
   await expect(page.locator(".rack .hands [data-hand]")).toHaveCount(8);
   // in two columns where the table's on its side
@@ -1122,7 +1122,7 @@ test("eight at a table fit, in play and once the round is over", async ({
     overlaps: [],
     offscreen: [],
   });
-  await expect(page).toHaveScreenshot("eight-round-end.png");
+  await expect.soft(page).toHaveScreenshot("eight-round-end.png");
 });
 
 // eight who've all opened, one just now, at a table crowded with melds:
@@ -1393,7 +1393,7 @@ test("picking a tile keeps the melds' size", async ({ page }) => {
 
 // a table with room has the draw pile in the middle, where the lobby has it:
 // it rises only as the melds under it need the room, then goes aside
-// (phones keep the pile on the left: see their screenshots)
+// (phones keep the pile on the left)
 test("the draw pile makes way as the table fills", async ({ page }, info) => {
   anySize(info);
   await page.setViewportSize({ width: 1348, height: 870 });
@@ -4182,7 +4182,7 @@ test("a watcher plays a hand for its player, who takes it back", async ({
 // someone with no seat asks to watch a player's hand (⋯); let, they see
 // the table from that seat, the rack face up, and can touch none of it;
 // an eye by the player's name says so to everyone, and the player ends it
-test("a hand is watched by its player's leave, and touched by no one else", async ({
+test("a hand is watched by its player's leave, and touched by no one else @look", async ({
   page,
   browser,
 }, info) => {
@@ -4242,12 +4242,12 @@ test("a hand is watched by its player's leave, and touched by no one else", asyn
     await page.mouse.up();
     await expect(holds).toHaveCount(0);
   }
-  // the table as the watcher has it: fits, and looks as before
+  // the table as the watcher has it: fits, and fits
   await expect(guest.getByText(/^(Asked|Soruldu): Ayşe$/)).toHaveCount(0, {
     timeout: 8000,
   });
   expect(await table(guest, "check")).toEqual({ overlaps: [], offscreen: [] });
-  await expect(guest).toHaveScreenshot("watching.png");
+  await expect.soft(guest).toHaveScreenshot("watching.png");
   // a drag, a tap and a key on it change nothing
   const hand = await handIds(page);
   const before = await state(page);

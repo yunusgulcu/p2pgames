@@ -1,0 +1,16 @@
+import config from "./playwright.config.js";
+
+// The tables' screenshots, taken and compared (e2e/look.sh): the tests tagged
+// @look alone, on a server started for them, so never another copy's
+export default {
+  ...config,
+  grep: /@look/,
+  ignoreSnapshots: false,
+  snapshotPathTemplate:
+    "test-results-look/{projectName}-{testFileName}-{arg}{ext}",
+  expect: { toHaveScreenshot: { stylePath: "e2e/screenshot.css" } },
+  reporter: [["line"], ["html"]],
+  webServer: config.webServer.map((s) =>
+    s.url === config.use.baseURL ? { ...s, reuseExistingServer: false } : s,
+  ),
+};

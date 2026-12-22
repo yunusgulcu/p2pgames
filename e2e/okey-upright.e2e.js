@@ -42,14 +42,14 @@ async function tapsAre44(page) {
 const upright = (info) =>
   test.skip(info.project.name !== "upright", "a phone held upright");
 
-test("upright: the lobby fits, every tap 44px, Sit and bot beside each other", async ({
+test("upright: the lobby fits, every tap 44px, Sit and bot beside each other @look", async ({
   page,
 }, info) => {
   upright(info);
   await sitDown(page);
   expect(await table(page, "check")).toEqual(FITS);
   await tapsAre44(page);
-  await expect(page).toHaveScreenshot("lobby.png");
+  await expect.soft(page).toHaveScreenshot("lobby.png");
   // and the rows of ⋯
   await page
     .getByRole("button", { name: /^(Table menu|Masa menüsü)$/ })
@@ -76,7 +76,7 @@ test("upright: a free seat's bot taps in", async ({ page }, info) => {
     .toBe(1);
 });
 
-test("upright: in play, with melds, and once the round is over", async ({
+test("upright: in play, with melds, and once the round is over @look", async ({
   page,
 }, info) => {
   upright(info);
@@ -93,29 +93,29 @@ test("upright: in play, with melds, and once the round is over", async ({
   await expect(page.locator("button[aria-pressed]")).toHaveCount(0);
   expect(await table(page, "check")).toEqual(FITS);
   await tapsAre44(page);
-  await expect(page).toHaveScreenshot("turn.png");
+  await expect.soft(page).toHaveScreenshot("turn.png");
   await table(page, "toMyTurn");
   await table(page, "openKut");
   expect(await table(page, "check")).toEqual(FITS);
   await tapsAre44(page);
-  await expect(page).toHaveScreenshot("opened.png");
+  await expect.soft(page).toHaveScreenshot("opened.png");
   await table(page, "playToEnd");
   await expect(page.locator(".rack .hands [data-hand]")).toHaveCount(4);
   expect(await table(page, "check", [".scores"])).toEqual(FITS);
-  await expect(page).toHaveScreenshot("round-end.png");
+  await expect.soft(page).toHaveScreenshot("round-end.png");
 });
 
-test("upright: 101's thirty slots run on in lines of ten", async ({
+test("upright: 101's thirty slots run on in lines of ten @look", async ({
   page,
 }, info) => {
   upright(info);
   await sitDown(page);
   await table(page, "start", 4, "101");
   expect(await table(page, "check")).toEqual(FITS);
-  await expect(page).toHaveScreenshot("101.png");
+  await expect.soft(page).toHaveScreenshot("101.png");
 });
 
-test("upright: eight at a table fit, the seats on two lines", async ({
+test("upright: eight at a table fit, the seats on two lines @look", async ({
   page,
 }, info) => {
   upright(info);
@@ -123,7 +123,7 @@ test("upright: eight at a table fit, the seats on two lines", async ({
   await table(page, "start", 8, "americano", { seats: 8, tileSets: 4 });
   await table(page, "toMyTurn");
   expect(await table(page, "check")).toEqual(FITS);
-  await expect(page).toHaveScreenshot("eight.png");
+  await expect.soft(page).toHaveScreenshot("eight.png");
 });
 
 // the melds of every length (a run of 13 is wider than the band at full
@@ -149,7 +149,7 @@ test("upright: melds of every length show whole, the widest run too", async ({
     .toBe(true);
 });
 
-test("upright: a crowded table finished in six steps, the short hands in fewer lines", async ({
+test("upright: a crowded table finished in six steps, the short hands in fewer lines @look", async ({
   page,
 }, info) => {
   upright(info);
@@ -202,5 +202,5 @@ test("upright: a crowded table finished in six steps, the short hands in fewer l
       .getAnimations()
       .every((a) => a.effect.getComputedTiming().iterations === Infinity),
   );
-  await expect(page).toHaveScreenshot("finished.png");
+  await expect.soft(page).toHaveScreenshot("finished.png");
 });

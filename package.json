@@ -16,7 +16,8 @@
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
     "check": "vitest run && bun run lint && vite build",
-    "test:e2e": "e2e/docker.sh",
+    "test:e2e": "playwright test",
+    "look": "e2e/look.sh",
     "bench": "node perf/bench.mjs",
     "lint": "eslint src e2e functions *.js && stylelint \"src/**/*.css\""
   },
