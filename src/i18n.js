@@ -963,6 +963,13 @@ const TR = [
   [/^Not a full card yet$/, "Kartın henüz dolmadı"],
   [/^That column is full$/, "O sütun dolu"],
   [/^Roll$/, "Zar at"],
+  [/^Knock on the table$/, "Masaya vur"],
+  [/^Keep it open$/, "Açık tut"],
+  [/^Notify me of a ready check$/, "Hazır mısınız? sorulunca bildir"],
+  [
+    /^Your browser blocks notifications from here$/,
+    "Tarayıcın bu sitenin bildirimlerini engelliyor",
+  ],
   [/^The highest starts$/, "En yüksek atan başlar"],
   [/^Undo$/, "Geri al"],
   [/^Score$/, "Skor"],

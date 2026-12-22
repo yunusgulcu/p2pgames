@@ -60,7 +60,7 @@ export const useVolume = create(
 
 // the keys' keycaps on the tables' buttons (their ⋯ menus): on at first on
 // a computer, off on a touch screen, which can still turn them on
-const computer = globalThis.matchMedia?.(
+export const computer = globalThis.matchMedia?.(
   "(hover: hover) and (pointer: fine)",
 ).matches;
 export const useKeyHints = create(
@@ -68,6 +68,19 @@ export const useKeyHints = create(
     (set) => ({ hints: !!computer, setHints: (hints) => set({ hints }) }),
     {
       name: "key-hints",
+      storage: createJSONStorage(() => localStorage),
+    },
+  ),
+);
+
+// a ready check someone else starts while this page is hidden, notified by
+// the browser (⋯ → Settings, a computer's): off till it's asked for, as the
+// browser asks then whether it may
+export const useNotify = create(
+  persist(
+    (set) => ({ notify: false, setNotify: (notify) => set({ notify }) }),
+    {
+      name: "notify",
       storage: createJSONStorage(() => localStorage),
     },
   ),

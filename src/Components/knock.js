@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef } from "react";
+import { useKey } from "../hooks/useKey";
 import "./knock.float.css";
 
 // A knock on the table, at every table: two quick taps on the felt
-// (`useKnockTaps`), heard by everyone at once (`useKnock`), from where it
+// (`useKnockTaps`), or K, somewhere on it, heard by everyone at once (`useKnock`), from where it
 // was: left or right of them, as they sit, and seen there (`showKnock`).
 
 // Where on `me`'s table a knock is (x to their right, y away from them,
@@ -125,11 +126,15 @@ export function useKnock(awareness, players, me, volume) {
     awareness.on("change", onChange);
     return () => awareness.off("change", onChange);
   }, [awareness]);
-  return useCallback(
+  const knock = useCallback(
     (x, y) =>
       awareness.setLocalStateField("knock", { x, y, by: me, at: Date.now() }),
     [awareness, me],
   );
+  // -0.8 … 0.8: clear of the edges
+  const any = () => Math.random() * 1.6 - 0.8;
+  useKey("k", () => knock(any(), any()));
+  return knock;
 }
 
 // two quick taps where `felt(target)` allows, off anything to pick up or

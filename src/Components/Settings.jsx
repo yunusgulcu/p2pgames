@@ -1,5 +1,12 @@
+import { toast } from "react-hot-toast";
 import { t, turkish } from "../i18n";
-import { useKeyHints, useLanguage, useVolume } from "../hooks/useStore";
+import {
+  computer,
+  useKeyHints,
+  useLanguage,
+  useNotify,
+  useVolume,
+} from "../hooks/useStore";
 import { useWaitAll } from "../hooks/useRoom";
 import { Dialog } from "./Saves";
 
@@ -13,6 +20,14 @@ export default function Settings({ device, everyone, watching, onClose }) {
   const { volume, setVolume } = useVolume();
   const { hints, setHints } = useKeyHints();
   const setLang = useLanguage((s) => s.setLang);
+  const { notify, setNotify } = useNotify();
+  // the browser asks whether it may, once
+  const askNotify = async (on) => {
+    if (on && (await Notification.requestPermission()) !== "granted") {
+      return toast(t("Your browser blocks notifications from here"));
+    }
+    setNotify(on);
+  };
   const [wait, setWait] = useWaitAll();
   return (
     <Dialog title={t("Settings")} className="prefs" onClose={onClose}>
@@ -49,6 +64,16 @@ export default function Settings({ device, everyone, watching, onClose }) {
             onChange={(e) => setHints(e.target.checked)}
           />
         </label>
+        {computer && "Notification" in window && (
+          <label>
+            <span>{t("Notify me of a ready check")}</span>
+            <input
+              type="checkbox"
+              checked={notify}
+              onChange={(e) => askNotify(e.target.checked)}
+            />
+          </label>
+        )}
         {device}
       </div>
       {!watching && (

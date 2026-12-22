@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { MOD, useEscape } from "../hooks/useKey";
 import "./keys.css";
 import "./how.float.css";
+import "./pin.float.css";
 import { create } from "zustand";
 import { t } from "../i18n";
 import { PRESETS } from "./Okey/rulesets";
@@ -43,8 +44,14 @@ const OKEY_KEYS = [
     "Ctrl",
     "Spread the discards, while it's held, where they can be looked through",
   ],
-  ["R", "Ready check"],
 ];
+// and at every table
+const KEYS = [
+  ["R", "Ready check"],
+  ["K", "Knock on the table"],
+];
+// where the card sits at the side, the table in view (how.float.css)
+const ASIDE = "(hover: hover) and (pointer: fine) and (orientation: landscape)";
 
 // by game (the room's, Menu.jsx), then mode (the table's, or the Okey ruleset's
 // kind, okeyKind), the first when it's not there
@@ -229,8 +236,10 @@ const rulesOf = (game, mode) =>
 // `hints` (where keycaps show: ⋯ → Settings → Key hints); a tap outside
 // closes it, and Escape
 export default function HowToPlay({ game, mode, hints, onClose }) {
-  const { title, lines, keys } = rulesOf(game, mode);
-  useEscape(onClose);
+  const { title, lines, keys = [] } = rulesOf(game, mode);
+  // pinned, it stays open while you play, till × or ?
+  const [pinned, setPinned] = useState(false);
+  useEscape(!pinned && onClose);
   // a press outside the card closes it and, where the card sits at the
   // side with the table in view (how.float.css), goes on to what it
   // pressed; ? itself opens and shuts it (SiteButtons.jsx)
@@ -239,11 +248,12 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
     const down = (e) => {
       if (card.current?.contains(e.target)) return;
       if (e.target.closest?.(".help-toggle")) return;
+      if (pinned && matchMedia(ASIDE).matches) return;
       onClose();
     };
     addEventListener("pointerdown", down, true);
     return () => removeEventListener("pointerdown", down, true);
-  }, [onClose]);
+  }, [onClose, pinned]);
   return (
     <div className="how-to">
       <div ref={card} className="card" role="dialog" aria-label={t(title)}>
@@ -251,17 +261,26 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
         <button className="shut" aria-label={t("Close")} onClick={onClose}>
           ×
         </button>
+        <button
+          className="pin"
+          aria-label={t("Keep it open")}
+          title={t("Keep it open")}
+          aria-pressed={pinned}
+          onClick={() => setPinned(!pinned)}
+        >
+          📌
+        </button>
         <h2>{t(title)}</h2>
         <ul>
           {lines.map((line) => (
             <li key={line}>{t(line)}</li>
           ))}
         </ul>
-        {keys && hints && (
+        {hints && (
           <>
             <h3>{t("Keys")}</h3>
             <dl className="key-list">
-              {keys.map(([key, does]) => (
+              {[...keys, ...KEYS].map(([key, does]) => (
                 <Fragment key={key}>
                   <dt>{t(key)}</dt>
                   <dd>{t(does)}</dd>

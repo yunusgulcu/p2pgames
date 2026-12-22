@@ -104,6 +104,10 @@
   --plate-blur: 6px;
   /* a finger's size: the least anything tapped shows, each way */
   --tap: 44px;
+
+  /* How to play's pin, beside its × (32px, 8px in) */
+  --pin: 32px;
+  --pin-in: 48px;
   /* the least a line of Okey's side column shows at (side.css) */
   --says-least: 10px;
   /* and upright, where they lie under the melds */
@@ -123,6 +127,7 @@
      under the top row's buttons */
   --help-wide: 380px;
   --help-top: 68px;
+  --help-room: calc(var(--help-wide) + var(--layer-edge));
   /* a layer's whole width, to what it holds (Layer.css's container) */
   --layer-wide: 100cqw;
 

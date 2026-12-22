@@ -1,0 +1,42 @@
+/* How to play's pin (HowToPlay.jsx), beside its ×: only where the card sits
+   at the side with the table in view (how.float.css) */
+.how-to .pin {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (orientation: landscape) {
+  .how-to .pin {
+    position: absolute;
+    top: var(--apart);
+    right: var(--pin-in);
+    display: block;
+    width: var(--pin);
+    height: var(--pin);
+    padding: 0;
+    border: none;
+    border-radius: var(--pill);
+    background: none;
+    line-height: 1;
+    opacity: 0.6;
+  }
+
+  .how-to .pin[aria-pressed="true"] {
+    background: #ffd54f;
+    opacity: 1;
+  }
+
+  /* pinned, the table makes room for it: a board where the corner's buttons
+     already have a column (table.css); Okey, and a table with its players
+     round it, whole */
+  body:has(.how-to .pin[aria-pressed="true"]) .tb-fit:not(.around) {
+    grid-template-columns: auto minmax(0, 1fr) var(--help-room);
+  }
+
+  body:has(.how-to .pin[aria-pressed="true"]) .fit {
+    width: calc(100% - var(--help-room));
+  }
+
+  body:has(.how-to .pin[aria-pressed="true"]) .tb-fit.around {
+    padding-right: var(--help-room);
+  }
+}

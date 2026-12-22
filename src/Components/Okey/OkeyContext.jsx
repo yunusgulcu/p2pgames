@@ -13,13 +13,13 @@ import { useUpright } from "./constants";
 import * as bots from "./bot";
 import { readState, replaceState, writeState } from "./sync";
 import { t } from "../../i18n";
-import bell from "./assets/bell.mp3";
 import tile1 from "./assets/tile-1.mp3";
 import finished from "./assets/finish.mp3";
 import won from "./assets/won.mp3";
 import { signalingServers, peerOpts } from "../../constants";
 import { BUILD, useSiteBuild } from "../../version";
 import { useKnock } from "../knock";
+import { useBell } from "../../hooks/useBell";
 import { useRoll } from "../../hooks/useRoll";
 import { useWatch } from "../../hooks/useWatch";
 import { useTurnTimer } from "./turnTimer";
@@ -61,7 +61,7 @@ export function OkeyProvider({ children }) {
   const currentUser = useAuthStore((state) => state.currentUser);
   // this device's sound level, the same at every game (useStore.js)
   const { volume, setVolume } = useVolume();
-  const [playBellSound] = useSound(bell, { volume: 0.1 * volume });
+  const playBellSound = useBell();
   const [playTile1Sound] = useSound(tile1, { volume: 0.5 * volume });
   const [playFinished] = useSound(finished, { volume: 0.5 * volume });
   const [playWon] = useSound(won, { volume: 0.5 * volume });

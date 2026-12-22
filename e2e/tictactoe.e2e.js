@@ -217,6 +217,9 @@ test("a ready check holds the game till both players are back", async ({
   await expect(
     o.getByText(/^Ayşe: (ready check|hazır mısınız\?)$/),
   ).toBeVisible(NET);
+  // the bell rings for Bora, not for who started it
+  expect(await o.evaluate(() => window.bells)).toBe(1);
+  expect(await x.evaluate(() => window.bells)).toBeUndefined();
   // X's mark waits (in a corner: Ready is over the middle)
   const { last } = await game(x);
   await cell(x, 0).click();
@@ -361,6 +364,9 @@ test("a knock on the felt is heard across the board; on the paper, none", async 
   await x.waitForTimeout(500);
   expect(await heard(x)).toHaveLength(1);
   expect(await heard(o)).toHaveLength(1);
+  // K knocks too, somewhere on the felt
+  await x.keyboard.press("k");
+  await expect.poll(() => heard(o), NET).toHaveLength(2);
 });
 
 test("a reload shows the sheet as it is: no ink being drawn", async ({

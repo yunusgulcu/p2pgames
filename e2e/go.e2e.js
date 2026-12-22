@@ -160,6 +160,29 @@ test("? in the corner: how to play, closed by a tap outside", async ({
   await expect(page.locator(".how-to")).toHaveCount(0);
 });
 
+// pinned, How to play stays while the table's played, till × or ?; no pin
+// where the card covers the table
+test("? pinned stays open while you play", async ({ browser }, info) => {
+  const page = await againstBot(browser, info, room("go"), "go");
+  await expect.poll(async () => (await game(page))?.turn, NET).toBe(0);
+  const help = page.getByRole("button", {
+    name: /^(How to play|Nasıl oynanır)$/,
+  });
+  await help.click();
+  const pin = page.getByRole("button", { name: /^(Keep it open|Açık tut)$/ });
+  if (info.project.name !== "desktop") return expect(pin).toBeHidden();
+  await pin.click();
+  await point(page, 4, 4).click();
+  await expect.poll(() => stones(page)).toBe(2);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".how-to")).toHaveCount(1);
+  await help.click();
+  await expect(page.locator(".how-to")).toHaveCount(0);
+  // opened again, not pinned
+  await help.click();
+  await expect(pin).toHaveAttribute("aria-pressed", "false");
+});
+
 // a game that crashes (its shared state, broken here on purpose) shows the
 // error in its place, the menu still there to take the room elsewhere
 test("a game that crashes leaves the menu to go elsewhere", async ({
