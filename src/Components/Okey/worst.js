@@ -138,7 +138,7 @@ export function worstCase(state, me, moment = "waiting", seed = 1) {
         ? rules.maxTakes
         : Math.min(2, rules.maxTakes - 1);
 
-  const pool = game.tileSet(game.setsOf(state));
+  const pool = game.tileSet(state.rules);
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];

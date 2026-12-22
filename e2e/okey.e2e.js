@@ -1230,6 +1230,48 @@ test("a meld laid moves none laid before it", async ({ page }, info) => {
   }
 });
 
+// the twists: picked in the lobby, named on the table; a claimed tile's
+// extra one comes from whoever threw it, given by a tap
+test("twists: more colours and numbers, and a tile given out of pocket", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await sitDown(page);
+  await page.getByRole("button", { name: /^(Twists|Değişik)$/ }).click();
+  const row = (name) => page.locator(".settings label", { hasText: name });
+  await row(/Out of pocket|Cebinden/)
+    .locator("input")
+    .check();
+  await row(/More colours|Daha çok renk/)
+    .locator("input")
+    .fill("6");
+  await row(/Higher numbers|Daha büyük sayılar/)
+    .locator("input")
+    .fill("16");
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: /^(Twists|Değişik) · 3$/ }),
+  ).toBeVisible();
+  expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
+  await table(page, "start", 4, "americano", {
+    thrownPays: true,
+    colours: 6,
+    numbers: 16,
+  });
+  await expect(page.locator(".twist")).toHaveText(/ · .* · /);
+  expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
+  await table(page, "owe");
+  const count = () => page.locator(".rack:not(.mini) .tile").count();
+  const had = await count();
+  await expect(
+    page.getByText(/^(Tap a tile to give|Vereceğin taşa dokun): Can$/),
+  ).toBeVisible();
+  expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
+  await page.locator(".rack:not(.mini) .tile").nth(2).click();
+  await expect.poll(count).toBe(had - 1);
+  await expect(page.locator(".claims")).toHaveCount(0);
+});
+
 // the "Drag here" line shows only where it has room: on a phone it would
 // shrink every meld each time you pick a tile
 test("picking a tile keeps the melds' size", async ({ page }) => {

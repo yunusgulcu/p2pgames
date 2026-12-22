@@ -12,10 +12,17 @@ export let turkish = device;
 // (useLanguage in hooks/useStore.js, which sets it; root.jsx redraws)
 export const speak = (lang) => (turkish = lang ? lang === "tr" : device);
 
-const COLORS = { red: "kırmızı", black: "siyah", blue: "mavi", yellow: "sarı" };
+const COLORS = {
+  red: "kırmızı",
+  black: "siyah",
+  blue: "mavi",
+  yellow: "sarı",
+  green: "yeşil",
+  purple: "mor",
+};
 
 // a number as what's wanted: 9'u, 6'yı, as each is said
-const WANTED = " i yi ü ü i yı yi i u u i yi ü".split(" ");
+const WANTED = " i yi ü ü i yı yi i u u i yi ü ü i yı yi i u yi".split(" ");
 // "Ali, Veli" want it: "Ali ve Veli"
 const both = (names) => names.replace(/, (?!.*, )/, " ve ");
 
@@ -354,7 +361,7 @@ const TR = [
       "Your next tile with that number (0: 10)",
       "O sayıyı gösteren sıradaki taşın (0: 10)",
     ],
-    ["Your next 11, 12, 13", "Sıradaki 11, 12, 13'ün"],
+    ["Your next 11, 12, 13 …", "Sıradaki 11, 12, 13 … taşın"],
     ["Select the tile", "Taşı seç"],
     ["Select the tiles passed", "Geçtiğin taşları seç"],
     ["Pick up, then put down", "Kaldır, sonra bırak"],
@@ -473,8 +480,8 @@ const TR = [
     "Okeyi aldın: elini aç ya da okeyi geri koy",
   ],
   [
-    /^Complete all four of the küt to take its okey$/,
-    "Okeyi almak için kütün dördünü de tamamla",
+    /^Complete the küt, a tile of every colour, to take its okey$/,
+    "Okeyi almak için kütü her renkten bir taşla tamamla",
   ],
   [/^That tile was caught$/, "Bu taş yakalandı"],
   [/^Nothing to take right now$/, "Şu an alınacak taş yok"],
@@ -751,7 +758,7 @@ const TR = [
   [/^That hand doesn't finish$/, "Bu el bitmiyor"],
   [/^Duplicate tile detected$/, "Aynı taştan fazla var"],
   [
-    /^(.+) wants? (red|black|blue|yellow) (\d+)$/,
+    /^(.+) wants? (red|black|blue|yellow|green|purple) (\d+)$/,
     (_, who, color, rank) =>
       `${both(who)} ${COLORS[color]} ${rank}'${WANTED[rank]} istiyor`,
   ],
@@ -824,6 +831,31 @@ const TR = [
   [/^Asked: (.+)$/, "Soruldu: $1"],
   [/^Watch: (.+)$/, "İzle: $1"],
   [/^Stop watching: (.+)$/, "İzlemeyi bırak: $1"],
+  [/^Twists$/, "Değişik"],
+  [/^Rule twists$/, "Değişik kurallar"],
+  [/^Out of pocket$/, "Cebinden"],
+  [
+    exact("Whoever threw a claimed tile gives its extra tile from their hand"),
+    "İstenen taşı atan, fazladan taşı kendi elinden verir",
+  ],
+  [/^More colours$/, "Daha çok renk"],
+  [
+    exact("How many colours the tiles come in, 4 to 6"),
+    "Taşlar kaç renk, 4'ten 6'ya",
+  ],
+  [/^Higher numbers$/, "Daha büyük sayılar"],
+  [
+    exact("How high the tiles go, 13 to 20"),
+    "Taşlar kaça kadar gider, 13'ten 20'ye",
+  ],
+  [/^4 to 6 colours$/, "4 ila 6 renk"],
+  [
+    exact("Tiles go up to 13 at least, 20 at most"),
+    "Taşlar en az 13'e, en çok 20'ye kadar",
+  ],
+  [/^First (.+) gives a tile$/, "Önce $1 bir taş verecek"],
+  [/^Tap a tile to give: (.+)$/, "Vereceğin taşa dokun: $1"],
+  [/^(.+) gives a tile: (.+)$/, "$1 taş verecek: $2"],
   [/^Ask to watch from ⋯$/, "İzlemek için ⋯ menüsünden sor"],
   [/^(.+) wants to watch your hand$/, "$1 elini izlemek istiyor"],
   [/^No more watching for: (.+)$/, "Artık izlemesin: $1"],

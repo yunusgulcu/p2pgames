@@ -15,7 +15,7 @@ import {
 // there's something to do there (AmericanoTable); the piles keep their own
 // keys (D draws, Board.jsx; T takes and C calls, Rack.jsx), the cursor
 // going to the tile you got. A number jumps to your next tile showing it
-// (0 for 10, Shift+1 to 3 for 11 to 13), keeping what's picked, as every
+// (0 for 10, with Shift 10 more: Shift+3 for 13), keeping what's picked, as every
 // move does; X picks the tile under the cursor or lets it go, as a tap
 // does, and Shift with a move adds the tiles it passes. L lays what's
 // picked, wherever it lies (the rules sort it into melds); put down by
@@ -84,8 +84,7 @@ export function useKeyPlay() {
       const digit = /^Digit(\d)$/.exec(e.code)?.[1];
       if (digit) {
         const d = Number(digit);
-        const n = e.shiftKey ? (d >= 1 && d <= 3 ? 10 + d : 0) : d || 10;
-        if (!n) return;
+        const n = (d || 10) + (e.shiftKey ? 10 : 0);
         e.preventDefault();
         const { lifted } = useCursor.getState();
         const to = findNext(

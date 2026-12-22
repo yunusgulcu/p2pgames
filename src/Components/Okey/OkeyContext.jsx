@@ -24,6 +24,7 @@ import { useWatch } from "../../hooks/useWatch";
 import "./watch.css";
 import { useRecord } from "../Stats/store";
 import { worstCase } from "./worst";
+import { invalid } from "./rulesets";
 
 // what's still yours to do on your rack while a ready check holds the
 // table: arrange it, flip a tile, take in tiles won before it
@@ -230,21 +231,16 @@ export function OkeyProvider({ children }) {
     return () => watch.requests.forEach((r) => toast.dismiss(`watch-${r.id}`));
   }, [asking, me]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const waitsFor = okey.awaited(okeyState);
   React.useEffect(() => {
     if (okeyState.gameState === "play") {
-      if (okeyState.currentPlayer === me) {
+      if (waitsFor === me) {
         playBellSound();
       } else {
         playTile1Sound();
       }
     }
-  }, [
-    okeyState.gameState,
-    okeyState.currentPlayer,
-    me,
-    playBellSound,
-    playTile1Sound,
-  ]);
+  }, [okeyState.gameState, waitsFor, me, playBellSound, playTile1Sound]);
 
   // someone finishing the round, their last tile in the middle: a few at
   // the table clapping (finish.mp3: Pixabay's "Small group applause", its
@@ -354,7 +350,8 @@ export function OkeyProvider({ children }) {
   const turnStart = React.useRef(Infinity);
   React.useEffect(() => {
     if (okeyState.currentPlayer === me) turnStart.current = Date.now();
-  }, [okeyState.currentPlayer, okeyState.deal, me]);
+    // (from when a tile owed before it is given, too: giveTile)
+  }, [okeyState.currentPlayer, okeyState.deal, me, !okeyState.owes]); // eslint-disable-line react-hooks/exhaustive-deps
   // A move made while the rules say wait (okey.waitBefore: the
   // others' time to take or catch the discard), local only, not shared: a
   // draw waits as a ghost in the slot it was dropped on, a discard on my
@@ -371,7 +368,9 @@ export function OkeyProvider({ children }) {
   // it's my claim, its penalty tile, unknown till it's drawn, a blank
   // beside it (`penalty`, none when the rack's full).
   const waiting = React.useMemo(() => {
-    const offer = okey.upForClaim(okeyState);
+    // won, its extra tile still to be given: it waits on (okey.giveTile)
+    const { owes } = okeyState;
+    const offer = owes?.to === me ? owes : okey.upForClaim(okeyState);
     const offered =
       offer &&
       !okey.isCaught(okeyState, offer.tileId) &&
@@ -592,14 +591,18 @@ export function OkeyProvider({ children }) {
   );
 
   // a tap on a tile of your rack picks it, or drops it from the pick
+  // (one you owe is given: okey.giveTile)
+  const owing = !!me && okeyState.owes?.from === me;
   const toggleSelected = useCallback(
     (tile) =>
-      setSelected((ids) =>
-        ids.includes(tile.id)
-          ? ids.filter((id) => id !== tile.id)
-          : [...ids, tile.id],
-      ),
-    [],
+      owing
+        ? act(okey.giveTile, me, tile.id)
+        : setSelected((ids) =>
+            ids.includes(tile.id)
+              ? ids.filter((id) => id !== tile.id)
+              : [...ids, tile.id],
+          ),
+    [owing, act, me],
   );
   // a tap on the felt: nothing picked
   const unselectAll = useCallback(() => setSelected([]), []);
@@ -726,14 +729,14 @@ export function OkeyProvider({ children }) {
   });
 
   // the lobby's settings, anyone's to change (GameSettings.jsx), and a pile
-  // of as many sets as they play
+  // of the tiles they play with
   const setSetup = useCallback(
     (setup) => {
-      const sets = okey.setsOf({ rules: setup });
-      const pile = okeyState.drawPile.length !== okey.tileSet(sets).length && {
-        drawPile: okey.shuffledPile(sets),
-      };
-      setOkeyState({ ...okeyState, setup, ...pile });
+      // (not for a number half typed, or far too big)
+      const drawPile = invalid(setup)
+        ? okeyState.drawPile
+        : okey.pileFor(setup, okeyState.drawPile);
+      setOkeyState({ ...okeyState, setup, drawPile });
     },
     [okeyState, setOkeyState],
   );
@@ -931,7 +934,9 @@ export function OkeyProvider({ children }) {
           const next = p.inbox?.length
             ? okey.collectInbox(okeyState, p.id)
             : !collects &&
-              (bots.claim(okeyState, p.id) || bots.catchTile(okeyState, p.id));
+              (bots.give(okeyState, p.id) ||
+                bots.claim(okeyState, p.id) ||
+                bots.catchTile(okeyState, p.id));
           if (next) {
             setOkeyState(next);
             return;
@@ -952,7 +957,7 @@ export function OkeyProvider({ children }) {
     if (p.userKey !== localID) return;
     // its turn's first move waits out the others' time to catch the
     // discard, from when the turn reached this page (one key a turn)
-    const turn = `${okeyState.deal}.${okeyState.discards ?? 0}`;
+    const turn = `${okeyState.deal}.${okeyState.discards ?? 0}.${!!okeyState.owes}`;
     if (botTurn.current.turn !== turn) {
       // `at` for the rules, against the table's times; `since` for its own
       // wait, on the page's clock, as the out-of-turn one

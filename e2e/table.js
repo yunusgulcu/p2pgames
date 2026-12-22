@@ -49,7 +49,7 @@ export function start(n, mode = "americano", options = {}) {
   const preset = { americano: AMERICANO, 101: ONE_O_ONE, classic: CLASSIC };
   const rules = { ...preset[mode], ...options };
   const size = rules.handSize;
-  const tiles = okey.tileSet(rules.tileSets);
+  const tiles = okey.tileSet(rules);
   const drawPile = tiles.map((_, i) => ({
     ...tiles[(i * 37) % tiles.length],
     hidden: true,
@@ -94,6 +94,17 @@ export function claim(id) {
   const s = window.okey.get();
   const slot = seat(s, id).hand.indexOf(null);
   window.okey.set(ok(okey.claimDiscard(s, id, slot)));
+}
+
+// my discard claimed by seat 3 and paid from my hand (thrownPays), a tile
+// still to be given; from the start of a round
+export function owe() {
+  let s = window.okey.get();
+  const last = (id) => seat(s, id).hand.findLast(Boolean);
+  s = ok(okey.discardTile(s, 1, last(1), Infinity));
+  s = ok(okey.drawTile(s, 2, s.drawPile.at(-1), 20, 0));
+  s = ok(okey.claimDiscard(s, 3, 29));
+  window.okey.set(ok(okey.discardTile(s, 2, last(2), Infinity)));
 }
 
 export function openKut() {

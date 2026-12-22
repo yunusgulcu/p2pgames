@@ -3,9 +3,13 @@ import { colorMap } from "./constants";
 
 // Meld checks. `indicator` is the face-up tile (okeyTile in state): the okey
 // is the same colour, next rank (13 → 1) and is wild; fake okeys stand in
-// for the okey's own face value.
+// for the okey's own face value. It says what tiles the game has as well,
+// where the twists change them (game.pickOkeyTile): `numbers`, the highest,
+// and `colours`, how many.
+export const topOf = (indicator) => indicator.numbers ?? 13;
+export const coloursOf = (indicator) => indicator.colours ?? 4;
 
-export const okeyRank = (indicator) => (indicator.rank % 13) + 1;
+export const okeyRank = (indicator) => (indicator.rank % topOf(indicator)) + 1;
 
 export const isOkey = (tile, indicator) =>
   tile.color === indicator.color && tile.rank === okeyRank(indicator);
@@ -16,12 +20,12 @@ export const rankOf = (tile, indicator) =>
 export const colorOf = (tile, indicator) =>
   isFake(tile) ? indicator.color : tile.color;
 
-// küt: 3–4 tiles, one rank, all different colours
+// küt: 3 tiles or more, one rank, all different colours
 function kutOrder(tiles, indicator) {
   const rest = tiles.filter((t) => !isOkey(t, indicator));
   const ok =
     tiles.length >= 3 &&
-    tiles.length <= 4 &&
+    tiles.length <= coloursOf(indicator) &&
     new Set(rest.map((t) => rankOf(t, indicator))).size <= 1 &&
     new Set(rest.map((t) => colorOf(t, indicator))).size === rest.length;
   return ok ? tiles : null;
@@ -31,7 +35,8 @@ function kutOrder(tiles, indicator) {
 // not lead into 2 from there, unless `wrap` is off (Americano, 101). Returns the tiles
 // in run order, okeys filling the gaps, or null.
 function seriOrder(tiles, indicator, wrap) {
-  const top = wrap ? 14 : 13;
+  const high = topOf(indicator);
+  const top = wrap ? high + 1 : high;
   const wild = tiles.filter((t) => isOkey(t, indicator));
   const rest = tiles.filter((t) => !isOkey(t, indicator));
   const n = tiles.length;
@@ -45,20 +50,20 @@ function seriOrder(tiles, indicator, wrap) {
   const inPlace = (start) =>
     start >= 1 &&
     start + n - 1 <= top &&
-    n <= 13 &&
+    n <= high &&
     tiles.every(
       (t, j) =>
         isOkey(t, indicator) ||
-        rankOf(t, indicator) === ((start + j - 1) % 13) + 1,
+        rankOf(t, indicator) === ((start + j - 1) % high) + 1,
     );
-  if ((r === 1 ? [1 - a, 14 - a] : [r - a]).some(inPlace)) return tiles;
+  if ((r === 1 ? [1 - a, high + 1 - a] : [r - a]).some(inPlace)) return tiles;
   // otherwise the lowest run they make
   for (let start = 1; start + n - 1 <= top; start++) {
     const end = start + n - 1;
     const slots = Array(n).fill(null);
     const fits = rest.every((t) => {
       const r = rankOf(t, indicator);
-      const pos = r >= start && r <= end ? r : r === 1 && end === 14 ? 14 : 0;
+      const pos = r >= start && r <= end ? r : r === 1 && end > high ? end : 0;
       if (!pos || slots[pos - start]) return false;
       slots[pos - start] = t;
       return true;
@@ -101,12 +106,14 @@ export function okeyStandsFor(meld, i, indicator) {
   let rank = rankOf(meld.tiles[a], indicator);
   if (meld.type === "kut") {
     const have = real.map((t) => colorOf(t, indicator));
-    const all = Object.values(colorMap); // tiles carry the hex colour
+    // tiles carry the hex colour
+    const all = Object.values(colorMap).slice(0, coloursOf(indicator));
     return { rank, colors: all.filter((c) => !have.includes(c)) };
   }
   if (meld.type === "pair") return { rank, colors: [color] };
-  if (rank === 1 && a > 0) rank = 14; // the 1 after 13
-  return { rank: ((rank + i - a - 1) % 13) + 1, colors: [color] };
+  const high = topOf(indicator);
+  if (rank === 1 && a > 0) rank = high + 1; // the 1 after 13
+  return { rank: ((rank + i - a - 1) % high) + 1, colors: [color] };
 }
 
 // The melds in the order the table shows them (Melds, AmericanoTable.jsx),
@@ -128,7 +135,7 @@ const combos = (arr, k) =>
 
 // Splits the picked tiles into melds, using every tile, or with `spare` as
 // many as the shapes need. `shapes` is a list of [type, size] to make
-// exactly (an opening); without it any küts (3–4) and seris of 3+ will do
+// exactly (an opening); without it any küts and seris of 3+ will do
 // (laying down later), and pairs too `withPairs`, the longest seri first so
 // a run of six goes down as one, not two of three. A group that could be
 // both is a seri. Returns [{ type, tiles }] with each meld's tiles in
@@ -161,8 +168,10 @@ export function splitMelds(
           "seri",
           tiles.length - k,
         ]),
-        ["kut", 3],
-        ["kut", 4],
+        ...Array.from({ length: coloursOf(indicator) - 2 }, (_, k) => [
+          "kut",
+          3 + k,
+        ]),
         ...(withPairs ? [["pair", 2]] : []),
       ];
   for (const [type, size, i] of options) {

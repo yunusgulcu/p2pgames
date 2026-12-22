@@ -1,6 +1,6 @@
 import { cloneDeep, maxBy, minBy, sortBy, sum } from "lodash";
 import * as okey from "./okey";
-import { colorOf, isOkey, rankOf } from "./melds";
+import { colorOf, coloursOf, isOkey, rankOf, topOf } from "./melds";
 import { colorMap } from "./constants";
 import { botName } from "../botName";
 
@@ -54,18 +54,19 @@ const choose = (arr, k) =>
       );
 
 // Every meld the tiles could make, as the tile kinds it takes (colour|rank)
-// and how many okeys: küts of 3–4 colours, seris of 3–13 in a row (12-13-1
+// and how many okeys: küts of 3 colours or more, seris of 3 or more in a row (12-13-1
 // with `wrap`), okeys filling in for at most `okeys` tiles
-function shapes(counts, okeys, wrap) {
+function shapes(counts, okeys, wrap, ind) {
+  const high = topOf(ind);
   const out = [];
   const colors = [...new Set(Object.keys(counts).map((k) => k.split("|")[0]))];
-  for (let rank = 1; rank <= 13; rank++) {
+  for (let rank = 1; rank <= high; rank++) {
     const have = colors.filter((c) => counts[`${c}|${rank}`]);
     for (let mask = 1; mask < 1 << have.length; mask++) {
       const kinds = have
         .filter((_, i) => mask & (1 << i))
         .map((c) => `${c}|${rank}`);
-      for (let j = 0; j <= okeys && kinds.length + j <= 4; j++) {
+      for (let j = 0; j <= okeys && kinds.length + j <= coloursOf(ind); j++) {
         if (kinds.length + j >= 3) {
           out.push({
             type: "kut",
@@ -77,12 +78,12 @@ function shapes(counts, okeys, wrap) {
       }
     }
   }
-  const top = wrap ? 14 : 13;
+  const top = wrap ? high + 1 : high;
   for (const c of colors) {
     for (let from = 1; from <= top - 2; from++) {
-      for (let to = from + 2; to <= Math.min(top, from + 12); to++) {
+      for (let to = from + 2; to <= Math.min(top, from + high - 1); to++) {
         const ranks = Array.from({ length: to - from + 1 }, (_, i) => from + i);
-        const kind = (r) => `${c}|${r === 14 ? 1 : r}`;
+        const kind = (r) => `${c}|${r > high ? 1 : r}`;
         const missing = ranks.filter((r) => !counts[kind(r)]);
         if (missing.length > okeys || missing.length === ranks.length) continue;
         // the tiles there, or an okey in place of some (kept for a küt)
@@ -98,7 +99,7 @@ function shapes(counts, okeys, wrap) {
               okeys: j,
               ranks,
               used,
-              points: sum(ranks.map((r) => (r === 14 ? 1 : r))),
+              points: sum(ranks.map((r) => (r > high ? 1 : r))),
             });
           }
         }
@@ -118,7 +119,7 @@ export function bestMelds(tiles, ind, wrap, by = "tiles") {
     counts[keyOf(t, ind)] = (counts[keyOf(t, ind)] ?? 0) + 1;
   }
   const okeys = tiles.filter(okey).length;
-  const all = shapes(counts, okeys, wrap);
+  const all = shapes(counts, okeys, wrap, ind);
   const better = (a, b) =>
     by === "points"
       ? a.points - b.points || a.covered - b.covered
@@ -173,7 +174,8 @@ export function bestMelds(tiles, ind, wrap, by = "tiles") {
       tiles: shape.ranks.map((r) =>
         shape.used.includes(r)
           ? take(
-              (t) => !okey(t) && keyOf(t, ind) === `${c}|${r === 14 ? 1 : r}`,
+              (t) =>
+                !okey(t) && keyOf(t, ind) === `${c}|${r > topOf(ind) ? 1 : r}`,
             )
           : take(okey),
       ),
@@ -243,6 +245,7 @@ function live(t, tiles, state, left) {
       if (uc === c) return 0;
       return share(
         Object.values(colorMap)
+          .slice(0, coloursOf(ind))
           .filter((x) => x !== c && x !== uc)
           .map((x) => `${x}|${r}`),
       );
@@ -250,8 +253,10 @@ function live(t, tiles, state, left) {
     const [lo, hi] = [Math.min(r, ur), Math.max(r, ur)];
     if (uc !== c || hi - lo > 2) return 0;
     if (hi - lo === 2) return share([`${c}|${lo + 1}`]);
-    const ends = [lo - 1, hi + 1 === 14 && wrap(state) ? 1 : hi + 1];
-    return share(ends.filter((x) => x >= 1 && x <= 13).map((x) => `${c}|${x}`));
+    const ends = [lo - 1, hi === topOf(ind) && wrap(state) ? 1 : hi + 1];
+    return share(
+      ends.filter((x) => x >= 1 && x <= topOf(ind)).map((x) => `${c}|${x}`),
+    );
   };
   return sum(tiles.filter((u) => u !== t && !isOkey(u, ind)).map(waits));
 }
@@ -401,6 +406,13 @@ export function claim(state, player, mistakes = mistakesOf(state)) {
   if (slips(state, mistakes, player, "claim", offer.id)) return;
   return ok(okey.claimDiscard(state, player, seat.hand.indexOf(null)));
 }
+
+// The tile it owes whoever claimed its discard (okey.giveTile): the one it
+// would throw
+export const give = (state, player) =>
+  state.owes?.from === player
+    ? okey.giveTile(state, player, worst(state, player, 0).id)
+    : undefined;
 
 // Out of turn too: the tile just thrown, when it fits the table (işler
 // taş), caught, its thrower paying for it (okey.catchDiscard)
@@ -577,6 +589,7 @@ export function step(
   turnStart = now,
 ) {
   if (state.gameState !== "play" || state.currentPlayer !== player) return;
+  if (state.owes) return;
   if (okey.pileOut(state, player)) return okey.shuffleDiscards(state, player);
   const slip = (what) => slips(state, mistakes, player, what);
   if (!state.drawn) return draw(state, player, now, mistakes, turnStart);

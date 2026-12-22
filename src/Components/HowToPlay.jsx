@@ -27,7 +27,7 @@ const OKEY_KEYS = [
   [MAC ? "⌥ ← →" : "Ctrl ← →", "Jump a group"],
   [MAC ? "⌘ ← →" : "Home End", "To the row's end"],
   ["1 … 9, 0", "Your next tile with that number (0: 10)"],
-  ["Shift 1 2 3", "Your next 11, 12, 13"],
+  ["Shift 1 2 3 …", "Your next 11, 12, 13 …"],
   ["X", "Select the tile"],
   ["Shift ← →", "Select the tiles passed"],
   ["Space", "Pick up, then put down"],

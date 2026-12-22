@@ -1,17 +1,26 @@
 import { useSyncExternalStore } from "react";
 
-export const colors = ["red", "black", "blue", "yellow"];
+// the four of a set of tiles, then those the "More colours" twist adds
+// (rulesets.js), in the order it adds them
+export const colors = ["red", "black", "blue", "yellow", "green", "purple"];
 export const colorMap = {
   red: "#FF0000",
   black: "#000000",
   blue: "#1E90FF",
   yellow: "#FFA500",
+  green: "#2E7D32",
+  purple: "#9C27B0",
 };
 
-export const ranks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
-
 // a symbol per colour under the number, so no colour relies on hue alone
-export const symbols = { red: "♥", black: "♠", blue: "♦", yellow: "♣" };
+export const symbols = {
+  red: "♥",
+  black: "♠",
+  blue: "♦",
+  yellow: "♣",
+  green: "▲",
+  purple: "★",
+};
 
 // one colour per seat, apart from the tiles' colours
 export const seatColors = {

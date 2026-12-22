@@ -3,6 +3,7 @@ import * as game from "./game";
 import { nameOf } from "./game";
 import {
   colorOf,
+  coloursOf,
   isOkey,
   meldOrder,
   okeyStandsFor,
@@ -25,6 +26,7 @@ export {
   justOpened,
   moveTiles,
   partner,
+  pileFor,
   pileOut,
   placeAround,
   placeTiles,
@@ -122,7 +124,8 @@ export function redealRound(state) {
     lastMelded: [],
     finishTile: null,
     offer: null,
-    drawPile: game.shuffledPile(game.setsOf(state)),
+    owes: null,
+    drawPile: game.shuffledPile(state.rules),
     okeyTile: null,
     gameState: "roundEnd",
     replay: true,
@@ -159,6 +162,7 @@ export function freeSeat(state, player) {
     s.offer = null;
   }
   if (s.offer?.from === player) s.offer = null;
+  if ([s.owes?.from, s.owes?.to].includes(player)) s.owes = null;
   if (s.tookDiscard?.player === player || s.tookDiscard?.from === player) {
     s.tookDiscard = null;
   }
@@ -447,7 +451,7 @@ export function nextRound(state, deal) {
     scores[p.id] ??= levelled(scores, players, state.round);
   return game.dealRound(
     { ...state, players, scores, round },
-    game.shuffledPile(game.setsOf(state)),
+    game.shuffledPile(state.rules),
     deal,
     (round - 1) % players.length,
   );
@@ -467,7 +471,7 @@ export function setUp(state, round, totals, starter, rules = AMERICANO) {
       round,
       scores: Object.fromEntries(s.players.map((p) => [p.id, carried(p.id)])),
     },
-    game.shuffledPile(game.setsOf(s)),
+    game.shuffledPile(s.rules),
     undefined,
     Math.max(
       0,
@@ -1024,8 +1028,8 @@ export function swapOkey(state, player, tileId, meldIndex) {
   if (!state.rules.swapOkeys) return NO_OKEY;
   const i = okeyFor(meld, tile, state.okeyTile);
   if (i === -1) return NO_OKEY;
-  if (meld.type === "kut" && meld.tiles.length < 4) {
-    return "Complete all four of the küt to take its okey";
+  if (meld.type === "kut" && meld.tiles.length < coloursOf(state.okeyTile)) {
+    return "Complete the küt, a tile of every colour, to take its okey";
   }
   const opened = state.opened[player];
   const from = state.rules.okeySwapFromRound;
@@ -1094,6 +1098,9 @@ export function drawTile(
   now = Date.now(),
   turnStart = now,
 ) {
+  if (state.owes) {
+    return `First ${nameOf(seat(state, state.owes.from)) ?? "Someone"} gives a tile`;
+  }
   const caught = isCaught(state, tile.id);
   if (caught && !state.rules.takeCaught) return "That tile was caught";
   const s = game.drawTile(state, player, tile, toIndex);
@@ -1128,6 +1135,10 @@ export function drawTile(
   return s;
 }
 
+// who the table waits for: whose turn it is, or before that whoever owes a
+// tile (giveTile)
+export const awaited = (state) => state.owes?.from ?? state.currentPlayer;
+
 // one id per discard, so a claim made before the draw matches its offer
 export const offerId = (s) => `${s.round}.${s.discards ?? 0}`;
 
@@ -1137,6 +1148,7 @@ export const offerId = (s) => `${s.round}.${s.discards ?? 0}`;
 export function upForClaim(state) {
   // a round finished before a claim came through leaves no offer behind
   if (!state.rules?.outOfTurnTakes || state.gameState !== "play") return null;
+  if (state.owes) return null; // the last claim still to be settled
   if (state.offer) return state.offer;
   if (state.drawn) return null;
   const from = game.previous(state.players, state.currentPlayer);
@@ -1154,7 +1166,7 @@ export function upForClaim(state) {
 export function claimDiscard(state, player, slot = null) {
   const offer = upForClaim(state);
   if (slot === null) {
-    if (!seat(state, player)?.claim) return;
+    if (!seat(state, player)?.claim || state.owes?.to === player) return;
     const s = cloneDeep(state);
     seat(s, player).claim = null;
     return s;
@@ -1170,7 +1182,9 @@ export function claimDiscard(state, player, slot = null) {
     return "Nothing to take right now";
   }
   if (isCaught(state, offer.tileId)) return "That tile was caught";
-  if (!state.drawPile.length) return "No tiles left for the extra draw";
+  if (!state.drawPile.length && !pays(state, offer.from)) {
+    return "No tiles left for the extra draw";
+  }
   // the others make room for it where it's dropped, as for a draw
   const tile = seat(state, offer.from).discardPile.at(-1);
   const s = cloneDeep(state);
@@ -1264,17 +1278,45 @@ function resolveOffer(s, current) {
   const { offer } = s;
   const [winner] = claimants(s, current);
   s.offer = null;
-  if (!winner || !s.drawPile.length || isCaught(s, offer.tileId)) return;
-  const from = seat(s, offer.from);
-  if (from.discardPile.at(-1)?.id !== offer.tileId) return;
-  // each where its ghost was
+  if (!winner || isCaught(s, offer.tileId)) return;
+  if (seat(s, offer.from).discardPile.at(-1)?.id !== offer.tileId) return;
+  if (pays(s, offer.from)) s.owes = { ...offer, to: winner.id };
+  else if (s.drawPile.length) {
+    award(s, winner, offer.from, s.drawPile.at(-1));
+    s.drawPile = s.drawPile.slice(0, -1);
+  }
+}
+
+// whether a claim on `from`'s discard is paid from their hand (thrownPays):
+// with a tile to spare, their last being the one they finish with
+const pays = (state, from) =>
+  state.rules.thrownPays && seat(state, from).hand.filter(Boolean).length > 1;
+
+// thrownPays: the tile `player`, whose discard was claimed, picks from their
+// hand for whoever claimed it (`owes`); the table waits for it (drawTile)
+export function giveTile(state, player, tileId) {
+  const { owes } = state;
+  if (state.gameState !== "play" || owes?.from !== player) return;
+  const s = cloneDeep(state);
+  const me = seat(s, player);
+  const i = me.hand.findIndex((t) => t?.id === tileId);
+  if (i < 0) return;
+  const [tile] = me.hand.splice(i, 1, null);
+  s.owes = null;
+  award(s, seat(s, owes.to), player, tile);
+  return s;
+}
+
+// the claimed discard and its extra tile to `winner`, each where its ghost
+// was
+function award(s, winner, fromId, extra) {
+  const from = seat(s, fromId);
   const { claim } = winner;
   const won = [
-    { ...from.discardPile.at(-1), slot: claim.slot, hidden: false },
-    { ...s.drawPile.at(-1), slot: claim.penalty, hidden: false },
+    { ...from.discardPile.at(-1), slot: claim?.slot ?? -1, hidden: false },
+    { ...extra, slot: claim?.penalty ?? -1, hidden: false },
   ];
   from.discardPile = from.discardPile.slice(0, -1);
-  s.drawPile = s.drawPile.slice(0, -1);
   s.takes = { ...s.takes, [winner.id]: (s.takes?.[winner.id] ?? 0) + 1 };
   winner.inbox = [
     ...(winner.inbox ?? []),
@@ -1290,7 +1332,7 @@ function claimable(state, player) {
   const { offer } = state;
   return (
     offer &&
-    state.drawPile.length > 0 &&
+    (state.drawPile.length > 0 || pays(state, offer.from)) &&
     !isCaught(state, offer.tileId) &&
     state.players.some(
       (p) =>
@@ -1592,6 +1634,7 @@ export function outcome(s, player) {
 // `last`: the finisher's last discard; `inOne`: they opened this turn
 function endRound(state, finisher, last, inOne = false) {
   const s = cloneDeep(state);
+  s.owes = null;
   const { rules } = s;
   const i = s.round - 1;
   const pairs = (id) => !!s.openedWithPairs?.[id];

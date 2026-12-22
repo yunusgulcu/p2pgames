@@ -2,6 +2,7 @@ import { assert, test } from "vitest";
 import { cloneDeep, sum } from "lodash";
 import * as okey from "./okey";
 import * as game from "./game";
+import * as bots from "./bot";
 import { isOkey, meldOrder, okeyStandsFor, rankOf, shownOrder } from "./melds";
 import { createTile } from "./utils";
 import { AMERICANO, ONE_O_ONE } from "./rulesets";
@@ -1070,6 +1071,91 @@ test("the next player takes the discard once the others had time to catch it", (
   assert.equal(wait(bots, false, turn, turn), 0);
 });
 
+test("more colours and higher numbers: the tiles, the okey, küts and runs", () => {
+  const rules = { ...AMERICANO, colours: 6, numbers: 16 };
+  let s = okey.startGame(seated(4), undefined, rules);
+  assert.equal(s.drawPile.length + 1 + 4 * 14 + 1, 2 * (6 * 16 + 1));
+  assert.equal(new Set(s.players.flatMap((p) => p.hand)).size > 1, true);
+  // the okey after the highest tile is the 1 of its colour
+  const tile = (id) => game.tileSet(rules).find((t) => t.id === id);
+  const ind = game.pickOkeyTile(game.tileSet(rules), "red16-0", rules);
+  assert.isTrue(isOkey(tile("red1-0"), ind));
+  const all = ["black", "blue", "yellow", "green", "purple"];
+  const kut = all.map((c) => tile(`${c}7-0`));
+  assert.isOk(meldOrder(kut, "kut", ind));
+  assert.deepEqual(
+    okeyStandsFor({ type: "kut", tiles: [...kut, tile("red1-0")] }, 5, ind)
+      .colors.length,
+    1,
+  );
+  const run = (ns) => ns.map((n) => tile(`blue${n}-0`));
+  assert.isOk(meldOrder(run([14, 15, 16]), "seri", ind));
+  assert.isOk(meldOrder(run([15, 16, 1]), "seri", ind));
+  assert.isNull(meldOrder(run([12, 13, 1]), "seri", ind));
+  // as they are without the twists
+  const plain = game.pickOkeyTile(game.tiles, "red13-0", AMERICANO);
+  assert.doesNotHaveAnyKeys(plain, ["numbers", "colours"]);
+  assert.isNull(meldOrder(kut, "kut", plain));
+});
+
+test("thrownPays: a claim's extra tile comes from whoever threw the discard", () => {
+  let s = okey.startGame(seated(4), undefined, {
+    ...AMERICANO,
+    thrownPays: true,
+  });
+  const thrown = player(s, 1).hand.find(Boolean);
+  s = okey.discardTile(s, 1, thrown);
+  s = okey.drawTile(s, 2, s.drawPile.at(-1), 25);
+  s = okey.claimDiscard(s, 3, 29);
+  s = okey.discardTile(s, 2, player(s, 2).hand.find(Boolean), afterWait(s));
+
+  // the turn passed on, but the table waits for the tile
+  assert.equal(s.currentPlayer, 3);
+  assert.equal(okey.awaited(s), 1);
+  assert.isEmpty(player(s, 3).inbox);
+  assert.match(okey.drawTile(s, 3, s.drawPile.at(-1), 25), /gives a tile$/);
+  assert.isUndefined(okey.claimDiscard(s, 3, null));
+  assert.isString(okey.claimDiscard(s, 4, 25));
+  const own = player(s, 1).hand.find(Boolean);
+  assert.isUndefined(okey.giveTile(s, 2, player(s, 2).hand.find(Boolean).id));
+  assert.isUndefined(okey.giveTile(s, 1, thrown.id));
+
+  const pile = s.drawPile.length;
+  const bot = bots.give(s, 1);
+  assert.equal(player(bot, 3).inbox.length, 2);
+  s = okey.giveTile(s, 1, own.id);
+  assert.deepEqual(ids(player(s, 3).inbox), [thrown.id, own.id]);
+  assert.deepEqual(s.takes, { 3: 1 });
+  assert.equal(s.drawPile.length, pile);
+  assert.equal(player(s, 1).hand.filter(Boolean).length, 13);
+  assert.equal(okey.awaited(s), 3);
+  s = okey.collectInbox(s, 3);
+  assert.isObject(okey.drawTile(s, 3, s.drawPile.at(-1), 25));
+  assertAllTiles(s);
+});
+
+test("thrownPays: a seat freed settles it, and an only tile is never given", () => {
+  const rules = { ...AMERICANO, thrownPays: true };
+  let s = okey.startGame(seated(4), undefined, rules);
+  s = okey.discardTile(s, 1, player(s, 1).hand.find(Boolean));
+  s = okey.drawTile(s, 2, s.drawPile.at(-1), 25);
+  s = okey.claimDiscard(s, 3, 29);
+  const last = player(s, 2).hand.find(Boolean);
+  const owed = okey.discardTile(s, 2, last, afterWait(s));
+  assert.isNull(okey.freeSeat(owed, 1).owes);
+  assert.isNull(okey.freeSeat(owed, 3).owes);
+
+  const one = {
+    ...s,
+    players: s.players.map((p) =>
+      p.id === 1 ? { ...p, hand: [p.hand.find(Boolean)] } : p,
+    ),
+  };
+  const next = okey.discardTile(one, 2, last, afterWait(one));
+  assert.isNotOk(next.owes);
+  assert.equal(player(next, 3).inbox.length, 2);
+});
+
 test("out of turn: earliest claimant after the current player gets the discard + 1", () => {
   let s = okey.startGame(seated(4));
   const thrown = player(s, 1).hand.find(Boolean);
@@ -1232,7 +1318,7 @@ test("from round 6, a real tile swaps out a table okey, which can open the same 
   };
   assert.match(
     okey.playOnMeld({ ...s, melds: [threeKut] }, 2, "black5-0", 0),
-    /all four/,
+    /every colour/,
   );
   s = okey.playOnMeld(s, 2, "black5-0", 0);
   assert.deepEqual(ids(s.melds[0].tiles).sort(), [
@@ -1377,7 +1463,7 @@ test("a wrong call is counted, and costs nothing", () => {
   const fits = { ...throws(s, "red5-1"), discardFits: true };
   assert.deepEqual(player(okey.catchDiscard(fits, 2), 2).caught, ["red5-1"]);
   // the next round keeps the count; a new game forgets it
-  const next = game.dealRound(s, game.shuffledPile(game.setsOf(s)));
+  const next = game.dealRound(s, game.shuffledPile(s.rules));
   assert.equal(player(next, 2).calls.wrong, 2);
   assert.isUndefined(player(okey.startGame(s), 2).calls);
 });

@@ -411,7 +411,9 @@ export function useMoves() {
         // they fly once my rack takes them, into their slots
         won.current.set(id, fromRect);
       } else if (to.in === "hand" || to.in === "inbox") {
-        if (from.in === "inbox" || from.in === "hand") continue;
+        // (a tile given: thrownPays)
+        if (from.in === "inbox" || (from.in === "hand" && from.p === to.p))
+          continue;
         const target = to.p === me ? q(".rack") : seatEl(to.p);
         // an okey on the table lies face down (Tile.jsx)
         const up =

@@ -23,7 +23,15 @@ import {
   tableSeats,
   nameOf,
 } from "./okey";
-import { colorOf, isOkey, okeyStandsFor, rankOf, shownOrder } from "./melds";
+import { twistsOf } from "./rulesets";
+import {
+  colorOf,
+  coloursOf,
+  isOkey,
+  okeyStandsFor,
+  rankOf,
+  shownOrder,
+} from "./melds";
 import { cursorX, useCursor, usePlace } from "../../hooks/useCursor";
 import {
   colorMap,
@@ -191,12 +199,12 @@ function Meld({ meld, index }) {
       : [held.id];
     return ghostOf(okeyState, me, ids, index, atEnd);
   }, [held, okeyState, me, index, atEnd, selected, myHand]);
-  // a full küt (all four colours, no okey left to swap out) is one tile,
+  // a full küt (every colour, no okey left to swap out) is one tile,
   // once none of it can be taken back
   const ind = okeyState.okeyTile;
   const full =
     meld.type === "kut" &&
-    meld.tiles.length === 4 &&
+    meld.tiles.length === coloursOf(ind) &&
     !meld.tiles.some((x) => isOkey(x, ind) || back(x));
   const moves = lastTurn(okeyState);
   const marks = meld.tiles.map((x) => markOf(moves, x.id)).filter(Boolean);
@@ -324,6 +332,13 @@ export function RoundWhat() {
           </small>
         </>
       )}
+      {twistsOf(rules).length > 0 && (
+        <small className="twist">
+          {twistsOf(rules)
+            .map(([, title]) => t(title))
+            .join(" · ")}
+        </small>
+      )}
       {/* what opens the round, until everyone has */}
       {melds &&
         gameState === "play" &&
@@ -348,6 +363,11 @@ export function RoundInfo() {
   // everyone sees who wants the discard, so others can claim it too
   const wanting = claimants(okeyState);
   const from = offer && players.find((p) => p.id === offer.from);
+  const { owes } = okeyState;
+  const who = (id) => {
+    const p = players.find((x) => x.id === id);
+    return nameOf(p) ?? p.awayName ?? t(`Player ${id}`);
+  };
   const offered = from?.discardPile.at(-1);
   return (
     <h3 className="round">
@@ -360,6 +380,15 @@ export function RoundInfo() {
         </small>
       )}
       {message && <small>{t(message)}</small>}
+      {owes && (
+        <small className="claims">
+          {t(
+            owes.from === me
+              ? `Tap a tile to give: ${who(owes.to)}`
+              : `${who(owes.from)} gives a tile: ${who(owes.to)}`,
+          )}
+        </small>
+      )}
       {wanting.length > 0 && offered && (
         <small className="claims">
           {t(

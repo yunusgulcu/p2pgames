@@ -38,6 +38,7 @@ import {
   rowOf,
   seatAt,
   standIn,
+  awaited,
   nameOf,
   tableSeats,
 } from "./okey";
@@ -45,8 +46,7 @@ import { seatColors, UPRIGHT, useUpright } from "./constants";
 import TeaGlass from "../TeaGlass";
 import { initial } from "../botName";
 
-const turnOf = (s, player) =>
-  s.gameState === "play" && s.currentPlayer === player;
+const turnOf = (s, player) => s.gameState === "play" && awaited(s) === player;
 
 // Whose turn it is, filling once in the time they wait before they may
 // discard (rack.css), from when the turn reaches this device; full at once
@@ -54,7 +54,7 @@ const turnOf = (s, player) =>
 // starter.
 const Timer = ({ okeyState }) => (
   <i
-    key={`${okeyState.deal}-${okeyState.currentPlayer}`}
+    key={`${okeyState.deal}-${awaited(okeyState)}`}
     className="timer"
     style={{ "--wait": `${discardWait(okeyState)}s` }}
   >
@@ -131,7 +131,7 @@ function Name({ player, avatarSits, children }) {
     );
   }
   const playing = okeyState.gameState === "play";
-  const turn = okeyState.currentPlayer === player;
+  const turn = turnOf(okeyState, player);
   return (
     <h1 className={`playerName ${turn && playing ? "active" : ""}`}>
       <span className="name">{nameOf(seat)}</span>

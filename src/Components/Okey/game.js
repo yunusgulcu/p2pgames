@@ -1,6 +1,6 @@
 import _, { cloneDeep } from "lodash";
 import { decodeSave as decode } from "../saveCode";
-import { colorMap, colors, ranks } from "./constants";
+import { colorMap, colors } from "./constants";
 import { colorOf, isOkey, rankOf } from "./melds";
 import { checkFinished } from "./checkFinish";
 import { createTile } from "./utils";
@@ -214,21 +214,30 @@ export function dealHand(drawPile, player, count, ids, slots) {
 }
 
 // a fake okey can't be the indicator: there's no rank to count up from
-export function pickOkeyTile(drawPile, id) {
+// (it carries what the twists make of the tiles, for melds.js)
+export function pickOkeyTile(drawPile, id, rules) {
+  const { colours, numbers } = rules ?? {};
   const okeyTile = id
     ? drawPile.find((t) => t.id === id)
     : _.sample(drawPile.filter((t) => t.rank !== "👌"));
-  return { ...okeyTile, hidden: false };
+  return {
+    ...okeyTile,
+    hidden: false,
+    ...(numbers > 13 && { numbers }),
+    ...(colours > 4 && { colours }),
+  };
 }
 
-// The tiles of `sets` sets, two unless a ruleset says (up to four, for
-// eight players): each a tile of every colour and rank and a fake okey,
-// the copy in its id (red7-0, red7-1…)
-export const tileSet = (sets = 2) =>
-  Array.from({ length: sets }, (_, i) => [
-    ...colors.flatMap((color) =>
-      ranks.map((rank) => createTile(color, rank, i)),
-    ),
+// The tiles a ruleset plays with: two sets unless it says (up to four, for
+// eight players), each a tile of every colour (4) and rank (to 13) and a
+// fake okey, the copy in its id (red7-0, red7-1…)
+export const tileSet = ({ tileSets = 2, colours = 4, numbers = 13 } = {}) =>
+  Array.from({ length: tileSets }, (_, i) => [
+    ...colors
+      .slice(0, colours)
+      .flatMap((color) =>
+        Array.from({ length: numbers }, (_, n) => createTile(color, n + 1, i)),
+      ),
     createTile("yellow", "👌", i),
   ]).flat();
 export const tiles = tileSet();
@@ -236,8 +245,15 @@ export const tiles = tileSet();
 // sets of tiles a game is played with
 export const setsOf = (state) => state.rules?.tileSets ?? 2;
 
-export const shuffledPile = (sets = 2) =>
-  _.shuffle(tileSet(sets)).map((t) => ({ ...t, hidden: true }));
+export const shuffledPile = (rules) =>
+  _.shuffle(tileSet(rules ?? {})).map((t) => ({ ...t, hidden: true }));
+// `pile`, if it has the tiles `rules` play with, else one of those
+export function pileFor(rules, pile) {
+  const ids = new Set(tileSet(rules ?? {}).map((t) => t.id));
+  return pile.length === ids.size && pile.every((t) => ids.has(t.id))
+    ? pile
+    : shuffledPile(rules);
+}
 
 export const initialState = {
   gameState: "start",
@@ -437,7 +453,7 @@ export const onPile = (tile, player) => ({
 // deal: optional { okeyTile: id, hands: [[id | null, ...], ...] } in seat
 // order, to start from a known position instead of a random one
 export function dealRound(state, drawPile, deal, starter = 0) {
-  const okeyTile = pickOkeyTile(drawPile, deal?.okeyTile);
+  const okeyTile = pickOkeyTile(drawPile, deal?.okeyTile, state.rules);
   const taken = new Set([okeyTile.id]);
   const size = state.rules?.handSize ?? 14;
   const players = state.players.map((p, i) => {
@@ -475,6 +491,7 @@ export function dealRound(state, drawPile, deal, starter = 0) {
     openedWithPairs: {},
     highestOpening: 0,
     offer: null,
+    owes: null,
     takes: {},
     penalties: {},
     replay: false,
@@ -506,12 +523,8 @@ export function startGame(state, deal) {
   }
   // the game's own id, kept through its rounds and saves (TableMenu.jsx)
   const gameId = Math.random().toString(36).slice(2);
-  // the lobby's pile, unless the rules play another number of sets
-  const sets = setsOf(state);
-  const pile =
-    state.drawPile.length === tileSet(sets).length
-      ? state.drawPile
-      : shuffledPile(sets);
+  // the lobby's pile, unless the rules play with other tiles
+  const pile = pileFor(state.rules, state.drawPile);
   return dealRound({ ...cloneDeep(state), players, gameId }, pile, deal);
 }
 
@@ -665,6 +678,7 @@ export const pileOut = (state, player) =>
   state.gameState === "play" &&
   state.currentPlayer === player &&
   !state.drawn &&
+  !state.owes &&
   !state.drawPile.length;
 
 export function shuffleDiscards(state, player) {

@@ -11,6 +11,7 @@ import {
   ONE_O_ONE,
   PRESETS,
   SIZES,
+  TWISTS,
   allRulesets,
   dropRuleset,
   invalid,
@@ -19,6 +20,7 @@ import {
   pointsRound,
   roundName,
   setupOf,
+  twistsOf,
 } from "./rulesets";
 import { customNanoid } from "../../utils/customNanoid";
 import { t } from "../../i18n";
@@ -258,7 +260,9 @@ const number = (v) => (v === "" ? null : Number(v));
 export function Lobby() {
   const { okeyState, startGame, setSetup } = useContext(OkeyContext);
   const [open, setOpen] = useState(false);
+  const [twisting, setTwisting] = useState(false);
   const setup = setupOf(okeyState);
+  const twists = TWISTS.filter(([, , , when]) => !when || on(setup, when));
   const list = allRulesets();
   const base = list.find((r) => r.id === setup.id);
   const changed = base && !isEqual(base, setup);
@@ -287,7 +291,16 @@ export function Lobby() {
           ⚙
         </button>
       </span>
-      <button onClick={start}>{t("Start")}</button>
+      <span className="go">
+        {twists.length > 0 && (
+          <button onClick={() => setTwisting(true)}>
+            {t("Twists")}
+            {/* how many are on */}
+            {twistsOf(setup).length > 0 && ` · ${twistsOf(setup).length}`}
+          </button>
+        )}
+        <button onClick={start}>{t("Start")}</button>
+      </span>
       {untested(setup).length > 0 && (
         <small className="untested">{t("Untested rules")}</small>
       )}
@@ -301,18 +314,47 @@ export function Lobby() {
           />,
           document.body,
         )}
+      {twisting &&
+        createPortal(
+          <Dialog
+            title={t("Rule twists")}
+            className="settings"
+            onClose={() => setTwisting(false)}
+          >
+            <div className="group">
+              {twists.map(([key, name, does]) => (
+                <Setting
+                  key={key}
+                  name={name}
+                  field={[key, does]}
+                  setup={setup}
+                  change={(c) => setSetup({ ...setup, ...c })}
+                />
+              ))}
+            </div>
+          </Dialog>,
+          document.body,
+        )}
     </>
   );
 }
 
 // A setting: what it does, and its switch or number; changed from the
-// ruleset's (`base`), marked with what it was
-function Setting({ field: [key, text, when], setup, base, untested, change }) {
+// ruleset's (`base`), marked with what it was. `name`: a twist's
+function Setting({
+  name,
+  field: [key, text, when],
+  setup,
+  base,
+  untested,
+  change,
+}) {
   const changed = base && !isEqual(setup[key], base[key]);
   const set = (v) => change({ [key]: v });
   return (
     <label className={`${when ? "under" : ""} ${changed ? "changed" : ""}`}>
       <span>
+        {name && <b>{t(name)}: </b>}
         {t(text)}
         {changed && (
           <small className="was">

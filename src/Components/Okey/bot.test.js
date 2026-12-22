@@ -32,12 +32,16 @@ function assertAllTiles(s) {
     ...s.drawPile,
     s.okeyTile,
     s.finishTile,
-    ...s.players.flatMap((p) => [...p.hand, ...p.discardPile]),
+    ...s.players.flatMap((p) => [
+      ...p.hand,
+      ...p.discardPile,
+      ...(p.inbox ?? []),
+    ]),
     ...s.melds.flatMap((m) => m.tiles),
   ]
     .filter(Boolean)
     .map((x) => x.id);
-  assert.equal(all.length, game.tileSet(game.setsOf(s)).length);
+  assert.equal(all.length, game.tileSet(s.rules).length);
   assert.equal(new Set(all).size, all.length);
 }
 
@@ -104,13 +108,13 @@ test("a 101 hand of 22 is read in good time", () => {
 });
 
 // the others, as the pages playing them do between moves: tiles won onto
-// the rack, or a claim on the discard up for it
+// the rack, one owed given, or a claim on the discard up for it
 function outOfTurn(s) {
   for (const p of s.players) {
     if (s.gameState !== "play") break;
     const next = p.inbox?.length
       ? okey.collectInbox(s, p.id)
-      : bot.claim(s, p.id) || bot.catchTile(s, p.id);
+      : bot.give(s, p.id) || bot.claim(s, p.id) || bot.catchTile(s, p.id);
     if (next) s = next;
   }
   return s;
@@ -151,6 +155,14 @@ test("bots play 101 and the classic game to the end of a hand", () => {
     assert.isOk(botsPlay(okey.setUp(seated(4), 1, {}, 1, ONE_O_ONE)));
   }
   assert.isOk(botsPlay(okey.startGame(seated(4), undefined, CLASSIC)));
+});
+
+test("bots play a round with every twist to its end", () => {
+  const rules = { ...AMERICANO, thrownPays: true, colours: 6, numbers: 16 };
+  for (let i = 0; i < 3; i++) {
+    const s = okey.startGame(seated(4), undefined, rules);
+    assert.isOk(botsPlay({ ...s, round: 1 + i }));
+  }
 });
 
 test("a bot takes out of turn for a new meld, not to lengthen one", () => {

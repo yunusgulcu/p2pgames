@@ -28,6 +28,9 @@ export const pointsRound = (opening) => ({
 export const DEFAULTS = {
   seats: 4,
   tileSets: 2,
+  // twists (TWISTS): how many colours the tiles come in, how high they go
+  colours: 4,
+  numbers: 13,
   handSize: 14, // the starter gets one more
   rounds: [{ name: "Elden", melds: null }],
   partners: false,
@@ -36,6 +39,9 @@ export const DEFAULTS = {
   outOfTurnTakes: false,
   maxTakes: 3, // out-of-turn takes a player has a round
   claimWaitSeconds: 8,
+  // a twist (GameSettings.jsx): a claim's extra tile isn't the pile's, but
+  // picked by whoever threw the claimed one from their hand (okey.giveTile)
+  thrownPays: false,
   takeMustBeUsed: false,
   buildWhenOpening: false,
   // melds laid one at a time, the opening too, and taken back till the
@@ -210,6 +216,25 @@ export const ONE_O_ONE = {
   // opening goes down whole
 };
 
+// Twists: settings no table plays by, listed apart in the lobby
+// (GameSettings.jsx), and named on the table while one's on, so nobody plays
+// it without knowing. [key, name, what it does, the switch it hangs on]
+export const TWISTS = [
+  [
+    "thrownPays",
+    "Out of pocket",
+    "Whoever threw a claimed tile gives its extra tile from their hand",
+    "outOfTurnTakes",
+  ],
+  ["colours", "More colours", "How many colours the tiles come in, 4 to 6"],
+  ["numbers", "Higher numbers", "How high the tiles go, 13 to 20"],
+];
+export const twistsOf = (rules) =>
+  TWISTS.filter(
+    ([key, , , when]) =>
+      (rules[key] ?? DEFAULTS[key]) !== DEFAULTS[key] && (!when || rules[when]),
+  );
+
 // the first is the one a room starts with until someone picks (the lobby,
 // Set up a game): Americano, the one most play
 export const PRESETS = [AMERICANO, CLASSIC, ONE_O_ONE];
@@ -263,8 +288,13 @@ export function invalid(r) {
   if (!r.name?.trim()) return "Give the rules a name";
   if (!whole(seats, 2, 8)) return "2 to 8 players";
   if (!whole(tileSets, 1, 4)) return "1 to 4 sets of tiles";
-  // every hand, the starter's extra tile and the indicator, of 53 a set
-  if (!whole(handSize, 2) || seats * handSize + 2 > 53 * tileSets) {
+  if (!whole(r.colours, 4, 6)) return "4 to 6 colours";
+  if (!whole(r.numbers, 13, 20))
+    return "Tiles go up to 13 at least, 20 at most";
+  // every hand, the starter's extra tile and the indicator, of a set's
+  // tiles, 53 without the twists
+  const set = r.colours * r.numbers + 1;
+  if (!whole(handSize, 2) || seats * handSize + 2 > set * tileSets) {
     return "Not enough tiles for those hands";
   }
   if (r.outOfTurnTakes && !whole(r.maxTakes, 1)) return "Fill in every number";
