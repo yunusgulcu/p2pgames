@@ -513,6 +513,8 @@ export function Melds({ underPile }) {
       el.querySelector(".meld .tile")?.getBoundingClientRect().width ?? 0;
     const refit = () => {
       const scale = fit();
+      // the pile goes aside first (Board.jsx usePileAside)
+      if (underPile && scale < 1 && !matchMedia(UPRIGHT).matches) return;
       if (give.current.deal !== okeyState.deal) {
         give.current = { deal: okeyState.deal, share: 1 };
       }
@@ -552,7 +554,8 @@ export function Melds({ underPile }) {
     <div
       ref={(el) => {
         band.current = el;
-        drop(el);
+        // anywhere in the middle: under the pile the band can be a strip
+        drop(el?.parentElement ?? null);
       }}
       className={`melds ${laying ? "droppable" : ""} ${over ? "over" : ""}`}
     >

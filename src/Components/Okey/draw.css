@@ -23,3 +23,65 @@
   margin-left: calc(var(--t) * var(--s3));
   margin-bottom: auto;
 }
+
+/* the pile keeps one place, the lobby's over Start, till the melds under it
+   need the room: the space over it gives way first, and only then do they
+   shrink. It and Start in the middle, but clear of the buttons hanging from
+   the seats, as far down as Start leaves. Five hands or more at a round's
+   end rise over the foot of the middle: it's at the top then */
+.fit .center:has(> .draw) {
+  --pile-gap: calc(var(--t) * var(--s4));
+  --pile-tall: calc(var(--t) * var(--tile-tall) + var(--pile-depth));
+  --start-tall: calc(var(--t) * var(--s2) + var(--tap));
+  --pile-from: min(
+    100% - var(--pile-tall) - var(--start-tall),
+    max((100% - var(--pile-tall) - var(--start-tall)) / 2, var(--t) * var(--s4))
+  );
+}
+
+.fit:not(:has(.hands > :nth-child(5)))
+  .center:has(> .draw + :is(.melds, .start-game))::before {
+  content: "";
+  flex: 0 9999 calc(var(--pile-from));
+  margin-bottom: calc(var(--pile-gap) * -1);
+}
+
+.fit .center:has(> .draw + .start-game) {
+  --pile-gap: calc(var(--t) * var(--s2));
+
+  gap: var(--pile-gap);
+  justify-content: flex-start;
+}
+
+.center > .draw,
+.center > .start-game {
+  flex: none;
+}
+
+/* no melds yet, no room taken */
+.center > .draw + .melds:empty {
+  margin-top: calc(var(--pile-gap) * -1);
+}
+
+/* tiles picked to lay: the whole middle takes them, the pile's part too */
+.center:has(> .draw + .melds.droppable) {
+  outline: var(--drop-line) dashed #ffd54f;
+}
+
+.center:has(> .draw + .melds.droppable.over) {
+  outline-color: #fff;
+}
+
+.center > .draw + .melds.droppable {
+  outline: none;
+}
+
+/* a ruleset's own name can be long; a tap on it is its own, not your name's,
+   whose reach comes up over it on a short screen */
+.center > .start-game {
+  z-index: 1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

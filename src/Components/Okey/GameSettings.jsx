@@ -1,6 +1,6 @@
 import { Fragment, useContext, useReducer, useState } from "react";
-import { createPortal } from "react-dom";
 import { isEmpty, isEqual, pickBy, uniq } from "lodash";
+import { createPortal } from "react-dom";
 import { toast } from "react-hot-toast";
 import { OkeyContext } from "./OkeyContext";
 import { Confirm, Dialog } from "./TableMenu";
@@ -20,7 +20,6 @@ import {
   pointsRound,
   roundName,
   setupOf,
-  twistsOf,
 } from "./rulesets";
 import { customNanoid } from "../../utils/customNanoid";
 import { t } from "../../i18n";
@@ -265,88 +264,31 @@ const meldName = ([type, size]) =>
 
 const number = (v) => (v === "" ? null : Number(v));
 
-// The lobby: the rules the next game starts with, shared by everyone in the
-// room (`setup`) and anyone's to change; picked from the presets and this
-// device's, and changed in the settings (⚙).
-export function Lobby() {
-  const { okeyState, startGame, setSetup } = useContext(OkeyContext);
-  const [open, setOpen] = useState(false);
-  const [twisting, setTwisting] = useState(false);
+// starting a game by the lobby's rules (`setup`), or why it can't
+function useStart() {
+  const { okeyState, startGame } = useContext(OkeyContext);
   const setup = setupOf(okeyState);
-  const twists = TWISTS.filter(([, , , when]) => !when || on(setup, when));
-  const list = allRulesets();
-  const base = list.find((r) => r.id === setup.id);
-  const changed = base && !isEqual(base, setup);
-  const start = () => {
+  return () => {
     const no = check(setup);
     if (no) toast(t(no));
     else startGame(setup);
   };
+}
+
+// a ruleset's name, starred when it's changed for the next game (`base`: it
+// as this device has it)
+const starred = (setup, base) =>
+  base && !isEqual(base, setup) ? `${setup.name} *` : setup.name;
+
+// the lobby's one button, under the pile, with the rules it starts: anyone
+// in the room can change them, in ⋯ (LobbyRules)
+export function StartGame() {
+  const setup = setupOf(useContext(OkeyContext).okeyState);
+  const base = allRulesets().find((r) => r.id === setup.id);
   return (
-    <>
-      <span className="pick">
-        <select
-          aria-label={t("Rules")}
-          value={setup.id}
-          onChange={(e) => setSetup(list.find((r) => r.id === e.target.value))}
-        >
-          {/* someone else's, not kept on this device */}
-          {(base ? list : [...list, setup]).map((r) => (
-            <option key={r.id} value={r.id}>
-              {/* changed for the next game: short, a phone has room for little */}
-              {r.id === setup.id && changed ? `${r.name} *` : r.name}
-            </option>
-          ))}
-        </select>
-        <button aria-label={t("Game settings")} onClick={() => setOpen(true)}>
-          ⚙
-        </button>
-      </span>
-      <span className="go">
-        {twists.length > 0 && (
-          <button onClick={() => setTwisting(true)}>
-            {t("Twists")}
-            {/* how many are on */}
-            {twistsOf(setup).length > 0 && ` · ${twistsOf(setup).length}`}
-          </button>
-        )}
-        <button onClick={start}>{t("Start")}</button>
-      </span>
-      {untested(setup).length > 0 && (
-        <small className="untested">{t("Untested rules")}</small>
-      )}
-      {open &&
-        createPortal(
-          <Settings
-            base={base}
-            changed={changed}
-            start={start}
-            onClose={() => setOpen(false)}
-          />,
-          document.body,
-        )}
-      {twisting &&
-        createPortal(
-          <Dialog
-            title={t("Rule twists")}
-            className="settings"
-            onClose={() => setTwisting(false)}
-          >
-            <div className="group">
-              {twists.map(([key, name, does]) => (
-                <Setting
-                  key={key}
-                  name={name}
-                  field={[key, does]}
-                  setup={setup}
-                  change={(c) => setSetup({ ...setup, ...c })}
-                />
-              ))}
-            </div>
-          </Dialog>,
-          document.body,
-        )}
-    </>
+    <button className="start-game" onClick={useStart()}>
+      {t(`Start ${starred(setup, base)}`)}
+    </button>
   );
 }
 
@@ -432,13 +374,20 @@ function Groups({ groups = GROUPS, setup, base, change }) {
   ));
 }
 
-// Every setting of the rules the next game starts with, to change for that
-// game or keep on this device as a ruleset of its own. `base`: the ruleset
+// ⋯ → Rules in the lobby: the rules the next game starts with, shared by
+// everyone in the room (`setup`): picked from the presets and this device's,
+// and every setting of them to change for that game, the twists among them,
+// or to keep on this device as a ruleset of its own. `base`: the ruleset
 // they come from (none when it isn't on this device), to mark what changed
 // and go back to.
-function Settings({ base, changed, start, onClose }) {
+export function LobbyRules({ onClose }) {
   const { okeyState, setSetup } = useContext(OkeyContext);
   const setup = setupOf(okeyState);
+  const start = useStart();
+  const list = allRulesets();
+  const base = list.find((r) => r.id === setup.id);
+  const changed = base && !isEqual(base, setup);
+  const twists = TWISTS.filter(([, , , when]) => !when || on(setup, when));
   const set = (change) => setSetup({ ...setup, ...change });
   // a preset's own name is taken
   const [name, setName] = useState(
@@ -474,9 +423,34 @@ function Settings({ base, changed, start, onClose }) {
       }
     />
   );
-  return (
-    <Dialog title={t("Game settings")} className="settings" onClose={onClose}>
+  return createPortal(
+    <Dialog title={t("Rules")} className="settings" onClose={onClose}>
+      <select
+        className="form-control ruleset"
+        aria-label={t("Rules")}
+        value={setup.id}
+        onChange={(e) => setSetup(list.find((r) => r.id === e.target.value))}
+      >
+        {/* someone else's, not kept on this device */}
+        {(base ? list : [...list, setup]).map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.id === setup.id ? starred(setup, base) : r.name}
+          </option>
+        ))}
+      </select>
       <Groups setup={setup} base={base} change={set} />
+      <h4>{t("Twists")}</h4>
+      <div className="group">
+        {twists.map(([key, name, does]) => (
+          <Setting
+            key={key}
+            name={name}
+            field={[key, does]}
+            setup={setup}
+            change={set}
+          />
+        ))}
+      </div>
       <h4>
         {t("Rounds")}
         {base && !isEqual(base.rounds, setup.rounds) && (
@@ -584,13 +558,14 @@ function Settings({ base, changed, start, onClose }) {
       </p>
       <p className="actions">
         <button className="start" onClick={start}>
-          {t("Start")}
+          {t("Start Game")}
         </button>
         {changed && (
           <button onClick={() => setSetup(base)}>{t("Undo changes")}</button>
         )}
       </p>
-    </Dialog>
+    </Dialog>,
+    document.body,
   );
 }
 

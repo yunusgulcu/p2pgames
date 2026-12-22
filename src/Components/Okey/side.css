@@ -26,11 +26,3 @@
     font-size: var(--says-up);
   }
 }
-
-/* the lobby's Twists and Start side by side, where they fit */
-.side .go {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--apart);
-}

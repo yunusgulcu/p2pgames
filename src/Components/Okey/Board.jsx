@@ -1,5 +1,4 @@
 import { Fragment, useContext, useLayoutEffect, useRef, useState } from "react";
-import { toast } from "react-hot-toast";
 import { OkeyContext } from "./OkeyContext";
 import { UPRIGHT, useUpright } from "./constants";
 import Rack, { DiscardPile, Seat } from "./Rack";
@@ -43,7 +42,7 @@ if (import.meta.env.DEV) {
 }
 import { t } from "../../i18n";
 import TableMenu from "./TableMenu";
-import { Lobby } from "./GameSettings";
+import { StartGame } from "./GameSettings";
 import { useMoves } from "./moves";
 import { useFullRun } from "./fullRun";
 import * as okey from "./okey";
@@ -179,27 +178,20 @@ function useTileSize(across, deal) {
   return ref;
 }
 
-// The draw pile sits in the middle of a table with room for it and a
-// couple of rows of melds (3.5 tiles tall: desktops and tablets, not
-// phones), until what's on the table needs the room: the melds would have
-// to shrink, or the invite doesn't fit beside it. Then it moves to the
-// left, where phones keep it, until the next deal.
+// The draw pile sits in the middle of the table, on every screen, until
+// what's on the table needs the room: the melds would have to shrink, or
+// Start doesn't fit under it. Then it moves to the left, until the next deal.
 function usePileAside(deal) {
   const ref = useRef(null);
   const up = useUpright();
-  const [small, setSmall] = useState(false);
   // the deal whose table filled up
   const [fullIn, setFullIn] = useState(null);
-  const aside = !up && (small || fullIn === deal);
+  const aside = !up && fullIn === deal;
   useLayoutEffect(() => {
     // upright the pile keeps its place: nothing to measure every render
     if (up) return;
     const table = ref.current;
     const check = () => {
-      const t = parseFloat(
-        document.documentElement.style.getPropertyValue("--t"),
-      );
-      setSmall(table.clientHeight < 3.5 * t);
       if (aside) return;
       // the melds' scale (AmericanoTable.jsx), 1 while they fit as they are
       const fit = table
@@ -420,7 +412,7 @@ function DrawPile() {
   );
 }
 
-// the next step: a game to start, a new pile once it runs out (classic),
+// the next step: a new pile once it runs out (classic),
 // the next round, a new game once it's over (Reset, New Game mid-game and
 // ending a game whose pile ran out live in the table menu)
 function NextStep() {
@@ -430,13 +422,9 @@ function NextStep() {
   const over = ["roundEnd", "finish"].includes(okeyState.gameState);
   useKey("enter", over && !together.pressed && together.press);
   // a ready check (⋯): no next step till it's over, its Ready on the felt
-  // (Board); the lobby's settings stay, its Start refused meanwhile
-  if (check.open && okeyState.gameState !== "start") return null;
-  // rolling for who starts: the rules are settled
-  if (rolling) return null;
+  // (Board)
+  if (check.open || rolling) return null;
   switch (okeyState.gameState) {
-    case "start":
-      return <Lobby />;
     case "play": {
       // the pile ran out (reshuffle): before drawing, play on
       if (pileOut(okeyState, me)) {
@@ -485,7 +473,7 @@ function NextStep() {
 }
 
 // what's on the table: the melds (left as they are when the round ends),
-// before a game a way to bring the others; and the draw pile, while it's
+// before a game its Start; and the draw pile, while it's
 // in the middle
 function OnTheTable({ pile }) {
   const { okeyState } = useContext(OkeyContext);
@@ -493,16 +481,7 @@ function OnTheTable({ pile }) {
     return (
       <>
         {pile}
-        <button
-          onClick={() =>
-            navigator.clipboard
-              ?.writeText(window.location.href)
-              .then(() => toast.success(t("Copied!")))
-              .catch(() => toast(t("Couldn't copy")))
-          }
-        >
-          {t("Copy invite link")}
-        </button>
+        <StartGame />
       </>
     );
   }

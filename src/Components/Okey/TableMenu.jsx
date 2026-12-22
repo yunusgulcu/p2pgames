@@ -1,12 +1,12 @@
 import { DrawItems } from "../Drawing";
-import { useContext, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { sum, uniqBy } from "lodash";
 import { toast } from "react-hot-toast";
 import { OkeyContext } from "./OkeyContext";
 import * as okey from "./okey";
 import { allRulesets } from "./rulesets";
-import { TableSettings } from "./GameSettings";
+import { LobbyRules, TableSettings } from "./GameSettings";
 import { t } from "../../i18n";
 import { Confirm, Pick } from "../Confirm";
 import { Dialog, SavedGames, useAutoSave } from "../Saves";
@@ -267,6 +267,11 @@ export default function TableMenu() {
     okeyState.gameId,
   );
   const playing = okeyState.gameState === "play";
+  const lobby = okeyState.gameState === "start";
+  // the next game's rules shut as it starts, whoever starts it
+  useEffect(() => {
+    if (!lobby) setDialog((d) => (d === "lobby" ? null : d));
+  }, [lobby]);
   const free = okey.freeSeats(okeyState);
   const seatChoice = (id) => ({ value: id, name: t(`Player ${id}`) });
   // watching, while a player's here: this device's settings, a seat, a
@@ -448,9 +453,11 @@ export default function TableMenu() {
                 {t("Set up a game")}
               </button>
             )}
-            {/* the game's rules, those it reads as it's played (the lobby has ⚙) */}
-            {!watching && okeyState.gameState !== "start" && (
-              <button onClick={() => show("rules")}>{t("Rules")}</button>
+            {/* the next game's rules, or those this one reads as it's played */}
+            {!watching && (
+              <button onClick={() => show(lobby ? "lobby" : "rules")}>
+                {t("Rules")}
+              </button>
             )}
             {window.Sentry && (
               <button
@@ -500,6 +507,9 @@ export default function TableMenu() {
       {dialog === "load" && <LoadDialog onClose={() => setDialog(null)} />}
       {dialog === "setup" && <SetUpDialog onClose={() => setDialog(null)} />}
       {dialog === "rules" && <TableSettings onClose={() => setDialog(null)} />}
+      {dialog === "lobby" && lobby && (
+        <LobbyRules onClose={() => setDialog(null)} />
+      )}
       {dialog === "settings" && (
         <Settings watching={watching} onClose={() => setDialog(null)} />
       )}

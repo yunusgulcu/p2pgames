@@ -223,7 +223,7 @@ if (!peer)
       .first()
       .click();
 await page
-  .getByRole("button", { name: /^Start$/ })
+  .getByRole("button", { name: /^Start Americano$/ })
   .first()
   .click();
 const rack = page.locator(".rack:not(.mini)").first();

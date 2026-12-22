@@ -685,7 +685,6 @@ const TR = [
     /^Never played this way: it may break mid-game$/,
     "Böyle hiç oynanmadı: oyun ortasında bozulabilir",
   ],
-  [/^Untested rules$/, "Denenmemiş kurallar"],
   [/^(.+) put the tile back: \+(\d+)$/, "$1 taşı geri bıraktı: +$2"],
   [
     /^You opened with pairs: (\d+) tiles a turn$/,
@@ -794,7 +793,6 @@ const TR = [
   [/^(.+) wants? fake okey$/, (_, who) => `${both(who)} sahte okeyi istiyor`],
   // labels
   [/^Start$/, "Başlat"],
-  [/^Game settings$/, "Oyun ayarları"],
   [/^Opening$/, "Açış"],
   [/^From the hand$/, "Elden bitir"],
   [/^Melds$/, "Perler"],
@@ -860,8 +858,10 @@ const TR = [
   [/^Asked: (.+)$/, "Soruldu: $1"],
   [/^Watch: (.+)$/, "İzle: $1"],
   [/^Stop watching: (.+)$/, "İzlemeyi bırak: $1"],
-  [/^Twists$/, "Değişik"],
-  [/^Rule twists$/, "Değişik kurallar"],
+  [/^Twists$/, "Değişik kurallar"],
+  [/^Start Game$/, "Oyunu başlat"],
+  // by its rules: "Start Americano"
+  [/^Start (.+)$/, "$1 başlat"],
   [/^Out of pocket$/, "Cebinden"],
   [
     exact("Whoever threw a claimed tile gives its extra tile from their hand"),

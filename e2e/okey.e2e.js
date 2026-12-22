@@ -17,10 +17,9 @@ import {
 // Labels in English (desktop) or Turkish (phones)
 const SIT = /^(Sit|Otur)$/;
 const MENU = /^(Table menu|Masa menüsü)$/;
-// the lobby's rules, their settings, and Start
+// ⋯ → Rules, and the lobby's Start
 const RULES = /^(Rules|Kurallar)$/;
-const SETTINGS = /^(Game settings|Oyun ayarları)$/;
-const START = /^(Start|Başlat)$/;
+const START = /^(Start (Americano|Okey|101).*|(Americano|Okey|101).* başlat)$/;
 const RESET = /^(Reset Game|Oyunu sıfırla)$/;
 const SAVED = /^(Saved games|Kayıtlı oyunlar)$/;
 const CLOSE = /^(Close|Kapat)$/;
@@ -139,6 +138,18 @@ async function felt(page) {
   return { x: r.x + r.width / 4, y: r.y - 15 };
 }
 
+// ⋯ → Rules, and in the lobby a ruleset picked there by its id
+async function openRules(page) {
+  await page.getByRole("button", { name: MENU }).click();
+  await page.getByRole("button", { name: RULES }).click();
+}
+async function pickRules(page, id) {
+  await openRules(page);
+  await page.locator(".ruleset").selectOption(id);
+  await page.keyboard.press("Escape");
+}
+const ruleset = (page) => page.locator(".ruleset option:checked");
+
 // a menu item that takes a second tap
 async function confirm(page, item) {
   await page.getByRole("button", { name: MENU }).click();
@@ -184,8 +195,8 @@ const stages = {
     await table(page, "toMyTurn");
   },
   settings: async (page) => {
-    await page.getByLabel(RULES).selectOption("americano");
-    await page.getByRole("button", { name: SETTINGS }).click();
+    await openRules(page);
+    await page.locator(".ruleset").selectOption("americano");
   },
 };
 
@@ -1221,7 +1232,7 @@ test("twists: more colours and numbers, and a tile given out of pocket", async (
   page,
 }) => {
   await sitDown(page);
-  await page.getByRole("button", { name: /^(Twists|Değişik)$/ }).click();
+  await openRules(page);
   const row = (name) => page.locator(".settings label", { hasText: name });
   await row(/Out of pocket|Cebinden/)
     .locator("input")
@@ -1233,9 +1244,9 @@ test("twists: more colours and numbers, and a tile given out of pocket", async (
     .locator("input")
     .fill("16");
   await page.keyboard.press("Escape");
-  await expect(
-    page.getByRole("button", { name: /^(Twists|Değişik) · 3$/ }),
-  ).toBeVisible();
+  await expect
+    .poll(async () => (await state(page)).setup)
+    .toMatchObject({ thrownPays: true, colours: 6, numbers: 16 });
   expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
   await table(page, "start", 4, "americano", {
     thrownPays: true,
@@ -1347,7 +1358,6 @@ test("picking a tile keeps the melds' size @sizes", async ({ page }) => {
 
 // a table with room has the draw pile in the middle, where the lobby has it:
 // it rises only as the melds under it need the room, then goes aside
-// (phones keep the pile on the left)
 test("the draw pile makes way as the table fills", async ({ page }) => {
   await page.setViewportSize({ width: 1348, height: 870 });
   await sitDown(page);
@@ -1368,6 +1378,27 @@ test("the draw pile makes way as the table fills", async ({ page }) => {
   expect(await top()).toBeLessThan(lobby - 20);
   await table(page, "crowd", 16);
   await expect(inMiddle).toHaveCount(0);
+  await expect(page.locator(".middle > .left > .draw")).toHaveCount(1);
+});
+
+// a phone on its side too, clear of the free seats' buttons in the lobby,
+// till the first meld takes its place
+test("a phone's draw pile is in the middle till a meld needs the room @phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 667, height: 320 });
+  await sitDown(page);
+  const box = async () => {
+    await table(page, "settled");
+    return page.locator(".center .draw").boundingBox();
+  };
+  const lobby = await box();
+  const bot = await page.locator(".others .badges button").nth(1).boundingBox();
+  expect(lobby.y).toBeGreaterThanOrEqual(bot.y + bot.height);
+  await table(page, "start", 4);
+  await table(page, "toMyTurn");
+  expect(Math.abs((await box()).y - lobby.y)).toBeLessThan(2);
+  await table(page, "openKut");
   await expect(page.locator(".middle > .left > .draw")).toHaveCount(1);
 });
 
@@ -1711,12 +1742,14 @@ test("101 starts with what's ticked, and in pairs with four at the table", async
   page,
 }) => {
   await sitDown(page);
-  await page.getByLabel(RULES).selectOption("101");
-  await page.getByRole("button", { name: SETTINGS }).click();
+  await openRules(page);
+  await page.locator(".ruleset").selectOption("101");
   await page.getByLabel(/^(Four in two pairs|Eşli:)/).check();
   await page.getByLabel(/^(Opening with points takes more|Katlamalı:)/).check();
+  await expect(ruleset(page)).toHaveText("101 *");
   await page.getByRole("button", { name: CLOSE }).click();
-  await expect(page.getByLabel(RULES)).toContainText("101 *");
+  // the button says so to everyone in the room
+  await expect(page.locator(".start-game")).toHaveText(/101 \*/);
   const start101 = page.getByRole("button", { name: START });
   await start101.click();
   await expect(
@@ -1760,7 +1793,7 @@ test("four sets of tiles picked in the settings make a pile of 212", async ({
   page,
 }) => {
   await sitDown(page);
-  await page.getByRole("button", { name: SETTINGS }).click();
+  await openRules(page);
   await page.getByLabel(/^(Sets of 53 tiles|53'lük taş takımı)/).fill("4");
   await expect.poll(async () => (await state(page)).drawPile.length).toBe(212);
   // the error would toast as the pile changed: given time to show
@@ -1778,13 +1811,12 @@ test("after a game of Americano, the next is set up as Americano", async ({
 }) => {
   await sitDown(page);
   await table(page, "seatBots", 2);
-  await page.getByLabel(RULES).selectOption("americano");
+  await pickRules(page, "americano");
   await page.getByRole("button", { name: START }).click();
   await expect.poll(async () => (await state(page)).gameState).toBe("play");
   await confirm(page, NEW_GAME);
-  await expect(page.getByLabel(RULES).locator("option:checked")).toHaveText(
-    "Americano",
-  );
+  await openRules(page);
+  await expect(ruleset(page)).toHaveText("Americano");
 });
 
 // mid-game, the ⋯ menu's settings change the rules played from then on, for
@@ -1827,8 +1859,8 @@ test("a game set up in the settings starts that way, and is kept", async ({
 }) => {
   await sitDown(page);
   await table(page, "seatBots", 2);
-  await page.getByLabel(RULES).selectOption("americano");
-  await page.getByRole("button", { name: SETTINGS }).click();
+  await openRules(page);
+  await page.locator(".ruleset").selectOption("americano");
   await page
     .getByLabel(/^(Tiles dealt to each|Her oyuncuya dağıtılan)/)
     .fill("12");
@@ -1863,9 +1895,8 @@ test("a game set up in the settings starts that way, and is kept", async ({
   ).toEqual([rules]);
   // the next game is set up the same, and nothing reads as changed
   await confirm(page, NEW_GAME);
-  await expect(page.getByLabel(RULES).locator("option:checked")).toHaveText(
-    "Short Americano",
-  );
+  await openRules(page);
+  await expect(ruleset(page)).toHaveText("Short Americano");
 });
 
 // right click flips your tile while the round is played; once it's over,
@@ -2909,7 +2940,7 @@ test("the menu finds a game by name and goes to it", async ({ page }) => {
   await expect(games).toHaveCount(1);
   await expect(games).toHaveAccessibleName("Okey 101");
   await games.click();
-  await expect(page.getByRole("combobox", { name: RULES })).toHaveValue("101");
+  await expect(page.locator(".start-game")).toHaveText(/101/);
   await page.getByRole("button", { name: SITE_MENU }).click();
   await page.getByRole("searchbox").fill("BACK");
   await expect(games).toHaveText(["Backgammon"]);
@@ -3636,7 +3667,7 @@ test("bots fill the table and play their turns @sizes", async ({ page }) => {
   expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
   // a lap at Classic's pace: the lobby's Americano waits out a claim
   // after every discard
-  await page.getByLabel(RULES).selectOption("classic");
+  await pickRules(page, "classic");
   await page.getByRole("button", { name: START }).click();
   // my turn first: once I've thrown, the three bots play round to me
   await table(page, "play", 1);
@@ -3894,7 +3925,7 @@ test("a bot plays for someone gone, and makes way when they're back", async ({
     .toBe("Bora");
   // a lap at Classic's pace: the lobby's Americano waits out a claim
   // after every discard
-  await page.getByLabel(RULES).selectOption("classic");
+  await pickRules(page, "classic");
   await page.getByRole("button", { name: START }).click();
   await expect.poll(async () => (await state(page)).gameState).toBe("play");
   const bora = (await state(page)).players[1].user.id;
@@ -4225,7 +4256,7 @@ test("a hint goes once its move's made, and none show once they're off", async (
   // round of pairs
   await page.evaluate(async () => {
     const { useHints } = await import("/src/hooks/useStore.js");
-    useHints.setState({ done: ["several", "turn"] });
+    useHints.setState({ done: ["several", "turn", "talk"] });
   });
   await table(page, "play", 5);
   await expect(hint).toContainText(/bare table|Masaya vurmak/);
@@ -4376,7 +4407,7 @@ test("a bot plays on when the page that added it closes", async ({
     .click();
   // a lap at Classic's pace: the lobby's Americano waits out a claim
   // after every discard
-  await page.getByLabel(RULES).selectOption("classic");
+  await pickRules(page, "classic");
   await page.getByRole("button", { name: START }).click();
   // a lap: Ayşe, Bora, and the bot this page plays
   await table(page, "play", 1);

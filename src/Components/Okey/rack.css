@@ -120,21 +120,6 @@ html:has(.fit) {
   min-height: 0;
 }
 
-/* the pile keeps the lobby's place (over the invite's button, a tap tall)
-   till the melds under it need the room: the space over it gives way first,
-   and only then do they shrink. Five hands or more at a round's end rise
-   over the foot of the middle: it's at the top then */
-.fit:not(:has(.hands > :nth-child(5))) .center:has(> .draw + .melds)::before {
-  content: "";
-  flex: 0 9999
-    calc(
-      50% -
-        (var(--t) * (var(--tile-tall) + 0.3) + var(--pile-depth) + var(--tap)) /
-        2
-    );
-  margin-bottom: calc(var(--t) * -0.3);
-}
-
 .center > .draw + .melds {
   flex: 1 1 auto;
 }
@@ -942,52 +927,6 @@ html:has(.fit) {
   color: #1d1d1d;
 }
 
-/* the lobby: the rules the next game starts with, and their settings (⚙) */
-.side .pick {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--t) * 0.15);
-  max-width: 100%;
-}
-
-/* its own chevron, white like its text: the browser's is small, dim and
-   tight against the pill's end */
-.side .pick select {
-  min-width: 0;
-  height: max(var(--t) * 0.8, 44px);
-  padding: 0 calc(var(--t) * 0.58) 0 calc(var(--t) * 0.3);
-  border: none;
-  border-radius: 999px;
-  font-size: calc(var(--t) * 0.34);
-  font-weight: 600;
-  color: #fff;
-  -webkit-appearance: none;
-  appearance: none;
-  background: rgba(0, 0, 0, 0.38)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    no-repeat right calc(var(--t) * 0.24) center / calc(var(--t) * 0.22) auto;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-  cursor: pointer;
-}
-
-.side .pick select option {
-  color: #222;
-}
-
-.side .pick button {
-  flex: none;
-  width: max(var(--t) * 0.8, 44px);
-  padding: 0;
-  font-size: calc(var(--t) * 0.45);
-}
-
-/* switches on that no game opened that way was played with (GameSettings.jsx) */
-.side .untested {
-  color: #ffd54f;
-  font-size: calc(var(--t) * 0.28);
-  font-weight: 600;
-}
-
 .board .playerName button {
   height: auto;
   margin-left: 0.3em;
@@ -1628,9 +1567,8 @@ html:has(.fit) {
     display: none;
   }
 
-  /* what comes and goes (a claim, a message, your takes; the lobby's
-     settings and Start; the round's end, its next step and how it finished)
-     is in the flow under the melds, which end above it, never under it. Its
+  /* what comes and goes (a claim, a message, your takes; the round's end,
+     its next step and how it finished) is in the flow under the melds, which end above it, never under it. Its
      foot is pulled down over the free space above your tab (useSideFit sets
      its margin), on the row of the piles, so the melds keep only what the
      lines need past that, and more lines grow it up. Clear of Take and
