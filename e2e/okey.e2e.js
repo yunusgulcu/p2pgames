@@ -1105,7 +1105,8 @@ test("eight opened at a crowded table fit, the melds kept readable", async ({
   await page.evaluate(() => {
     const s = window.okey.get();
     const opened = Object.fromEntries(s.players.map((p) => [p.id, true]));
-    window.okey.set({ ...s, opened, justOpened: 5 });
+    const turnMoves = [{ by: 5, move: "opened", tiles: [] }];
+    window.okey.set({ ...s, opened, turnMoves });
   });
   await table(page, "crowd", 12);
   await expect(page.locator(".seat .badges .badge")).toHaveCount(7);
@@ -1530,7 +1531,7 @@ test("101 starts with what's ticked, and in pairs with four at the table", async
     window.okey.set({
       ...s,
       opened: { ...s.opened, [p]: true },
-      justOpened: p,
+      turnMoves: [{ by: p, move: "opened", tiles: [] }],
     });
     return p;
   });
@@ -1876,7 +1877,6 @@ test("the last tile is thrown to the middle to finish", async ({
     const tile = hand.findLast(Boolean);
     window.okey.set({
       ...s,
-      justOpened: null,
       players: s.players.map((p) =>
         p.id === 1
           ? { ...p, hand: hand.map((t) => (t === tile ? t : null)) }
@@ -1937,7 +1937,6 @@ test("the round's end says whose discard was taken", async ({ page }, info) => {
     const tile = hand.findLast((t) => t && t.id !== thrown.id);
     window.okey.set({
       ...s,
-      justOpened: null,
       players: s.players.map((p) =>
         p.id === 1
           ? { ...p, hand: hand.map((t) => (t === tile ? t : null)) }
@@ -1972,7 +1971,6 @@ test("the last round finished ends the game: the long applause only", async ({
     const tile = hand.findLast(Boolean);
     window.okey.set({
       ...s,
-      justOpened: null,
       rules: { ...s.rules, rounds: s.rules.rounds.slice(0, 1) },
       players: s.players.map((p) =>
         p.id === 1
@@ -2011,7 +2009,6 @@ test("a title won says why when it's tapped", async ({ page }, info) => {
     const tile = hand.findLast(Boolean);
     window.okey.set({
       ...s,
-      justOpened: null,
       rules: { ...s.rules, rounds: s.rules.rounds.slice(0, 1) },
       players: s.players.map((p) =>
         p.id === 1
@@ -2086,7 +2083,6 @@ test("a title won shows on every page, one that missed it too", async ({
     const tile = hand.findLast(Boolean);
     window.okey.set({
       ...s,
-      justOpened: null,
       rules: { ...s.rules, rounds: s.rules.rounds.slice(0, 1) },
       players: s.players.map((p) =>
         p.id === 1
@@ -3511,7 +3507,8 @@ test("a seat's glass, name and badges cover none of each other, nor a pile", asy
       await page.evaluate((who) => {
         const s = window.okey.get();
         const opened = { ...s.opened, [who]: true };
-        window.okey.set({ ...s, currentPlayer: who, opened, justOpened: who });
+        const turnMoves = [{ by: who, move: "opened", tiles: [] }];
+        window.okey.set({ ...s, currentPlayer: who, opened, turnMoves });
       }, who);
       const seat = page.locator(`.seat[data-seat="${who}"]`);
       await expect(seat.locator(".badge.just")).toBeVisible();

@@ -24,6 +24,7 @@ import {
   discardWait,
   freeSlot,
   isCaught,
+  justOpened,
   pointsToOpen,
   rackPoints,
   roundOf,
@@ -147,7 +148,7 @@ function Name({ player, avatarSits, children }) {
         )}
         {playing &&
           okeyState.opened[player] &&
-          (okeyState.justOpened === player ? (
+          (justOpened(okeyState, player) ? (
             <span className="badge just">{t("just opened")}</span>
           ) : (
             <span className="badge">{t("opened")}</span>

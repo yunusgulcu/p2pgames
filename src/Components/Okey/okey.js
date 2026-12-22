@@ -22,6 +22,7 @@ export {
   gatherOrder,
   gathers,
   initialState,
+  justOpened,
   moveTiles,
   partner,
   pileOut,
@@ -207,13 +208,10 @@ export function sit(state, player, user, key) {
       caught: [],
     };
     s.players = sortBy([...s.players, taken], "id");
-    const totals = s.players
-      .filter((p) => s.scores[p.id])
-      .map((p) => sum(s.scores[p.id]));
-    if (!s.scores[player] && s.round > 1 && totals.length) {
+    if (!s.scores[player] && s.round > 1) {
       s.scores = {
         ...s.scores,
-        [player]: [...Array(s.round - 2).fill(null), Math.max(...totals)],
+        [player]: levelled(s.scores, s.players, s.round - 1),
       };
     }
   }
@@ -289,14 +287,14 @@ export function freeSeats(state) {
   if (state.gameState !== "play") {
     return game
       .tableSeats(state)
-      .filter((p) => !p.user && !p.away)
+      .filter(game.isFree)
       .map((p) => p.id);
   }
   if (!game.dealsIn(state)) return [];
   const all = game.allSeats(state.players, game.seatsOf(state));
   return game
     .tableSeats({ ...state, players: all })
-    .filter((p) => !p.user && !p.away && !seat(state, p.id))
+    .filter((p) => game.isFree(p) && !seat(state, p.id))
     .map((p) => p.id);
 }
 
@@ -401,7 +399,7 @@ export function closeSeat(state, player, id) {
 // seat to come back to
 export function seatToJoin(state, user) {
   if (state.players.some((p) => p.away === user.id)) return;
-  return game.tableSeats(state).find((p) => !p.user && !p.away)?.id;
+  return game.tableSeats(state).find(game.isFree)?.id;
 }
 
 // A new name goes on the player's seat, and nothing else changes
@@ -413,6 +411,13 @@ export function rename(state, user) {
     players: state.players.map((p) => (p === mine ? { ...p, user } : p)),
   };
 }
+
+// A new seat's score line, level with whoever is losing: the worst total
+// among `players`, in the last of the `rows` rounds scored so far
+const levelled = (scores, players, rows) => [
+  ...Array(rows - 1).fill(null),
+  max(players.filter((p) => scores[p.id]).map((p) => sum(scores[p.id]))) ?? 0,
+];
 
 // Deals every seat sat in, and every seat whose player dropped out (away):
 // they can sit back down (a phone that slept) or a friend take over, and
@@ -438,14 +443,8 @@ export function nextRound(state, deal) {
     }
     if (first >= 0) scores[p.id] = line;
   }
-  const totals = players
-    .filter((p) => scores[p.id])
-    .map((p) => sum(scores[p.id]));
-  const worst = totals.length ? Math.max(...totals) : 0;
-  for (const p of players) {
-    if (!scores[p.id])
-      scores[p.id] = [...Array(state.round - 1).fill(null), worst];
-  }
+  for (const p of players)
+    scores[p.id] ??= levelled(scores, players, state.round);
   return game.dealRound(
     { ...state, players, scores, round },
     game.shuffledPile(game.setsOf(state)),
@@ -523,7 +522,7 @@ function takeFromHand(state, player, groups) {
 function canBuild(state, player) {
   if (isElden(state)) return "No laying down this round: finish from your hand";
   if (!state.opened[player]) return "Open your hand first";
-  if (state.justOpened === player && !state.rules.buildWhenOpening) {
+  if (game.justOpened(state, player) && !state.rules.buildWhenOpening) {
     return "You can lay more from next turn";
   }
 }
@@ -668,7 +667,6 @@ export function openHand(state, player, groups, withPairs = true) {
   s.opened = { ...s.opened, [player]: true };
   if (pairs) s.openedWithPairs = { ...s.openedWithPairs, [player]: true };
   s.highestOpening = Math.max(s.highestOpening ?? 0, total);
-  s.justOpened = player;
   return s;
 }
 
@@ -1220,8 +1218,7 @@ function throwTile(state, player, tile, now = Date.now()) {
     // the finisher's turn: the discard emptied it for the next one
     s.turnMoves = state.turnMoves;
     game.finish(s, player, tile);
-    // opened this turn: the discard cleared justOpened
-    return endRound(s, player, tile, state.justOpened === player);
+    return endRound(s, player, tile, game.justOpened(state, player));
   }
   if (s.rules.okeyDiscardPenalty && isOkey(tile, s.okeyTile)) {
     penalize(s, player, s.rules.okeyDiscardPenalty);

@@ -53,7 +53,7 @@ for (const rules of [AMERICANO, ONE_O_ONE]) {
       if (rules.outOfTurnTakes && moment !== "turn") {
         assert.lengthOf(okey.claimants(s), 2);
       }
-      if (moment === "drew") assert.equal(s.justOpened, me);
+      if (moment === "drew") assert.isTrue(okey.justOpened(s, me));
     });
   }
 }

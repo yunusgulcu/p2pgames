@@ -270,7 +270,7 @@ export function worstCase(state, me, moment = "waiting", seed = 1) {
     okeyTile,
     ...game.turnStart(current),
     drawn: moment === "waiting" || moment === "drew",
-    justOpened: moment === "drew" ? me : null,
+    turnMoves: moment === "drew" ? [{ by: me, move: "opened", tiles: [] }] : [],
     lastDiscard: piles[from].at(-1).id,
     finishTile: null,
     melds: table,

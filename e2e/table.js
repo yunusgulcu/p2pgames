@@ -175,7 +175,6 @@ export function runFirst() {
   hand[3] = null;
   ["red3-1", "red4-1", "red5-1"].forEach((id, i) => intoMyFirstSlot(s, id, i));
   s.opened = { ...s.opened, 1: true };
-  s.justOpened = null;
   window.okey.set(s);
 }
 
@@ -196,7 +195,6 @@ export function okeyAndSeri() {
   }));
   s.melds = [{ type: "seri", owner: 2, tiles }];
   s.opened = { ...s.opened, 1: true };
-  s.justOpened = null;
   window.okey.set(s);
   return wild;
 }
@@ -232,7 +230,6 @@ export function okeyInSeri() {
   s.melds = [{ type: "seri", owner: 2, tiles }];
   s.round = 6;
   s.opened = { 2: true };
-  s.justOpened = null;
   window.okey.set(s);
   return { real, wild };
 }

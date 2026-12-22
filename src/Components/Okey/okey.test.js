@@ -1649,7 +1649,7 @@ test("4 çift: open with four pairs, then lay pairs, sets and runs", () => {
   assert.isOk(tileIn(s, 1, "yellow10-0"));
   assert.isNotOk(s.openedWithPairs?.[1]); // nothing doubles in Americano
   // from the next turn, a pair and a küt in one go
-  s = okey.layMelds({ ...s, justOpened: null }, 1, [[...pair7, ...kut4]]);
+  s = okey.layMelds({ ...s, turnMoves: [] }, 1, [[...pair7, ...kut4]]);
   assert.deepEqual(
     s.melds.slice(4).map((m) => [m.type, ids(m.tiles)]),
     [

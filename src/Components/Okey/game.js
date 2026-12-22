@@ -355,6 +355,9 @@ export const seat = (state, player) =>
 export const seatAt = (state, player) =>
   seat(state, player) ?? initialState.players.find((p) => p.id === player);
 
+// an empty seat, nobody to come back to it
+export const isFree = (p) => !p.user && !p.away;
+
 // A seat someone plays for its player meanwhile (okey.handOver): theirs to
 // come back to (away), and shown under their name
 export const standIn = (p) => !!(p?.user && !p.user.bot && p.away);
@@ -391,6 +394,10 @@ export function logMove(s, by, move, tiles, from) {
   s.turnMoves = [...(s.turnMoves ?? []), entry];
 }
 const MELDS = ["opened", "laid", "added", "swapped"];
+
+// opened this very turn
+export const justOpened = (state, player) =>
+  (state.turnMoves ?? []).some((m) => m.by === player && m.move === "opened");
 
 // a move taken back (an okey or a discard put back)
 export function unlog(s, move, tileId) {
@@ -465,7 +472,6 @@ export const turnStart = (to) => ({
   currentPlayer: to,
   drawn: false,
   turnMoves: [],
-  justOpened: null,
   tookOkeys: [],
   tookDiscard: null,
 });
