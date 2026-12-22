@@ -946,6 +946,8 @@ test("a new meld's mark shows only once its tiles have landed", async ({
   await table(page, "toMyTurn", false);
   const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
   const word = mac ? "Alt" : "Control";
+  // the turn on the page, for D to draw
+  await expect(page.locator(".draw kbd")).toHaveCount(1);
   await page.keyboard.press("d");
   // drawn, past the others' time to claim, before the hand's rearranged
   await expect.poll(async () => (await state(page)).drawn).toBeTruthy();
@@ -1520,6 +1522,8 @@ test("a pick carried to a meld shows every tile where it would go", async ({
   await sitDown(page);
   await stages.play(page);
   await table(page, "toMyTurn", false);
+  // the turn on the page, for D to draw
+  await expect(page.locator(".draw kbd")).toHaveCount(1);
   await page.keyboard.press("d");
   // drawn, past the others' time to claim, before the hand's rearranged
   await expect.poll(async () => (await state(page)).drawn).toBeTruthy();
@@ -4107,6 +4111,10 @@ test("a hand is watched by its player's leave, and touched by no one else", asyn
   // the table as the watcher has it: fits, and looks as before
   await expect(guest.getByText(/^(Asked|Soruldu): Ayşe$/)).toHaveCount(0, {
     timeout: 8000,
+  });
+  // her pointer, still for a while, gone
+  await expect(guest.locator(".pointers circle")).toHaveCount(0, {
+    timeout: 15000,
   });
   expect(await table(guest, "check")).toEqual({ overlaps: [], offscreen: [] });
   await expect(guest).toHaveScreenshot("watching.png");
