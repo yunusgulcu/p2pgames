@@ -145,7 +145,7 @@ export function useTable(
     });
   // dealt, or by players new to each other, rolled for first
   const dealFirst = (m) =>
-    begin && !ids.every((id, i) => game?.players?.[i] === id)
+    turns && begin && !ids.every((id, i) => game?.players?.[i] === id)
       ? begin(sides.map((_, i) => i))
       : deal(m);
   // a new game: dealt, or at a table that waits to start, back to waiting

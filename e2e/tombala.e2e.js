@@ -7,6 +7,9 @@ import { NET, START, enter, room } from "./seats";
 const game = (page) => page.evaluate(() => window.tombala?.get());
 // the ball's number, its keycap (B) beside it in its text
 const ball = (n) => new RegExp(`^${n}(?!\\d)`);
+// the roll for who starts on, as on the site (useRoll.js): this table has
+// no turns, so none is rolled and Start deals
+const rolls = () => (sessionStorage.roll = "1");
 const LINE = /^(Line!|Çinko!)$/;
 const DRAW = /^(Draw a number|Sayı çek)$/;
 const NOT_YET = /^(Not yet!|Daha değil!)$/;
@@ -55,13 +58,13 @@ test("a card is its player's till they call; a call, wrong then right, is checke
   browser,
 }, info) => {
   const at = room("tombala");
-  const ayse = await enter(browser, info, at, "tombala", "Ayşe");
+  const ayse = await enter(browser, info, at, "tombala", "Ayşe", rolls);
   // her card picked from the spread: hers on Bora's page too, not his to
   // take, and dealt to her
   await pick(ayse, 3).click();
   await expect(pick(ayse, 3)).toHaveAttribute("aria-pressed", "true");
   const numbers = await pick(ayse, 3).locator(".tm-num").allTextContents();
-  const bora = await enter(browser, info, at, "tombala", "Bora");
+  const bora = await enter(browser, info, at, "tombala", "Bora", rolls);
   await expect(pick(bora, 3)).toBeDisabled(NET);
   // told to pick one, with her at the table already, till he has
   await expect(bora.locator(".tm-pick")).toHaveCount(10);
