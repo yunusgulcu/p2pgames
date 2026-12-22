@@ -20,11 +20,13 @@ import won from "./assets/won.mp3";
 import { signalingServers, peerOpts } from "../../constants";
 import { BUILD, useSiteBuild } from "../../version";
 import { useKnock } from "../knock";
+import { useRoll } from "../../hooks/useRoll";
 import { useWatch } from "../../hooks/useWatch";
+import { useTurnTimer } from "./turnTimer";
 import "./watch.css";
 import { useRecord } from "../Stats/store";
 import { worstCase } from "./worst";
-import { invalid } from "./rulesets";
+import { invalid, setupOf } from "./rulesets";
 
 // what's still yours to do on your rack while a ready check holds the
 // table: arrange it, flip a tile, take in tiles won before it
@@ -315,6 +317,39 @@ export function OkeyProvider({ children }) {
     starts: startsHere,
   });
   const paused = check.open;
+  // the roll for who starts, between Start and the deal; a player gone
+  // meanwhile is waited for, their seat kept
+  const lobby = okeyState.gameState === "start";
+  const inIt = okeyState.players.filter((p) => p.user || p.away);
+  const deals = need.length
+    ? startsHere
+    : inIt.length > 0 && inIt[0].userKey === localID;
+  const [rolling, beginRoll] = useRoll({
+    map,
+    who:
+      lobby && inIt.length > 1
+        ? inIt.map((p) => `${p.id}:${p.away ?? p.user.id}`).join()
+        : null,
+    mine: me ? [me] : [],
+    bots: inIt
+      .filter((p) => p.user?.bot && p.userKey === localID)
+      .map((p) => p.id),
+    starts: deals,
+    hold: paused || inIt.some((p) => !p.user),
+    go: (roll, starter) => {
+      const next = okey.startGame(
+        okeyState,
+        undefined,
+        setupOf(okeyState),
+        roll.seats.indexOf(starter),
+      );
+      if (next.gameState === "play") replaceState(map, next);
+      else {
+        toast(t(next.message));
+        map.delete("roll");
+      }
+    },
+  });
 
   // Racks only take drops for the local player; game.* enforces the rules.
   // Returns true when the move went through.
@@ -585,9 +620,10 @@ export function OkeyProvider({ children }) {
       const next = okey.startGame(okeyState, undefined, rules);
       // a failed start would still replace the table, seats and all
       if (next.gameState !== "play") toast(t(next.message));
+      else if (beginRoll) beginRoll(next.players.map((p) => p.id));
       else replaceState(map, next);
     },
-    [map, okeyState, paused],
+    [map, okeyState, paused, beginRoll],
   );
 
   // a tap on a tile of your rack picks it, or drops it from the pick
@@ -1000,9 +1036,20 @@ export function OkeyProvider({ children }) {
     pausedWas.current = paused;
   }, [paused]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const turnTime = useTurnTimer({
+    awareness: provider.awareness,
+    states,
+    okeyState,
+    me,
+    paused,
+    setOkeyState,
+  });
+
   const contextValue = useMemo(
     () => ({
       act,
+      rolling,
+      turnTime,
       okeyState,
       nextDrawTile,
       isMyTurn,
@@ -1058,6 +1105,8 @@ export function OkeyProvider({ children }) {
     }),
     [
       act,
+      rolling,
+      turnTime,
       okeyState,
       nextDrawTile,
       isMyTurn,

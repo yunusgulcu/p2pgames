@@ -1,0 +1,20 @@
+/* Roll, between the rows, beside the dice (Board.jsx) */
+.bg-roll {
+  z-index: 30;
+  translate: -50% -50%;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--apart);
+  border: none;
+  border-radius: var(--pill);
+  background: #ffd54f;
+  color: #3e2a00;
+  font-size: var(--plate-text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* the other's, face to face: turned to them */
+.bg-roll.over {
+  rotate: 180deg;
+}

@@ -5,6 +5,7 @@ import Board from "./Board";
 import bot from "./bot";
 import { newGame, pips } from "./rules";
 import "./backgammon.css";
+import "./roll.css";
 import Checkers from "../Checkers/Board";
 import Pointers, { ACROSS } from "../Pointers";
 import checkersBot from "../Checkers/bot";
@@ -14,8 +15,10 @@ import { newGame as newCheckers } from "../Checkers/rules";
 // the rules' state in rules.js; or, its other modes (the site's menu),
 // checkers on the back of the case (Checkers/): "checkers" or "dama", a
 // game's `mode` saying which (none: backgammon, "tavla")
-const newGameOf = (prev, ids, mode) =>
-  mode === "tavla" ? newGame(prev, ids) : newCheckers(prev, ids, mode);
+const newGameOf = (prev, ids, mode, rolled) =>
+  mode === "tavla"
+    ? newGame(prev, ids, rolled?.dice)
+    : newCheckers(prev, ids, mode);
 const botOf = {
   play: (s, seat) => (s.mode ? checkersBot : bot).play(s, seat),
   wait: (s) => (s.mode ? 900 : bot.wait(s)),

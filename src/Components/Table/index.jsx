@@ -11,7 +11,9 @@ import {
 } from "../../hooks/useStore";
 import { MOD, useEscape, useKey } from "../../hooks/useKey";
 import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
+import { useRoll } from "../../hooks/useRoll";
 import ReadyCheck from "../ReadyCheck";
+import StartRoll from "../StartRoll";
 import { signalingServers, peerOpts } from "../../constants";
 import { Confirm } from "../Confirm";
 import { usePlaying } from "../HowToPlay";
@@ -43,7 +45,10 @@ import "./layer.float.css";
 // once one's won (or `winners`, the seats, when several win: Batak's
 // defenders), and `score`, carried over by `newGame(prev, ids, mode)`
 // while the same two sit. `sides`: what the seats are called, white and
-// black. The way it's played, `mode` in the map (`first` till one's
+// black. Players new to each other roll for who starts (hooks/useRoll.js),
+// `newGame`'s fourth: { starter, dice }, a die a seat; where one side always
+// starts (Go, Checkers), the winner of the roll takes it.
+// The way it's played, `mode` in the map (`first` till one's
 // picked), is picked in the site's menu (Menu.jsx), or Go's board size in
 // its ⋯ (`setMode`), by those seated while no game is in play (`idle`), or
 // by anyone while nobody sits: before a player's first move (`touched`),
@@ -56,13 +61,14 @@ import "./layer.float.css";
 // a full table deals only at a player's Start (`start`), and a new game
 // goes back to that. `min`: the players a table plays with,
 // its seats not all taken (Tombala's), every seat when not given.
+// `turns`: false where nobody starts (Tombala's).
 export function useTable(
   name,
   newGame,
   sides,
   first,
   bot,
-  { hand, lobby, min = sides.length } = {},
+  { hand, lobby, min = sides.length, turns = true } = {},
 ) {
   const { roomId } = useParams();
   const provider = useWebRtc(roomId, { signaling: signalingServers, peerOpts });
@@ -102,13 +108,31 @@ export function useTable(
 
   const sit = (i) => map.set(`seat-${i}`, currentUser);
   const mode = map.get("mode") ?? first;
-  const deal = (m = mode) =>
-    map.set("game", {
-      ...newGame(game, ids, m),
-      id: Math.random().toString(36).slice(2),
+  const deal = (m = mode, rolled) =>
+    map.doc.transact(() => {
+      let next = newGame(game, ids, m, rolled);
+      if (rolled && next.turn !== rolled.starter) {
+        // a bot's id is its seat's (addBot)
+        const swapped = [seats[1], seats[0]].map((u, i) =>
+          u.bot ? { ...u, id: `bot-${i}` } : u,
+        );
+        swapped.forEach((u, i) => map.set(`seat-${i}`, u));
+        next = newGame(
+          game,
+          swapped.map((u) => u.id),
+          m,
+        );
+      }
+      map.delete("roll");
+      map.set("game", { ...next, id: Math.random().toString(36).slice(2) });
     });
+  // dealt, or by players new to each other, rolled for first
+  const dealFirst = (m) =>
+    begin && !ids.every((id, i) => game?.players?.[i] === id)
+      ? begin(sides.map((_, i) => i))
+      : deal(m);
   // a new game: dealt, or at a table that waits to start, back to waiting
-  const again = () => (lobby ? map.set("game", null) : deal());
+  const again = () => (lobby ? map.set("game", null) : dealFirst());
   // with nobody seated, a game left on the board goes with it
   const empty = !seats.some(Boolean);
   const canMode = (hosts && idle) || empty;
@@ -117,7 +141,7 @@ export function useTable(
     map.set("mode", m);
     if (lobby) {
       if (game) map.set("game", null);
-    } else if (full && idle) deal(m);
+    } else if (full && idle) dealFirst(m);
     else if (empty && game) map.set("game", null);
   };
 
@@ -133,7 +157,7 @@ export function useTable(
       ? mine.includes(firstHere)
       : bots && localID === Math.min(...states.keys());
   useEffect(() => {
-    if (!lobby && !game && full && hosts && dealer) deal();
+    if (!lobby && !game && !rolling && full && hosts && dealer) dealFirst();
   });
 
   // The next game, or hand, once every player has pressed for it, while
@@ -154,6 +178,21 @@ export function useTable(
   );
   // a ready check after a break (⋯): moves, bots and the next game wait
   const check = useReadyCheck({ map, need, mine, starts: startsHere });
+  // the page that plays a bot: the one that seated it, or that one gone,
+  // the room's first
+  const runs = (u) =>
+    !!u?.bot &&
+    (states.has(u.runner) ? u.runner : Math.min(...states.keys())) === localID;
+  const [rolling, begin] = useRoll({
+    map,
+    who: turns && full ? ids.join() : null,
+    mine,
+    bots: seats.flatMap((u, i) => (runs(u) ? [i] : [])),
+    starts: firstHere >= 0 ? startsHere : dealer,
+    hold: check.open,
+    go: ({ dice }, starter) =>
+      deal(mode, { starter, dice: sides.map((_, i) => dice[i].at(-1)) }),
+  });
   const together = useTogether({
     map,
     round: game && full ? `${game.id}/${game.last?.n}` : null,
@@ -185,11 +224,9 @@ export function useTable(
       runner: localID,
     });
   const up = game && !game.winner && game.turn !== null && seats[game.turn];
-  const runner =
-    up?.bot && (states.has(up.runner) ? up.runner : Math.min(...states.keys()));
-  const plays = runner === localID;
+  const plays = runs(up);
   useEffect(() => {
-    if (!plays || check.open) return;
+    if (!plays || check.open || rolling) return;
     let pace = null;
     try {
       pace = sessionStorage.getItem("botPace");
@@ -210,7 +247,7 @@ export function useTable(
       Number(pace ?? bot.wait?.(game) ?? 900),
     );
     return () => clearTimeout(timer);
-  }, [plays, game?.id, game?.last.n, together.waits, check.open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [plays, game?.id, game?.last.n, together.waits, check.open, !!rolling]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the game kept on this device once a move's been made in it, so a deal
   // nobody's played yet doesn't push out the last one kept; a kept one
@@ -275,6 +312,7 @@ export function useTable(
       ),
     load: (s) =>
       map.doc.transact(() => {
+        map.delete("roll");
         map.set("mode", s.mode);
         map.set("game", { ...s.game, players: ids });
       }),
@@ -356,7 +394,7 @@ export function useTable(
     live: !!game || seats.some(Boolean),
     note: game
       ? null
-      : full && lobby
+      : full && (lobby || rolling)
         ? t("Waiting to start")
         : seats.some(Boolean)
           ? t(
@@ -370,7 +408,7 @@ export function useTable(
     act: (next) =>
       check.open
         ? tell(WAIT_READY)
-        : next && map.set("game", { ...next, touched: true }),
+        : next && !rolling && map.set("game", { ...next, touched: true }),
     sit,
     // a bot for an empty seat
     addBot: (i) => bot && !seats[i] && (() => addBot(i)),
@@ -379,7 +417,11 @@ export function useTable(
     // ⋯ → New Game, for the hosts of a full table, at once (to waiting,
     // at a table that waits to start); Start there, one player's tap
     newGame: hosts && full && (!lobby || game) ? again : null,
-    start: lobby && hosts && full && !game && !check.open ? () => deal() : null,
+    start:
+      lobby && hosts && full && !game && !check.open && !rolling
+        ? () => dealFirst()
+        : null,
+    rolling,
     // the next game, or hand, at one's end: pressed for while the room
     // waits for everyone, who's pressed (`ready`, seats) and whether this
     // page has (`pressed`)
@@ -695,6 +737,10 @@ export function Table({
         {around ? children(plate) : children}
         {/* a ready check (⋯), in the table's layer box */}
         <ReadyCheck check={table.check} name={(k) => table.names[k]} />
+        {/* who starts, rolled for before the first game */}
+        {!table.check.open && (
+          <StartRoll roll={table.rolling} name={(k) => table.names[k]} />
+        )}
       </div>
       {/* the box a layer covers (Layer.jsx): one for every game here, in
           the middle of the screen whatever the board (layer.float.css) */}

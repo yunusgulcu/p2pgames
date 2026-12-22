@@ -276,9 +276,8 @@ function Die({ n, used, toss, x, y, yaw, ready }) {
 
 // The roll, the dice played faded: thrown once, heard as the first of them
 // hits the felt (`onLand`), then they stay where they came to rest till
-// the next roll (keyed by it, Board). The next to roll picks them up
-// where they lie, and so does whoever starts the next game: a tap on
-// them, `onThrow` (`label`, its key `cap`), lit till then.
+// the next roll (keyed by it, Board). Once a game's won a tap on them
+// starts the next, `onThrow` (`label`, its key `cap`), lit till then.
 function Dice({ state, viewer, still, onLand, onThrow, label, cap }) {
   const { dice, left } = state;
   const all = dice[0] === dice[1] ? [...dice, ...dice] : dice;
@@ -627,11 +626,12 @@ export default function Board({
     state.last.kind === "roll" && state.turn !== state.by && rolled;
   const name = (seat) => names[seat];
   const won = state.winner;
-  // the dice: Space throws them, N, once it's won, starts the next game
-  const onThrow =
-    rolled && (canRoll ? () => act(rollFor(state, me)) : won ? deal : null);
-  useKey(" ", !won && onThrow);
-  useKey("n", won && onThrow);
+  // Space rolls, as the Roll button; N, once it's won, or a tap on the
+  // dice, starts the next game
+  const onRoll = canRoll && (() => act(rollFor(state, me)));
+  const onNext = rolled && won ? deal : null;
+  useKey(" ", onRoll);
+  useKey("n", onNext);
   // who won: the half's width, to be read at a glance
   const statusW = won || across ? 5.6 : 3.3;
 
@@ -699,6 +699,28 @@ export default function Board({
             <span>{status}</span>
           </span>
         )}
+        {onRoll && (
+          <button
+            className={`bg-roll${over(me)}`}
+            // where Undo goes, or while that's there (both sides on one
+            // page), where the word does
+            style={{
+              "--x": canUndo
+                ? freeRight
+                  ? colX(6) + 4.5
+                  : FIELD_X + 1.5
+                : MIDDLE +
+                  (freeRight ? 2.6 : -2.6) +
+                  // clear of the word there
+                  (passed ? (freeRight ? -0.95 : 0.95) : 0),
+              "--y": H / 2,
+            }}
+            onClick={onRoll}
+          >
+            {t("Roll")}
+            <kbd>{t("Space")}</kbd>
+          </button>
+        )}
         {canUndo && (
           <Undo
             className={`bg-undo${over(state.by)}`}
@@ -718,9 +740,9 @@ export default function Board({
             viewer={viewer}
             still={Date.now() - rolledAt > SLIDE_MS}
             onLand={thrown}
-            onThrow={onThrow}
-            label={t(won ? "Next game" : "Roll")}
-            cap={won ? "N" : t("Space")}
+            onThrow={onNext}
+            label={t("Next game")}
+            cap="N"
           />
         )}
       </div>

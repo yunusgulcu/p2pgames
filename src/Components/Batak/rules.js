@@ -73,11 +73,12 @@ export const DEALS = [4, 8, 12, 16, 32, 0];
 const dealsOf = (mode) => (DEALS.includes(Number(mode)) ? Number(mode) : 8);
 
 // A new match, its first deal dealt
-export function newGame(prev, ids, mode = "8") {
+export function newGame(prev, ids, mode = "8", rolled) {
   const same = !!prev && ids.every((id, i) => prev.players[i] === id);
   // dealt again before anyone spoke (New Game in ⋯): the same dealer
+  // (the seat before whoever the roll picked to speak first)
   const dealer = !same
-    ? 0
+    ? ((rolled?.starter ?? 1) + 3) % 4
     : prev.last.kind === "new" && (prev.round ?? 1) === 1
       ? prev.dealer
       : next(prev.dealer);

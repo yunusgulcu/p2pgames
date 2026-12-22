@@ -1,0 +1,14 @@
+/* a turn's time running out (Rack.jsx's Timer, turnTimer.js): the ring round
+   an avatar, or your rack's bar, empties, from as much as is gone (--gone,
+   below zero), and stands still while its player's page is away */
+.timer.drains,
+.avatar .timer.drains b::before {
+  animation-direction: reverse;
+  animation-delay: var(--gone);
+  animation-fill-mode: both;
+}
+
+.timer.stands,
+.avatar .timer.stands b::before {
+  animation-play-state: paused;
+}

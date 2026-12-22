@@ -32,12 +32,12 @@ export const LINES = [
 
 // `ids`: the seated players' ids: the score carries over while the same
 // two sit in the same seats, and the other starts the next game
-export function newGame(prev, ids, mode = "classic") {
+export function newGame(prev, ids, mode = "classic", rolled) {
   const same =
     !!prev && prev.players[0] === ids[0] && prev.players[1] === ids[1];
   // dealt again before anyone marked (another mode): the same one starts
   const start = !same
-    ? 0
+    ? (rolled?.starter ?? 0)
     : prev.last.kind === "new"
       ? prev.start
       : 1 - prev.start;

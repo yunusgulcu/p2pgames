@@ -185,12 +185,12 @@ test("one device plays both sides, taking turns", async ({ browser }, info) => {
   await expect(page.locator(".bg-mark")).toHaveCount(3);
   await expect(page.locator(".bg-mark.over")).toHaveCount(0);
   await point(page, 8).click();
-  // black to roll, here, by a tap on the dice; white's move can still be
-  // taken back
-  await expect(page.locator(".bg-throw")).toHaveCount(1);
+  // black to roll, here, by its Roll, never a tap on the dice; white's move
+  // can still be taken back
+  await expect(page.locator(".bg-throw")).toHaveCount(0);
   await expect(page.locator(".bg-undo")).toHaveCount(1);
   await page.evaluate(() => (window.backgammon.dice = [6, 5]));
-  await page.locator(".bg-throw").click();
+  await page.locator(".bg-roll").click();
   // the board stays white's way round: black's 13 is white's 12, and
   // 6-5 takes it to black's 2, white's 23
   await point(page, 12).click();
@@ -223,6 +223,46 @@ test("keys: Space throws the dice, N deals the next game", async ({
   expect((await game(black)).winner).toBeTruthy();
   await black.keyboard.press("n");
   await expect.poll(async () => (await game(white)).winner, NET).toBe(null);
+});
+
+// the roll for who starts (StartRoll.jsx), on for this test alone
+test("players new to each other roll for who starts, a tie again", async ({
+  browser,
+}, info) => {
+  const at = room("bg");
+  const rolls = () => (sessionStorage.roll = "1");
+  const pages = [];
+  for (const name of ["Ayşe", "Bora"]) {
+    const page = await enter(browser, info, at, "backgammon", name, rolls);
+    const sits = page.locator(".tb-plate").getByRole("button", { name: SIT });
+    await sits.last().click();
+    pages.push(page);
+  }
+  const [white, black] = pages;
+  const roll = (page) => page.locator(".roll-plate button");
+  // each in turn, the die theirs alone to throw
+  const throws = async (page, other, n) => {
+    await expect(roll(page)).toBeVisible(NET);
+    await expect(roll(other)).toHaveCount(0);
+    await page.evaluate((n) => {
+      const was = Math.random;
+      Math.random = () => (n - 0.5) / 6;
+      document.querySelector(".roll-plate button").click();
+      Math.random = was;
+    }, n);
+  };
+  await throws(white, black, 4);
+  await throws(black, white, 4);
+  await throws(white, black, 2);
+  await throws(black, white, 5);
+  // black's the higher: they start, playing both dice
+  await expect(white.locator(".roll-seat.up")).toHaveText(/Bora\s*4 5/, NET);
+  for (const page of pages) {
+    await expect.poll(() => game(page), NET).toBeTruthy();
+    await expect(page.locator(".roll-plate")).toHaveCount(0);
+  }
+  const g = await game(white);
+  expect([g.turn, g.opening, g.left]).toEqual([1, [2, 5], [2, 5]]);
 });
 
 test("a bot rolls and plays its turns", async ({ browser }, info) => {

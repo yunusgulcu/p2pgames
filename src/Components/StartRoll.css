@@ -1,0 +1,54 @@
+/* the roll for who starts (StartRoll.jsx), on a ready check's plate
+   (ReadyCheck.css, ReadyPlate.css): everyone and their dice, in order */
+.roll-seats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--seat-gap) var(--apart);
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--plate-text);
+}
+
+.roll-seat {
+  display: flex;
+  align-items: center;
+  gap: var(--seat-gap);
+  min-width: 0;
+  padding: 0 var(--apart);
+  border-radius: var(--pill);
+}
+
+/* whose throw it is, then who starts */
+.roll-seat.up {
+  background: #ffd54f;
+  color: #000;
+}
+
+.roll-seat span {
+  max-width: var(--seat-name);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roll-seat b {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@container layer (max-height: 140px) {
+  .roll-seat span {
+    max-width: var(--seat-name-short);
+  }
+}
+
+@container layer (min-width: 560px) and (min-height: 300px) {
+  .roll-seats {
+    gap: var(--seat-gap) var(--plate-gap-big);
+    font-size: var(--plate-text-big);
+  }
+}

@@ -44,6 +44,15 @@ const GROUPS = [
     ],
   ],
   [
+    "The turn",
+    [
+      [
+        "turnSeconds",
+        "Seconds a turn may take; then it plays itself: a tile drawn, and the one a bot would throw thrown",
+      ],
+    ],
+  ],
+  [
     "Opening and laying down",
     [
       ["wrapRuns", "A run can go on from 13 to 1"],
@@ -185,6 +194,8 @@ const GROUPS = [
     ],
   ],
 ];
+// a number picked from a few, not typed
+const PICKS = { turnSeconds: [0, 30, 60, 90] };
 const isSwitch = (key) => typeof DEFAULTS[key] === "boolean";
 
 // a setting as it reads: on or off, a number, or none
@@ -358,7 +369,9 @@ function Setting({
         {t(text)}
         {changed && (
           <small className="was">
-            {t(`default: ${shownValue(base[key])}`)}
+            {t(
+              `default: ${PICKS[key] && !base[key] ? t("off") : shownValue(base[key])}`,
+            )}
           </small>
         )}
         {untested && (
@@ -373,6 +386,18 @@ function Setting({
           checked={setup[key]}
           onChange={(e) => set(e.target.checked)}
         />
+      ) : PICKS[key] ? (
+        <select
+          className="form-control"
+          value={setup[key]}
+          onChange={(e) => set(Number(e.target.value))}
+        >
+          {PICKS[key].map((n) => (
+            <option key={n} value={n}>
+              {n || t("off")}
+            </option>
+          ))}
+        </select>
       ) : (
         <input
           type="number"

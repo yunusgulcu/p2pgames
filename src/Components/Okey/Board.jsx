@@ -26,6 +26,7 @@ import "./foot.float.css";
 import "./seat.float.css";
 import "./seats.css";
 import "./timer.float.css";
+import "./drain.css";
 
 // dev only: outlines() in the console outlines the table's areas
 // (outlines.css), outlines(false) takes them off; kept on this device
@@ -52,6 +53,7 @@ import { useKey } from "../../hooks/useKey";
 import { useKnockTaps } from "../knock";
 import { GlassDefs } from "../TeaGlass";
 import ReadyCheck from "../ReadyCheck";
+import StartRoll from "../StartRoll";
 import "./next.css";
 
 // The table is laid out in tile widths: --t, the width of a tile in your
@@ -417,13 +419,16 @@ function DrawPile() {
 // the next round, a new game once it's over (Reset, New Game mid-game and
 // ending a game whose pile ran out live in the table menu)
 function NextStep() {
-  const { okeyState, me, together, check, act } = useContext(OkeyContext);
+  const { okeyState, me, together, check, rolling, act } =
+    useContext(OkeyContext);
   // Enter presses for the next round, once: a second wouldn't take it back
   const over = ["roundEnd", "finish"].includes(okeyState.gameState);
   useKey("enter", over && !together.pressed && together.press);
   // a ready check (⋯): no next step till it's over, its Ready on the felt
   // (Board); the lobby's settings stay, its Start refused meanwhile
   if (check.open && okeyState.gameState !== "start") return null;
+  // rolling for who starts: the rules are settled
+  if (rolling) return null;
   switch (okeyState.gameState) {
     case "start":
       return <Lobby />;
@@ -582,7 +587,11 @@ function useTablePick() {
 }
 
 function Board() {
-  const { okeyState, view, knock, check } = useContext(OkeyContext);
+  const { okeyState, view, knock, check, rolling } = useContext(OkeyContext);
+  const name = (id) => {
+    const p = okeyState.players.find((p) => p.id === id);
+    return okey.nameOf(p) ?? p?.awayName;
+  };
   // you first (or the one you watch), then round the table: right,
   // across, left
   const players = tableSeats(okeyState);
@@ -680,14 +689,10 @@ function Board() {
           <div className="left">{pileAside && <DrawPile />}</div>
           <div className="center" ref={table} data-middle="">
             <OnTheTable pile={!pileAside && <DrawPile />} />
-            {/* a ready check (⋯): on the felt, clear of your rack */}
-            <ReadyCheck
-              check={check}
-              name={(id) => {
-                const p = okeyState.players.find((p) => p.id === id);
-                return okey.nameOf(p) ?? p?.awayName;
-              }}
-            />
+            {/* a ready check (⋯), or the roll for who starts: on the felt,
+                clear of your rack */}
+            <ReadyCheck check={check} name={name} />
+            {!check.open && <StartRoll roll={rolling} name={name} />}
           </div>
           <div className="side" ref={side}>
             <RoundInfo />

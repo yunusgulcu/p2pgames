@@ -1928,3 +1928,15 @@ test("melds show by kind, the kind first laid first, each as laid", () => {
   ];
   assert.deepEqual(shownOrder(melds), [0, 2, 1, 3]);
 });
+
+test("the rounds go on round from whoever the roll picked", () => {
+  let s = okey.startGame(seated(4), undefined, AMERICANO, 2);
+  assert.equal(s.currentPlayer, 3);
+  assert.lengthOf(game.seat(s, 3).hand.filter(Boolean), 15);
+  const starts = [];
+  for (let i = 0; i < 3; i++) {
+    s = okey.nextRound({ ...s, gameState: "roundEnd" });
+    starts.push(s.currentPlayer);
+  }
+  assert.deepEqual(starts, [4, 1, 2]);
+});

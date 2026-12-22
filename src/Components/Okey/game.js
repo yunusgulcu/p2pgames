@@ -510,7 +510,7 @@ export const turnStart = (to) => ({
   tookDiscard: null,
 });
 
-export function startGame(state, deal) {
+export function startGame(state, deal, starter = 0) {
   const players = state.players.filter((p) => p.user !== null);
   if (players.length < 2) {
     return { ...state, message: "not enough players to start the game" };
@@ -525,7 +525,12 @@ export function startGame(state, deal) {
   const gameId = Math.random().toString(36).slice(2);
   // the lobby's pile, unless the rules play with other tiles
   const pile = pileFor(state.rules, state.drawPile);
-  return dealRound({ ...cloneDeep(state), players, gameId }, pile, deal);
+  return dealRound(
+    { ...cloneDeep(state), players, gameId },
+    pile,
+    deal,
+    starter,
+  );
 }
 
 export const roundOver = (state) =>

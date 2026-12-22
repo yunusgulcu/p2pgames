@@ -59,14 +59,21 @@
   aspect-ratio: 10 / 11;
 }
 
-/* watching: where to ask, over the empty rack (Rack.jsx) */
+/* watching: where to ask, on the empty rack's first line (Rack.jsx), or
+   upright its middle one */
 .rack > .ask {
   position: absolute;
-  inset: 0;
+  inset: 0 0 50%;
   display: grid;
   place-items: center;
   color: rgba(74, 40, 16, 0.85);
   font-size: max(var(--menu-text), var(--t) * var(--s4));
   font-weight: 600;
   pointer-events: none;
+}
+
+@media (orientation: portrait) and (max-width: 1100px) {
+  .rack > .ask {
+    inset: 0;
+  }
 }

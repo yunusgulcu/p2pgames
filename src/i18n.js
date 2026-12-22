@@ -263,8 +263,8 @@ const TR = [
       "15 pulunu evine, son altı haneye getir, sonra topla. 15 pulunu ilk toplayan kazanır.",
     ],
     [
-      "Tap the dice to roll. Each die moves a checker that many points; a double moves four times. Every die that can be played must be.",
-      "Zar atmak için zarlara dokun. Her zar bir pulu o kadar hane götürür; çift gelirse dört kez oynanır. Oynanabilen her zar oynanmalı.",
+      "Tap Roll to throw the dice. Each die moves a checker that many points; a double moves four times. Every die that can be played must be.",
+      "Zar atmak için Zar at'a dokun. Her zar bir pulu o kadar hane götürür; çift gelirse dört kez oynanır. Oynanabilen her zar oynanmalı.",
     ],
     [
       "Two or more of the other's checkers close a point. A lone one is a blot: land on it to hit it, and it goes to the bar.",
@@ -838,6 +838,13 @@ const TR = [
     exact("Whoever threw a claimed tile gives its extra tile from their hand"),
     "İstenen taşı atan, fazladan taşı kendi elinden verir",
   ],
+  [/^The turn$/, "Sıra"],
+  [
+    exact(
+      "Seconds a turn may take; then it plays itself: a tile drawn, and the one a bot would throw thrown",
+    ),
+    "Bir sıranın kaç saniye süreceği; süre dolunca kendi oynanır: bir taş çekilir, bir botun atacağı taş atılır",
+  ],
   [/^More colours$/, "Daha çok renk"],
   [
     exact("How many colours the tiles come in, 4 to 6"),
@@ -956,6 +963,7 @@ const TR = [
   [/^Not a full card yet$/, "Kartın henüz dolmadı"],
   [/^That column is full$/, "O sütun dolu"],
   [/^Roll$/, "Zar at"],
+  [/^The highest starts$/, "En yüksek atan başlar"],
   [/^Undo$/, "Geri al"],
   [/^Score$/, "Skor"],
   [/^Reset score$/, "Skoru sıfırla"],

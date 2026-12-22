@@ -1272,6 +1272,85 @@ test("twists: more colours and numbers, and a tile given out of pocket", async (
   await expect(page.locator(".claims")).toHaveCount(0);
 });
 
+// the turn timer (the ruleset's turnSeconds): the ring empties, stops with
+// the player's page and goes on from there, and the turn then ends itself
+test("a turn out of time plays itself, its time kept through a reload", async ({
+  page,
+}, info) => {
+  anySize(info);
+  const room = await sitDown(page);
+  const other = await secondPlayer(page, room);
+  const timer = { turnSeconds: 6, claimWaitSeconds: 1 };
+  await table(page, "start", 4, "americano", timer);
+  // Bora's page keeps the game while this one reloads, and this one's time
+  // running: a page that hears from no one is offline
+  await expect
+    .poll(() => other.evaluate(() => window.okey.get().gameState), NET)
+    .toBe("play");
+  const bar = page.locator(".rack > .timer.drains");
+  await expect(bar).toHaveCount(1);
+  await expect(page.locator(".timer.stands")).toHaveCount(0);
+  const left = () =>
+    bar.evaluate((e) => 6 + parseFloat(e.style.getPropertyValue("--gone")));
+  expect(await left()).toBeGreaterThan(5);
+  await page.waitForTimeout(2500);
+  await page.reload();
+  await expect(page.locator(".rack > .timer.drains:not(.stands)")).toHaveCount(
+    1,
+    NET,
+  );
+  expect(await left()).toBeLessThan(5);
+  const had = await state(page);
+  await expect
+    .poll(async () => (await state(page)).discards ?? 0, { timeout: 15000 })
+    .toBeGreaterThan(had.discards ?? 0);
+  expect((await state(page)).currentPlayer).not.toBe(1);
+  // no timer, no draining
+  await page.evaluate(() => {
+    const s = window.okey.get();
+    window.okey.set({ ...s, rules: { ...s.rules, turnSeconds: 0 } });
+  });
+  await expect(page.locator(".timer.drains")).toHaveCount(0);
+});
+
+// the roll for who starts (StartRoll.jsx) comes between Start and the deal,
+// on for this test alone
+test("Start rolls for who starts, the bots by themselves", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await page.addInitScript(() => {
+    sessionStorage.roll = "1";
+    sessionStorage.botPace = "300";
+  });
+  await sitDown(page);
+  for (const n of [1, 2]) {
+    await page.getByRole("button", { name: BOT }).first().click();
+    await expect
+      .poll(async () => (await state(page)).players.filter((p) => p.user))
+      .toHaveLength(n + 1);
+  }
+  await page.getByRole("button", { name: START }).click();
+  const roll = page.locator(".roll-plate button");
+  await expect(roll).toBeVisible();
+  expect((await state(page)).gameState).toBe("start");
+  // till it's settled, a tie thrown again
+  await expect(async () => {
+    if (await roll.count()) await roll.click({ timeout: 500 });
+    await expect(page.locator(".roll-plate .ready-says")).toHaveText(
+      /(starts|başlıyor)$/,
+      { timeout: 500 },
+    );
+  }).toPass();
+  const name = await page.locator(".roll-seat.up span").textContent();
+  await expect
+    .poll(async () => (await state(page)).gameState, NET)
+    .toBe("play");
+  const { players, first } = await state(page);
+  expect(name).toContain(players[first].user.name);
+  await expect(page.locator(".roll-plate")).toHaveCount(0);
+});
+
 // the "Drag here" line shows only where it has room: on a phone it would
 // shrink every meld each time you pick a tile
 test("picking a tile keeps the melds' size", async ({ page }) => {

@@ -51,17 +51,27 @@ const turnOf = (s, player) => s.gameState === "play" && awaited(s) === player;
 // Whose turn it is, filling once in the time they wait before they may
 // discard (rack.css), from when the turn reaches this device; full at once
 // when they don't. The key starts it again on a new deal with the same
-// starter.
-const Timer = ({ okeyState }) => (
-  <i
-    key={`${okeyState.deal}-${awaited(okeyState)}`}
-    className="timer"
-    style={{ "--wait": `${discardWait(okeyState)}s` }}
-  >
-    <b />
-    <b />
-  </i>
-);
+// starter. With a turn timer (turnTimer.js) it empties instead, as the
+// turn's time runs, and stands still while that does.
+function Timer({ okeyState }) {
+  const { turnTime } = useContext(OkeyContext);
+  const wait = turnTime?.total ?? discardWait(okeyState);
+  return (
+    <i
+      key={turnTime?.key ?? `${okeyState.deal}-${awaited(okeyState)}`}
+      className={
+        turnTime ? `timer drains ${turnTime.runs ? "" : "stands"}` : "timer"
+      }
+      style={{
+        "--wait": `${wait}s`,
+        ...(turnTime && { "--gone": `${turnTime.left - wait}s` }),
+      }}
+    >
+      <b />
+      <b />
+    </i>
+  );
+}
 
 // how many tiles a player holds, while a round is played: in one finished
 // from the hand too, which never shrinks, as it still says who has drawn

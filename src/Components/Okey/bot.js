@@ -414,6 +414,34 @@ export const give = (state, player) =>
     ? okey.giveTile(state, player, worst(state, player, 0).id)
     : undefined;
 
+// A move of a player's turn that ran out of time (turnTimer.js), as little
+// as ends it: a tile drawn, what they'd put down without opening taken back,
+// and the tile a bot would throw thrown. Undefined when nothing can be done
+// yet (the others' time to take the discard).
+export function timeOut(state, player, now = Date.now()) {
+  if (state.owes) return give(state, player);
+  if (state.gameState !== "play" || state.currentPlayer !== player) return;
+  if (okey.pileOut(state, player)) {
+    return ok(okey.shuffleDiscards(state, player));
+  }
+  if (!state.drawn) {
+    const slot = Math.max(0, okey.seat(state, player).hand.indexOf(null));
+    return ok(okey.drawTile(state, player, state.drawPile.at(-1), slot, now));
+  }
+  const tiles = hand(state, player);
+  if (tiles.length === 1) {
+    const end = ok(okey.finishGame(state, player, tiles[0]));
+    if (end) return end;
+  }
+  return (
+    ok(throwTile(state, player, now, 0)) ||
+    (!state.opened?.[player] && ok(putBack(state, player))) ||
+    // 101: a discard that must be opened with
+    (state.rules.takeMustBeUsed && ok(okey.returnDiscard(state, player))) ||
+    undefined
+  );
+}
+
 // Out of turn too: the tile just thrown, when it fits the table (işler
 // taş), caught, its thrower paying for it (okey.catchDiscard)
 export function catchTile(state, player, mistakes = mistakesOf(state)) {

@@ -94,15 +94,17 @@ export const canPeek = (state) =>
   (state.rules.peekWithPairs &&
     Object.values(state.openedWithPairs ?? {}).some(Boolean));
 
-export function startGame(state, deal, rules = AMERICANO) {
+// `first`: whose turn the first round starts with, by place among the
+// players (the roll, hooks/useRoll.js); the rounds after go on round from it
+export function startGame(state, deal, rules = AMERICANO, first = 0) {
   if (rules.partners && state.players.filter((p) => p.user).length !== 4) {
     return { ...state, message: "Partners take four players" };
   }
-  const s = game.startGame({ ...state, rules }, deal);
+  const s = game.startGame({ ...state, rules }, deal, first);
   if (s.gameState !== "play") return s;
   // a new game, wrong calls forgotten (catchDiscard)
   const players = s.players.map((p) => omit(p, "calls"));
-  return { ...s, players, round: 1, scores: {} };
+  return { ...s, players, first, round: 1, scores: {} };
 }
 
 // The round void, back to before it was dealt (its penalties too): seats can
@@ -453,7 +455,7 @@ export function nextRound(state, deal) {
     { ...state, players, scores, round },
     game.shuffledPile(state.rules),
     deal,
-    (round - 1) % players.length,
+    ((state.first ?? 0) + round - 1) % players.length,
   );
 }
 

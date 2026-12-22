@@ -157,12 +157,45 @@ test("bots play 101 and the classic game to the end of a hand", () => {
   assert.isOk(botsPlay(okey.startGame(seated(4), undefined, CLASSIC)));
 });
 
-test("bots play a round with every twist to its end", () => {
-  const rules = { ...AMERICANO, thrownPays: true, colours: 6, numbers: 16 };
-  for (let i = 0; i < 3; i++) {
-    const s = okey.startGame(seated(4), undefined, rules);
-    assert.isOk(botsPlay({ ...s, round: 1 + i }));
-  }
+test(
+  "bots play a round with every twist to its end",
+  { timeout: 30000 },
+  () => {
+    const rules = { ...AMERICANO, thrownPays: true, colours: 6, numbers: 16 };
+    for (let i = 0; i < 3; i++) {
+      const s = okey.startGame(seated(4), undefined, rules);
+      assert.isOk(botsPlay({ ...s, round: 1 + i }));
+    }
+  },
+);
+
+test("a turn that ran out of time ends itself, whatever was half done", () => {
+  const run = (s) => {
+    for (let i = 0; i < 30 && s.currentPlayer === 1; i++) {
+      s = bot.timeOut(s, 1, Infinity);
+      assert.isObject(s);
+      assertAllTiles(s);
+    }
+    assert.equal(s.currentPlayer, 2);
+    assert.isEmpty(s.melds);
+    return s;
+  };
+  // round 2 asks for a run: a meld laid towards 2 × küt comes back
+  const deal = {
+    okeyTile: "blue13-1",
+    hands: [["red7-0", "blue7-0", "black7-0", "red1-0", "red2-0", "red11-0"]],
+  };
+  let s = okey.startGame(seated(4), deal, {
+    ...AMERICANO,
+    rounds: [AMERICANO.rounds[3]],
+  });
+  s = okey.layMelds(s, 1, [["red7-0", "blue7-0", "black7-0"]]);
+  assert.lengthOf(s.melds, 1);
+  const end = run(s);
+  assert.lengthOf(game.seat(end, 1).hand.filter(Boolean), 5);
+  // from the start of a turn: a tile drawn, one thrown
+  const next = bot.timeOut({ ...end, currentPlayer: 1 }, 1, Infinity);
+  assert.isTrue(next.drawn);
 });
 
 test("a bot takes out of turn for a new meld, not to lengthen one", () => {

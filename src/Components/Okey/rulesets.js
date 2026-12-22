@@ -33,6 +33,8 @@ export const DEFAULTS = {
   numbers: 13,
   handSize: 14, // the starter gets one more
   rounds: [{ name: "Elden", melds: null }],
+  // a turn's time, then it plays itself (turnTimer.js); 0: none
+  turnSeconds: 0,
   partners: false,
   doubling: false,
   finishDoubled: false,
@@ -288,6 +290,7 @@ export function invalid(r) {
   if (!r.name?.trim()) return "Give the rules a name";
   if (!whole(seats, 2, 8)) return "2 to 8 players";
   if (!whole(tileSets, 1, 4)) return "1 to 4 sets of tiles";
+  if (!whole(r.turnSeconds, 0)) return "Fill in every number";
   if (!whole(r.colours, 4, 6)) return "4 to 6 colours";
   if (!whole(r.numbers, 13, 20))
     return "Tiles go up to 13 at least, 20 at most";

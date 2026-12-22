@@ -71,7 +71,7 @@ export const RULES = {
       title: "Backgammon",
       lines: [
         "Race your 15 checkers round to your home, the last six points, then bear them off. The first to bear off all 15 wins.",
-        "Tap the dice to roll. Each die moves a checker that many points; a double moves four times. Every die that can be played must be.",
+        "Tap Roll to throw the dice. Each die moves a checker that many points; a double moves four times. Every die that can be played must be.",
         "Tap a checker, then where it goes, or drag it there; two quick taps on it and the game moves it.",
         "Two or more of the other's checkers close a point. A lone one is a blot: land on it to hit it, and it goes to the bar.",
         "A checker on the bar comes back in on the other's home board before anything else moves.",

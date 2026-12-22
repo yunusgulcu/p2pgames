@@ -332,7 +332,7 @@ export default function Tombala() {
     SIDES,
     null,
     null,
-    { lobby: true, min: 2 },
+    { lobby: true, min: 2, turns: false },
   );
   const { map, game, seats, mine } = table;
   const me = mine[0];

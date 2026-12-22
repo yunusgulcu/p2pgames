@@ -44,13 +44,13 @@ export function lineOf(stones, at, [dr, dc], size = SIZE) {
 
 // `ids`: the seated players' ids: the score carries over while the same
 // two sit in the same seats
-export function newGame(prev, ids) {
+export function newGame(prev, ids, mode, rolled) {
   const same =
     !!prev && prev.players[0] === ids[0] && prev.players[1] === ids[1];
   // the other starts the next game; dealt again before anyone moved, the
   // same one
   const start = !same
-    ? 0
+    ? (rolled?.starter ?? 0)
     : prev.last.kind === "new"
       ? prev.start
       : 1 - prev.start;
