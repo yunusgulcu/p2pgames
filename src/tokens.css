@@ -113,6 +113,25 @@
   --draw-pad: 16px;
   --draw-wide: 104px;
 
+  /* what's said at a seat (Talk.jsx): its bubble, a reaction alone bigger,
+     and the plate to say it from, six fingers' sizes and their gaps wide;
+     what's written 16px, under which a phone zooms in on it */
+  --said-text: 17px;
+  --said-pad: 8px 14px;
+  --said-round: 16px;
+  --said-wide: min(240px, 55vw);
+  --said-reaction: 34px;
+  --said-tail: 8px;
+  --talk-write: 16px;
+  --talk-pad: 10px;
+  --talk-gap: 6px;
+  --talk-sign: 24px;
+  /* your face among the corner's buttons, a rim of the button round it */
+  --talk-face: calc(var(--btn) - 10px);
+  /* your name's tap at Okey, a finger tall however small the name: how far
+     it rises over the name's own line */
+  --name-rise: min(0px, 1lh - var(--tap));
+
   /* a first-game hint (Hint.jsx), and the corners' buttons it keeps clear of */
   --hint-text: 13px;
   --hint-pad: 0 0 0 14px;

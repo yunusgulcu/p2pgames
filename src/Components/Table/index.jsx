@@ -28,6 +28,7 @@ import { useRecord } from "../Stats/store";
 import { decodeSave } from "../saveCode";
 import { t } from "../../i18n";
 import { useKnock, useKnockTaps } from "../knock";
+import Talk, { talks } from "../Talk";
 import { ScoreSheet } from "../ScoreSheet";
 import { LENGTHS, inMatch, matchOver, toWin } from "./match";
 import tok from "./assets/tok.mp3";
@@ -407,6 +408,12 @@ export function useTable(
     near,
     far: 1 - near,
     knock,
+    // talking (Talk.jsx), from your seat, not from both at once
+    talk: {
+      awareness: provider.awareness,
+      states,
+      me: mine.length === 1 ? near : null,
+    },
     // the two on this device sit face to face (Table's ⋯ menu): what's
     // one's to read is turned to them (`.over`)
     across: both && facing,
@@ -474,8 +481,11 @@ export function useTable(
 // title }), and the games they've won (`points`), in a match of how many (`to`), on their
 // own plate, so there's no telling whose is whose. A bot's, to someone not seated, has
 // the Sit that takes it over in place of the number. `ready`: pressed for
-// the next game, while it waits for everyone.
+// the next game, while it waits for everyone. `seat`: where what they say
+// shows; your own (`own`) is the tap to say something (Talk.jsx).
 function Plate({
+  seat,
+  own,
   mark,
   name,
   user,
@@ -490,8 +500,13 @@ function Plate({
   over,
   empty,
 }) {
+  const Tag = own ? "button" : "div";
   return (
-    <div className={`tb-plate${turn ? " turn" : ""}${over ? " over" : ""}`}>
+    <Tag
+      className={`tb-plate${turn ? " turn" : ""}${over ? " over" : ""}`}
+      data-says={seat}
+      {...(own && talks())}
+    >
       <span className="tb-mark">{mark}</span>
       {user && <span className="name">{name}</span>}
       {sit ? (
@@ -521,7 +536,7 @@ function Plate({
         {points}
         {to > 0 && <i>/{to}</i>}
       </b>
-    </div>
+    </Tag>
   );
 }
 
@@ -656,7 +671,9 @@ function Menu({
 // no end of its own (Batak's endless match) is ended from ⋯: `end`.
 // `draws`: where lines drawn on it are (Drawing.jsx), its board's selector
 // as `area`, or with `sent` and `turn` too. `tips`: its own
-// first-game hints (Hint.jsx).
+// first-game hints (Hint.jsx). `nameless`: a board with no plates on it
+// (Tombala's), your face among the corner's buttons for what your name does
+// elsewhere.
 export function Table({
   table,
   mark,
@@ -667,6 +684,7 @@ export function Table({
   end,
   draws = { area: "[data-knocks]" },
   tips = [],
+  nameless,
   children,
 }) {
   const { seats, game, mine, seated, both, full, near, far, across } = table;
@@ -683,6 +701,8 @@ export function Table({
   );
   const plate = (s) => (
     <Plate
+      seat={s}
+      own={s === table.talk.me}
       mark={mark(s)}
       // a bot's plate says so; the sides name two in what's said
       name={seats[s]?.bot ? seats[s].name : table.names[s]}
@@ -714,6 +734,11 @@ export function Table({
       <div className="tb-head" data-felt="">
         {!around && plate(far)}
         {!around && plate(near)}
+        {nameless && table.talk.me !== null && (
+          <button className="tb-talk" data-says={near} {...talks()}>
+            {mark(near)}
+          </button>
+        )}
         {sheet && (
           <div className="tb-scores">
             <ScoreSheet
@@ -817,8 +842,9 @@ export function Table({
           the middle of the screen whatever the board (layer.float.css) */}
       <div className="tb-layer" data-middle="" />
       <Drawing deal={deal} draws={draws} />
+      <Talk {...table.talk} names={nameless && table.names} />
       {seated && game && !game.winner && !game.winners && (
-        <Hint tips={[...tips, "knock"]} />
+        <Hint tips={[...tips, ...(nameless ? [] : ["talk"]), "knock"]} />
       )}
     </div>
   );

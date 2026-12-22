@@ -625,6 +625,7 @@ export default function Tombala() {
     <Table
       table={table}
       tips={["crank"]}
+      nameless
       mark={(s) => <Face seat={s} name={nameAt(table, s)} />}
       everyone={PRIZES.map((name, i) => (
         <label key={name}>

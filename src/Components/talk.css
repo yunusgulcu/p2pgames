@@ -1,0 +1,115 @@
+/* talking at the table (Talk.jsx): what's said, dark on white like a
+   sheet of paper held up, to read on felt, wood and tiles alike */
+.said {
+  width: max-content;
+  max-width: var(--said-wide);
+  padding: var(--said-pad);
+  border-radius: var(--said-round);
+  background: #fff;
+  color: #212121;
+  box-shadow: var(--tm-lift);
+  font-size: var(--said-text);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.said.reaction {
+  font-size: var(--said-reaction);
+  line-height: 1;
+}
+
+/* whose it is, at a table with no names on it */
+.said small {
+  color: #1b5e20;
+  font-size: var(--plate-text);
+}
+
+.said-pile {
+  display: grid;
+  justify-items: end;
+  gap: var(--talk-gap);
+}
+
+/* the plate to say it from */
+.talk {
+  display: grid;
+  gap: var(--talk-gap);
+  padding: var(--talk-pad);
+  border-radius: var(--said-round);
+  background: #163f10;
+  box-shadow: var(--tm-lift);
+}
+
+.talk .reactions,
+.talk .line {
+  display: flex;
+  gap: var(--talk-gap);
+}
+
+.talk button {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border-radius: var(--said-round);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: var(--talk-sign);
+  line-height: 1;
+}
+
+.talk input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: var(--tap);
+  color: #212121;
+  font-size: var(--talk-write);
+}
+
+/* your own name, the tap that opens it: as it looked, a button now */
+button.tb-talk {
+  display: grid;
+  place-items: center;
+  width: var(--btn);
+  height: var(--btn);
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  --face: var(--talk-face);
+}
+
+button.tb-plate {
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+}
+
+.board .foot > .playerName > button.talks {
+  display: flex;
+  align-items: flex-end;
+  align-self: flex-end;
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  margin: var(--name-rise) 0 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-shadow: inherit;
+}
+
+.board .foot > .playerName > button.talks.through {
+  pointer-events: none;
+}
+
+.board .foot > .playerName > button.talks::after {
+  content: none;
+}

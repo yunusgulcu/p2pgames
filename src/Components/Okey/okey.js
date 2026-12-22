@@ -26,6 +26,7 @@ export {
   justOpened,
   moveTiles,
   partner,
+  partnerOf,
   pileFor,
   pileOut,
   placeAround,

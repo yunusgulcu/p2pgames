@@ -577,6 +577,7 @@ const tips = (state) => [
   ...(okey.canPeek(state) && state.players.some((p) => p.discardPile.length > 1)
     ? ["pile"]
     : []),
+  "talk",
   "knock",
 ];
 

@@ -1,0 +1,61 @@
+/* a bubble by its seat's name, and the plate by yours (Talk.jsx puts them
+   there): over the tiles, the menus and a layer, a ready check being when
+   there's something to say; what's under a bubble still takes a touch */
+.said,
+.talk {
+  position: fixed;
+  z-index: 51;
+}
+
+.said {
+  pointer-events: none;
+}
+
+.said[hidden],
+.talk[hidden] {
+  display: none;
+}
+
+/* its tail, to the name it's by (--at, from its left) */
+.said::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: clamp(var(--said-round), var(--at), 100% - var(--said-round));
+  border: var(--said-tail) solid transparent;
+  border-top-color: #fff;
+  border-bottom: none;
+  translate: -50% 0;
+}
+
+.said.under::after {
+  top: auto;
+  bottom: 100%;
+  border-top: none;
+  border-bottom: var(--said-tail) solid #fff;
+}
+
+/* Tombala's: over your face, left of ? and ⋯, where the others have their
+   score sheet's button (table.css) */
+.tb-talk {
+  position: fixed;
+  z-index: 40;
+  right: calc(var(--edge) + (var(--btn) + var(--apart)) * 2);
+  bottom: var(--edge);
+}
+
+.said-pile {
+  position: fixed;
+  z-index: 51;
+  right: var(--edge);
+  bottom: calc(var(--edge) + var(--btn) + var(--apart));
+  pointer-events: none;
+}
+
+.said-pile .said {
+  position: static;
+}
+
+.said-pile .said::after {
+  content: none;
+}

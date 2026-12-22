@@ -415,6 +415,24 @@ test("a knock on the felt is heard across the board; on the paper, none", async 
   await expect.poll(() => heard(o), NET).toHaveLength(2);
 });
 
+test("said from your name, or M, it shows at your seat on both pages, then goes", async ({
+  browser,
+}, info) => {
+  const { x, o } = await twoPlayers(browser, info);
+  await x.locator("button.tb-plate").click();
+  await x.locator(".talk input").fill("Bir daha?");
+  await x.keyboard.press("Enter");
+  await expect(o.locator(".said")).toHaveText("Bir daha?", NET);
+  await expect(o.locator(".said")).toHaveCount(0, NET);
+  // the plate takes the keys, the table's among them, till Escape
+  await o.keyboard.press("m");
+  await o.keyboard.type("km");
+  await expect(o.locator(".talk input")).toHaveValue("km");
+  expect(await o.evaluate(() => window.knocks ?? [])).toEqual([]);
+  await o.keyboard.press("Escape");
+  await expect(o.locator(".talk")).toHaveCount(0);
+});
+
 test("a reload shows the sheet as it is: no ink being drawn", async ({
   browser,
 }, info) => {

@@ -49,7 +49,13 @@ const OKEY_KEYS = [
 const KEYS = [
   ["R", "Ready check"],
   ["K", "Knock on the table"],
+  ["M", "Say something"],
 ];
+// what's said at the table (Talk.jsx), and who can read it: at every one,
+// and at Okey's, which can be played in pairs
+export const TALK = "Anyone in the room can read it, and it isn't kept.";
+export const ALONE =
+  "Playing in pairs, 🤝 sends it to your partner alone. The others don't see it, but it still reaches their devices.";
 // where the card sits at the side, the table in view (how.float.css)
 const ASIDE = "(hover: hover) and (pointer: fine) and (orientation: landscape)";
 
@@ -275,6 +281,13 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
           {lines.map((line) => (
             <li key={line}>{t(line)}</li>
           ))}
+          <li>
+            {game === "tombala"
+              ? t("Tap your letter in the corner to say something.")
+              : t("Tap your name to say something.")}{" "}
+            {t(TALK)}
+          </li>
+          {game === "okey" && <li>{t(ALONE)}</li>}
         </ul>
         {hints && (
           <>

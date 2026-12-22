@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import Slot from "./Slot";
 import Tile, { TileFace } from "./Tile";
@@ -31,7 +32,7 @@ import {
   roundOf,
   upForClaim,
   ended,
-  partner,
+  partnerOf,
   placeTiles,
   gathers,
   lineOf,
@@ -44,10 +45,29 @@ import {
 } from "./okey";
 import { seatColors, UPRIGHT, useUpright } from "./constants";
 import TeaGlass from "../TeaGlass";
+import { useDragDropManager } from "react-dnd";
+import { talks } from "../Talk";
 import { initial } from "../botName";
 import { made } from "../../hooks/useStore";
 
 const turnOf = (s, player) => s.gameState === "play" && awaited(s) === player;
+
+// Your own name says something (Talk.jsx). Its reach comes up over the table:
+// a tile dragged there goes through to it
+function MyName({ name }) {
+  // (not useDragLayer, which can miss a drag's end: index.jsx)
+  const monitor = useDragDropManager().getMonitor();
+  const subscribe = useCallback(
+    (changed) => monitor.subscribeToStateChange(changed),
+    [monitor],
+  );
+  const dragging = useSyncExternalStore(subscribe, () => monitor.isDragging());
+  return (
+    <button className={dragging ? "talks through" : "talks"} {...talks()}>
+      {name}
+    </button>
+  );
+}
 
 // Whose turn it is, filling once in the time they wait before they may
 // discard (rack.css), from when the turn reaches this device; full at once
@@ -152,9 +172,13 @@ function Name({ player, avatarSits, children }) {
   }
   const playing = okeyState.gameState === "play";
   const turn = turnOf(okeyState, player);
+  const name = <span className="name">{nameOf(seat)}</span>;
   return (
-    <h1 className={`playerName ${turn && playing ? "active" : ""}`}>
-      <span className="name">{nameOf(seat)}</span>
+    <h1
+      className={`playerName ${turn && playing ? "active" : ""}`}
+      data-says={player}
+    >
+      {player === me ? <MyName name={name} /> : name}
       {/* under a seat's name, so the row doesn't shift each turn */}
       <span className="badges">
         {/* played for them meanwhile (okey.handOver), and by whom */}
@@ -452,11 +476,7 @@ function Rack({ player, hands }) {
 // `from`: the grid column it starts in (Board.jsx's two lines of seats)
 export function Seat({ player, from }) {
   const { okeyState, sit, me, watch, watchSeat } = useContext(OkeyContext);
-  const partnered =
-    okeyState.gameState === "play" &&
-    okeyState.rules?.partners &&
-    me &&
-    partner(okeyState.players, me)?.id === player;
+  const partnered = partnerOf(okeyState, me) === player;
   const user = seatAt(okeyState, player).user;
   const name = nameOf(seatAt(okeyState, player));
   const turn = turnOf(okeyState, player);

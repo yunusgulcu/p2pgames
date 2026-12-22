@@ -1032,6 +1032,22 @@ const TR = [
   [/^Stop drawing$/, "Çizmeyi bırak"],
   [/^Clear drawings$/, "Çizimleri sil"],
   [/^Knock on the table$/, "Masaya vur"],
+  [/^Say something$/, "Bir şey söyle"],
+  [/^To your partner alone$/, "Yalnız eşine"],
+  [/^Tap your name to say something$/, "Bir şey söylemek için adına dokun"],
+  [/^Tap your name to say something\.$/, "Bir şey söylemek için adına dokun."],
+  [
+    /^Tap your letter in the corner to say something\.$/,
+    "Bir şey söylemek için köşedeki harfine dokun.",
+  ],
+  [
+    /^Anyone in the room can read it, and it isn't kept\.$/,
+    "Odadaki herkes okuyabilir, hiçbir yerde saklanmaz.",
+  ],
+  [
+    /^Playing in pairs, 🤝 sends it to your partner alone\. The others don't see it, but it still reaches their devices\.$/,
+    "Eşli oyunda 🤝 yalnız eşine gönderir. Ötekiler görmez, ama onların cihazına da ulaşır.",
+  ],
   [/^Keep it open$/, "Açık tut"],
   [/^Desktop notifications$/, "Masaüstü bildirimleri"],
   [/^Your turn$/, "Sıra sende"],

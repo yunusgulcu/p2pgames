@@ -20,6 +20,7 @@ import won from "./assets/won.mp3";
 import { signalingServers, peerOpts } from "../../constants";
 import { BUILD, useSiteBuild } from "../../version";
 import { useKnock } from "../knock";
+import Talk from "../Talk";
 import { useBell } from "../../hooks/useBell";
 import { useTestGame } from "../../hooks/useTestGame";
 import { useRoll } from "../../hooks/useRoll";
@@ -1217,6 +1218,12 @@ export function OkeyProvider({ children }) {
     <OkeyContext.Provider value={contextValue}>
       {children}
       <Drawing deal={okeyState.deal} draws={DRAWS} />
+      <Talk
+        awareness={provider.awareness}
+        states={states}
+        me={me}
+        partner={okey.partnerOf(okeyState, me)}
+      />
     </OkeyContext.Provider>
   );
 }

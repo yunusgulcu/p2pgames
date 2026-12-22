@@ -13,7 +13,7 @@
 - **Firefox: y-webrtc throws on an answer for a connection that's gone.** Hundreds of `existingConn is undefined` a minute with two pages in a room (y-webrtc.js, the `signal` case); the table still syncs. Seen in headless Firefox only.
 - **ESLint 10.** Waits for an `eslint-plugin-react` release that supports it (jsx-eslint/eslint-plugin-react#3977); then `eslint` and `@eslint/js` together. `eslint-plugin-react-hooks` 7's React Compiler rules flag 64 deliberate places: `eslint.config.js` keeps the hooks' own two.
 - **Fullscreen on iPhone.** Safari has no Fullscreen API for pages; "Add to Home Screen" opens the site without bars once `index.html` has `apple-mobile-web-app-capable`, an `apple-touch-icon` and a manifest with `display: standalone`. To settle: how players learn of it, the status bar over the corner buttons (safe-area insets), and that a Home Screen app keeps its own saves. Check on a real iPhone.
-- **A way to talk at the table.** Today only a knock and lines drawn on the table. Built once in shared code for every table. To settle: text, quick phrases and reactions, voice messages or a live call; where it sits on a phone upright; whether messages stay after a reload; how a player mutes someone; a channel between partners at eşli.
+- **Voice at the table.** Quick reactions and written lines are there (`Talk.jsx`), voice isn't. To settle: voice messages or a live call, and how a player mutes someone, their written lines too.
 
 ## Okey
 

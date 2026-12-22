@@ -363,6 +363,13 @@ export const next = (players, player) => along(players, player, 1);
 export const previous = (players, player) => along(players, player, -1);
 // across the table: a partner, when four play in pairs
 export const partner = (players, player) => along(players, player, 2);
+// the seat of `player`'s partner while a round's played in pairs, or null
+export const partnerOf = (state, player) =>
+  (player &&
+    state.gameState === "play" &&
+    state.rules?.partners &&
+    partner(state.players, player)?.id) ||
+  null;
 
 export const seat = (state, player) =>
   state.players.find((p) => p.id === player);
