@@ -1825,7 +1825,7 @@ test("the lowest total wins: a pair's both partners, a tie with a rival draws", 
 });
 
 // the table shows its melds by kind, each kind as laid (shownOrder)
-test("melds show sets, then runs, each as laid; the turn's own last", () => {
+test("melds show by kind, the kind first laid first, each as laid", () => {
   const run = (color, from, n) => ({
     type: "seri",
     tiles: Array.from({ length: n }, (_, k) => t(color, from + k)),
@@ -1840,14 +1840,5 @@ test("melds show sets, then runs, each as laid; the turn's own last", () => {
     run("black", 3, 3), // 2
     set(2), // 3
   ];
-  assert.deepEqual(shownOrder(melds, indicator), [1, 3, 0, 2]);
-  // laid this turn: last of all, till the turn passes
-  const laid = [
-    { by: 1, move: "laid", tiles: melds[1].tiles.map((x) => x.id) },
-  ];
-  assert.deepEqual(shownOrder(melds, indicator, laid), [3, 0, 2, 1]);
-  // a tile added to a run this turn moves nothing
-  const low = melds.map((m, i) => (i === 0 ? run("blue", 6, 4) : m));
-  const added = [{ by: 1, move: "added", tiles: ["blue6-0"] }];
-  assert.deepEqual(shownOrder(low, indicator, added), [1, 3, 0, 2]);
+  assert.deepEqual(shownOrder(melds), [0, 2, 1, 3]);
 });

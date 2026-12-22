@@ -1,3 +1,4 @@
+import { sortBy } from "lodash";
 import { colorMap } from "./constants";
 
 // Meld checks. `indicator` is the face-up tile (okeyTile in state): the okey
@@ -110,26 +111,13 @@ export function okeyStandsFor(meld, i, indicator) {
 
 // The melds in the order the table shows them (Melds, AmericanoTable.jsx),
 // as their places in `melds`, which stay as laid for every move to name:
-// by kind, the sets, then the pairs, then the runs, each kind as laid, so
-// the newest of a kind is its last. As the turn began, so nothing moves
-// under a hand still laying: what the turn laid comes last of all, as
-// laid; the turn passing (`turnMoves` emptied) puts it with its kind.
-const KINDS = ["kut", "pair", "seri"];
-export function shownOrder(melds, indicator, turnMoves = []) {
-  const fresh = new Set(
-    turnMoves
-      .filter((m) => ["opened", "laid", "added", "swapped"].includes(m.move))
-      .flatMap((m) => m.tiles),
+// by kind, the kind first laid first, each as laid, so a new meld goes at the
+// end of its kind's line, or on a line of its own under them, and none moves
+export const shownOrder = (melds) =>
+  sortBy(
+    melds.map((_, i) => i),
+    (i) => melds.findIndex((m) => m.type === melds[i].type),
   );
-  const laid = melds.map((m, i) => ({
-    i,
-    late: m.tiles.every((t) => fresh.has(t.id)),
-    kind: KINDS.indexOf(m.type),
-  }));
-  const before = (a, b) =>
-    a.late - b.late || (a.late ? 0 : a.kind - b.kind) || a.i - b.i;
-  return laid.sort(before).map((m) => m.i);
-}
 
 const combos = (arr, k) =>
   k === 0

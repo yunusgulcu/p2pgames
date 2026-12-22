@@ -16,6 +16,11 @@
   --s7: 0.7;
   --avatar: 0.64; /* a seat's avatar round the table, in tiles (rack.css) */
 
+  /* upright, how far Call! rises into the melds' band, in tiles (meld.css) */
+  --call-over: 1.5;
+  /* on its side, how far Call! reaches in over the melds' lines, in tiles */
+  --call-wide: 0.9;
+
   /* a tile's thickness: the darker edge under its face (tile.css) */
   --tile-edge: 0.055;
   /* a tile's height, in tile widths (tile.css) */

@@ -1,4 +1,11 @@
-import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useDrop } from "react-dnd";
 import { findKey, sum } from "lodash";
 import { OkeyContext } from "./OkeyContext";
@@ -17,7 +24,6 @@ import {
   nameOf,
 } from "./okey";
 import { colorOf, isOkey, okeyStandsFor, rankOf, shownOrder } from "./melds";
-import { glide } from "./moves";
 import { cursorX, useCursor, usePlace } from "../../hooks/useCursor";
 import {
   colorMap,
@@ -443,31 +449,17 @@ export function Melds({ underPile }) {
     [selected, layMelds],
   );
 
-  // by kind, as the turn began (shownOrder); each Meld keeps its
+  // by kind (shownOrder), each kind from a line of its own; or as laid, line
+  // after line, for the rest of a deal those lines have shrunk too far (fit,
+  // below): either way none moves as another's laid. Each Meld keeps its
   // place in `melds` as its index and key, which every move names
+  const [flatDeal, setFlatDeal] = useState(null);
+  const flat = flatDeal !== null && flatDeal === okeyState.deal;
   const order = useMemo(
-    () => shownOrder(melds, okeyState.okeyTile, okeyState.turnMoves),
-    [melds, okeyState.okeyTile, okeyState.turnMoves],
+    () => (flat ? melds.map((_, i) => i) : shownOrder(melds)),
+    [melds, flat],
   );
-  // The turn passed and sorted them in: each slides from where it lay,
-  // measured here, as the page still shows them, before this render
-  // reaches it (and once, though a render runs twice in development)
   const band = useRef(null);
-  const shown = useRef(order);
-  const slideFrom = useRef(null);
-  const kept = new Set(shown.current);
-  if (
-    order.filter((i) => kept.has(i)).join() !== shown.current.join() &&
-    band.current
-  ) {
-    slideFrom.current = new Map(
-      [...band.current.querySelectorAll("[data-meld]")].map((el) => [
-        el.dataset.meld,
-        el.getBoundingClientRect(),
-      ]),
-    );
-  }
-  shown.current = order;
 
   // every meld stays in view: they all shrink until they fit the band
   // the table's tiles given way this deal (below)
@@ -490,6 +482,13 @@ export function Melds({ underPile }) {
       const hint = el.querySelector(".hint");
       if (hint) hint.hidden = false;
       const scale = shrink();
+      if (scale < 1 && !flat) {
+        el.dataset.flat = "";
+        const without = shrink();
+        delete el.dataset.flat;
+        if (scale < without * 0.9) setFlatDeal(okeyState.deal);
+        el.style.setProperty("--fit", scale);
+      }
       if (hint && scale < 1) {
         hint.hidden = true;
         if (shrink() === scale) hint.hidden = false;
@@ -544,17 +543,7 @@ export function Melds({ underPile }) {
     const observer = new ResizeObserver(refit);
     observer.observe(el.parentElement);
     return () => observer.disconnect();
-  }, [layout, underPile, laying, okeyState.gameState, okeyState.deal]);
-  // after the refit above, so each slides to where it now lies
-  useLayoutEffect(() => {
-    const from = slideFrom.current;
-    slideFrom.current = null;
-    if (!from) return;
-    for (const el of band.current.querySelectorAll("[data-meld]")) {
-      const r = from.get(el.dataset.meld);
-      if (r) glide(el, r);
-    }
-  });
+  }, [layout, underPile, laying, flat, okeyState.gameState, okeyState.deal]);
 
   return (
     <div
@@ -569,8 +558,13 @@ export function Melds({ underPile }) {
           {t(opened[me] ? "Drag here to lay down" : "Drag here to open")}
         </span>
       )}
-      {order.map((i) => (
-        <Meld key={i} meld={melds[i]} index={i} />
+      {order.map((i, k) => (
+        <Fragment key={i}>
+          {!flat && k > 0 && melds[i].type !== melds[order[k - 1]].type && (
+            <span className="kind" />
+          )}
+          <Meld meld={melds[i]} index={i} />
+        </Fragment>
       ))}
     </div>
   );

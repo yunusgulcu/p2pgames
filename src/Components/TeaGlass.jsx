@@ -2,9 +2,9 @@
 // whoever's turn it is at the Okey table (Okey/Rack.jsx), and by last
 // place's name once a match is won: the loser buys the tea (Table/Trophy.jsx).
 // Drawn in a 100 × 110 box. A tap on it
-// pours the next drink: a bottle of Perge (Antalya's beer), a glass of
+// pours everyone the next drink: a bottle of Perge (Antalya's beer), a glass of
 // rakı, tea again.
-import { create } from "zustand";
+import { useDoc, useMap } from "../vendor/y-react";
 
 // the saucer: an ellipse seen from above, its edge in 16 lobes that meet in
 // cusps. The glass stands in the middle of the well, the rim curves up from
@@ -274,17 +274,15 @@ const RAKI_GLASS = (
 
 const DRINKS = [TEA, PERGE, RAKI_GLASS];
 
-// the same drink at every seat the glass passes to, tea again on reload
-// this tab only; for everyone at the table it needs a Yjs key of
-// its own, as anyone can tap at any time
-const usePoured = create(() => ({ n: 0 }));
-
 // One at every seat while a round is on (Okey/Rack.jsx), shown at whoever's turn
 // it is: a glass made at the next seat and taken down at the last, its 80
 // elements laid out anew, held up the frame of every discard by half
 export default function TeaGlass({ idle }) {
-  const n = usePoured((s) => s.n);
-  const pour = () => usePoured.setState({ n: (n + 1) % DRINKS.length });
+  // one drink for the whole room, whoever's tap was last
+  useMap("room");
+  const room = useDoc().getMap("room");
+  const n = room.get("drink") ?? 0;
+  const pour = () => room.set("drink", (n + 1) % DRINKS.length);
   return (
     <svg
       className={idle ? "glass idle" : "glass"}

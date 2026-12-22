@@ -314,9 +314,11 @@ test("a crowded table keeps clear of what hangs under the others", async ({
 
 // a tap on the tea glass pours a Perge, then rakı, then tea again, and the
 // glass keeps its drink as the turn takes it to the next seat
-test("a tap on the tea glass pours the next drink", async ({ page }, info) => {
+test("a tap on the tea glass pours everyone the next drink", async ({
+  page,
+}, info) => {
   anySize(info);
-  await sitDown(page);
+  const room = await sitDown(page);
   await stages.play(page);
   const drink = (fill, at = ".foot > .playerName") =>
     expect(
@@ -333,6 +335,11 @@ test("a tap on the tea glass pours the next drink", async ({ page }, info) => {
   }
   await table(page, "play", 1);
   await drink("bottle", ".head").toBeVisible();
+  // the same drink on everyone's page
+  const other = await secondPlayer(page, room);
+  await expect(
+    other.locator('.glass:not(.idle) [fill="url(#tea-glass-bottle)"]'),
+  ).toBeVisible();
 });
 
 // a discard that fit a meld gives the others time to catch it: the next
@@ -1029,7 +1036,8 @@ test("on a wide screen the melds wrap about four to a row, as on a phone", async
   const tops = await page
     .locator(".meld")
     .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
-  expect(new Set(tops.map(Math.round)).size).toBe(2);
+  // the set's line, and the six runs' two
+  expect(new Set(tops.map(Math.round)).size).toBe(3);
 });
 
 // three at the table: the seats and piles along the top, the hands on the
@@ -1168,6 +1176,52 @@ test("classic: an empty pile is shuffled again, or the hand dealt again", async 
   expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
 });
 
+// melds go by kind, each kind from a line of its own: a run, then a set,
+// then a run again, each past the last of its kind
+test("a meld laid moves none laid before it", async ({ page }, info) => {
+  anySize(info);
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "toMyTurn");
+  const lay = (type, color, ranks) =>
+    page.evaluate(
+      async ([type, color, ranks]) => {
+        const { tiles } = await import("/src/Components/Okey/okey.js");
+        const s = window.okey.get();
+        const all = ranks.map((r, i) => {
+          const c = type === "kut" ? ["red", "blue", "black"][i] : color;
+          const tile = tiles.find((t) => t.id === `${c}${r}-1`);
+          return { ...tile, source: "table", hidden: false };
+        });
+        const melds = [...s.melds, { type, owner: 2, tiles: all }];
+        window.okey.set({ ...s, melds });
+      },
+      [type, color, ranks],
+    );
+  const places = async (n) => {
+    await expect(page.locator(".meld")).toHaveCount(n);
+    await table(page, "settled");
+    return page.evaluate(() =>
+      [...document.querySelectorAll("[data-meld]")]
+        .sort((a, b) => a.dataset.meld - b.dataset.meld)
+        .map((e) => e.getBoundingClientRect())
+        .map((r) => [Math.round(r.left), Math.round(r.top)]),
+    );
+  };
+  await lay("seri", "red", [1, 2, 3]);
+  const one = await places(1);
+  await lay("kut", null, [9, 9, 9]);
+  const two = await places(2);
+  await lay("seri", "blue", [4, 5, 6]);
+  const three = await places(3);
+  expect([two[0], three[0], three[1]]).toEqual([one[0], one[0], two[1]]);
+  // with room, the run beside the run and the set under them
+  if (info.project.name === "desktop") {
+    expect(three[2][1]).toBe(three[0][1]);
+    expect(three[1][1]).toBeGreaterThan(three[0][1]);
+  }
+});
+
 // the "Drag here" line shows only where it has room: on a phone it would
 // shrink every meld each time you pick a tile
 test("picking a tile keeps the melds' size", async ({ page }) => {
@@ -1242,7 +1296,6 @@ test("an okey shows where it would go, and goes on the end it's dropped on", asy
   // for the table to settle
   const last = page.locator('[data-meld="0"] .tile').last();
   await last.hover();
-  // and for the melds to slide into order, the turns passed
   await table(page, "settled");
   const b = await last.boundingBox();
   const next = page.locator('[data-meld="1"]');

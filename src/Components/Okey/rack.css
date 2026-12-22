@@ -120,16 +120,10 @@ html:has(.fit) {
   min-height: 0;
 }
 
-/* under the pile, the melds start out as tall as they are: the space left
-   goes above the pile and below them, so the pile rises as they come in */
-.center:has(> .draw + .melds)::before {
-  content: "";
-  flex: 1 1 0;
-}
-
+/* under the pile, the melds have the rest of the middle: neither moves as
+   more come in */
 .center > .draw + .melds {
   flex: 1 1 auto;
-  align-content: flex-start;
 }
 
 .side {
@@ -695,8 +689,6 @@ html:has(.fit) {
   min-height: 0;
   display: flex;
   flex-wrap: wrap;
-  align-content: center;
-  justify-content: center;
   gap: calc(var(--t) * 0.16);
   overflow-y: auto;
   /* a finger draws a box from here too (Board.jsx); the band takes it to
@@ -1672,14 +1664,9 @@ html:has(.fit) {
     display: none;
   }
 
-  /* the melds as big as the rack's tiles (shrunk till they all show), the
-     space left under them, not above the draw pile */
+  /* the melds as big as the rack's tiles (shrunk till they all show) */
   .board {
     --mz: 1;
-  }
-
-  .center:has(> .draw + .melds)::before {
-    display: none;
   }
 
   /* the round between the buttons along the top (TopRow): its number and
