@@ -50,6 +50,19 @@ export function fill(b) {
   }
 }
 
+// Ball `i` taken out as the lowest one, wherever it was: the two change
+// places, so the pile goes on as it lay; the lowest one's index
+export function takeLowest(b, i) {
+  let low = i;
+  for (let j = 0; j < b.n; j++)
+    if (b.on[j] && b.p[3 * j + 1] < b.p[3 * low + 1]) low = j;
+  for (const v of [b.p, b.q])
+    for (let c = 0; c < 3; c++)
+      [v[3 * i + c], v[3 * low + c]] = [v[3 * low + c], v[3 * i + c]];
+  b.on[i] = 0;
+  return low;
+}
+
 // A frame `dt` seconds after the last, the cage now at angle `to`: the steps
 // due by now, turning it on from where the last step left it (`clock`: { due,
 // at, fast }), so a frame too short for a step, as on a screen faster than

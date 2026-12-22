@@ -678,6 +678,7 @@ export default function Tombala() {
                     spin={rolling}
                     ms={SPIN_MS}
                   />
+                    pick={rolling ? drawn.at(-1) : null}
                 </Suspense>
               ) : (
                 cage

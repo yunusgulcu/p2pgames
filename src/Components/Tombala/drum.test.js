@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { CAGE, RADIUS, balls, frame, step } from "./drum";
+import { CAGE, RADIUS, balls, frame, step, takeLowest } from "./drum";
 
 // every ball in the cage, none sunk into another
 function inside(b) {
@@ -69,6 +69,23 @@ test("they're carried up as high on a fast screen as on a slow one", () => {
   const slow = high(60);
   assert.isAbove(slow, -0.4);
   for (const hz of [30, 144, 240]) assert.closeTo(high(hz), slow, 0.05);
+});
+
+test("the ball drawn leaves from the bottom, the pile as it lay", () => {
+  const b = balls(90);
+  run(b, 1, 0.5);
+  const places = () =>
+    Array.from({ length: 90 }, (_, i) => i)
+      .filter((i) => b.on[i])
+      .map((i) => [...b.p.slice(3 * i, 3 * i + 3)].join());
+  const before = places();
+  const lowest = Math.min(...b.p.filter((_, c) => c % 3 === 1));
+  takeLowest(b, 41);
+  assert.equal(b.on[41], 0);
+  assert.equal(b.p[3 * 41 + 1], lowest);
+  const after = new Set(places());
+  assert.equal(after.size, 89);
+  assert.equal(before.filter((at) => !after.has(at)).length, 1);
 });
 
 test("a ball taken out leaves the rest to it", () => {
