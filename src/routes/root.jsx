@@ -136,6 +136,8 @@ function useKnown() {
       else done();
     };
     provider.on("synced", synced);
+    // (heard before this page first drew, on a slow phone)
+    if (provider.room?.synced && answered()) synced({ synced: true });
     // the room's state come, from one who went on with it
     doc.on("update", done);
     const slow = setTimeout(last ? quiet : done, 6000);
