@@ -900,6 +900,9 @@ const TR = [
   [/^Drag here to open$/, "Açmak için buraya sürükle"],
   [/^Drag here to lay down$/, "İşlemek için buraya sürükle"],
   [/^Call!$/, "İşlek!"],
+  [/^Reconnecting…$/, "Yeniden bağlanıyor…"],
+  [/^No one has answered yet$/, "Henüz kimse yanıt vermedi"],
+  [/^Play on without them$/, "Onlarsız devam et"],
   [/^Hints$/, "İpuçları"],
   [/^Don't show hints$/, "İpucu gösterme"],
   [

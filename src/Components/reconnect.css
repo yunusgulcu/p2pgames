@@ -1,0 +1,13 @@
+/* the table under the plate that says it's reconnecting (Reconnect.jsx) is
+   only looked at; the plate's own buttons still take a touch (Layer.css) */
+body:has(.reconnecting) #detail {
+  pointer-events: none;
+}
+
+/* a short middle (a phone held sideways): both buttons beside it */
+@container layer (max-height: 140px) {
+  .reconnecting:has(button) .ready-title {
+    font-size: var(--plate-text);
+    white-space: normal;
+  }
+}

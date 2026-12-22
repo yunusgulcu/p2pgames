@@ -4,9 +4,11 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { useParams } from "react-router-dom";
+import * as Y from "yjs";
 import { useDoc, useWebRtc } from "../vendor/y-react";
 import { signalingServers, peerOpts, webrtc } from "../constants";
 import Awareness from "../Components/Awareness";
@@ -14,8 +16,10 @@ import { usePlaying } from "../Components/HowToPlay";
 import { Help, SiteButtons } from "../Components/SiteButtons";
 import Menu, { useRoomGame } from "../Components/Menu";
 import Okey from "../Components/Okey";
+import { LastSeen, Reconnecting } from "../Components/Reconnect";
 import { useRoomSync } from "../hooks/useRoom";
 import { useKey } from "../hooks/useKey";
+import { lastRoom, useCutOff } from "../hooks/lastRoom";
 import { useLanguage, useSiteButtons } from "../hooks/useStore";
 
 // the games a room plays, by the room's `game` (Menu.jsx's useRoomGame),
@@ -37,6 +41,9 @@ const GAMES = {
 // room: the game this tab was at, a reload alone, else Okey). A slow
 // network gets 6 s, then Okey till the room's comes. Without WebRTC there's
 // no one to hear: alone at once.
+// A room this device was lately in with others (lastRoom.js) isn't taken
+// for empty: `last`, once no one's answered as fast, is it as it was, shown
+// while they're waited for, and `carryOn` goes on without them.
 // The room's first page doesn't wait: the login writes a new room's game,
 // and the e2e's say so, once (sessionStorage alone: the room's id).
 function useKnown() {
@@ -53,6 +60,22 @@ function useKnown() {
       return false; // blocked: it waits
     }
   });
+  const [last] = useState(() => (heard ? null : lastRoom(roomId)));
+  const [waiting, setWaiting] = useState(false);
+  // nobody answered: the game and its way of playing this tab was at
+  // (Root), as the room's `seed`, which a game picked since outranks
+  // (Menu.jsx's useRoomGame), so a page that only seemed alone never
+  // takes the room from its game
+  const seed = () => {
+    try {
+      const was = JSON.parse(sessionStorage.getItem("room-game"));
+      if (was?.room !== roomId || room.has("game") || room.has("seed")) return;
+      room.set("seed", { game: was.game, mode: was.mode });
+      if (was.mode != null) usePlaying.setState({ pick: was });
+    } catch {
+      // blocked or unreadable: Okey
+    }
+  };
   // whom this page is connected to and whose presence it has, for players
   // in one room who can't see each other (TODO.md): sent with a report
   // (Okey's ⋯ → Report a problem), and read from the console on the live
@@ -77,25 +100,21 @@ function useKnown() {
         ),
     };
   }, [provider]);
+  // older than anything the others have since, so it never goes over it
+  const carryOn = () => {
+    Y.applyUpdate(room.doc, last.state);
+    setHeard(true);
+  };
+  const go = useRef();
+  go.current = { seed, carryOn };
   useEffect(() => {
     if (heard || has) return;
+    const { doc } = room;
     const done = () => setHeard(true);
+    const { seed, carryOn } = go.current;
     const answered = () => provider.room?.webrtcConns.size > 0;
-    // nobody answered: the game and its way of playing this tab was at
-    // (Root), as the room's `seed`, which a game picked since outranks
-    // (Menu.jsx's useRoomGame), so a page that only seemed alone never
-    // takes the room from its game
-    const seed = () => {
-      try {
-        const was = JSON.parse(sessionStorage.getItem("room-game"));
-        if (was?.room !== roomId || room.has("game") || room.has("seed"))
-          return;
-        room.set("seed", { game: was.game, mode: was.mode });
-        if (was.mode != null) usePlaying.setState({ pick: was });
-      } catch {
-        // blocked or unreadable: Okey
-      }
-    };
+    // no one: wait for those who were here, or it's empty
+    const quiet = () => (last ? setWaiting(true) : (seed(), done()));
     // no WebRTC (constants.js): no one to hear, so alone at once
     if (!webrtc) {
       seed();
@@ -104,22 +123,35 @@ function useKnown() {
     let alone;
     const reached = () => {
       clearTimeout(alone);
-      alone = setTimeout(() => answered() || (seed(), done()), 1000);
+      alone = setTimeout(() => answered() || quiet(), 1000);
     };
     const conns = provider.signalingConns;
     if (conns.some((c) => c.connected)) reached();
     conns.forEach((c) => c.on("connect", reached));
-    const synced = ({ synced }) => synced && done();
+    // everyone who answered has nothing: they lost it as this page did, so
+    // it goes back in, each one's copy with the others'
+    const synced = ({ synced }) => {
+      if (!synced) return;
+      if (last && Y.encodeStateVector(doc).length === 1) carryOn();
+      else done();
+    };
     provider.on("synced", synced);
-    const slow = setTimeout(done, 6000);
+    // the room's state come, from one who went on with it
+    doc.on("update", done);
+    const slow = setTimeout(last ? quiet : done, 6000);
     return () => {
       clearTimeout(alone);
       clearTimeout(slow);
       conns.forEach((c) => c.off("connect", reached));
       provider.off("synced", synced);
+      doc.off("update", done);
     };
-  }, [provider, heard, has, room, roomId]);
-  return has || heard;
+  }, [provider, heard, has, room, roomId, last]);
+  return {
+    known: has || heard,
+    last: waiting ? last : null,
+    carryOn,
+  };
 }
 
 // A game that throws (its shared state, say) shows the error in its place,
@@ -159,6 +191,20 @@ function RoomSync() {
   return null;
 }
 
+// the game the room was at, under the plate that says it's reconnecting
+function LastTable(props) {
+  const [game] = useRoomGame();
+  const Game = GAMES[game];
+  return (
+    <Caught>
+      <Suspense fallback={null}>
+        <Game />
+        <Reconnecting {...props} />
+      </Suspense>
+    </Caught>
+  );
+}
+
 const closeMenu = () => useSiteButtons.setState({ menu: false });
 
 export default function Root() {
@@ -171,7 +217,7 @@ export default function Root() {
   const playing = usePlaying((s) => s.mode);
   // nothing to pick, nor a game shown, till the room's is known: someone
   // joining would see Okey first, or take the room there
-  const known = useKnown();
+  const { known, last, carryOn } = useKnown();
   // the game this tab is at, and how it's played, for a reload alone in
   // the room (useKnown): the room's own, never Okey shown while it's on
   // its way
@@ -193,7 +239,27 @@ export default function Root() {
   // t() reads it while drawing: the doc, the connection and what's known
   // of the room stay, so the table and its players carry on
   const lang = useLanguage((s) => s.lang);
-  if (!known) return <Awareness />;
+  // an open page that loses its room: its table stays, looked at till it's
+  // back, or gone on with alone
+  const provider = useWebRtc(roomId, { signaling: signalingServers, peerOpts });
+  const cut = useCutOff(provider, roomId, room.doc, known);
+  const [alone, setAlone] = useState(false);
+  useEffect(() => {
+    if (!cut) setAlone(false);
+  }, [cut]);
+  if (!known)
+    return (
+      <>
+        <Awareness />
+        {last && (
+          <LastSeen state={last.state}>
+            <div id="detail">
+              <LastTable onCarry={carryOn} />
+            </div>
+          </LastSeen>
+        )}
+      </>
+    );
   return (
     <Fragment key={lang}>
       {/* you to the others, and their pointers: open or not, the menu */}
@@ -210,6 +276,7 @@ export default function Root() {
         <Caught key={game}>
           <Suspense fallback={<>...</>}>
             <Game />
+            {cut && !alone && <Reconnecting onCarry={() => setAlone(true)} />}
           </Suspense>
         </Caught>
       </div>

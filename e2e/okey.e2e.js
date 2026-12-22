@@ -4141,6 +4141,83 @@ test("a hand is watched by its player's leave, and touched by no one else", asyn
   await expect(page.locator(".badge.eyes")).toHaveCount(0);
 });
 
+// a page that loses its room (lastRoom.js, Reconnect.jsx)
+const PLATE = ".reconnecting";
+test("back in a room no one answers in, the table as it was, gone on with by a tap", async ({
+  page,
+}, info) => {
+  test.slow();
+  anySize(info);
+  const room = await sitDown(page);
+  const other = await secondPlayer(page, room);
+  await table(page, "start", 4);
+  const hand = (await handIds(page)).filter(Boolean);
+  // kept once a few seconds
+  await expect
+    .poll(() => page.evaluate(() => !!localStorage.getItem("last-room")), {
+      timeout: 15_000,
+    })
+    .toBe(true);
+  await other.context().close();
+  await page.reload();
+  await expect(page.locator(PLATE)).toBeVisible({ timeout: 20_000 });
+  const tiles = page.locator(".rack:not(.mini) .slot .tile");
+  await expect(tiles).toHaveCount(hand.length);
+  // looked at only: no key and no tap plays on it
+  await page.keyboard.press("d");
+  await expect(tiles).toHaveCount(hand.length);
+  await page
+    .getByRole("button", { name: /^(Play on without them|Onlarsız devam et)$/ })
+    .click({ timeout: 20_000 });
+  await expect(page.locator(PLATE)).toHaveCount(0);
+  expect((await handIds(page)).filter(Boolean).sort()).toEqual(hand.sort());
+});
+
+test("two who lost their room at once find it again in each other", async ({
+  page,
+}, info) => {
+  test.slow();
+  anySize(info);
+  const room = await sitDown(page);
+  const other = await secondPlayer(page, room);
+  await table(page, "start", 4);
+  const { deal } = await state(page);
+  for (const p of [page, other]) {
+    await expect
+      .poll(() => p.evaluate(() => !!localStorage.getItem("last-room")), {
+        timeout: 15_000,
+      })
+      .toBe(true);
+  }
+  await page.waitForTimeout(4000);
+  const url = page.url();
+  await Promise.all([page.goto("about:blank"), other.goto("about:blank")]);
+  await Promise.all([page.goto(url), other.goto(url)]);
+  for (const p of [page, other]) {
+    await expect
+      .poll(async () => (await state(p).catch(() => null))?.deal, {
+        timeout: 30_000,
+      })
+      .toBe(deal);
+    await expect(p.locator(PLATE)).toHaveCount(0, { timeout: 30_000 });
+  }
+});
+
+test("no network says so over the table, till it's back", async ({
+  page,
+  context,
+}, info) => {
+  anySize(info);
+  const room = await sitDown(page);
+  await secondPlayer(page, room);
+  await table(page, "start", 4);
+  await page.waitForTimeout(1500);
+  await context.setOffline(true);
+  await expect(page.locator(PLATE)).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.locator(PLATE)).toHaveCount(0, NET);
+});
+
 // first-game hints (Hint.jsx): one at a time, each gone at its move
 test("a hint goes once its move's made, and none show once they're off", async ({
   page,
