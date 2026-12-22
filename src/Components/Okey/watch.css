@@ -1,17 +1,23 @@
 /* a player asked for their hand to be watched (OkeyContext): the words,
-   then Accept and Decline, each a finger's size */
+   then Accept and Decline, each a finger's size, on a plate as a ready
+   check's (ReadyCheck.css); div., over the toast's own white */
+div.watch-plate {
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font-size: var(--plate-says);
+}
+
 .watch-ask {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--seat-gap);
+  gap: var(--apart);
 }
 
 /* the words a line of their own, the two answers side by side under it */
 .watch-ask > span {
   flex-basis: 100%;
-  font-size: var(--next-font, inherit);
   text-align: center;
 }
 
@@ -21,13 +27,15 @@
   padding: 0 var(--next-pad);
   border: 0;
   border-radius: var(--pill);
-  background: #2e7d32;
-  color: #fff;
-  font-weight: bold;
+  background: #fff;
+  color: #1b5e20;
+  font-size: inherit;
+  font-weight: 700;
 }
 
 .watch-ask button:last-child {
-  background: #757575;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
 }
 
 /* a player's avatar, the tap that asks to watch them (Rack.jsx): a button

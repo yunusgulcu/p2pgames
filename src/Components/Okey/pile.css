@@ -5,3 +5,14 @@
   rotate: 8deg;
   filter: opacity(0.45);
 }
+
+/* a pile spread out to look through (.peek, rack.css): its tiles' size, and
+   how wide, so that every pile spread at once (Ctrl) covers no other */
+.discardPile {
+  --small-t: max(var(--spread-least), var(--t) * var(--spread-tile));
+}
+
+.discardPile .peek {
+  max-width: calc(var(--t) * var(--spread-wide));
+  padding: calc(var(--t) * var(--s2));
+}

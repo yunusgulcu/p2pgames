@@ -365,7 +365,7 @@ export function RoundInfo() {
           {t(
             `${wanting.map(nameOf).join(", ")} ${
               wanting.length > 1 ? "want" : "wants"
-            } ${nameOf(from) ?? from.awayName}'s ${
+            } ${
               offered.rank === "👌"
                 ? "fake okey"
                 : offered.name.replace(/^([a-z]+)/, "$1 ")

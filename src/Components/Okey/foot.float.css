@@ -58,3 +58,15 @@
   height: 100%;
   aspect-ratio: 10 / 11;
 }
+
+/* watching: where to ask, over the empty rack (Rack.jsx) */
+.rack > .ask {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(74, 40, 16, 0.85);
+  font-size: max(var(--menu-text), var(--t) * var(--s4));
+  font-weight: 600;
+  pointer-events: none;
+}

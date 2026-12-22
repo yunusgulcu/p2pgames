@@ -12,8 +12,17 @@
   width: calc(var(--t) * 4);
 }
 
+/* its lines never too small to read on a phone on its side */
+.middle > .side .round > small {
+  font-size: max(var(--says-least), var(--t) * var(--says));
+}
+
 @media (orientation: portrait) and (max-width: 1100px) {
   .middle > .side {
     width: auto;
+  }
+
+  .middle > .side .round > small {
+    font-size: var(--says-up);
   }
 }

@@ -14,12 +14,20 @@
   --s5: 0.4;
   --s6: 0.5;
   --s7: 0.7;
+  --says: 0.27; /* the lines in Okey's side column (side.css) */
   --avatar: 0.64; /* a seat's avatar round the table, in tiles (rack.css) */
 
   /* upright, how far Call! rises into the melds' band, in tiles (meld.css) */
   --call-over: 1.5;
   /* on its side, how far Call! reaches in over the melds' lines, in tiles */
   --call-wide: 0.9;
+
+  /* a discard pile spread out (pile.css): its tiles, in the table's, and
+     never smaller than this; how wide, in its own tiles: four
+     and their gaps */
+  --spread-tile: 0.55;
+  --spread-least: 18px;
+  --spread-wide: 4.65;
 
   /* a tile's thickness: the darker edge under its face (tile.css) */
   --tile-edge: 0.055;
@@ -96,6 +104,10 @@
   --plate-blur: 6px;
   /* a finger's size: the least anything tapped shows, each way */
   --tap: 44px;
+  /* the least a line of Okey's side column shows at (side.css) */
+  --says-least: 10px;
+  /* and upright, where they lie under the melds */
+  --says-up: 13px;
   /* a menu's or dialog's words, the root being Bootstrap's 10px */
   --menu-text: 15px;
   /* the next game's sign on a board (Table/next.css): a finger's height,

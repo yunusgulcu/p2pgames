@@ -233,10 +233,6 @@ html:has(.fit) {
 /* the pair round: a pile's tiles spread out beside it (DiscardPile), oldest
    first, in small tiles: over the table from the ones at your rack, under
    them from the ones along the top */
-.discardPile {
-  --small-t: max(18px, calc(var(--t) * 0.45));
-}
-
 .discardPile .peek {
   --t: var(--small-t);
   position: absolute;
@@ -246,8 +242,6 @@ html:has(.fit) {
   flex-wrap: wrap;
   gap: calc(var(--t) * 0.12);
   width: max-content;
-  max-width: calc(var(--t) * 8.5);
-  padding: calc(var(--t) * 0.25);
   border-radius: calc(var(--t) * 0.25);
   background: rgba(0, 0, 0, 0.55);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
@@ -810,8 +804,8 @@ html:has(.fit) {
 }
 
 /* five hands or more: a list bigger than the rack, in its place and rising
-   from it over the table, each hand as big as four's (a little smaller from
-   seven); the rack gives way to it, its place kept, your name tab too, your
+   from it over the table, each hand as big as four's (from six in two
+   columns, hands.css); the rack gives way to it, its place kept, your name tab too, your
    hand being in the list */
 .rack > .hands:has(> :nth-child(5)) {
   inset: auto 0 0;
@@ -826,22 +820,6 @@ html:has(.fit) {
 .rack:has(> .hands > :nth-child(5)) {
   background: none;
   box-shadow: none;
-}
-
-.rack > .hands:has(> :nth-child(7)) .tiles {
-  zoom: 0.36;
-}
-
-/* and on a phone on its side, from six, the whole list smaller still:
-   risen over the table, it would cover the round's next step */
-@media (max-height: 500px) {
-  .rack > .hands:has(> :nth-child(6)) {
-    zoom: 0.8;
-  }
-
-  .rack > .hands:has(> :nth-child(7)) {
-    zoom: 0.7;
-  }
 }
 
 /* a caught discard (işler taş) can't be taken */

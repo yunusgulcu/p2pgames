@@ -219,7 +219,11 @@ export function OkeyProvider({ children }) {
           <button onClick={answer(watch.accept)}>{t("Accept")}</button>
           <button onClick={answer(watch.decline)}>{t("Decline")}</button>
         </span>,
-        { id: `watch-${r.id}`, duration: Infinity },
+        {
+          id: `watch-${r.id}`,
+          duration: Infinity,
+          className: "watch-plate",
+        },
       );
     }
     // gone, or seated since: nothing left to answer

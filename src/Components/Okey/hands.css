@@ -1,0 +1,20 @@
+/* a round's hands from six on, but upright (rack.css): two columns, a hand's
+   rows trimmed to their tiles, run on as one in as many lines as let the
+   tiles be biggest (--hand-t, --per: Rack.jsx's Hands) */
+.rack > .hands[data-two] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hands[data-two] .tiles {
+  --t: var(--hand-t);
+  zoom: 1;
+  flex-wrap: wrap;
+  width: calc(var(--per) * var(--hand-t) + var(--hairline));
+  row-gap: calc(var(--t) * var(--s1));
+  column-gap: 0;
+}
+
+.hands[data-two] .half {
+  display: contents;
+}

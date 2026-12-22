@@ -14,42 +14,8 @@ export const speak = (lang) => (turkish = lang ? lang === "tr" : device);
 
 const COLORS = { red: "kırmızı", black: "siyah", blue: "mavi", yellow: "sarı" };
 
-// "Ayşe's": the ending follows the name's last vowel, an n before it after
-// a vowel (Ayşe'nin, Serdar'ın, Yunus'un)
-const VOWELS = "aıeioöuü";
-const OF = {
-  a: "ın",
-  ı: "ın",
-  e: "in",
-  i: "in",
-  o: "un",
-  u: "un",
-  ö: "ün",
-  ü: "ün",
-};
-const lower = (s) => s.toLocaleLowerCase("tr");
-function genitive(name) {
-  const last = [...lower(name)].findLast((c) => VOWELS.includes(c));
-  const n = VOWELS.includes(lower(name).at(-1)) ? "n" : "";
-  return `${name}'${n}${OF[last] ?? "in"}`;
-}
-// "its 9", as what's wanted: 9'unu, 6'sını, as each number is said
-const ITS = [
-  "",
-  "ini",
-  "sini",
-  "ünü",
-  "ünü",
-  "ini",
-  "sını",
-  "sini",
-  "ini",
-  "unu",
-  "unu",
-  "ini",
-  "sini",
-  "ünü",
-];
+// a number as what's wanted: 9'u, 6'yı, as each is said
+const WANTED = " i yi ü ü i yı yi i u u i yi ü".split(" ");
 // "Ali, Veli" want it: "Ali ve Veli"
 const both = (names) => names.replace(/, (?!.*, )/, " ve ");
 
@@ -400,6 +366,10 @@ const TR = [
     ["Draw a tile", "Ortadan çek"],
     ["Take the discard, or put it back", "Atılan taşı al ya da geri koy"],
     ["Call it", "İşlek de"],
+    [
+      "Spread the discards, while it's held, where they can be looked through",
+      "Bakılabilen elde atılan taşları yayar, basılı tutarken",
+    ],
     ["Space", "Boşluk"],
     [
       "Finish by laying your whole hand in sets and runs, or seven pairs, as you throw your last tile.",
@@ -698,7 +668,7 @@ const TR = [
     /^That tile didn't fit a meld when it was thrown$/,
     "Bu taş atıldığında yerdekilere işlemiyordu",
   ],
-  [/^(.+) called (.+)'s tile: \+(\d+)$/, "$1 işlek yakaladı: $2 +$3"],
+  [/^(.+) called (.+): \+(\d+)$/, "$1 işlek yakaladı: $2 +$3"],
   [/^Wrong call!$/, "Yanlış işlek!"],
   [
     /^Lay down your tiles, then throw the last one to the middle$/,
@@ -781,14 +751,11 @@ const TR = [
   [/^That hand doesn't finish$/, "Bu el bitmiyor"],
   [/^Duplicate tile detected$/, "Aynı taştan fazla var"],
   [
-    /^(.+) wants? (.+)'s (red|black|blue|yellow) (\d+)$/,
-    (_, who, from, color, rank) =>
-      `${both(who)}, ${genitive(from)} ${COLORS[color]} ${rank}'${ITS[rank] ?? "ini"} istiyor`,
+    /^(.+) wants? (red|black|blue|yellow) (\d+)$/,
+    (_, who, color, rank) =>
+      `${both(who)} ${COLORS[color]} ${rank}'${WANTED[rank]} istiyor`,
   ],
-  [
-    /^(.+) wants? (.+)'s fake okey$/,
-    (_, who, from) => `${both(who)}, ${genitive(from)} sahte okeyini istiyor`,
-  ],
+  [/^(.+) wants? fake okey$/, (_, who) => `${both(who)} sahte okeyi istiyor`],
   // labels
   [/^Start$/, "Başlat"],
   [/^Game settings$/, "Oyun ayarları"],
@@ -857,6 +824,7 @@ const TR = [
   [/^Asked: (.+)$/, "Soruldu: $1"],
   [/^Watch: (.+)$/, "İzle: $1"],
   [/^Stop watching: (.+)$/, "İzlemeyi bırak: $1"],
+  [/^Ask to watch from ⋯$/, "İzlemek için ⋯ menüsünden sor"],
   [/^(.+) wants to watch your hand$/, "$1 elini izlemek istiyor"],
   [/^No more watching for: (.+)$/, "Artık izlemesin: $1"],
   [/^Accept$/, "Kabul et"],

@@ -254,7 +254,7 @@ for (const [width, height] of [
     await table(page, "claim", 3);
     await page.evaluate(() => {
       const s = window.okey.get();
-      const message = "Ayşegül called Muhammed's tile: +101";
+      const message = "Ayşegül called Muhammed: +101";
       window.okey.set({ ...s, takes: { 1: 1 }, message });
     });
     await expect(page.locator(".round small:visible")).toHaveCount(3);
@@ -1090,6 +1090,14 @@ test("eight at a table fit, in play and once the round is over", async ({
   await expect(page).toHaveScreenshot("eight-play.png");
   await table(page, "playToEnd");
   await expect(page.locator(".rack .hands [data-hand]")).toHaveCount(8);
+  // in two columns where the table's on its side
+  const lefts = await page
+    .locator(".rack .hands [data-hand]")
+    .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+  const upright = await page.evaluate(
+    () => matchMedia("(orientation: portrait) and (max-width: 1100px)").matches,
+  );
+  expect(new Set(lefts).size).toBe(upright ? 1 : 2);
   // the hands rise over the table's melds on purpose
   expect(await table(page, "check", [".scores", ".meld"])).toEqual({
     overlaps: [],
@@ -2540,6 +2548,27 @@ test("on the pair round a tap spreads a discard pile out", async ({ page }) => {
   // a tap anywhere else puts it back
   await page.mouse.click(4, height / 2);
   await expect(page.locator(".peek")).toHaveCount(0);
+  // Ctrl held on its own spreads them all, none over another; on its way to
+  // an arrow, none
+  await page.keyboard.down("Control");
+  await expect(page.locator(".peek")).toHaveCount(4);
+  const over = await page.evaluate(() => {
+    const all = [...document.querySelectorAll(".peek")].map((e) =>
+      e.getBoundingClientRect(),
+    );
+    return all.some((a, i) =>
+      all
+        .slice(i + 1)
+        .some(
+          (b) =>
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1,
+        ),
+    );
+  });
+  expect(over).toBe(false);
+  await page.keyboard.up("Control");
+  await expect(page.locator(".peek")).toHaveCount(0);
   // any round, once someone's opened with pairs (101's peekWithPairs)
   await page.evaluate(() => {
     const s = window.okey.get();
@@ -3904,7 +3933,11 @@ test("a hand is watched by its player's leave, and touched by no one else", asyn
   const item = (p, name) =>
     p.locator(".table-menu .menu button").filter({ hasText: name });
   await guest.getByRole("button", { name: MENU }).click();
+  // her rack says where to ask, till she's asked
+  const where = guest.locator(".rack > .ask");
+  await expect(where).toBeVisible();
   await item(guest, /^(Ask to watch|İzlemek için sor): Ayşe$/).click();
+  await expect(where).toHaveCount(0);
   // nothing shown till she's said yes
   await expect(
     page.getByText(/^Ece (wants to watch your hand|elini izlemek istiyor)$/),

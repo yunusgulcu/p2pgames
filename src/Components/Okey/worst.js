@@ -288,7 +288,7 @@ export function worstCase(state, me, moment = "waiting", seed = 1) {
     // the longest a message gets
     message: typical
       ? ""
-      : `${name(caller)} called ${name(from)}'s tile: +${state.rules.catchPenalty}`,
+      : `${name(caller)} called ${name(from)}: +${state.rules.catchPenalty}`,
     scores: Object.fromEntries(
       players.map((p) => [
         p.id,

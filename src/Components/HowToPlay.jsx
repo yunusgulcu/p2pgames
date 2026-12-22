@@ -39,6 +39,10 @@ const OKEY_KEYS = [
   ["D", "Draw a tile"],
   ["T", "Take the discard, or put it back"],
   ["C", "Call it"],
+  [
+    "Ctrl",
+    "Spread the discards, while it's held, where they can be looked through",
+  ],
   ["R", "Ready check"],
 ];
 

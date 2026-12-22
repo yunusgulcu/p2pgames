@@ -1537,7 +1537,7 @@ export function catchDiscard(state, player) {
     return s;
   }
   me.caught = [...(me.caught ?? []), tile.id];
-  s.message = `${nameOf(me)} called ${nameOf(from) ?? from.awayName}'s tile: +${s.rules.catchPenalty}`;
+  s.message = `${nameOf(me)} called ${nameOf(from) ?? from.awayName}: +${s.rules.catchPenalty}`;
   return s;
 }
 

@@ -45,22 +45,13 @@ test("messages with names and numbers translate both ways", () => {
     t("Give the others 7s to take the discard", true),
     "Diğerlerine taşı almaları için 7 sn ver",
   );
+  assert.equal(t("Ali wants red 4", true), "Ali kırmızı 4'ü istiyor");
+  assert.equal(t("Yunus wants red 9", true), "Yunus kırmızı 9'u istiyor");
   assert.equal(
-    t("Ali wants Ayşe's red 4", true),
-    "Ali, Ayşe'nin kırmızı 4'ünü istiyor",
+    t("Ali, Ece, Bora want black 6", true),
+    "Ali, Ece ve Bora siyah 6'yı istiyor",
   );
-  assert.equal(
-    t("Yunus wants Serdar's red 9", true),
-    "Yunus, Serdar'ın kırmızı 9'unu istiyor",
-  );
-  assert.equal(
-    t("Ali, Ece, Bora want Yunus's black 6", true),
-    "Ali, Ece ve Bora, Yunus'un siyah 6'sını istiyor",
-  );
-  assert.equal(
-    t("Ece wants Gül's fake okey", true),
-    "Ece, Gül'ün sahte okeyini istiyor",
-  );
+  assert.equal(t("Ece wants fake okey", true), "Ece sahte okeyi istiyor");
   assert.equal(
     t("Open with 101+ or 5 pairs", true),
     "101+ sayıyla ya da 5 çiftle aç",

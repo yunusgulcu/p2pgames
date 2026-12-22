@@ -12,7 +12,7 @@ import "./rack.css";
 import "./pile.css";
 import { OkeyContext } from "./OkeyContext";
 import { t } from "../../i18n";
-import { useKey } from "../../hooks/useKey";
+import { useHeld, useKey } from "../../hooks/useKey";
 import { useCursor } from "../../hooks/useCursor";
 import {
   canPeek as peekable,
@@ -185,6 +185,7 @@ function Rack({ player, hands }) {
     okeyState,
     me,
     view,
+    watch,
     act,
     takeBack,
     held,
@@ -378,6 +379,15 @@ function Rack({ player, hands }) {
     );
 
   const turn = turnOf(okeyState, player);
+  // someone else's rack, watched from outside the game: where to ask
+  const { user } = seatAt(okeyState, player);
+  const askable =
+    !me &&
+    view !== player &&
+    okeyState.gameState === "play" &&
+    user &&
+    !user.bot &&
+    !watch.asked.includes(user.id);
   // your name's tab on its own row, the rack's top edge under it (foot.css)
   return (
     <>
@@ -403,6 +413,7 @@ function Rack({ player, hands }) {
         data-seat={player}
       >
         {turn && <Timer okeyState={okeyState} />}
+        {askable && <small className="ask">{t("Ask to watch from ⋯")}</small>}
         <div className="top">{row(0)}</div>
         <div className="bottom">{row(width)}</div>
         {over && <Hands players={hands} />}
@@ -491,37 +502,48 @@ function Hands({ players }) {
     .map((p) => used(p, 0) + used(p, rowOf(okeyState, p)))
     .filter(Boolean);
   const slots = Math.max(1, ...lengths);
-  // A phone upright lays the hands out by what room they have: from the side
-  // column's foot down to the rack's, the tiles as big as fit when a hand
-  // runs on in one, two or three lines (--hand-t, --per: tiles to a line)
+  // A phone upright, and six hands or more anywhere (in two columns,
+  // hands.css), lay out by what room they have: from the side column's foot
+  // down to the rack's, the tiles as big as fit when a hand runs on in one,
+  // two or three lines (--hand-t, --per: tiles to a line)
   const ref = useRef(null);
   useLayoutEffect(() => {
     const el = ref.current;
     const fit = () => {
-      if (!matchMedia(UPRIGHT).matches) return;
+      const up = matchMedia(UPRIGHT).matches;
+      const n = el.children.length || 1;
+      const cols = !up && n > 5 ? 2 : 1;
+      el.toggleAttribute("data-two", cols === 2);
+      if (!up && cols === 1) return;
       const rack = el.parentElement.getBoundingClientRect();
       const side = el.closest(".board").querySelector(".side");
       const t = parseFloat(
         document.documentElement.style.getPropertyValue("--t"),
       );
-      const n = el.children.length || 1;
       const score = el.querySelector(".score")?.offsetWidth ?? 0;
       // beside a hand's avatar and score, inside its and the list's padding
-      const wide = el.clientWidth - t * 1.3 - score;
+      const wide =
+        (el.clientWidth - t * (0.28 + (cols - 1) * 0.06)) / cols -
+        t * 1.02 -
+        score;
+      const deep = Math.ceil(n / cols);
       const high =
         rack.bottom -
         (side?.getBoundingClientRect().bottom ?? rack.top) -
         14 -
         t * 0.28 -
-        n * t * 0.12 -
-        (n - 1) * t * 0.06;
+        deep * t * 0.12 -
+        (deep - 1) * t * 0.06;
       let best = { size: 0 };
       for (const lines of [1, 2, 3]) {
         const per = Math.ceil(slots / lines);
         // a short hand runs on in fewer lines than the longest
-        const rows = lengths.map((l) => Math.ceil(l / per));
+        const each = lengths.map((l) => Math.ceil(l / per));
+        const rows = Array.from({ length: deep }, (_, i) =>
+          Math.max(...each.slice(i * cols, (i + 1) * cols)),
+        );
         const size = Math.min(
-          t,
+          cols === 2 ? t / 2 : t, // two columns leave the melds in sight
           wide / (per + 0.3),
           high / rows.reduce((sum, r) => sum + r * 1.39 + (r - 1) * 0.08, 0),
         );
@@ -637,10 +659,12 @@ export function DiscardPile({ player, small }) {
     return () => clearTimeout(timer);
   }, [taken]);
   // the pair round: a tap on a pile spreads all its tiles beside it, to
-  // look through; another tap, there or anywhere, puts them back
+  // look through; another tap, there or anywhere, puts them back. Ctrl held
+  // on its own spreads every pile, till it's let go
   const [peek, setPeek] = useState(false);
   const pileRef = useRef();
   const canPeek = pile.length > 1 && peekable(okeyState);
+  const all = useHeld("Control", canPeek);
   useEffect(() => {
     if (!peek) return;
     const away = (e) => !pileRef.current?.contains(e.target) && setPeek(false);
@@ -709,7 +733,7 @@ export function DiscardPile({ player, small }) {
       onClick={(e) => canPeek && !e.target.closest("button") && setPeek(!peek)}
     >
       <span className="count">{pile.length}</span>
-      {peek && canPeek && (
+      {(peek || all) && canPeek && (
         <div className="peek">
           {pile.map((tile) => (
             <TileFace key={tile.id} id={tile.id} />

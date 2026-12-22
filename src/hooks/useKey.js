@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // A key that does what a button does, from anywhere but a text field: " "
 // Space, else a letter or a key's name ("enter"), "mod+" before it with ⌘
@@ -36,6 +36,38 @@ export function useKey(key, press) {
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [key]);
+}
+
+// whether `key` is held down on its own, a moment (not on its way to
+// another key: Ctrl with an arrow, or C)
+const ALONE_MS = 200;
+export function useHeld(key, on) {
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    let timer;
+    const up = () => {
+      clearTimeout(timer);
+      setHeld(false);
+    };
+    const down = (e) => {
+      if (e.repeat && e.key === key) return;
+      up();
+      if (e.key === key && !opened()) {
+        timer = setTimeout(() => setHeld(true), ALONE_MS);
+      }
+    };
+    addEventListener("keydown", down);
+    addEventListener("keyup", up);
+    addEventListener("blur", up); // let go in another window
+    return () => {
+      up();
+      removeEventListener("keydown", down);
+      removeEventListener("keyup", up);
+      removeEventListener("blur", up);
+    };
+  }, [key, on]);
+  return held;
 }
 
 export const MOD = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform)
