@@ -1038,8 +1038,8 @@ test("on a wide screen the melds wrap about four to a row, as on a phone", async
   const tops = await page
     .locator(".meld")
     .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
-  // the set's line, and the six runs' two
-  expect(new Set(tops.map(Math.round)).size).toBe(3);
+  // the set and three of the runs, and the other three
+  expect(new Set(tops.map(Math.round)).size).toBe(2);
 });
 
 // three at the table: the seats and piles along the top, the hands on the
@@ -1138,7 +1138,7 @@ test("eight opened at a crowded table fit, the melds kept readable", async ({
   }
   const { overlaps, offscreen } = await table(page, "check");
   // on a phone on its side a meld may touch Call! here, the side column
-  // keeping its widest (side.css) and the melds sorted (shownOrder): eight
+  // keeping its widest (side.css) and each line of melds centred: eight
   // needn't be perfect, our own choice
   const touches = (o) =>
     /phone/.test(info.project.name) && /^div\.meld .* × button\.catch /.test(o);
@@ -1186,9 +1186,10 @@ test("classic: an empty pile is shuffled again, or the hand dealt again", async 
   expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
 });
 
-// melds go by kind, each kind on a line of its own, centred: a run, then a
-// set, then a run again, each past the last of its kind
-test("a meld laid moves only the line it goes on", async ({ page }, info) => {
+// runs and sets alike, each past the last, line after line
+test("melds lie as laid, a new one moving only the line it goes on", async ({
+  page,
+}, info) => {
   anySize(info);
   await sitDown(page);
   await table(page, "start", 4);
@@ -1208,29 +1209,34 @@ test("a meld laid moves only the line it goes on", async ({ page }, info) => {
       },
       [type, color, ranks],
     );
+  // the melds by where they lie, down from the first line (the draw pile
+  // goes aside as the table fills, and they rise)
   const places = async (n) => {
     await expect(page.locator(".meld")).toHaveCount(n);
     await table(page, "settled");
-    return page.evaluate(() =>
+    const at = await page.evaluate(() =>
       [...document.querySelectorAll("[data-meld]")]
-        .sort((a, b) => a.dataset.meld - b.dataset.meld)
-        .map((e) => e.getBoundingClientRect())
-        .map((r) => [Math.round(r.left), Math.round(r.top)]),
+        .map((e) => [e.dataset.meld, e.getBoundingClientRect()])
+        .map(([i, r]) => [Number(i), Math.round(r.top), Math.round(r.left)])
+        .sort((a, b) => a[1] - b[1] || a[2] - b[2]),
     );
+    return at.map(([i, top, left]) => [i, top - at[0][1], left]);
   };
-  await lay("seri", "red", [1, 2, 3]);
-  const one = await places(1);
-  await lay("kut", null, [9, 9, 9]);
-  const two = await places(2);
-  await lay("seri", "blue", [4, 5, 6]);
-  const three = await places(3);
-  // with room, the run beside the run and the set under them
-  if (info.project.name === "desktop") {
-    expect(two[0]).toEqual(one[0]);
-    expect(three[1]).toEqual(two[1]);
-    expect(three[2][1]).toBe(three[0][1]);
-    expect(three[1][1]).toBeGreaterThan(three[0][1]);
+  let was = [];
+  for (let n = 1; n <= 8; n++) {
+    if (n % 2)
+      await lay("seri", n % 4 === 1 ? "red" : "blue", [n, n + 1, n + 2]);
+    else await lay("kut", null, [n, n, n]);
+    const is = await places(n);
+    expect(is.map(([i]) => i)).toEqual(is.map((_, i) => i));
+    // with room, the lines above stay where they are
+    if (info.project.name === "desktop" && was.length) {
+      const above = was.filter(([, top]) => top < was.at(-1)[1]);
+      expect(is.slice(0, above.length)).toEqual(above);
+    }
+    was = is;
   }
+  expect(new Set(was.map(([, top]) => top)).size).toBeGreaterThan(1);
 });
 
 // the twists: picked in the lobby, named on the table; a claimed tile's

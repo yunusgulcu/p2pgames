@@ -1,4 +1,3 @@
-import { sortBy } from "lodash";
 import { colorMap } from "./constants";
 
 // Meld checks. `indicator` is the face-up tile (okeyTile in state): the okey
@@ -123,16 +122,6 @@ export function isFullRun({ type, tiles }, indicator) {
   const i = tiles.findIndex((t) => !isOkey(t, indicator));
   return i >= 0 && rankOf(tiles[i], indicator) === i + 1;
 }
-
-// The melds in the order the table shows them (Melds, AmericanoTable.jsx),
-// as their places in `melds`, which stay as laid for every move to name:
-// by kind, the kind first laid first, each as laid, so a new meld goes at the
-// end of its kind's line, or on a line of its own under them, and none moves
-export const shownOrder = (melds) =>
-  sortBy(
-    melds.map((_, i) => i),
-    (i) => melds.findIndex((m) => m.type === melds[i].type),
-  );
 
 const combos = (arr, k) =>
   k === 0

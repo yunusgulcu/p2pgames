@@ -1,11 +1,4 @@
-import {
-  Fragment,
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useDrop } from "react-dnd";
 import { findKey, sum } from "lodash";
 import { OkeyContext } from "./OkeyContext";
@@ -24,14 +17,7 @@ import {
   nameOf,
 } from "./okey";
 import { twistsOf } from "./rulesets";
-import {
-  colorOf,
-  coloursOf,
-  isOkey,
-  okeyStandsFor,
-  rankOf,
-  shownOrder,
-} from "./melds";
+import { colorOf, coloursOf, isOkey, okeyStandsFor, rankOf } from "./melds";
 import { cursorX, useCursor, usePlace } from "../../hooks/useCursor";
 import {
   colorMap,
@@ -479,22 +465,12 @@ export function Melds({ underPile }) {
     [selected, layMelds],
   );
 
-  // by kind (shownOrder), each kind from a line of its own; or as laid, line
-  // after line, for the rest of a deal those lines have shrunk too far (fit,
-  // below): either way none moves as another's laid. Each Meld keeps its
-  // place in `melds` as its index and key, which every move names
-  const [flatDeal, setFlatDeal] = useState(null);
-  const flat = flatDeal !== null && flatDeal === okeyState.deal;
-  const order = useMemo(
-    () => (flat ? melds.map((_, i) => i) : shownOrder(melds)),
-    [melds, flat],
-  );
   const band = useRef(null);
 
   // every meld stays in view: they all shrink until they fit the band
   // the table's tiles given way this deal (below)
   const give = useRef({});
-  const layout = order.map((i) => melds[i].tiles.length).join();
+  const layout = melds.map((m) => m.tiles.length).join();
   useLayoutEffect(() => {
     const el = band.current;
     const shrink = () => {
@@ -512,13 +488,6 @@ export function Melds({ underPile }) {
       const hint = el.querySelector(".hint");
       if (hint) hint.hidden = false;
       const scale = shrink();
-      if (scale < 1 && !flat) {
-        el.dataset.flat = "";
-        const without = shrink();
-        delete el.dataset.flat;
-        if (scale < without * 0.9) setFlatDeal(okeyState.deal);
-        el.style.setProperty("--fit", scale);
-      }
       if (hint && scale < 1) {
         hint.hidden = true;
         if (shrink() === scale) hint.hidden = false;
@@ -529,9 +498,10 @@ export function Melds({ underPile }) {
     };
     // Shrunk past a quarter, the melds may come out bigger with the table's
     // tiles a little smaller, the room those free going to the melds, or
-    // smaller, as the melds wrap in whole rows: the table tries a size
-    // smaller (Board.jsx useTileSize), keeps it while the melds come out
-    // bigger, and takes it back once they don't, done for the deal. A step
+    // smaller, as the melds wrap in whole rows: the table tries each size
+    // down to the smallest (Board.jsx useTileSize) and keeps the one they come
+    // out biggest at, once each time more melds crowd it, done for the deal
+    // when none is better. A step
     // each time the table changes size, as a turned phone does, in the
     // frame after: its own resizing calls the observer back.
     const box = el.closest(".fit");
@@ -548,24 +518,27 @@ export function Melds({ underPile }) {
       }
       const g = give.current;
       if (g.done) return;
+      const next = (from) => {
+        g.trying = Math.round((from - 0.05) * 100) / 100;
+        share(g.trying);
+      };
       if (g.trying) {
-        if (meld() > g.meld * 1.02) g.share = g.trying;
-        else {
-          g.done = true;
-          share(g.share);
+        if (meld() > g.meld * 1.02) {
+          g.meld = meld();
+          g.share = g.trying;
+          g.better = true;
         }
+        if (g.trying > 0.8) return next(g.trying);
         g.trying = null;
-        if (g.done) return;
+        g.done = !g.better || g.share <= 0.8;
+        g.tried = layout;
+        return share(g.share);
       }
-      if (
-        scale >= (matchMedia(UPRIGHT).matches ? CROWDED_UP : CROWDED) ||
-        g.share <= 0.8
-      ) {
-        return;
-      }
+      const crowded = matchMedia(UPRIGHT).matches ? CROWDED_UP : CROWDED;
+      if (scale >= crowded || g.tried === layout) return;
+      g.better = false;
       g.meld = meld();
-      g.trying = Math.round((g.share - 0.05) * 100) / 100;
-      share(g.trying);
+      next(g.share);
     };
     refit();
     // the table's size, not the band's: under the pile the band is as tall
@@ -573,7 +546,7 @@ export function Melds({ underPile }) {
     const observer = new ResizeObserver(refit);
     observer.observe(el.parentElement);
     return () => observer.disconnect();
-  }, [layout, underPile, laying, flat, okeyState.gameState, okeyState.deal]);
+  }, [layout, underPile, laying, okeyState.gameState, okeyState.deal]);
 
   return (
     <div
@@ -588,13 +561,9 @@ export function Melds({ underPile }) {
           {t(opened[me] ? "Drag here to lay down" : "Drag here to open")}
         </span>
       )}
-      {order.map((i, k) => (
-        <Fragment key={i}>
-          {!flat && k > 0 && melds[i].type !== melds[order[k - 1]].type && (
-            <span className="kind" />
-          )}
-          <Meld meld={melds[i]} index={i} />
-        </Fragment>
+      {/* as laid, each new one at the end */}
+      {melds.map((meld, i) => (
+        <Meld key={i} meld={meld} index={i} />
       ))}
     </div>
   );

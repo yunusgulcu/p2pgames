@@ -16,28 +16,21 @@
   transform-origin: var(--origin, 0) 50%;
 }
 
-/* each kind of meld on lines of its own, from the start of the first, their
-   ends open: one laid goes past the last of its kind, and none moves. The
-   first line clear of what hangs under the seats (away, 🤖) on a phone on
-   its side, and each line's start clear of Call! */
+/* the melds in lines, centred: one laid goes past the last, that line alone
+   making room. The first line clear of what hangs under the seats (away, 🤖)
+   on a phone on its side, and each line's start clear of Call! */
 .melds {
   align-content: flex-start;
-  justify-content: flex-start;
+  justify-content: center;
   padding-top: calc(var(--t) * var(--s2));
   padding-left: max(var(--side), var(--t) * var(--call-wide));
 }
 
-.melds > .kind {
-  flex-basis: 100%;
-}
-
-.melds[data-flat] > .kind {
-  display: none;
-}
-
-/* upright, the last line ends over Call!, at the lines' start */
+/* upright, the last line ends over Call! instead, the lines in the middle of
+   the screen */
 @media (orientation: portrait) and (max-width: 1100px) {
   .melds {
+    padding-left: var(--side);
     padding-bottom: calc(var(--t) * var(--call-over));
   }
 }

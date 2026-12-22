@@ -3,7 +3,7 @@ import { cloneDeep, sum } from "lodash";
 import * as okey from "./okey";
 import * as game from "./game";
 import * as bots from "./bot";
-import { isOkey, meldOrder, okeyStandsFor, rankOf, shownOrder } from "./melds";
+import { isOkey, meldOrder, okeyStandsFor, rankOf } from "./melds";
 import { createTile } from "./utils";
 import { AMERICANO, ONE_O_ONE } from "./rulesets";
 
@@ -1908,25 +1908,6 @@ test("the lowest total wins: a pair's both partners, a tie with a rival draws", 
     ["won", "lost", "won", "lost"],
   );
   assert.equal(okey.totalOf(pairs, 3), 15);
-});
-
-// the table shows its melds by kind, each kind as laid (shownOrder)
-test("melds show by kind, the kind first laid first, each as laid", () => {
-  const run = (color, from, n) => ({
-    type: "seri",
-    tiles: Array.from({ length: n }, (_, k) => t(color, from + k)),
-  });
-  const set = (rank) => ({
-    type: "kut",
-    tiles: ["red", "black", "yellow"].map((c) => t(c, rank, 1)),
-  });
-  const melds = [
-    run("blue", 7, 3), // 0
-    set(7), // 1
-    run("black", 3, 3), // 2
-    set(2), // 3
-  ];
-  assert.deepEqual(shownOrder(melds), [0, 2, 1, 3]);
 });
 
 test("the rounds go on round from whoever the roll picked", () => {
