@@ -14,7 +14,7 @@ import {
   SIT,
   againstBot,
   enter,
-  moving,
+  movedOnReload,
   pick,
   room,
   settings,
@@ -66,7 +66,7 @@ async function setUp(page, white, black, dice) {
 
 const point = (page, n) => page.locator(`[data-pos="${n}"]`).first();
 
-test("each player sees their own home bottom right", async ({
+test("each player sees their own home bottom right @sizes", async ({
   browser,
 }, info) => {
   const { white, black } = await twoPlayers(browser, info);
@@ -116,11 +116,12 @@ test("a reload shows the board as it is: nothing slides or is tossed", async ({
   browser,
 }, info) => {
   const { black } = await twoPlayers(browser, info);
-  await black.reload();
-  // every frame for a while, as the room arrives and the board turns to
-  // black's side: how many checkers and dice were moving
-  const most = await moving(black, ".bg-checker, .bg-die, .bg-die *");
-  expect(await game(black)).toBeTruthy();
+  // as the room arrives and the board turns to black's side
+  const most = await movedOnReload(
+    black,
+    ".bg-checker, .bg-die, .bg-die *",
+    () => expect.poll(() => game(black), NET).toBeTruthy(),
+  );
   expect(most).toBe(0);
 });
 
@@ -167,7 +168,9 @@ test("bearing off the last checker: mars, 2-0 on both pages", async ({
   expect((await game(white)).score).toEqual([2, 0]);
 });
 
-test("one device plays both sides, taking turns", async ({ browser }, info) => {
+test("one device plays both sides, taking turns @sizes", async ({
+  browser,
+}, info) => {
   const page = await sitDown(browser, info, room("bg"), "Ayşe", 0);
   // the empty seat offers no Sit to someone seated: black's seat too is in
   // the menu, and the game starts on this page alone
@@ -289,7 +292,7 @@ test("a bot rolls and plays its turns", async ({ browser }, info) => {
     .toBe(true);
 });
 
-test("checkers on the case's back: picked in the menu, a bot answers", async ({
+test("checkers on the case's back: picked in the menu, a bot answers @sizes", async ({
   browser,
 }, info) => {
   const page = await againstBot(browser, info, room("bg"), "backgammon");

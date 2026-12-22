@@ -39,13 +39,9 @@ async function tapsAre44(page) {
   expect(small).toEqual([]);
 }
 
-const upright = (info) =>
-  test.skip(info.project.name !== "upright", "a phone held upright");
-
 test("upright: the lobby fits, every tap 44px, Sit and bot beside each other @look", async ({
   page,
-}, info) => {
-  upright(info);
+}) => {
   await sitDown(page);
   expect(await table(page, "check")).toEqual(FITS);
   await tapsAre44(page);
@@ -60,8 +56,7 @@ test("upright: the lobby fits, every tap 44px, Sit and bot beside each other @lo
 
 // the middle rises into the room under the seats (useHangRise, Board.jsx),
 // and their buttons stay over it (seat.float.css)
-test("upright: a free seat's bot taps in", async ({ page }, info) => {
-  upright(info);
+test("upright: a free seat's bot taps in", async ({ page }) => {
   await sitDown(page);
   await page
     .getByRole("button", { name: /^(Add a bot|Bot ekle)$/ })
@@ -78,8 +73,7 @@ test("upright: a free seat's bot taps in", async ({ page }, info) => {
 
 test("upright: in play, with melds, and once the round is over @look", async ({
   page,
-}, info) => {
-  upright(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn", false);
@@ -107,8 +101,7 @@ test("upright: in play, with melds, and once the round is over @look", async ({
 
 test("upright: 101's thirty slots run on in lines of ten @look", async ({
   page,
-}, info) => {
-  upright(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4, "101");
   expect(await table(page, "check")).toEqual(FITS);
@@ -117,8 +110,7 @@ test("upright: 101's thirty slots run on in lines of ten @look", async ({
 
 test("upright: eight at a table fit, the seats on two lines @look", async ({
   page,
-}, info) => {
-  upright(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 8, "americano", { seats: 8, tileSets: 4 });
   await table(page, "toMyTurn");
@@ -130,8 +122,7 @@ test("upright: eight at a table fit, the seats on two lines @look", async ({
 // size and can't wrap): all shrink to show whole, none cut off at a side
 test("upright: melds of every length show whole, the widest run too", async ({
   page,
-}, info) => {
-  upright(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
@@ -151,8 +142,7 @@ test("upright: melds of every length show whole, the widest run too", async ({
 
 test("upright: a crowded table finished in six steps, the short hands in fewer lines @look", async ({
   page,
-}, info) => {
-  upright(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   // the crowded table settles at its tile size before the round ends

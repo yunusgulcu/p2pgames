@@ -4,7 +4,7 @@ import config from "./playwright.config.js";
 // @look alone, on a server started for them, so never another copy's
 export default {
   ...config,
-  grep: /@look/,
+  projects: config.projects.map((p) => ({ ...p, grep: /@look\b/ })),
   ignoreSnapshots: false,
   snapshotPathTemplate:
     "test-results-look/{projectName}-{testFileName}-{arg}{ext}",

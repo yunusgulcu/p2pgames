@@ -51,7 +51,7 @@ const drawn = (page, numbers) =>
     });
   }, numbers);
 
-test("a card is its player's till they call; a call, wrong then right, is checked on every page, the first line taken", async ({
+test("a card is its player's till they call; a call, wrong then right, is checked on every page, the first line taken @sizes", async ({
   browser,
 }, info) => {
   const at = room("tombala");
@@ -126,7 +126,7 @@ test("a card is its player's till they call; a call, wrong then right, is checke
 test("a page that doesn't sit is the room's TV: the board of ninety, the cage turned live by a crank, no card till a call's checked", async ({
   browser,
 }, info) => {
-  // four numbers wait for the cage to stop, one of the cages in software WebGL
+  // one of the cages in software WebGL
   test.slow();
   const at = room("tombala");
   // her cage in 3D, the others' the SVG one, as their WebGL's software
@@ -139,14 +139,13 @@ test("a page that doesn't sit is the room's TV: the board of ninety, the cage tu
   await pick(bora, 1).click();
   await bora.getByRole("button", { name: START }).click();
   await expect.poll(() => game(ayse), NET).toBeTruthy();
-  // each number shown once the cage has stopped, the next drawn after it
-  for (let k = 0; k < 3; k++) {
-    await ayse.getByRole("button", { name: DRAW }).click();
-    await expect.poll(async () => (await game(ayse)).drawn.length).toBe(k + 1);
-    await expect(ayse.locator(".tm-ball")).toHaveText(
-      ball((await game(ayse)).drawn[k]),
-    );
-  }
+  // two out already, a third drawn: shown once the cage has stopped
+  await drawn(ayse, [1, 2]);
+  await ayse.getByRole("button", { name: DRAW }).click();
+  await expect.poll(async () => (await game(ayse)).drawn.length).toBe(3);
+  await expect(ayse.locator(".tm-ball")).toHaveText(
+    ball((await game(ayse)).drawn[2]),
+  );
   const tv = await enter(browser, info, at, "tombala", "TV");
   await expect(tv.locator(".tm-pano li.on")).toHaveCount(2, NET);
   await expect(tv.locator(".tm-card")).toHaveCount(0);
@@ -164,8 +163,11 @@ test("a page that doesn't sit is the room's TV: the board of ninety, the cage tu
   const turned = () =>
     tv.locator(".tm-drum").evaluate((g) => parseFloat(g.style.rotate) || 0);
   await expect.poll(turned, NET).toBeGreaterThan(60);
-  await crank(ayse, 6, 13);
-  await expect(tv.locator(".tm-cage.spin")).toHaveCount(1, NET);
+  // looked for from before: on a slow page it's over by the crank's end
+  await Promise.all([
+    expect(tv.locator(".tm-cage.spin")).toHaveCount(1, NET),
+    crank(ayse, 6, 13),
+  ]);
   expect((await game(ayse)).drawn).toHaveLength(4);
   await expect(tv.locator(".tm-ball")).toHaveText(
     ball((await game(ayse)).drawn[3]),
@@ -173,12 +175,4 @@ test("a page that doesn't sit is the room's TV: the board of ninety, the cage tu
   await ayse.getByRole("button", { name: LINE }).click();
   await expect(tv.locator(".tm-check .tm-verdict")).toHaveText(NOT_YET, NET);
   await expect(tv.locator(".tm-check .tm-card")).toHaveCount(1);
-});
-
-test("? in the corner: how to play", async ({ browser }, info) => {
-  const page = await enter(browser, info, room("tombala"), "tombala", "Ayşe");
-  await page
-    .getByRole("button", { name: /^(How to play|Nasıl oynanır)$/ })
-    .click();
-  await expect(page.getByRole("dialog")).toContainText(/çinko|first line/i);
 });

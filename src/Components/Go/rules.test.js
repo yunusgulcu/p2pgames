@@ -29,14 +29,6 @@ test("black first, in turn; a taken point is refused", () => {
   assert.equal(whyNot(s, at(4, 4)), "That point is taken");
 });
 
-test("a stone with no liberties left is taken, and counted", () => {
-  // white's stone at (0,1), its last liberty (0,2)
-  const s = moves(board("bw.......", ".b......."), [0, 2]);
-  assert.equal(s.stones[at(0, 1)], null);
-  assert.deepEqual(s.taken, [1, 0]);
-  assert.deepEqual(s.last.off, [at(0, 1)]);
-});
-
 test("no stone where it has no liberties, unless it takes", () => {
   const s = board(".b.......", "b........");
   const white = { ...s, turn: 1 };

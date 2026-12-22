@@ -11,7 +11,7 @@ import {
   pick,
   enter,
   bothSides,
-  moving,
+  movedOnReload,
   room,
   settings,
   sitDown,
@@ -106,7 +106,7 @@ test("best of three: fixed once it starts, won at two, the next from nothing", a
   await expect(score(o, 0)).toHaveText("0/2");
 });
 
-test("X wins in a row: both pages, the score, then O starts", async ({
+test("X wins in a row: both pages, the score, then O starts @sizes", async ({
   browser,
 }, info) => {
   const { x, o } = await twoPlayers(browser, info);
@@ -372,15 +372,6 @@ test("a reload alone in the room comes back to Super tic-tac-toe", async ({
   );
 });
 
-// two quick taps, as a mouse or a finger makes them
-async function doubleTap(page, info, { x, y }) {
-  if (info.project.name === "desktop") await page.mouse.dblclick(x, y);
-  else {
-    await page.touchscreen.tap(x, y);
-    await page.touchscreen.tap(x, y);
-  }
-}
-
 // an easter egg at every table (knock.js), as at Okey's
 test("a knock on the felt is heard across the board; on the paper, none", async ({
   browser,
@@ -396,7 +387,7 @@ test("a knock on the felt is heard across the board; on the paper, none", async 
       }
     }
   });
-  await doubleTap(x, info, felt);
+  await x.mouse.dblclick(felt.x, felt.y);
   const table = await x.locator(".tb-fit").boundingBox();
   const right = ((felt.x - table.x) / table.width) * 2 - 1;
   const heard = (p) => p.evaluate(() => window.knocks ?? []);
@@ -414,11 +405,7 @@ test("a knock on the felt is heard across the board; on the paper, none", async 
   expect((await seen(o))[0].x).toBeCloseTo(-right);
   expect((await seen(o))[0].y).toBeCloseTo(-up);
   // two taps on a square mark it, and knock nowhere
-  const square = await cell(x, 4).boundingBox();
-  await doubleTap(x, info, {
-    x: square.x + square.width / 2,
-    y: square.y + square.height / 2,
-  });
+  await cell(x, 4).dblclick();
   await expect.poll(async () => (await game(o)).cells[4], NET).toBe(0);
   await x.waitForTimeout(500);
   expect(await heard(x)).toHaveLength(1);
@@ -437,9 +424,9 @@ test("a reload shows the sheet as it is: no ink being drawn", async ({
   await cell(o, 0).click();
   // his move has reached Ayşe: the reload gets it back from her
   await expect.poll(async () => (await game(x)).cells[0], NET).toBe(1);
-  await o.reload();
-  const most = await moving(o, ".tt-sheet, .tt-ink path");
-  await expect(o.locator(".tt-ink")).toHaveCount(2, NET);
+  const most = await movedOnReload(o, ".tt-sheet, .tt-ink path", () =>
+    expect(o.locator(".tt-ink")).toHaveCount(2, NET),
+  );
   expect(most).toBe(0);
 });
 
@@ -472,8 +459,8 @@ test("one device, face to face: a word to each, O's Undo turned to O", async ({
 });
 
 // a computer's keys: ⌘Z or Ctrl+Z takes back (with ⇧, redo, it doesn't),
-// N deals the next game once one's over; their keycaps, off at first on a
-// phone, in ⋯, which Escape closes
+// N deals the next game once one's over; their keycaps, in ⋯, which Escape
+// closes
 test("keys: ⌘Z takes back, N deals the next game, Escape closes ⋯", async ({
   browser,
 }, info) => {
@@ -488,14 +475,13 @@ test("keys: ⌘Z takes back, N deals the next game, Escape closes ⋯", async ({
   await bothSides(page);
   await expect.poll(() => game(page), NET).toBeTruthy();
   await cell(page, 4).click();
-  const desktop = info.project.name === "desktop";
   const key = page.locator(".tb-undo kbd");
-  await expect(key).toBeVisible({ visible: desktop });
+  await expect(key).toBeVisible();
   await settings(page);
-  await page.getByRole("checkbox", { name: HINTS }).setChecked(!desktop);
+  await page.getByRole("checkbox", { name: HINTS }).uncheck();
   await page.keyboard.press("Escape");
   await expect(page.locator(".dialog")).toHaveCount(0);
-  await expect(key).toBeVisible({ visible: !desktop });
+  await expect(key).toBeHidden();
   await page.keyboard.press("ControlOrMeta+Shift+z");
   expect((await game(page)).cells[4]).toBe(0);
   await page.keyboard.press("ControlOrMeta+z");
@@ -509,7 +495,7 @@ test("keys: ⌘Z takes back, N deals the next game, Escape closes ⋯", async ({
   await expect.poll(async () => (await game(page)).id).not.toBe(id);
 });
 
-test("Super, picked in the menu: sent to a board, a board taken", async ({
+test("Super, picked in the menu: sent to a board, a board taken @sizes", async ({
   browser,
 }, info) => {
   const page = await sitDown(

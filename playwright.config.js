@@ -30,9 +30,15 @@ export default defineConfig({
       reuseExistingServer: true,
     },
   ],
+  // Where a test runs, by its title: once, on the desktop, unless it's about
+  // the layout or a play-through of a game, whose buttons nothing may cover at
+  // any size (@sizes, @look: bun run look), or a finger's (@phone); a phone
+  // held upright has its own ("upright: …") beside those
   projects: [
     {
       name: "phone",
+      grep: /@(sizes|look|phone)\b/,
+      testIgnore: "okey-upright.e2e.js",
       use: {
         viewport: { width: 844, height: 390 },
         hasTouch: true,
@@ -41,6 +47,8 @@ export default defineConfig({
     },
     {
       name: "small-phone",
+      grep: /@(sizes|look)\b/,
+      testIgnore: "okey-upright.e2e.js",
       use: {
         viewport: { width: 667, height: 320 },
         hasTouch: true,
@@ -52,6 +60,7 @@ export default defineConfig({
     // for it
     {
       name: "upright",
+      grep: /@sizes\b|upright: /,
       testMatch: ["batak.e2e.js", "okey-upright.e2e.js"],
       use: {
         viewport: { width: 390, height: 660 },
@@ -61,6 +70,7 @@ export default defineConfig({
     },
     {
       name: "desktop",
+      grepInvert: /@phone\b|upright: /,
       use: { viewport: { width: 1348, height: 870 }, locale: "en-US" },
     },
   ],

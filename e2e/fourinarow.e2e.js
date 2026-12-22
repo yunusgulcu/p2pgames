@@ -1,13 +1,5 @@
 import { expect, test } from "./test";
-import {
-  NET,
-  NEXT,
-  againstBot,
-  bothSides,
-  enter,
-  room,
-  sitDown,
-} from "./seats";
+import { NET, NEXT, againstBot, bothSides, room, sitDown } from "./seats";
 
 // Four in a row at the table: two browsers, or one against the bot. Its
 // state through the dev-only window.fourinarow.
@@ -16,7 +8,7 @@ const col = (page, n) => page.locator(`[data-col="${n}"]`);
 const discs = async (page) =>
   (await game(page)).stones.filter((s) => s !== null).length;
 
-test("four in a line wins: said and scoblack on both pages; the other starts the next", async ({
+test("four in a line wins: said and scored on both pages; the other starts the next @sizes", async ({
   browser,
 }, info) => {
   const at = room("four");
@@ -80,12 +72,4 @@ test("one device, face to face: the last disc taken back, a full column refused"
   await col(page, 0).click();
   await expect(page.locator("[role=status]")).toHaveText(/full|dolu/);
   expect(await discs(page)).toBe(6);
-});
-
-test("? in the corner: how to play", async ({ browser }, info) => {
-  const page = await enter(browser, info, room("four"), "fourinarow", "Ayşe");
-  await page
-    .getByRole("button", { name: /^(How to play|Nasıl oynanır)$/ })
-    .click();
-  await expect(page.getByRole("dialog")).toContainText(/Four|dört/);
 });

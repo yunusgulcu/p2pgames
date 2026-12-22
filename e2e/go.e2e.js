@@ -5,7 +5,7 @@ import {
   againstBot,
   bothSides,
   enter,
-  moving,
+  movedOnReload,
   pick,
   room,
   settings,
@@ -40,7 +40,7 @@ async function moves(black, white, ...list) {
   }
 }
 
-test("a capture, a ko refused, two passes: counted on both pages", async ({
+test("a capture, a ko refused, two passes: counted on both pages @sizes", async ({
   browser,
 }, info) => {
   const { black, white } = await twoPlayers(browser, info);
@@ -101,9 +101,9 @@ test("a reload shows the board as it is: no stone coming down", async ({
 }, info) => {
   const { black, white } = await twoPlayers(browser, info);
   await moves(black, white, [4, 4], [4, 5]);
-  await white.reload();
-  const most = await moving(white, ".go-stone");
-  await expect(white.locator(".go-stone")).toHaveCount(2, NET);
+  const most = await movedOnReload(white, ".go-stone", () =>
+    expect(white.locator(".go-stone")).toHaveCount(2, NET),
+  );
   expect(most).toBe(0);
 });
 
@@ -162,7 +162,7 @@ test("? in the corner: how to play, closed by a tap outside", async ({
 
 // pinned, How to play stays while the table's played, till × or ?; no pin
 // where the card covers the table
-test("? pinned stays open while you play", async ({ browser }, info) => {
+test("? pinned stays open while you play @sizes", async ({ browser }, info) => {
   const page = await againstBot(browser, info, room("go"), "go");
   await expect.poll(async () => (await game(page))?.turn, NET).toBe(0);
   const help = page.getByRole("button", {

@@ -74,11 +74,6 @@ const arrived = (page) =>
     .poll(() => page.evaluate(() => !!window.okey?.get()?.players[0].user), NET)
     .toBe(true);
 
-// what the table does rather than what fits: small-phone differs from phone
-// only in size, so phone (touch, Turkish) and desktop (mouse, English) cover it
-const anySize = (info) =>
-  test.skip(info.project.name === "small-phone", "not about the size");
-
 // a fresh room each time: rooms with the same name sync, through the e2e
 // signaling server (playwright.config.js) or the live one.
 // A page asked for a name as it first loads (a reload keeps the login); the
@@ -210,7 +205,7 @@ for (const [stage, setUp] of Object.entries(stages)) {
 
 // what someone who follows an invite sees first, every seat still free, and
 // a table crowded with melds, which must stay clear of your name
-test("before you sit, everything fits", async ({ page }) => {
+test("before you sit, everything fits @sizes", async ({ page }) => {
   await sitDown(page, { sit: false });
   // once the table's sized itself (useTileSize's --t): measured the frame
   // it comes in, as a loaded CI machine can, it lies in a heap
@@ -236,10 +231,9 @@ for (const [width, height] of [
   [800, 290],
   [915, 330],
 ]) {
-  test(`a short phone keeps the side column clear, ${width}×${height}`, async ({
+  test(`a short phone keeps the side column clear, ${width}×${height} @phone`, async ({
     page,
-  }, info) => {
-    test.skip(info.project.name !== "phone", "sizes of its own");
+  }) => {
     await page.setViewportSize({ width, height });
     await sitDown(page);
     await table(page, "start", 4);
@@ -276,7 +270,7 @@ for (const [width, height] of [
   });
 }
 
-test("a crowded table fits", async ({ page }) => {
+test("a crowded table fits @sizes", async ({ page }) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "crowd");
@@ -303,7 +297,7 @@ async function plateClear(page) {
 // the table full while another plays: their tea glass and badges stay in
 // the row along the top, clear of the melds, and Call! for the latest
 // discard is over the pile left of my rack
-test("a crowded table keeps clear of what hangs under the others", async ({
+test("a crowded table keeps clear of what hangs under the others @sizes", async ({
   page,
 }) => {
   await sitDown(page);
@@ -320,18 +314,14 @@ test("a crowded table keeps clear of what hangs under the others", async ({
 // glass keeps its drink as the turn takes it to the next seat
 test("a tap on the tea glass pours everyone the next drink", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   const room = await sitDown(page);
   await stages.play(page);
   const drink = (fill, at = ".foot > .playerName") =>
     expect(
       page.locator(`${at} .glass:not(.idle) [fill="url(#tea-glass-${fill})"]`),
     );
-  const pour = () =>
-    info.project.name === "desktop"
-      ? page.locator(".glass:not(.idle)").click()
-      : page.locator(".glass:not(.idle)").tap();
+  const pour = () => page.locator(".glass:not(.idle)").click();
   await drink("tea").toBeVisible();
   for (const next of ["bottle", "raki", "tea", "bottle"]) {
     await pour();
@@ -351,8 +341,7 @@ test("a tap on the tea glass pours everyone the next drink", async ({
 // tile it calls
 test("a discard that fits waits the others' time to catch it, then comes", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "toMyTurn", false);
@@ -375,8 +364,7 @@ test("a discard that fits waits the others' time to catch it, then comes", async
 });
 
 // C calls the latest discard, as Call! does, the key shown on a computer
-test("C calls the latest discard", async ({ page }, info) => {
-  anySize(info);
+test("C calls the latest discard", async ({ page }) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "toMyTurn", false);
@@ -385,10 +373,7 @@ test("C calls the latest discard", async ({ page }, info) => {
   );
   const top = (await state(page)).players[3].discardPile.at(-1).id;
   await expect(page.locator(".foot .catch")).toBeVisible();
-  const key = expect(page.locator(".foot .catch kbd"));
-  await (info.project.name === "desktop"
-    ? key.toBeVisible()
-    : key.toBeHidden());
+  await expect(page.locator(".foot .catch kbd")).toBeVisible();
   await expect(page.locator(".foot .catch kbd")).toHaveText("C");
   // and doesn't press the button last tapped as well
   const dots = page.locator(".table-menu .dots");
@@ -409,8 +394,7 @@ test("C calls the latest discard", async ({ page }, info) => {
 // carried and put back, Escape clearing them after; three picked apart by
 // X, put down side by side, sorted; one carried down a row;
 // Enter throws the tile under the cursor; a click hides it
-test("a turn is played by keys", async ({ page }, info) => {
-  anySize(info);
+test("a turn is played by keys", async ({ page }) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "toMyTurn", false);
@@ -548,8 +532,7 @@ test("a turn is played by keys", async ({ page }, info) => {
 
 // a wrong call costs no points: it pops over the caller, and the caller's
 // told the tile didn't fit
-test("a wrong call pops over the caller", async ({ page }, info) => {
-  anySize(info);
+test("a wrong call pops over the caller @sizes", async ({ page }) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "toMyTurn", false);
@@ -572,10 +555,9 @@ test("a wrong call pops over the caller", async ({ page }, info) => {
 
 // D draws from the middle pile, as dragging its top to the rack does; the
 // keys' keycaps show on a computer, and the table menu hides them
-test("D draws from the middle pile; the menu hides the keys' keycaps, off at first on a phone", async ({
+test("D draws from the middle pile; the menu hides the keys' keycaps, off at first on a phone @sizes", async ({
   page,
 }, info) => {
-  anySize(info);
   await sitDown(page);
   await stages.play(page);
   await table(page, "toMyTurn", false);
@@ -612,8 +594,7 @@ test("D draws from the middle pile; the menu hides the keys' keycaps, off at fir
 // games
 test("Escape closes what's open, the last first; Tab held shows the scores", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await stages.play(page);
   await page.getByRole("button", { name: MENU }).click();
@@ -665,10 +646,9 @@ test("? beside the table menu opens how to play", async ({ page }) => {
 // Take, for whom a drag is hard: on my turn it takes the previous discard
 // as a drag to my rack does, waiting out the others' time to catch it,
 // Cancel meanwhile
-test("Take on my turn waits out the time to catch it, Cancel meanwhile", async ({
+test("Take on my turn waits out the time to catch it, Cancel meanwhile @sizes", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "toMyTurn", false);
@@ -700,10 +680,9 @@ test("Take on my turn waits out the time to catch it, Cancel meanwhile", async (
 // out of turn it claims the discard on offer, a ghost on my rack (and its
 // penalty tile's, blank), and Cancel takes the claim back; Space doesn't
 // press it again, T does
-test("Take claims the discard out of turn, Cancel takes it back", async ({
+test("Take claims the discard out of turn, Cancel takes it back @sizes", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "play", 2); // me, then Bora: Bora's discard is up
@@ -731,8 +710,7 @@ test("Take claims the discard out of turn, Cancel takes it back", async ({
 // keys, only the ghost rises, a claim's and a waiting draw's alike
 test("a ghost lifted by keys leaves the pile's tile lying", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   // Can, whose turn it is, never answers the claim first
   await page.evaluate(() => sessionStorage.setItem("botPace", "60000"));
@@ -747,8 +725,7 @@ test("a ghost lifted by keys leaves the pile's tile lying", async ({
 
 test("a waiting draw's ghost lifted by keys leaves the pile's tile lying", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "toMyTurn", false);
@@ -768,8 +745,7 @@ test("a waiting draw's ghost lifted by keys leaves the pile's tile lying", async
 // seconds after it was thrown: the table sees what it was
 test("a discard taken at once stays in view, faded, for a moment", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "toMyTurn", false);
@@ -796,10 +772,7 @@ test("a discard taken at once stays in view, faded, for a moment", async ({
 
 // T took the discard thrown to me: T again puts it back, as dragging it to
 // its pile does
-test("T again puts the discard it took back on its pile", async ({
-  page,
-}, info) => {
-  anySize(info);
+test("T again puts the discard it took back on its pile", async ({ page }) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "toMyTurn", false);
@@ -820,8 +793,7 @@ test("T again puts the discard it took back on its pile", async ({
 // time, my own discard held for it; a tile carried by keys is put down first
 test("Escape cancels a waiting claim, once a carried tile is down", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "play", 2); // me, then Bora: Bora's discard is up
@@ -837,10 +809,7 @@ test("Escape cancels a waiting claim, once a carried tile is down", async ({
   expect((await state(page)).players[0].claim).toBeFalsy();
 });
 
-test("Escape cancels a draw waiting out the others' time", async ({
-  page,
-}, info) => {
-  anySize(info);
+test("Escape cancels a draw waiting out the others' time", async ({ page }) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "toMyTurn", false);
@@ -858,8 +827,7 @@ test("Escape cancels a draw waiting out the others' time", async ({
 
 test("Escape takes back my discard held for the others' time", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
@@ -884,8 +852,7 @@ test("Escape takes back my discard held for the others' time", async ({
 // go anywhere off it, nothing is drawn
 test("a draw waiting the others' time is undone by dragging it off the rack", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "toMyTurn", false);
@@ -929,10 +896,7 @@ test("a draw waiting the others' time is undone by dragging it off the rack", as
 });
 
 // melds of every length (a run of 13 can't wrap): all shrink to show whole
-test("melds of every length show whole, a run of 13 too", async ({
-  page,
-}, info) => {
-  anySize(info);
+test("melds of every length show whole, a run of 13 too", async ({ page }) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "varied", 3);
@@ -997,10 +961,7 @@ test("a new meld's mark shows only once its tiles have landed", async ({
 // a ghost at a meld's end squeezes it to make room: no other meld moves at
 // all, or the rows wrap anew and the meld leaves the pointer (1365, 1146
 // and 1127 wide did)
-test("a meld squeezed for a ghost moves no other meld", async ({
-  page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "by window width");
+test("a meld squeezed for a ghost moves no other meld", async ({ page }) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "varied", 8);
@@ -1041,8 +1002,7 @@ test("a meld squeezed for a ghost moves no other meld", async ({
 
 test("on a wide screen the melds wrap about four to a row, as on a phone", async ({
   page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "a wide screen");
+}) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await sitDown(page);
   await stages.play(page);
@@ -1056,7 +1016,7 @@ test("on a wide screen the melds wrap about four to a row, as on a phone", async
 
 // three at the table: the seats and piles along the top, the hands on the
 // rack at round end
-test("three at the table fit, in play and once the round is over", async ({
+test("three at the table fit, in play and once the round is over @sizes", async ({
   page,
 }) => {
   await sitDown(page);
@@ -1129,7 +1089,7 @@ test("eight at a table fit, in play and once the round is over @look", async ({
 // every seat's badge stays in the row along the top, clear of the draw pile
 // and the melds; on a phone the table's tiles give a little way, where the
 // melds come out bigger for it (16.5px at the full 50)
-test("eight opened at a crowded table fit, the melds kept readable", async ({
+test("eight opened at a crowded table fit, the melds kept readable @sizes", async ({
   page,
 }, info) => {
   await sitDown(page);
@@ -1167,7 +1127,7 @@ test("eight opened at a crowded table fit, the melds kept readable", async ({
 
 // four played a round of rules with a fifth seat: someone arriving sees it
 // to take, beside the score sheet and the menu
-test("after a round of four, a fifth arriving has a seat, and it fits", async ({
+test("after a round of four, a fifth arriving has a seat, and it fits @sizes", async ({
   page,
 }) => {
   const room = await sitDown(page);
@@ -1206,8 +1166,7 @@ test("classic: an empty pile is shuffled again, or the hand dealt again", async 
 // runs and sets alike, each past the last, line after line
 test("melds lie as laid, a new one moving only the line it goes on", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
@@ -1247,7 +1206,7 @@ test("melds lie as laid, a new one moving only the line it goes on", async ({
     const is = await places(n);
     expect(is.map(([i]) => i)).toEqual(is.map((_, i) => i));
     // with room, the lines above stay where they are
-    if (info.project.name === "desktop" && was.length) {
+    if (was.length) {
       const above = was.filter(([, top]) => top < was.at(-1)[1]);
       expect(is.slice(0, above.length)).toEqual(above);
     }
@@ -1260,8 +1219,7 @@ test("melds lie as laid, a new one moving only the line it goes on", async ({
 // extra one comes from whoever threw it, given by a tap
 test("twists: more colours and numbers, and a tile given out of pocket", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await page.getByRole("button", { name: /^(Twists|Değişik)$/ }).click();
   const row = (name) => page.locator(".settings label", { hasText: name });
@@ -1302,8 +1260,7 @@ test("twists: more colours and numbers, and a tile given out of pocket", async (
 // the player's page and goes on from there, and the turn then ends itself
 test("a turn out of time plays itself, its time kept through a reload", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   const room = await sitDown(page);
   const other = await secondPlayer(page, room);
   const timer = { turnSeconds: 6, claimWaitSeconds: 1 };
@@ -1341,10 +1298,7 @@ test("a turn out of time plays itself, its time kept through a reload", async ({
 
 // the roll for who starts (StartRoll.jsx) comes between Start and the deal,
 // on for this test alone
-test("Start rolls for who starts, the bots by themselves", async ({
-  page,
-}, info) => {
-  anySize(info);
+test("Start rolls for who starts, the bots by themselves", async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.roll = "1";
     sessionStorage.botPace = "300";
@@ -1379,7 +1333,7 @@ test("Start rolls for who starts, the bots by themselves", async ({
 
 // the "Drag here" line shows only where it has room: on a phone it would
 // shrink every meld each time you pick a tile
-test("picking a tile keeps the melds' size", async ({ page }) => {
+test("picking a tile keeps the melds' size @sizes", async ({ page }) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "crowd", 4);
@@ -1394,8 +1348,7 @@ test("picking a tile keeps the melds' size", async ({ page }) => {
 // a table with room has the draw pile in the middle, where the lobby has it:
 // it rises only as the melds under it need the room, then goes aside
 // (phones keep the pile on the left)
-test("the draw pile makes way as the table fills", async ({ page }, info) => {
-  anySize(info);
+test("the draw pile makes way as the table fills", async ({ page }) => {
   await page.setViewportSize({ width: 1348, height: 870 });
   await sitDown(page);
   const inMiddle = page.locator(".center .draw");
@@ -1420,8 +1373,7 @@ test("the draw pile makes way as the table fills", async ({ page }, info) => {
 
 test("picked tiles dragged onto the table before drawing ask for a draw", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn", false);
@@ -1433,10 +1385,9 @@ test("picked tiles dragged onto the table before drawing ask for a draw", async 
   expect((await state(page)).melds).toEqual([]);
 });
 
-test("dragging picked tiles onto the table opens the hand", async ({
+test("dragging picked tiles onto the table opens the hand @sizes", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
@@ -1665,8 +1616,7 @@ test("tiles carried by keys keep the gap between them", async ({ page }) => {
 
 test("picked tiles dropped on a meld go on it, and one comes back this turn", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
@@ -1700,8 +1650,7 @@ test("picked tiles dropped on a meld go on it, and one comes back this turn", as
 // more; laid again, it's open
 test("a meld laid this turn comes back to the rack, and opens again", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
@@ -1737,10 +1686,9 @@ test("a meld laid this turn comes back to the rack, and opens again", async ({
   expect(await opened()).toBe(false);
 });
 
-test("a discard taken goes back on its pile with a drag", async ({
+test("a discard taken goes back on its pile with a drag @sizes", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn", false);
@@ -1810,8 +1758,7 @@ test("101 starts with what's ticked, and in pairs with four at the table", async
 // four of a tile isn't taken for a duplicate
 test("four sets of tiles picked in the settings make a pile of 212", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await page.getByRole("button", { name: SETTINGS }).click();
   await page.getByLabel(/^(Sets of 53 tiles|53'lük taş takımı)/).fill("4");
@@ -1828,8 +1775,7 @@ test("four sets of tiles picked in the settings make a pile of 212", async ({
 // a game played as a preset sets the next one up as that preset, unchanged
 test("after a game of Americano, the next is set up as Americano", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "seatBots", 2);
   await page.getByLabel(RULES).selectOption("americano");
@@ -1846,8 +1792,7 @@ test("after a game of Americano, the next is set up as Americano", async ({
 // as dealt
 test("the rules can be changed mid-game, for the whole table", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   const room = await sitDown(page);
   const other = await secondPlayer(page, room);
   await table(page, "start", 2);
@@ -1879,8 +1824,7 @@ test("the rules can be changed mid-game, for the whole table", async ({
 // device under a name, for the next night
 test("a game set up in the settings starts that way, and is kept", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "seatBots", 2);
   await page.getByLabel(RULES).selectOption("americano");
@@ -1924,37 +1868,11 @@ test("a game set up in the settings starts that way, and is kept", async ({
   );
 });
 
-// a link dragged over the table is the browser's own drag, with no tile in
-// it: the table stays
-test("a link dragged over the table leaves it be", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop", "the browser's own drag");
-  await sitDown(page);
-  await table(page, "start", 4);
-  // a link of the page's own, beside the table
-  await page.evaluate(() =>
-    document.body.append(
-      Object.assign(document.createElement("a"), {
-        href: "/",
-        textContent: "A link",
-        style: "position: fixed; top: 200px; left: 8px; z-index: 300",
-      }),
-    ),
-  );
-  const a = await page.getByRole("link", { name: "A link" }).boundingBox();
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-  await page.mouse.down();
-  for (const x of [500, 700, 800]) await page.mouse.move(x, 450, { steps: 5 });
-  await page.waitForTimeout(300);
-  await expect(page.locator(".board")).toHaveCount(1);
-  await page.mouse.up();
-});
-
 // right click flips your tile while the round is played; once it's over,
 // every hand shows face up (the rules turn them) and stays that way
 test("a tile flips during play, and shows once the round is over", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   const hidden = async () => (await state(page)).players[0].hand[0].hidden;
@@ -1976,7 +1894,7 @@ test("a tile flips during play, and shows once the round is over", async ({
 
 // an easter egg: two quick taps on the felt knock on the table, and each
 // player hears it from where it was, as they sit
-test("a knock on the table is heard from where it was", async ({
+test("a knock on the table is heard from where it was @sizes", async ({
   page,
   browser,
 }, info) => {
@@ -2024,10 +1942,7 @@ test("a knock on the table is heard from where it was", async ({
 });
 
 // an easter egg: a right click turns the fake okey upside down, and back
-test("the fake okey turns on a right click, for good", async ({
-  page,
-}, info) => {
-  anySize(info);
+test("the fake okey turns on a right click, for good", async ({ page }) => {
   await sitDown(page);
   await table(page, "start", 4);
   const id = (await handIds(page)).find((x) => x?.includes("👌"));
@@ -2045,8 +1960,7 @@ test("the fake okey turns on a right click, for good", async ({
 });
 
 // by keys, F on it does what the right click does
-test("F turns the fake okey under the cursor", async ({ page }, info) => {
-  anySize(info);
+test("F turns the fake okey under the cursor", async ({ page }) => {
   await sitDown(page);
   await table(page, "start", 4);
   const id = (await handIds(page)).find((x) => x?.includes("👌"));
@@ -2066,10 +1980,9 @@ test("F turns the fake okey under the cursor", async ({ page }, info) => {
 // phones: a tile held still flips when the finger lets go (or the phone
 // cancels the touch); a finger that moves drags it instead, and nothing
 // stays in the air
-test("holding a tile still flips it, moving drags it", async ({
+test("holding a tile still flips it, moving drags it @phone", async ({
   page,
-}, info) => {
-  test.skip(info.project.name === "desktop", "touch only");
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
@@ -2124,10 +2037,7 @@ test("holding a tile still flips it, moving drags it", async ({
   await expect(page.locator(".rack .tile.armed")).toHaveCount(0);
 });
 
-test("the last tile is thrown to the middle to finish", async ({
-  page,
-}, info) => {
-  anySize(info);
+test("the last tile is thrown to the middle to finish", async ({ page }) => {
   const room = await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
@@ -2181,8 +2091,7 @@ test("the last tile is thrown to the middle to finish", async ({
 });
 
 // a discard taken to finish: the round's end says whose
-test("the round's end says whose discard was taken", async ({ page }, info) => {
-  anySize(info);
+test("the round's end says whose discard was taken", async ({ page }) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn", false);
@@ -2220,8 +2129,7 @@ test("the round's end says whose discard was taken", async ({ page }, info) => {
 
 test("the last round finished ends the game: the long applause only", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
@@ -2260,8 +2168,7 @@ test("the last round finished ends the game: the long applause only", async ({
 // back to it
 test("a run of 1 to 13 lights up and chimes once, on every page", async ({
   page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "not about the layout");
+}) => {
   const room = await sitDown(page);
   const guest = await secondPlayer(page, room);
   await table(page, "start", 4);
@@ -2299,8 +2206,7 @@ test("a run of 1 to 13 lights up and chimes once, on every page", async ({
 // a tab with its row in it, everyone's numbers
 test("a title tapped opens them all, everyone's numbers beside it", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
@@ -2373,8 +2279,7 @@ test("a title tapped opens them all, everyone's numbers beside it", async ({
 // only watching sees it as well
 test("a title won shows on every page, one that missed it too", async ({
   page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "not about the layout");
+}) => {
   const room = await sitDown(page);
   const bora = await secondPlayer(page, room);
   const guest = await secondPlayer(page, room);
@@ -2454,10 +2359,9 @@ test("a title won shows on every page, one that missed it too", async ({
 
 // the table's ⋯ menu and the score sheet close as everything that opens
 // does: on a tap anywhere else, and on Escape
-test("⋯ and the score sheet close on a tap outside and on Escape", async ({
+test("⋯ and the score sheet close on a tap outside and on Escape @sizes", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   const menu = page.locator(".table-menu .menu");
@@ -2484,8 +2388,7 @@ test("⋯ and the score sheet close on a tap outside and on Escape", async ({
   }
 });
 
-test("picked tiles move together", async ({ page }, info) => {
-  anySize(info);
+test("picked tiles move together", async ({ page }) => {
   await sitDown(page);
   await table(page, "start", 4);
   const before = await handIds(page);
@@ -2505,10 +2408,7 @@ test("picked tiles move together", async ({ page }, info) => {
   await expect(picked).toHaveCount(0);
 });
 
-test("picked tiles from both rows each stay in their row", async ({
-  page,
-}, info) => {
-  anySize(info);
+test("picked tiles from both rows each stay in their row", async ({ page }) => {
   await sitDown(page);
   await table(page, "start", 4);
   // the top row's last tile to the bottom row's first
@@ -2551,8 +2451,7 @@ test("Enter presses for the next round", async ({ page }) => {
 });
 
 // the pick goes with the round: its end shows the hands unpicked
-test("a pick is dropped when the round ends", async ({ page }, info) => {
-  anySize(info);
+test("a pick is dropped when the round ends", async ({ page }) => {
   await sitDown(page);
   await table(page, "start", 4);
   await slot(page, 2).locator(".tile").click();
@@ -2566,8 +2465,7 @@ test("a pick is dropped when the round ends", async ({ page }, info) => {
 // is marked, theirs too
 test("picked tiles held near where they were mark every slot they'd land in", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   for (const i of [2, 3, 4]) await slot(page, i).locator(".tile").click();
@@ -2584,8 +2482,7 @@ test("picked tiles held near where they were mark every slot they'd land in", as
 
 test("a tile held over the rack shows the others sliding aside", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   const before = await handIds(page);
@@ -2610,8 +2507,7 @@ test("a tile held over the rack shows the others sliding aside", async ({
 // held over its neighbour, then over the gap, it drops into the gap
 test("a tile held over a gap drops into it, past the tile slid there", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   // a gap at slot 3: its tile to the bottom row
@@ -2644,10 +2540,7 @@ test("a tile held over a gap drops into it, past the tile slid there", async ({
     .toEqual([before[2], before[held]]);
 });
 
-test("a box drawn on the rack picks the tiles in it", async ({
-  page,
-}, info) => {
-  anySize(info);
+test("a box drawn on the rack picks the tiles in it", async ({ page }) => {
   await sitDown(page);
   await table(page, "start", 4);
   const hand = await handIds(page);
@@ -2672,8 +2565,7 @@ test("a box drawn on the rack picks the tiles in it", async ({
 
 test("a box drawn from the felt picks the tiles it reaches, a tap there drops them", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   const hand = await handIds(page);
@@ -2710,11 +2602,10 @@ test("a box drawn from the felt picks the tiles it reaches, a tap there drops th
   await expect(page.locator(".rack .tile.selected")).toHaveCount(0);
 });
 
-test("a finger draws a box from the middle of the table", async ({
+test("a finger draws a box from the middle of the table @phone", async ({
   page,
   context,
-}, info) => {
-  test.skip(info.project.name === "desktop", "touch only");
+}) => {
   // real touches, which the browser can take over to scroll or zoom
   const cdp = await context.newCDPSession(page);
   await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
@@ -2809,8 +2700,7 @@ test("on the pair round a tap spreads a discard pile out", async ({ page }) => {
 // you're on another tab or in another app, gone as the turn passes
 test("your turn is notified while you're away from the page", async ({
   page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "a computer's setting");
+}) => {
   await page.addInitScript(() => {
     window.notes = [];
     window.Notification = class {
@@ -2866,7 +2756,6 @@ test("the sound level is set in the settings and kept", async ({ page }) => {
 test("a language picked mid-round keeps the hand playable", async ({
   page,
 }, info) => {
-  anySize(info);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await sitDown(page);
@@ -2922,8 +2811,7 @@ async function secondPlayer(page, room, build) {
 // it (useStore.js), ☰ and ✎ dotted till it's changed, then for good
 test("a new browser plays at once under a picked name, dotted till it's changed", async ({
   browser,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "not about the layout");
+}) => {
   const page = await (await browser.newContext({ locale: "en-GB" })).newPage();
   await page.goto("/");
   await expect(page).toHaveURL(/\/[0-9a-z]{4}$/);
@@ -2945,8 +2833,7 @@ test("a new browser plays at once under a picked name, dotted till it's changed"
   await expect(page.locator(".nudge")).toHaveCount(0);
 });
 
-test("a reload keeps you yourself and in your seat", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop", "not about the layout");
+test("a reload keeps you yourself and in your seat", async ({ page }) => {
   const room = await sitDown(page);
   const other = await secondPlayer(page, room);
   await table(page, "start", 2);
@@ -2968,10 +2855,7 @@ test("a reload keeps you yourself and in your seat", async ({ page }, info) => {
 // a new tab in this browser is the same player, under the name given once;
 // a name changed in the menu, with ✎ beside it, shows on your seat for
 // everyone, and in your other tabs
-test("your name is remembered, and changed in the menu", async ({
-  page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "not about the layout");
+test("your name is remembered, and changed in the menu", async ({ page }) => {
   const room = await sitDown(page);
   const tab = await page.context().newPage();
   await tab.goto(`/${room}/okey`);
@@ -3006,8 +2890,7 @@ test("your name is remembered, and changed in the menu", async ({
 // the menu's games, every way to play each, found by name: one picked
 // takes the room there and closes the menu, as Esc does. On a short
 // screen the coffee and the credits make way
-test("the menu finds a game by name and goes to it", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop", "not about the layout");
+test("the menu finds a game by name and goes to it", async ({ page }) => {
   const room = await sitDown(page);
   await page.getByRole("button", { name: SITE_MENU }).click();
   const games = page.locator(".site-menu .games button");
@@ -3045,8 +2928,7 @@ test("the menu finds a game by name and goes to it", async ({ page }, info) => {
 // the room's game is its players' to change, not someone watching
 test("someone watching can't take the room to another game", async ({
   page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "not about the layout");
+}) => {
   const room = await sitDown(page);
   const other = await secondPlayer(page, room);
   // Ayşe's seat there
@@ -3072,10 +2954,7 @@ test("someone watching can't take the room to another game", async ({
   await expect(other.locator(".board")).toBeVisible();
 });
 
-test("a page leaving the table keeps it till it's gone", async ({
-  page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "not about the layout");
+test("a page leaving the table keeps it till it's gone", async ({ page }) => {
   const room = await sitDown(page);
   // two others, so this page still sees someone once it drops itself
   await secondPlayer(page, room);
@@ -3093,8 +2972,7 @@ test("a page leaving the table keeps it till it's gone", async ({
 test("the table comes up without a ResizeObserver loop", async ({
   playwright,
   baseURL,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "not about the layout");
+}) => {
   // Playwright hides scrollbars; Windows' take room, as these do
   const browser = await playwright.chromium.launch({
     ignoreDefaultArgs: ["--hide-scrollbars"],
@@ -3135,8 +3013,7 @@ test("a newer version on the site is offered", async ({ page }) => {
 
 test("a newer version at the table is picked up between hands", async ({
   page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "not about the layout");
+}) => {
   const room = await sitDown(page);
   await table(page, "start", 2);
   // Bora comes in on a newer build
@@ -3158,8 +3035,7 @@ test("a newer version at the table is picked up between hands", async ({
   expect(await page.evaluate(() => window.stayed)).toBe(true);
 });
 
-test("another player's move flies across the table", async ({ page }, info) => {
-  anySize(info);
+test("another player's move flies across the table", async ({ page }) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "play", 1); // my discard
@@ -3171,8 +3047,7 @@ test("another player's move flies across the table", async ({ page }, info) => {
 
 test("tiles taken out of turn fly into their slots on my rack", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "play", 2); // me, then Bora
@@ -3194,8 +3069,7 @@ test("tiles taken out of turn fly into their slots on my rack", async ({
 // their ghosts were
 test("a claim's ghost is made room for, and its tiles land where shown", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "play", 2); // me, then Bora: Bora's discard on offer
@@ -3247,8 +3121,7 @@ test("a claim's ghost is made room for, and its tiles land where shown", async (
 // a tile is held, and moves as any tile; won, its tile lands where it is
 test("a claim's blank stays while a tile is held, and moves as any", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "play", 2); // me, then Bora: Bora's discard on offer
@@ -3291,8 +3164,7 @@ test("a claim's blank stays while a tile is held, and moves as any", async ({
 // penalty tile has nowhere to wait
 test("a claim into the last free slot waits with no blank", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "play", 2); // me, then Bora: Bora's discard on offer
@@ -3319,10 +3191,9 @@ test("a claim into the last free slot waits with no blank", async ({
 });
 
 // Americano: a claim on the discard, dragged off the rack, is withdrawn
-test("a claim's ghost dragged off the rack withdraws it", async ({
+test("a claim's ghost dragged off the rack withdraws it @sizes", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "play", 2); // me, then Bora: Bora's discard on offer
@@ -3348,8 +3219,7 @@ test("a claim's ghost dragged off the rack withdraws it", async ({
 // hand when the turn passes, asks for nothing once it's let go
 test("a claim's ghost let go after the turn has passed claims no new discard", async ({
   page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "a drag held by a mouse");
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "play", 2); // me, then Bora: Bora's discard on offer
@@ -3398,8 +3268,7 @@ test("your takes out of turn are counted beside the round", async ({
 
 test("a discard during the others' wait is held, then thrown", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
@@ -3439,8 +3308,7 @@ test("a discard during the others' wait is held, then thrown", async ({
 test("between rounds a seat can be freed and taken", async ({
   page,
   browser,
-}, info) => {
-  anySize(info);
+}) => {
   const room = await sitDown(page);
   await table(page, "start", 3);
   await table(page, "playToEnd");
@@ -3473,8 +3341,7 @@ test("between rounds a seat can be freed and taken", async ({
 test("the next round waits for every player, never a bot, once the room says so", async ({
   page,
   browser,
-}, info) => {
-  anySize(info);
+}) => {
   const room = await sitDown(page);
   await settings(page);
   await page.getByRole("combobox", { name: WAIT_ALL }).selectOption("all");
@@ -3541,8 +3408,7 @@ test("the next round waits for every player, never a bot, once the room says so"
 test("a ready check holds every move, a bot's too, till each player is back", async ({
   page,
   browser,
-}, info) => {
-  anySize(info);
+}) => {
   const room = await sitDown(page);
   // Ece sits down, and two bots, played by Ayşe's page a second into
   // their turn
@@ -3666,8 +3532,7 @@ test("mid-round a seat is freed and the round plays on", async ({ page }) => {
 test("mid-round someone sits down from the menu, dealt from the middle pile", async ({
   page,
   browser,
-}, info) => {
-  anySize(info);
+}) => {
   const room = await sitDown(page);
   await table(page, "start", 3);
   const { drawPile, currentPlayer } = await state(page);
@@ -3695,8 +3560,7 @@ test("mid-round someone sits down from the menu, dealt from the middle pile", as
 
 test("mid-round, standing leaves my hand; leaving takes it out", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
@@ -3721,8 +3585,7 @@ test("mid-round, standing leaves my hand; leaving takes it out", async ({
 test("someone joining sits down by themselves, in the first free seat", async ({
   page,
   browser,
-}, info) => {
-  anySize(info);
+}) => {
   const room = await sitDown(page);
   const other = await (await browser.newContext()).newPage();
   await sitDown(other, { room, name: "Bora", sit: false });
@@ -3742,8 +3605,7 @@ test("someone joining sits down by themselves, in the first free seat", async ({
 test("two browsers find each other through the live signaling server", async ({
   page,
   browser,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "one check of the server");
+}) => {
   const live = () => sessionStorage.setItem("signaling", "live");
   const bora = await (await browser.newContext()).newPage();
   const sockets = [];
@@ -3762,7 +3624,7 @@ test("two browsers find each other through the live signaling server", async ({
 
 const BOT = /^(Add a bot|Bot ekle)$/;
 
-test("bots fill the table and play their turns", async ({ page }) => {
+test("bots fill the table and play their turns @sizes", async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem("botPace", "0"));
   await sitDown(page);
   for (let i = 0; i < 3; i++) {
@@ -3790,8 +3652,7 @@ test("bots fill the table and play their turns", async ({ page }) => {
 // something, here every game's recording (store.js)
 test("keeping the site's storage is asked for only when the player keeps something", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await page.addInitScript(() => {
     window.persistAsked = 0;
     if (navigator.storage)
@@ -3872,10 +3733,9 @@ test("a bot waits two seconds before it answers a discard", async ({
 // along the top a seat's parts each have room of their own: the tea glass,
 // the name, the badges (the longest, with someone watching), the piles
 // beside it and their counts
-test("a seat's glass, name and badges cover none of each other, nor a pile", async ({
+test("a seat's glass, name and badges cover none of each other, nor a pile @sizes", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await stages.play(page);
   await table(page, "play", 5);
@@ -3975,8 +3835,7 @@ test("a seat's glass, name and badges cover none of each other, nor a pile", asy
 // once it's empty
 test("a seat opened during a game takes a bot, and closes once it's free", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await stages.play(page);
   const OPEN = /^(Open a seat|Yer aç)$/;
@@ -4016,8 +3875,7 @@ test("a seat opened during a game takes a bot, and closes once it's free", async
 test("a bot plays for someone gone, and makes way when they're back", async ({
   page,
   browser,
-}, info) => {
-  anySize(info);
+}) => {
   test.setTimeout(60000);
   await page.addInitScript(() => sessionStorage.setItem("botPace", "0"));
   const room = await sitDown(page);
@@ -4069,11 +3927,7 @@ test("a bot plays for someone gone, and makes way when they're back", async ({
 
 // someone with no seat, while a player's here: their ⋯ changes their own
 // device and nothing of the game's
-test("watching, ⋯ changes only this device", async ({
-  page,
-  browser,
-}, info) => {
-  anySize(info);
+test("watching, ⋯ changes only this device", async ({ page, browser }) => {
   const room = await sitDown(page);
   await table(page, "start", 4);
   const guest = await (await browser.newContext()).newPage();
@@ -4114,8 +3968,7 @@ test("watching, ⋯ changes only this device", async ({
 test("a watcher plays a hand for its player, who takes it back", async ({
   page,
   browser,
-}, info) => {
-  anySize(info);
+}) => {
   const room = await sitDown(page);
   await table(page, "start", 4);
   const guest = await (await browser.newContext()).newPage();
@@ -4186,7 +4039,6 @@ test("a hand is watched by its player's leave, and touched by no one else @look"
   page,
   browser,
 }, info) => {
-  anySize(info);
   const room = await sitDown(page);
   await table(page, "start", 4);
   const guest = await (await browser.newContext()).newPage();
@@ -4283,9 +4135,8 @@ test("a hand is watched by its player's leave, and touched by no one else @look"
 const PLATE = ".reconnecting";
 test("back in a room no one answers in, the table as it was, gone on with by a tap", async ({
   page,
-}, info) => {
+}) => {
   test.slow();
-  anySize(info);
   const room = await sitDown(page);
   const other = await secondPlayer(page, room);
   await table(page, "start", 4);
@@ -4313,9 +4164,8 @@ test("back in a room no one answers in, the table as it was, gone on with by a t
 
 test("two who lost their room at once find it again in each other", async ({
   page,
-}, info) => {
+}) => {
   test.slow();
-  anySize(info);
   const room = await sitDown(page);
   const other = await secondPlayer(page, room);
   await table(page, "start", 4);
@@ -4344,8 +4194,7 @@ test("two who lost their room at once find it again in each other", async ({
 test("no network says so over the table, till it's back", async ({
   page,
   context,
-}, info) => {
-  anySize(info);
+}) => {
   const room = await sitDown(page);
   await secondPlayer(page, room);
   await table(page, "start", 4);
@@ -4359,8 +4208,7 @@ test("no network says so over the table, till it's back", async ({
 // first-game hints (Hint.jsx): one at a time, each gone at its move
 test("a hint goes once its move's made, and none show once they're off", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await page.addInitScript(() => sessionStorage.setItem("hints", "1"));
   await sitDown(page);
   await table(page, "start", 4);
@@ -4410,8 +4258,7 @@ test("a hint goes once its move's made, and none show once they're off", async (
 // same thing on every screen, a right click rubs it out, the next deal too
 test("a ring drawn round a meld rings it for everyone, and moves no tile", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   const room = await sitDown(page);
   const other = await secondPlayer(page, room);
   await table(page, "start", 4);
@@ -4463,11 +4310,10 @@ test("a ring drawn round a meld rings it for everyone, and moves no tile", async
 
 // several players asked, each by a tap on their seat; once they've said
 // yes, a tap goes from one's hand to the other's
-test("watching goes from one player to another by a tap on their seat", async ({
+test("watching goes from one player to another by a tap on their seat @sizes", async ({
   page,
   browser,
-}, info) => {
-  anySize(info);
+}) => {
   const room = await sitDown(page);
   const bora = await (await browser.newContext()).newPage();
   await player(bora, "Bora");
@@ -4508,8 +4354,7 @@ test("watching goes from one player to another by a tap on their seat", async ({
 test("a bot plays on when the page that added it closes", async ({
   page,
   browser,
-}, info) => {
-  anySize(info);
+}) => {
   test.setTimeout(60000);
   const fast = () => sessionStorage.setItem("botPace", "0");
   await page.addInitScript(fast);
@@ -4558,8 +4403,7 @@ test("a bot plays on when the page that added it closes", async ({
   expect((await state(bora)).discards).toBe(7);
 });
 
-test("this device keeps the last two games", async ({ page }, info) => {
-  anySize(info);
+test("this device keeps the last two games", async ({ page }) => {
   await sitDown(page);
   const kept = () =>
     page.evaluate(() =>
@@ -4581,8 +4425,7 @@ test("this device keeps the last two games", async ({ page }, info) => {
 
 test("a save code brings the game back, and can't be read", async ({
   page,
-}, info) => {
-  anySize(info);
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");

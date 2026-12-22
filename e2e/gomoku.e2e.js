@@ -1,5 +1,5 @@
 import { expect, test } from "./test";
-import { NET, NEXT, againstBot, enter, room, sitDown } from "./seats";
+import { NET, NEXT, againstBot, room, sitDown } from "./seats";
 
 // Five in a row at the table, on Go's board: two browsers, or one against
 // the bot. Its state through the dev-only window.gomoku.
@@ -8,7 +8,7 @@ const point = (page, row, col) => page.locator(`[data-at="${row * 15 + col}"]`);
 const stones = async (page) =>
   (await game(page)).stones.filter((s) => s !== null).length;
 
-test("five in a line wins: said and scored on both pages, then a new game", async ({
+test("five in a line wins: said and scored on both pages, then a new game @sizes", async ({
   browser,
 }, info) => {
   const at = room("gomoku");
@@ -49,12 +49,4 @@ test("a bot answers each stone", async ({ browser }, info) => {
   await point(page, 7, 7).click();
   await expect.poll(() => stones(page)).toBe(2);
   expect((await game(page)).turn).toBe(0);
-});
-
-test("? in the corner: how to play", async ({ browser }, info) => {
-  const page = await enter(browser, info, room("gomoku"), "gomoku", "Ayşe");
-  await page
-    .getByRole("button", { name: /^(How to play|Nasıl oynanır)$/ })
-    .click();
-  await expect(page.getByRole("dialog")).toContainText("15×15");
 });

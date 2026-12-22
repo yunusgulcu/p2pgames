@@ -1555,25 +1555,7 @@ test("opening with 4-5-okey off the rack lays the okey as the 6", () => {
   assert.equal(okeyStandsFor(s.melds[0], 2, s.okeyTile).rank, 6);
 });
 
-test("an okey taken before opening (round 6+) means opening that turn, or putting it back", () => {
-  let [s, seri] = okeyOnTable(6);
-  s = okey.playOnMeld(s, 2, "yellow3-0", 0);
-  assert.isOk(tileIn(s, 2, "blue1-0"));
-  assert.deepInclude(turn(s), [2, "swapped", "yellow3-0"]);
-  assert.match(
-    okey.discardTile(s, 2, tileIn(s, 2, "black7-0")),
-    /open your hand, or put the okey back/,
-  );
-  s = okey.playOnMeld(s, 2, "blue1-0", 0);
-  assert.deepEqual(ids(s.melds[0].tiles), seri);
-  assert.isOk(tileIn(s, 2, "yellow3-0"));
-  assert.notDeepInclude(turn(s), [2, "swapped", "yellow3-0"]); // taken back
-  s = okey.discardTile(s, 2, tileIn(s, 2, "black7-0"));
-  assert.equal(s.currentPlayer, 1);
-  assertAllTiles(s);
-});
-
-test("two okeys taken before opening both go back before the discard", () => {
+test("okeys taken before opening mean opening that turn, or putting both back", () => {
   let [s, seri] = okeyOnTable(6, "black10-1");
   // the other okey, standing for the yellow 5 in yellow 4-okey-6
   const seri2 = ["yellow4-1", "blue1-1", "yellow6-0"];

@@ -444,7 +444,7 @@ async function move(page, seat) {
   return null;
 }
 
-test("two at the table: each sees only their own hand, the other's card across", async ({
+test("two at the table: each sees only their own hand, the other's card across @sizes", async ({
   browser,
 }, info) => {
   test.setTimeout(120000);
@@ -540,7 +540,7 @@ test("a bid taken back by its bidder, till the next one speaks", async ({
   await expect(undo).toHaveCount(0);
 });
 
-test("trumps named by the bidder alone, the others shown a ? by the bid", async ({
+test("trumps named by the bidder alone, the others shown a ? by the bid @sizes", async ({
   browser,
 }, info) => {
   const page = await withBots(browser, info, null, SLOW);
@@ -569,10 +569,9 @@ test("trumps named by the bidder alone, the others shown a ? by the bid", async 
 // a phone held upright: the bids in two lines of five, Pass first, then 5 to
 // 8, and 9 to 13 under them (batak.css), every chip inside the frame and
 // taking its own tap
-test("upright on a phone: the bids in two lines from Pass, each its own tap", async ({
+test("upright: the bids in two lines from Pass, each its own tap", async ({
   browser,
 }, info) => {
-  test.skip(info.project.name !== "upright", "a phone held upright");
   const page = await withBots(browser, info, null, SLOW);
   await expect(page.locator(".bk-hand .cd-card")).toHaveCount(13, NET);
   await expect(page.locator(".cd-flights .cd-card")).toHaveCount(0, NET);
@@ -629,7 +628,6 @@ test("upright on a phone: the bids in two lines from Pass, each its own tap", as
 test("a hand in two rows, as this device's settings say", async ({
   browser,
 }, info) => {
-  test.skip(info.project.name === "upright", "two rows there anyway");
   const page = await withBots(browser, info, null, SLOW);
   const cards = page.locator(".bk-hand .cd-card");
   await expect(cards).toHaveCount(13, NET);
@@ -644,7 +642,7 @@ test("a hand in two rows, as this device's settings say", async ({
   await settings(page);
   await page.getByRole("checkbox", { name: ROWS }).check();
   await page.keyboard.press("Escape");
-  await expect.poll(rows).toBe(info.project.name === "small-phone" ? 1 : 2);
+  await expect.poll(rows).toBe(2);
   const kept = await page.evaluate(() => localStorage.getItem("hand-rows"));
   expect(JSON.parse(kept).state.rows).toBe(true);
 });

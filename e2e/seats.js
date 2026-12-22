@@ -145,19 +145,21 @@ export async function bothSides(page, facing) {
   await page.keyboard.press("Escape");
 }
 
-// the most of `selector` animating at once, each frame for `ms`: long
-// enough for the game to come over the network after a reload
-export const moving = (page, selector, ms = 5000) =>
-  page.evaluate(
-    async ([selector, ms]) => {
-      let most = 0;
-      for (const start = performance.now(); performance.now() - start < ms;) {
-        const els = document.querySelectorAll(selector);
-        const now = [...els].filter((el) => el.getAnimations().length).length;
-        most = Math.max(most, now);
-        await new Promise(requestAnimationFrame);
-      }
-      return most;
-    },
-    [selector, ms],
-  );
+// the most of `selector` animating at once as `page` reloads, looked at each
+// frame from its first, till `there` has shown for a second
+export async function movedOnReload(page, selector, there) {
+  await page.addInitScript((selector) => {
+    window.most = 0;
+    const look = () => {
+      const els = [...document.querySelectorAll(selector)];
+      const now = els.filter((el) => el.getAnimations().length).length;
+      window.most = Math.max(window.most, now);
+      requestAnimationFrame(look);
+    };
+    look();
+  }, selector);
+  await page.reload();
+  await there();
+  await page.waitForTimeout(1000);
+  return page.evaluate(() => window.most);
+}

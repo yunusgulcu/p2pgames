@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { assert, test } from "vitest";
 import { t } from "./i18n";
 import { RULES } from "./Components/HowToPlay";
@@ -25,6 +25,29 @@ test("every message the rules return has a Turkish version", () => {
   );
   assert.isNotEmpty(messages);
   for (const m of messages) assert.notEqual(t(m, true), m, m);
+});
+
+test("every game in the menu has its how to play", () => {
+  const menu = readFileSync("src/Components/Menu.jsx", "utf8");
+  const plays = [...menu.matchAll(/\bgame: "(\w+)",(?:\s*mode: "(\w+)")?/g)];
+  assert.isAbove(plays.length, 8);
+  for (const [, game, mode] of plays) {
+    assert.isOk(mode ? RULES[game]?.[mode] : RULES[game], `${game} ${mode}`);
+  }
+});
+
+test("every text a page shows has a Turkish version", () => {
+  const src = globSync("src/**/*.{js,jsx}", {
+    exclude: (f) => String(f.name ?? f).includes(".test."),
+  })
+    .map((f) => readFileSync(f, "utf8"))
+    .join("\n");
+  const texts = [...src.matchAll(/\bt\(\s*"([^"]+)"/g)].map((m) => m[1]);
+  assert.isAbove(texts.length, 150);
+  const same = ["Americano", "Dama", "Elden"]; // the same in Turkish
+  for (const m of texts) {
+    if (!same.includes(m)) assert.notEqual(t(m, true), m, m);
+  }
 });
 
 test("every game setting, and what it does, has a Turkish version", () => {
