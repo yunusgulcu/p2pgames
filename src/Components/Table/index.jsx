@@ -671,7 +671,7 @@ function Menu({
 // no end of its own (Batak's endless match) is ended from ⋯: `end`.
 // `draws`: where lines drawn on it are (Drawing.jsx), its board's selector
 // as `area`, or with `sent` and `turn` too. `tips`: its own
-// first-game hints (Hint.jsx). `nameless`: a board with no plates on it
+// hints (Hint.jsx). `nameless`: a board with no plates on it
 // (Tombala's), your face among the corner's buttons for what your name does
 // elsewhere.
 export function Table({

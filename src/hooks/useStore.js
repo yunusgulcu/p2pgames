@@ -73,21 +73,23 @@ export const useKeyHints = create(
   ),
 );
 
-// first-game hints on this device (Components/Hint.jsx): `done`, those whose
-// move's been made; turned on again, they start over
+// hints on this device (Components/Hint.jsx): `done`, the moves made here, or
+// whose hint was closed; `played` and `rest`, when one's due (hintTime.js)
 export const useHints = create(
   persist(
     (set) => ({
       on: true,
       done: [],
-      set: (on) => set({ on, done: [] }),
+      played: {},
+      rest: 0,
+      set: (on) => set({ on }),
     }),
     { name: "hints", storage: createJSONStorage(() => localStorage) },
   ),
 );
 export const made = (id) => {
-  const { on, done } = useHints.getState();
-  if (on && !done.includes(id)) useHints.setState({ done: [...done, id] });
+  const { done } = useHints.getState();
+  if (!done.includes(id)) useHints.setState({ done: [...done, id] });
 };
 
 // your turn, or a ready check someone else starts, while you're away from the

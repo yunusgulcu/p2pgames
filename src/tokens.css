@@ -132,7 +132,7 @@
      it rises over the name's own line */
   --name-rise: min(0px, 1lh - var(--tap));
 
-  /* a first-game hint (Hint.jsx), and the corners' buttons it keeps clear of */
+  /* a hint (Hint.jsx), and the corners' buttons it keeps clear of */
   --hint-text: 13px;
   --hint-pad: 0 0 0 14px;
   --hint-round: 14px;

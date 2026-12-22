@@ -906,7 +906,7 @@ html:has(.fit) {
 /* the table's buttons, dark see-through pills as every table's (index.css) */
 .board
   button:not(
-    :where(.menu, .dialog, .layer, .first-hint) button,
+    :where(.menu, .dialog, .layer, .table-hint) button,
     :where(.avatar)
   ),
 .scores > summary {

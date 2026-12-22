@@ -1,5 +1,5 @@
-/* a first-game hint (Hint.jsx): a line on a dark plate */
-.first-hint {
+/* a hint (Hint.jsx): a line on a dark plate */
+.table-hint {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -13,7 +13,7 @@
   text-wrap: balance;
 }
 
-.first-hint button {
+.table-hint button {
   flex: none;
   width: var(--tap);
   height: var(--tap);

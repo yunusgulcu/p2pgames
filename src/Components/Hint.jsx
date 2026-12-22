@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { computer, made, useHints } from "../hooks/useStore";
 import { t } from "../i18n";
+import { minute } from "./hintTime";
 import "./hint.css";
 import "./hint.float.css";
 
-// First-game hints, at every table: the moves you'd never find on your own,
-// gestures with nothing on screen to say they're there, never how to play
-// (HowToPlay.jsx). One short line at a time, gone once you've made its move
-// (`made`, called where the move is) or closed it with its ×, on this device
-// for good; one closed, the next waits for the next round. ⋯ → Settings turns
-// them off, and on again from the first.
+// Hints, at every table: now and then, a move you've never made here though
+// it's been there to make for a while (hintTime.js), one you'd not find on
+// your own, a gesture with nothing on screen to say it's there; never how to
+// play (HowToPlay.jsx). One short line, gone by itself, or for good once
+// you've made its move (`made`, called where the move is) or closed it with
+// its ×. ⋯ → Settings turns them off.
 const HINTS = {
   several: "Draw a box round tiles to pick up several",
   turn: computer
@@ -23,25 +24,43 @@ const HINTS = {
   talk: "Tap your name to say something",
   knock: "Tap the bare table twice to knock",
 };
-// off in the e2e, their screenshots without it, unless a test asks
-const ON = import.meta.env.MODE !== "e2e" || !!sessionStorage.hints;
+// off in the e2e, their screenshots without it, unless a test asks, with how
+// long a minute is to it, in ms
+const FAST = Number(globalThis.sessionStorage?.hints);
+const ON = import.meta.env.MODE !== "e2e" || !!FAST;
+const MINUTE = FAST || 60000;
+const SHOWN_MS = 20000;
 
-// `tips`: the table's hints in the order they show
-export default function Hint({ tips }) {
+// `tips`: the moves there to make at this table now; `room`: whether one can
+// show on it, the minutes counted all the same
+export default function Hint({ tips, room = true }) {
   const { on, done } = useHints();
-  const [closed, setClosed] = useState(false);
-  const tip = tips.find((id) => !done.includes(id));
-  if (!ON || !on || !tip || closed) return null;
+  const [tip, setTip] = useState(null);
+  const now = useRef();
+  now.current = { tips, room, tip };
+  useEffect(() => {
+    if (!ON || !on) return;
+    const timer = setInterval(() => {
+      const { tips, room, tip } = now.current;
+      const state = useHints.getState();
+      if (document.hidden || (tip && !state.done.includes(tip))) return;
+      const { tip: next, ...kept } = minute(state, tips, room, Math.random);
+      useHints.setState(kept);
+      setTip(next);
+    }, MINUTE);
+    return () => clearInterval(timer);
+  }, [on]);
+  useEffect(() => {
+    if (!tip) return;
+    const timer = setTimeout(() => setTip(null), SHOWN_MS);
+    return () => clearTimeout(timer);
+  }, [tip]);
+  if (!on || !tip || !room || done.includes(tip) || !tips.includes(tip))
+    return null;
   return (
-    <div className="first-hint">
+    <div className="table-hint">
       <span>{t(HINTS[tip])}</span>
-      <button
-        aria-label={t("Close")}
-        onClick={() => {
-          made(tip);
-          setClosed(true);
-        }}
-      >
+      <button aria-label={t("Close")} onClick={() => made(tip)}>
         ✕
       </button>
     </div>

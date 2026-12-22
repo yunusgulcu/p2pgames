@@ -570,7 +570,7 @@ function useTablePick() {
   ];
 }
 
-// first-game hints (Hint.jsx); a pile's only while one can be looked through
+// hints (Hint.jsx); a pile's only while one can be looked through
 const tips = (state) => [
   "several",
   "turn",
@@ -691,9 +691,9 @@ function Board() {
             <ReadyCheck check={check} name={name} />
             {!check.open && <StartRoll roll={rolling} name={name} />}
             {/* till melds need the room */}
-            {me &&
-              okeyState.gameState === "play" &&
-              !okeyState.melds.length && <Hint tips={tips(okeyState)} />}
+            {me && okeyState.gameState === "play" && (
+              <Hint tips={tips(okeyState)} room={!okeyState.melds.length} />
+            )}
           </div>
           <div className="side" ref={side}>
             <RoundInfo />

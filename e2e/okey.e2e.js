@@ -4310,53 +4310,64 @@ test("no network says so over the table, till it's back", async ({
   await expect(page.locator(PLATE)).toHaveCount(0, NET);
 });
 
-// first-game hints (Hint.jsx): one at a time, each gone at its move
-test("a hint goes once its move's made, and none show once they're off", async ({
+// hints (Hint.jsx), a minute 20 ms long here: when they're due is
+// hintTime.test.js's
+test("a hint shows after a while for a move never made, goes for good once it's made or closed, and none show once they're off", async ({
   page,
 }) => {
-  await page.addInitScript(() => sessionStorage.setItem("hints", "1"));
+  await page.addInitScript(() => sessionStorage.setItem("hints", "20"));
   await sitDown(page);
+  const hints = (state) =>
+    page.evaluate(async (state) => {
+      const { useHints } = await import("/src/hooks/useStore.js");
+      if (state) useHints.setState(state);
+      return useHints.getState();
+    }, state);
+  // all but these made here already
+  const never = (...ids) =>
+    hints({
+      done: ["several", "turn", "pile", "talk", "knock"].filter(
+        (id) => !ids.includes(id),
+      ),
+      played: {},
+      rest: 0,
+    });
+  await never("several");
   await table(page, "start", 4);
-  const hint = page.locator(".first-hint");
+  const hint = page.locator(".table-hint");
   await expect(hint).toContainText(/box round tiles|kutu çiz/);
-  const button = hint.getByRole("button");
-  await expect(button).toBeVisible();
-  // two tiles picked, a tap each
-  await page.locator(".rack:not(.mini) .tile").nth(0).click();
-  await expect(hint).toContainText(/box round tiles|kutu çiz/);
-  await page.locator(".rack:not(.mini) .tile").nth(1).click();
+  // two tiles picked together: its move
+  const tile = (k) => page.locator(".rack:not(.mini) .tile").nth(k);
+  await tile(0).click();
+  await expect(hint).toBeVisible();
+  await tile(1).click();
+  await expect(hint).toHaveCount(0);
+  expect((await hints()).done).toContain("several");
+  // closed: gone for good
+  await never("turn");
   await expect(hint).toContainText(/turn it over|çevirmek/);
+  await hint.getByRole("button").click();
+  await expect(hint).toHaveCount(0);
+  expect((await hints()).done).toContain("turn");
   // a pile's only where the rules let one be looked through: Americano's
   // round of pairs
-  await page.evaluate(async () => {
-    const { useHints } = await import("/src/hooks/useStore.js");
-    useHints.setState({ done: ["several", "turn", "talk"] });
-  });
+  await never("pile");
   await table(page, "play", 5);
-  await expect(hint).toContainText(/bare table|Masaya vurmak/);
+  await page.waitForTimeout(1000);
+  await expect(hint).toHaveCount(0);
   await page.evaluate(() => {
     const s = window.okey.get();
     const pairs = (r) => r.melds?.some(([type]) => type === "pair");
     window.okey.set({ ...s, round: s.rules.rounds.findIndex(pairs) + 1 });
   });
   await expect(hint).toContainText(/pile of discards|Atılan/);
-  // off, and on again from the first
-  const set = async (on) => {
-    await page.getByRole("button", { name: MENU }).click();
-    await page.getByRole("button", { name: /^(Settings|Ayarlar)$/ }).click();
-    await page.getByLabel(/^(Hints|İpuçları)$/).setChecked(on);
-    await page.keyboard.press("Escape");
-  };
-  await set(false);
+  // off: none, and what's been made is kept
+  await page.getByRole("button", { name: MENU }).click();
+  await page.getByRole("button", { name: /^(Settings|Ayarlar)$/ }).click();
+  await page.getByLabel(/^(Hints|İpuçları)$/).setChecked(false);
+  await page.keyboard.press("Escape");
   await expect(hint).toHaveCount(0);
-  await set(true);
-  await expect(hint).toContainText(/box round tiles|kutu çiz/);
-  // closed: gone for good, the next one from the next round
-  await button.click();
-  await expect(hint).toHaveCount(0);
-  await table(page, "playToEnd");
-  await page.getByRole("button", { name: NEXT }).click();
-  await expect(hint).toContainText(/turn it over|çevirmek/);
+  expect((await hints()).done).toHaveLength(4);
 });
 
 // drawing (Drawing.jsx): ⋯ turns the table to paper, a line lands on the
