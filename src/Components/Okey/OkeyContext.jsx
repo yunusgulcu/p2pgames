@@ -6,6 +6,7 @@ import useSound from "use-sound";
 import { useParams } from "react-router-dom";
 import { useAuthStore, useVolume, made } from "../../hooks/useStore";
 import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
+import { useTurnNotice } from "../../hooks/useNotice";
 import * as okey from "./okey";
 import Drawing from "../Drawing";
 import { useUpright } from "./constants";
@@ -247,6 +248,7 @@ export function OkeyProvider({ children }) {
   }, [asking, me]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const waitsFor = okey.awaited(okeyState);
+  useTurnNotice(okeyState.gameState === "play" && !!me && waitsFor === me);
   React.useEffect(() => {
     if (okeyState.gameState === "play") {
       if (waitsFor === me) {

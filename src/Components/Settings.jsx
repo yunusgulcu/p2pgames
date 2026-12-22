@@ -77,7 +77,7 @@ export default function Settings({ device, everyone, watching, onClose }) {
         </label>
         {computer && "Notification" in window && (
           <label>
-            <span>{t("Notify me of a ready check")}</span>
+            <span>{t("Desktop notifications")}</span>
             <input
               type="checkbox"
               checked={notify}

@@ -2784,6 +2784,48 @@ test("on the pair round a tap spreads a discard pile out", async ({ page }) => {
   await expect(page.locator(".peek")).toHaveCount(1);
 });
 
+// asked for in the settings: a notification when your turn comes while
+// you're on another tab or in another app, gone as the turn passes
+test("your turn is notified while you're away from the page", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "a computer's setting");
+  await page.addInitScript(() => {
+    window.notes = [];
+    window.Notification = class {
+      static permission = "granted";
+      static requestPermission = async () => "granted";
+      constructor(says) {
+        window.notes.push(says);
+      }
+      close() {
+        window.notes.pop();
+      }
+    };
+  });
+  const notes = () => page.evaluate(() => window.notes);
+  await sitDown(page);
+  await table(page, "start", 4);
+  const lap = async () => {
+    await table(page, "play", 1);
+    await table(page, "toMyTurn", false);
+  };
+  await page.evaluate(() => (document.hasFocus = () => false));
+  await lap();
+  expect(await notes()).toEqual([]);
+  await settings(page);
+  await page.getByRole("checkbox", { name: "Desktop notifications" }).check();
+  await page.keyboard.press("Escape");
+  await lap();
+  expect(await notes()).toEqual(["Your turn"]);
+  await table(page, "play", 1);
+  expect(await notes()).toEqual([]);
+  // back at the page
+  await page.evaluate(() => (document.hasFocus = () => true));
+  await lap();
+  expect(await notes()).toEqual([]);
+});
+
 test("the sound level is set in the settings and kept", async ({ page }) => {
   await sitDown(page);
   await settings(page);

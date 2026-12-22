@@ -1033,7 +1033,8 @@ const TR = [
   [/^Clear drawings$/, "Çizimleri sil"],
   [/^Knock on the table$/, "Masaya vur"],
   [/^Keep it open$/, "Açık tut"],
-  [/^Notify me of a ready check$/, "Hazır mısınız? sorulunca bildir"],
+  [/^Desktop notifications$/, "Masaüstü bildirimleri"],
+  [/^Your turn$/, "Sıra sende"],
   [
     /^Your browser blocks notifications from here$/,
     "Tarayıcın bu sitenin bildirimlerini engelliyor",

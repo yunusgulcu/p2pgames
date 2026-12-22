@@ -90,9 +90,9 @@ export const made = (id) => {
   if (on && !done.includes(id)) useHints.setState({ done: [...done, id] });
 };
 
-// a ready check someone else starts while this page is hidden, notified by
-// the browser (⋯ → Settings, a computer's): off till it's asked for, as the
-// browser asks then whether it may
+// your turn, or a ready check someone else starts, while you're away from the
+// page, notified by the browser (useNotice.js; ⋯ → Settings, a computer's):
+// off till it's asked for, as the browser asks then whether it may
 export const useNotify = create(
   persist(
     (set) => ({ notify: false, setNotify: (notify) => set({ notify }) }),

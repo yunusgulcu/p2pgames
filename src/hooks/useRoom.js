@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { useDoc, useMap } from "../vendor/y-react";
-import { useAuthStore, useNotify, useWaitAllSeen } from "./useStore";
+import { useAuthStore, useWaitAllSeen } from "./useStore";
 import { t } from "../i18n";
 import { useBell } from "./useBell";
+import { notify } from "./useNotice";
 import { useKey } from "./useKey";
 
 // The room's settings, everyone's in it: one value in the room's Yjs map
@@ -155,18 +156,6 @@ export function useTogether({
   );
 }
 
-// the browser's own notification, for a page hidden behind others; a tap on
-// it comes back to the page
-function notify(says) {
-  if (!document.hidden || !useNotify.getState().notify) return;
-  if (globalThis.Notification?.permission !== "granted") return;
-  const note = new Notification(says, { tag: "check" });
-  note.onclick = () => {
-    window.focus();
-    note.close();
-  };
-}
-
 // A ready check, back from a break: any player starts it (⋯, `start`), at
 // any time, a game on or not, and the table's moves wait, each table
 // refusing them while it's `open`, its bots and its Start too, till every
@@ -203,7 +192,7 @@ export function useReadyCheck({ map, need, mine, starts }) {
   const player = mine.some((k) => need.some((p) => p.key === k));
   // said on the table: a check someone else started, and its end, everyone
   // back or ended in ⋯; not as a page arrives. The one started rings the bell
-  // too, and notifies a page that's hidden
+  // too, and notifies someone away from the page
   const ring = useBell();
   const was = useRef(undefined);
   const all = need.length > 0 && together.ready.length === need.length;
@@ -217,7 +206,7 @@ export function useReadyCheck({ map, need, mine, starts }) {
         ring();
         // development: the bells rung
         if (import.meta.env.DEV) window.bells = (window.bells ?? 0) + 1;
-        notify(says);
+        notify(says, "check");
       } else if (!id) {
         toast(t(allWas.current ? "Everyone's ready" : "Ready check ended"), {
           id: "check",

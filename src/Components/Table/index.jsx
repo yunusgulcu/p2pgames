@@ -11,6 +11,7 @@ import {
 } from "../../hooks/useStore";
 import { MOD, useEscape, useKey } from "../../hooks/useKey";
 import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
+import { useTurnNotice } from "../../hooks/useNotice";
 import { useRoll } from "../../hooks/useRoll";
 import ReadyCheck from "../ReadyCheck";
 import StartRoll from "../StartRoll";
@@ -252,6 +253,7 @@ export function useTable(
       runner: localID,
     });
   const up = game && !game.winner && game.turn !== null && seats[game.turn];
+  useTurnNotice(!!up && mine.includes(game.turn));
   const plays = runs(up);
   useEffect(() => {
     if (!plays || check.open || rolling) return;
