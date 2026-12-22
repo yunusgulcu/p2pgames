@@ -5,6 +5,7 @@ import { useKey } from "../../hooks/useKey";
 import { colOf, hop, movable, rowOf, targets, undo, whyNot } from "./rules";
 import "./checkers.css";
 import NextSign from "../Table/NextSign";
+import { nextOf, winsOf } from "../Table/match";
 
 // The back of the backgammon case: a board of eight by eight, walnut and
 // ash, the backgammon checkers on it (backgammon.css) and each player's
@@ -85,7 +86,7 @@ export default function Board({ state, table }) {
 
   const over = state.turn === null && state.last.kind !== "new";
   const said = state.winner
-    ? t(`${names[state.winner.seat]} wins!`)
+    ? winsOf(state, names[state.winner.seat])
     : state.draw
       ? t("Draw")
       : note;
@@ -154,9 +155,9 @@ export default function Board({ state, table }) {
         {over && deal && (
           <button
             className="ck-next"
-            aria-label={t("Next game")}
+            aria-label={nextOf(state)}
             aria-pressed={table.waits ? table.pressed : undefined}
-            title={t("Next game")}
+            title={nextOf(state)}
             onClick={deal}
           >
             <kbd>N</kbd>

@@ -3,6 +3,7 @@ import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
 import * as go from "./rules";
 import NextSign from "../Table/NextSign";
+import { nextOf, winsOf } from "../Table/match";
 
 // The board on the table, each player's bowl of stones at their side of it
 // (go.css lays them out). The board is in --u, the lines' spacing: the
@@ -94,7 +95,7 @@ export default function Board({ state, table, rules = go }) {
   const said =
     note ??
     (winner?.line ? (
-      t(`${names[winner.seat]} wins!`)
+      winsOf(state, names[winner.seat])
     ) : winner ? (
       <>
         {t(`${names[winner.seat]} wins by ${winner.by}`)}
@@ -189,9 +190,9 @@ export default function Board({ state, table, rules = go }) {
         {next && (
           <button
             className="go-next"
-            aria-label={t("Next game")}
+            aria-label={nextOf(state)}
             aria-pressed={table.waits ? table.pressed : undefined}
-            title={t("Next game")}
+            title={nextOf(state)}
             onClick={deal}
           >
             <kbd>N</kbd>

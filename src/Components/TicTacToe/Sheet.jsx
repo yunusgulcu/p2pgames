@@ -4,6 +4,7 @@ import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
 import { mark, undo, whyNot } from "./rules";
 import NextSign from "../Table/NextSign";
+import { nextOf, winsOf } from "../Table/match";
 
 // A sheet of squared paper on the table, the grid drawn by hand in pencil,
 // each X and O in ink, each its own way: drawn as it's made, only for a
@@ -189,7 +190,7 @@ export default function Sheet({ state, table }) {
   const status =
     note ??
     (winner
-      ? t(`${names[winner.seat]} wins!`)
+      ? winsOf(state, names[winner.seat])
       : over
         ? t("Draw")
         : me !== undefined && !playing
@@ -297,9 +298,9 @@ export default function Sheet({ state, table }) {
       {next && (
         <button
           className="tt-next"
-          aria-label={t("Next game")}
+          aria-label={nextOf(state)}
           aria-pressed={table.waits ? table.pressed : undefined}
-          title={t("Next game")}
+          title={nextOf(state)}
           onClick={deal}
         >
           <kbd>N</kbd>

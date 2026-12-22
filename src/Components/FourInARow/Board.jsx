@@ -3,6 +3,7 @@ import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
 import { WIDE, drop, undo, whyNot } from "./rules";
 import NextSign from "../Table/NextSign";
+import { nextOf, winsOf } from "../Table/match";
 
 // The rack on the table, standing: a tap on a column drops a disc down it
 // (fourinarow.css lays it out, in --u, a place's width). Under it, a word
@@ -36,7 +37,7 @@ export default function Board({ state, table }) {
   const said =
     note ??
     (winner
-      ? t(`${names[winner.seat]} wins!`)
+      ? winsOf(state, names[winner.seat])
       : table.game && state.turn === null
         ? t("Draw")
         : me !== undefined && !playing
@@ -79,9 +80,9 @@ export default function Board({ state, table }) {
         {next && (
           <button
             className="fr-next"
-            aria-label={t("Next game")}
+            aria-label={nextOf(state)}
             aria-pressed={table.waits ? table.pressed : undefined}
-            title={t("Next game")}
+            title={nextOf(state)}
             onClick={deal}
           >
             <kbd>N</kbd>

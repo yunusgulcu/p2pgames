@@ -1,4 +1,5 @@
 import { t } from "../../i18n";
+import { nextOf } from "./match";
 import "./next.css";
 import "./next.float.css";
 
@@ -14,7 +15,7 @@ export default function NextSign({ table }) {
     <span className="tb-next" aria-hidden="true">
       <b className={waits && pressed ? "pressed" : undefined}>
         {waits && pressed && "✓ "}
-        {t("Next game")}
+        {nextOf(table.game)}
       </b>
       {waits && (
         <i>

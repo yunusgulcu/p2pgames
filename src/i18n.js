@@ -694,6 +694,7 @@ const TR = [
   [/^Round (\d+): dealt again$/, "$1. el yeniden dağıtılır"],
   [/^(.+) wins with (-?\d+)$/, "$1 kazandı: $2"],
   [/^(.+) & (.+) win with (-?\d+)$/, "$1 & $2 kazandı: $3"],
+  [/^(.+) wins the match!$/, "Maçı $1 kazandı!"],
   [/^(.+) wins!$/, "$1 kazandı!"],
   [/^(.+) & (.+) win!$/, "$1 & $2 kazandı!"],
   [/^No tiles left$/, "Taş kalmadı"], // before "(.+) left"
@@ -1075,6 +1076,11 @@ const TR = [
   [/^Play in the lit board$/, "Işıklı tahtaya oyna"],
   [/^(.+) passed$/, "$1 pas geçti"],
   [/^(.+) wins by (.+)$/, "$1 $2 farkla kazandı"],
+  [/^New match$/, "Yeni maç"],
+  [/^Match$/, "Maç"],
+  [/^First to (\d+) points$/, "$1 puanda biter"],
+  [/^Best of (\d+)$/, "$1 oyun üzerinden"],
+  [/^The match is won at (\d+)$/, "Maçı $1 olan alır"],
   [/^Next game$/, "Sonraki oyun"],
   [/^Play your checker on the bar first$/, "Önce kırık taşını oyna"],
   [

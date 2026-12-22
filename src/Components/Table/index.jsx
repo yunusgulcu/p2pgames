@@ -27,6 +27,7 @@ import { decodeSave } from "../saveCode";
 import { t } from "../../i18n";
 import { useKnock, useKnockTaps } from "../knock";
 import { ScoreSheet } from "../ScoreSheet";
+import { LENGTHS, inMatch, matchOver, toWin } from "./match";
 import tok from "./assets/tok.mp3";
 import applause from "../Okey/assets/finish.mp3";
 import cheer from "../Okey/assets/won.mp3";
@@ -63,14 +64,16 @@ import "./layer.float.css";
 // a full table deals only at a player's Start (`start`), and a new game
 // goes back to that. `min`: the players a table plays with,
 // its seats not all taken (Tombala's), every seat when not given.
-// `turns`: false where nobody starts (Tombala's).
+// `turns`: false where nobody starts (Tombala's). For two, the players may
+// play a match (match.js), its length `match` in the map; `points(mode)`:
+// where it's played to points (Backgammon's).
 export function useTable(
   name,
   newGame,
   sides,
   first,
   bot,
-  { hand, lobby, min = sides.length, turns = true } = {},
+  { hand, lobby, min = sides.length, turns = true, points = () => false } = {},
 ) {
   const { roomId } = useParams();
   const provider = useWebRtc(roomId, { signaling: signalingServers, peerOpts });
@@ -110,6 +113,8 @@ export function useTable(
 
   const sit = (i) => map.set(`seat-${i}`, currentUser);
   const mode = map.get("mode") ?? first;
+  // the next match's length
+  const length = (sides.length === 2 && map.get("match")) || 0;
   const deal = (m = mode, rolled) =>
     map.doc.transact(() => {
       let next = newGame(game, ids, m, rolled);
@@ -126,6 +131,13 @@ export function useTable(
         );
       }
       map.delete("roll");
+      next = inMatch(next, game, {
+        length,
+        points: points(m),
+        same:
+          m === (game?.mode ?? first) &&
+          ids.every((id, i) => game?.players?.[i] === id),
+      });
       map.set("game", { ...next, id: Math.random().toString(36).slice(2) });
     });
   // dealt, or by players new to each other, rolled for first
@@ -146,6 +158,20 @@ export function useTable(
     } else if (full && idle) dealFirst(m);
     else if (empty && game) map.set("game", null);
   };
+
+  // the match's length: before it starts, between games of none, and once
+  // it's over, for the next. A game dealt and not begun is in it at once.
+  const canMatch =
+    sides.length === 2 &&
+    canMode &&
+    (!game?.match || !game.score.some(Boolean) || matchOver(game));
+  const setMatch = (n) =>
+    map.doc.transact(() => {
+      map.set("match", n);
+      if (!game || game.touched || game.score.some(Boolean)) return;
+      const to = n && toWin(n, points(game.mode ?? first));
+      map.set("game", { ...game, match: n, to });
+    });
 
   // the first game starts once every seat's taken (or at a table that waits
   // to start, at its Start), dealt by one page, so
@@ -438,14 +464,17 @@ export function useTable(
     check,
     mode,
     setMode: canMode ? setMode : null,
+    match: canMatch ? length : (game?.match ?? 0),
+    setMatch: canMatch ? setMatch : null,
+    points: points(game ? (game.mode ?? first) : mode),
     saves: hosts || empty ? saves : null,
   };
 }
 
 // A seat: the side's piece (`mark`), who sits there, or Sit while it's
 // free (and 🤖, a bot: `bot`), a number by the name (`info`: { value,
-// title }), and the games they've won (`points`), on their own plate, so
-// there's no telling whose is whose. A bot's, to someone not seated, has
+// title }), and the games they've won (`points`), in a match of how many (`to`), on their
+// own plate, so there's no telling whose is whose. A bot's, to someone not seated, has
 // the Sit that takes it over in place of the number. `ready`: pressed for
 // the next game, while it waits for everyone.
 function Plate({
@@ -457,6 +486,7 @@ function Plate({
   ready,
   info,
   points,
+  to,
   sit,
   bot,
   over,
@@ -486,8 +516,12 @@ function Plate({
       {user && !here && <small className="away">{t("away")}</small>}
       {ready && <small className="ready">{t("ready")}</small>}
       {info && !sit && <small title={info.title}>{info.value}</small>}
-      <b className="tb-points" title={t("Score")}>
+      <b
+        className="tb-points"
+        title={to ? t(`The match is won at ${to}`) : t("Score")}
+      >
         {points}
+        {to > 0 && <i>/{to}</i>}
       </b>
     </div>
   );
@@ -665,6 +699,7 @@ export function Table({
       // a seat nobody's in has no pips or prisoners to speak of
       info={seats[s] && info?.(s)}
       points={score[s]}
+      to={game?.to}
       sit={!seated && (!seats[s] || seats[s].bot) ? () => table.sit(s) : null}
       bot={!table.watching && table.addBot(s)}
       over={across && s === far}
@@ -711,7 +746,33 @@ export function Table({
               )}
             </>
           }
-          everyone={everyone}
+          everyone={
+            <>
+              {everyone}
+              {seats.length === 2 && (
+                <label>
+                  <span>{t("Match")}</span>
+                  <select
+                    value={table.match}
+                    disabled={!table.setMatch}
+                    onChange={(e) => table.setMatch(Number(e.target.value))}
+                  >
+                    {LENGTHS.map((n) => (
+                      <option key={n} value={n}>
+                        {t(
+                          !n
+                            ? "None"
+                            : table.points
+                              ? `First to ${n} points`
+                              : `Best of ${n}`,
+                        )}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </>
+          }
           stand={seated && table.stand}
           // two seats only: a hand of cards isn't for passing round
           playBoth={

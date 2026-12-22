@@ -17,6 +17,7 @@ import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
 import { Undo, tell as told, useChangedAt, useHeard, useTok } from "../Table";
 import diceSound from "./assets/dice.mp3";
+import { nextOf, winsOf } from "../Table/match";
 
 // The board as the viewer sits at it: their home bottom right, their
 // checkers coming round from top right, the borne-off tray on the right,
@@ -642,7 +643,7 @@ export default function Board({
     note ??
     (won ? (
       <>
-        {t(`${name(won.seat)} wins!`)}
+        {winsOf(state, name(won.seat))}
         {won.points === 2 && (
           // one line each, face to face: the score says it's 2
           <span className="mars">{t(across ? "Mars!" : "Mars! 2 points")}</span>
@@ -742,7 +743,7 @@ export default function Board({
             still={Date.now() - rolledAt > SLIDE_MS}
             onLand={thrown}
             onThrow={onNext}
-            label={t("Next game")}
+            label={nextOf(state)}
             cap="N"
           />
         )}

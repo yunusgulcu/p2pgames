@@ -47,6 +47,65 @@ async function twoPlayers(browser, info) {
   return { x, o };
 }
 
+// a match (match.js), picked before it starts, over once one's sure of it
+test("best of three: fixed once it starts, won at two, the next from nothing", async ({
+  browser,
+}, info) => {
+  const { x, o } = await twoPlayers(browser, info);
+  const match = (page) => page.getByRole("combobox", { name: /^(Match|Maç)$/ });
+  await settings(x);
+  await match(x).selectOption("3");
+  await x.keyboard.press("Escape");
+  const score = (page, i) => page.locator(".tb-points").nth(i);
+  await expect(score(o, 0)).toHaveText("0/2", NET);
+  // X takes the first row, O's marks in the second
+  const win = async (first, second) => {
+    for (const [page, i] of [
+      [first, 0],
+      [second, 3],
+      [first, 1],
+      [second, 4],
+      [first, 2],
+    ]) {
+      await expect
+        .poll(async () => (await game(page)).turn, NET)
+        .not.toBe(null);
+      const n = (await game(page)).cells.filter((c) => c !== null).length;
+      await cell(page, i).click();
+      for (const p of [first, second]) {
+        await expect
+          .poll(
+            async () => (await game(p)).cells.filter((c) => c !== null).length,
+            NET,
+          )
+          .toBe(n + 1);
+      }
+    }
+  };
+  await win(x, o);
+  await settings(x);
+  await expect(match(x)).toBeDisabled();
+  await x.keyboard.press("Escape");
+  await x.getByRole("button", { name: NEXT }).click();
+  await expect.poll(async () => (await game(o)).winner ?? null, NET).toBe(null);
+  // O starts the second and takes it: one each, still on
+  await win(o, x);
+  expect((await game(x)).score).toEqual([1, 1]);
+  await x.getByRole("button", { name: NEXT }).click();
+  await expect.poll(async () => (await game(o)).winner ?? null, NET).toBe(null);
+  await win(x, o);
+  for (const page of [x, o]) {
+    await expect(page.locator(".tt-margin p")).toHaveText(
+      /^(Ayşe wins the match!|Maçı Ayşe kazandı!)$/,
+      NET,
+    );
+    await expect(score(page, 0)).toHaveText(page === x ? "1/2" : "2/2");
+  }
+  await x.getByRole("button", { name: /^(New match|Yeni maç)$/ }).click();
+  await expect.poll(async () => (await game(o)).score, NET).toEqual([0, 0]);
+  await expect(score(o, 0)).toHaveText("0/2");
+});
+
 test("X wins in a row: both pages, the score, then O starts", async ({
   browser,
 }, info) => {

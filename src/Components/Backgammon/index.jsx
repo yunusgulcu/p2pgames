@@ -55,6 +55,7 @@ export default function Backgammon() {
     ["White", "Black"],
     "tavla",
     botOf,
+    { points: (mode) => mode === "tavla" },
   );
   const { game } = table;
   // the game's own kind, or before one, the one picked
