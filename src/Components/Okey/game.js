@@ -393,7 +393,7 @@ export function logMove(s, by, move, tiles, from) {
   }
   s.turnMoves = [...(s.turnMoves ?? []), entry];
 }
-const MELDS = ["opened", "laid", "added", "swapped"];
+export const MELDS = ["opened", "laid", "added", "swapped"];
 
 // opened this very turn
 export const justOpened = (state, player) =>
@@ -405,6 +405,24 @@ export function unlog(s, move, tileId) {
     (m) => m.move !== move || m.tiles[0] !== tileId,
   );
   s.lastMelded = (s.lastMelded ?? []).filter((id) => id !== tileId);
+}
+
+// tiles a player put on the table this turn, back off it. What's left of
+// an opening is the opening, whichever of the turn's melds it was
+export function unlay(s, by, ids) {
+  const opening = justOpened(s, by);
+  s.turnMoves = s.turnMoves
+    .map((m) =>
+      m.by === by && MELDS.includes(m.move)
+        ? {
+            ...m,
+            move: opening && m.move === "laid" ? "opened" : m.move,
+            tiles: m.tiles.filter((id) => !ids.includes(id)),
+          }
+        : m,
+    )
+    .filter((m) => m.tiles.length);
+  s.lastMelded = (s.lastMelded ?? []).filter((id) => !ids.includes(id));
 }
 
 // a tile on a player's discard pile
@@ -472,7 +490,6 @@ export const turnStart = (to) => ({
   currentPlayer: to,
   drawn: false,
   turnMoves: [],
-  tookOkeys: [],
   tookDiscard: null,
 });
 

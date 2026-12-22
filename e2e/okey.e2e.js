@@ -482,7 +482,6 @@ test("a turn is played by keys", async ({ page }, info) => {
   // the top row's fourth tile, its first and its third picked by X, in
   // that order, kept as the cursor moves on; put down a row lower side by
   // side, sorted
-  await page.keyboard.press("ArrowUp");
   const picked = [];
   for (const keys of [
     [start, "ArrowRight", "ArrowRight", "ArrowRight"],
@@ -1471,6 +1470,47 @@ test("picked tiles dropped on a meld go on it, and one comes back this turn", as
   await expect.poll(async () => (await handIds(page))[2]).toBe(high);
   expect(await meld()).not.toContain(high);
   expect(await meld()).toContain(low);
+});
+
+// the opening back whole, off by a drag or by keys, the hand not open any
+// more; laid again, it's open
+test("a meld laid this turn comes back to the rack, and opens again", async ({
+  page,
+}, info) => {
+  anySize(info);
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "toMyTurn");
+  const held = async () => (await handIds(page)).filter(Boolean).length;
+  const before = await held();
+  const landed = () =>
+    page.waitForFunction(() =>
+      document.getAnimations().every((a) => !a.effect.target?.matches(".tile")),
+    );
+  const opened = async () => !!(await state(page)).opened[1];
+  await table(page, "openKut");
+  await expect.poll(opened).toBe(true);
+  await landed();
+  const free = (await handIds(page)).lastIndexOf(null);
+  await drag(page, page.locator(".meld .tile").nth(1), slot(page, free));
+  await expect.poll(async () => (await state(page)).melds.length).toBe(0);
+  expect(await held()).toBe(before);
+  expect(await opened()).toBe(false);
+  await landed();
+  // by keys: from the rack up to the meld, lifted, down again
+  await table(page, "openKut");
+  await expect(page.locator(".meld .tile")).toHaveCount(3);
+  await landed();
+  await page.keyboard.press("ArrowRight");
+  for (let i = 0; i < 4; i++) {
+    if (await page.locator(".meld.cursor").count()) break;
+    await page.keyboard.press("ArrowUp");
+  }
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Space");
+  await expect.poll(held).toBe(before);
+  expect(await opened()).toBe(false);
 });
 
 test("a discard taken goes back on its pile with a drag", async ({

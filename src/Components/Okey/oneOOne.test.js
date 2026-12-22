@@ -184,10 +184,30 @@ test("101: katlamalı: an opening with points beats the highest so far", () => {
     "Open with 104+ or 5 pairs",
   );
   s = okey.openHand(s, 1, [opening]);
+  const tile = game.seat(s, 1).hand.find(Boolean);
+  s = okey.discardTile(s, 1, tile, Infinity);
   assert.equal(s.highestOpening, 103);
   assert.equal(okey.pointsToOpen(s), 104);
   // without it, 101 as ever; and the next hand starts over
   assert.equal(okey.pointsToOpen({ ...s, rules: ONE_O_ONE }), 101);
+});
+
+test("points laid in parts where melds come back: open at 101, not at 100", () => {
+  const rules = { ...ONE_O_ONE, takeBackMelds: true, finishInOne: false };
+  let s = start(2, seri, rules);
+  s = okey.layMelds(s, 1, [kut]);
+  assert.isNotOk(s.opened[1]);
+  const tile = tileIn(s, 1, "black2-0");
+  assert.equal(
+    okey.discardTile(s, 1, tile, Infinity),
+    "Open with 101+ or 5 pairs, or take your tiles back",
+  );
+  s = okey.layMelds(s, 1, [[...seri, ...yellow]]);
+  assert.isTrue(s.opened[1]);
+  assert.isNotOk(s.openedWithPairs[1]);
+  assert.equal(okey.discardTile(s, 1, tile, Infinity).highestOpening, 103);
+  assert.isNotOk(okey.takeBack(s, 1, kut[0], 30).opened[1]);
+  assertAllTiles(s);
 });
 
 test("101: picked tiles that fit no set or run stay on the rack", () => {
@@ -607,7 +627,7 @@ test("101: a game set up mid-hand starts clean", () => {
       penalties: { 2: 101 },
       replay: true,
       tookDiscard: { player: 1, from: 2, tileId: "red5-0" },
-      tookOkeys: [{ player: 1, meld: 0, tileId: "blue1-0" }],
+      turnMoves: [{ by: 1, move: "swapped", tiles: ["blue1-0"] }],
     },
     3,
     { 1: 50, 2: 120 },
@@ -619,5 +639,5 @@ test("101: a game set up mid-hand starts clean", () => {
   assert.deepEqual(s.penalties, {});
   assert.isFalse(s.replay);
   assert.isNull(s.tookDiscard);
-  assert.deepEqual(s.tookOkeys, []);
+  assert.deepEqual(s.turnMoves, []);
 });

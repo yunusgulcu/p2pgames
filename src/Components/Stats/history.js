@@ -192,9 +192,10 @@ function okeyCounts(prev, view, add) {
       if (view.tiles[id]?.[0] === "d") add(view.tiles[id].slice(1), "dropped");
     }
   }
-  if (!Object.keys(prev.opened ?? {}).length) {
-    for (const p of Object.keys(view.opened ?? {})) add(p, "first");
-  }
+  // an opening taken back that turn wasn't one
+  const [was, now] = [prev, view].map((v) => Object.keys(v.opened ?? {}));
+  if (!was.length) for (const p of now) add(p, "first");
+  if (!now.length) for (const p of was) add(p, "first", -1);
 }
 
 // Backgammon (not the checkers on the back of its case): dice rolled,

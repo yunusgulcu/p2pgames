@@ -453,6 +453,26 @@ function takeOkey(state, player) {
   }
 }
 
+// a turn its player left half opened, theirs handed to the bot: what they
+// put down back on the rack, and an okey they took back in its meld
+function putBack(state, player) {
+  const mine = okey.seat(state, player).hand;
+  const okeys = hand(state, player).filter((t) => isOkey(t, state.okeyTile));
+  for (const [i, meld] of state.melds.entries()) {
+    const back =
+      ok(
+        okey.takeBack(
+          state,
+          player,
+          meld.tiles.at(-1).id,
+          okey.freeSlot(mine, okey.rowOf(state, player)),
+        ),
+      ) ||
+      (okeys.length && ok(okey.playOnMeld(state, player, okeys[0].id, i)));
+    if (back) return back;
+  }
+}
+
 // sets and runs from the rack, keeping a tile to finish with
 function lay(state, player) {
   if (state.openedWithPairs?.[player]) return layPairs(state, player);
@@ -573,6 +593,7 @@ export function step(
     ok(finishFromHand(state, player)) ||
     (opening && ok(open(state, player))) ||
     (opening && ok(takeOkey(state, player))) ||
+    (!opened && ok(putBack(state, player))) ||
     (opened && ok(lay(state, player))) ||
     (opened && ok(add(state, player))) ||
     (tiles.length === 1 && ok(okey.finishGame(state, player, tiles[0]))) ||

@@ -177,7 +177,7 @@ test("round 1: open exactly, lay and add later, finish by throwing the last tile
   s = okey.discardTile(s, 1, tileIn(s, 1, "yellow13-0"));
   assert.deepEqual(turn(s), []); // the turn passed
 
-  assert.equal(okey.layMelds(s, 2, [["blue2-0"]]), "Open your hand first");
+  assert.equal(okey.layMelds(s, 2, [["blue2-0"]]), "Draw a tile first");
   s = game.drawTile(s, 2, s.drawPile.at(-1), 20);
   s = okey.discardTile(s, 2, tileIn(s, 2, "yellow5-0"));
 
@@ -259,13 +259,15 @@ test("a tile added this turn comes back to the rack, a seri's from its end", () 
   let s = okey.layMelds(secondTurn(), 1, [seri789]);
   s = okey.addToMeld(s, 1, "red10-0", 1);
   s = okey.addToMeld(s, 1, "red11-0", 1, true);
+  // where melds laid stay (101), only what's added comes back
+  const fixed = { ...s, rules: { ...s.rules, takeBackMelds: false } };
   assert.equal(
-    okey.takeBack(s, 1, "red10-0", 20),
+    okey.takeBack(fixed, 1, "red10-0", 20),
     "Take back the tile past it first",
   );
   assert.equal(
-    okey.takeBack(s, 1, "red7-0", 20),
-    "Only a tile you added this turn comes back",
+    okey.takeBack(fixed, 1, "red7-0", 20),
+    "Only a tile you laid this turn comes back",
   );
   s = okey.takeBack(s, 1, "red11-0", 20);
   assert.equal(player(s, 1).hand[20].id, "red11-0");
@@ -283,8 +285,62 @@ test("a tile added this turn comes back to the rack, a seri's from its end", () 
   s = okey.discardTile(s, 1, tileIn(s, 1, "yellow11-0"));
   assert.equal(
     okey.takeBack(s, 1, "red10-0", 20),
-    "Only a tile you added this turn comes back",
+    "Only a tile you laid this turn comes back",
   );
+});
+
+test("melds laid this turn come back, the opening checked at the discard", () => {
+  // P1 opens round 1 with the 5s; back again, whole: two tiles are no meld
+  let s = okey.layMelds(okey.startGame(seated(2), deal), 1, [kut5]);
+  assert.isTrue(s.opened[1]);
+  assert.lengthOf(okey.comesBack(s, 1, kut5[0]), 3);
+  s = okey.takeBack(s, 1, kut5[0], 20);
+  assert.isNotOk(s.opened[1]);
+  assert.deepEqual(s.melds, []);
+  assert.deepEqual(turn(s), []);
+  assert.isTrue(kut5.every((id) => tileIn(s, 1, id)?.source === "hand-1"));
+  assertAllTiles(s);
+  // nothing laid: the turn passes
+  const last = tileIn(s, 1, "yellow13-0");
+  assert.isOk(okey.discardTile(s, 1, last).players);
+
+  // a round of two melds, laid one at a time
+  const rounds = [
+    {
+      name: "two",
+      melds: [
+        ["kut", 3],
+        ["seri", 3],
+      ],
+    },
+  ];
+  s = { ...s, rules: { ...s.rules, rounds } };
+  s = okey.layMelds(s, 1, [kut5]);
+  assert.isNotOk(s.opened[1]);
+  assert.equal(
+    okey.discardTile(s, 1, last),
+    "Open with exactly: two, or take your tiles back",
+  );
+  // never the same kind twice
+  assert.equal(okey.layMelds(s, 1, [[last.id]]), "Open with exactly: two");
+  const open = okey.layMelds(s, 1, [seri789]);
+  assert.isTrue(open.opened[1]);
+  assert.isTrue(okey.justOpened(open, 1));
+  assert.isOk(okey.discardTile(open, 1, last).players);
+  // one of the two taken back, it's open no more
+  s = okey.takeBack(open, 1, "red8-0", 20);
+  assert.isNotOk(s.opened[1]);
+  assert.deepEqual(
+    s.melds.map((m) => ids(m.tiles)),
+    [kut5],
+  );
+  assertAllTiles(s);
+  // as all at once
+  assert.deepEqual(okey.layMelds(s, 1, [seri789]).opened, { 1: true });
+  // where melds laid stay, an opening goes down whole or not at all
+  const fixed = { ...s, melds: [], turnMoves: [] };
+  fixed.rules = { ...s.rules, takeBackMelds: false };
+  assert.equal(okey.layMelds(fixed, 1, [seri789]), "Open with exactly: two");
 });
 
 test("picked tiles dropped on a meld are all added to it, or laid down", () => {
@@ -726,7 +782,7 @@ test("a round dealt again: seats change in between, scores stay, its penalties g
     ...s,
     penalties: { [currentPlayer]: [20] },
     // an okey taken off a meld before opening, the table it'd go back to gone
-    tookOkeys: [{ player: currentPlayer, meld: 0, tileId: "yellow3-0" }],
+    turnMoves: [{ by: currentPlayer, move: "swapped", tiles: ["yellow3-0"] }],
   };
 
   s = okey.redealRound(s);
@@ -746,7 +802,7 @@ test("a round dealt again: seats change in between, scores stay, its penalties g
   assert.equal(s.gameId, gameId);
   assert.deepEqual(s.scores, { 1: [10], 2: [30], 3: [-20] });
   assert.deepEqual(s.penalties, {});
-  assert.deepEqual(s.tookOkeys, []);
+  assert.deepEqual(turn(s), []);
   assertAllTiles(s);
 });
 

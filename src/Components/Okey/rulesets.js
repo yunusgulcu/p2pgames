@@ -38,6 +38,9 @@ export const DEFAULTS = {
   claimWaitSeconds: 8,
   takeMustBeUsed: false,
   buildWhenOpening: false,
+  // melds laid one at a time, the opening too, and taken back till the
+  // discard, which checks the opening
+  takeBackMelds: false,
   swapOkeys: false,
   okeySwapFromRound: null, // a table okey taken only once you've opened
   catchUntilDraw: false,
@@ -149,6 +152,7 @@ export const AMERICANO = {
   ],
   outOfTurnTakes: true, // anyone may claim the discard (maxTakes a round)
   catchWaitSeconds: 3, // our own choice
+  takeBackMelds: true,
   swapOkeys: true, // a table okey can be traded for the tile it stands for
   // from this round on, before opening too
   okeySwapFromRound: 6,
@@ -202,6 +206,8 @@ export const ONE_O_ONE = {
   // a table okey goes to whoever holds its tile, once they've opened
   swapOkeys: true,
   buildWhenOpening: true,
+  // takeBackMelds off: melds laid stay as they are (the PDF, III.8), so an
+  // opening goes down whole
 };
 
 // the first is the one a room starts with until someone picks (the lobby,

@@ -464,6 +464,14 @@ const TR = [
     "Elden elinde açma yok: elinden bitir",
   ],
   [/^You've already opened$/, "Zaten açtın"],
+  [
+    /^Open with exactly: (.+), or take your tiles back$/,
+    "Tam olarak şununla aç: $1, ya da taşlarını geri al",
+  ],
+  [
+    /^Open with (\d+)\+ or (\d+) pairs, or take your tiles back$/,
+    "$1+ sayıyla ya da $2 çiftle aç, ya da taşlarını geri al",
+  ],
   [/^Open with exactly: (.+)$/, "Tam olarak şununla aç: $1"],
   [/^Open with (\d+)\+ or (\d+) pairs$/, "$1+ sayıyla ya da $2 çiftle aç"],
   [
@@ -478,8 +486,8 @@ const TR = [
   [/^That's not a pair, küt or seri$/, "Bu çift, küt ya da seri değil"],
   [/^That tile doesn't fit there$/, "Bu taş oraya işlemez"],
   [
-    /^Only a tile you added this turn comes back$/,
-    "Yalnızca bu tur işlediğin taş geri alınır",
+    /^Only a tile you laid this turn comes back$/,
+    "Yalnızca bu tur açtığın ya da işlediğin taş geri alınır",
   ],
   [/^Take back the tile past it first$/, "Önce ötesindeki taşı geri al"],
   [
@@ -560,6 +568,10 @@ const TR = [
   [
     /^Lay more melds and add to the table on the turn you open$/,
     "Açtığın turda başka per açabilir, yerdekilere işleyebilirsin",
+  ],
+  [
+    /^Lay melds one at a time, the opening too, and take them back until you discard$/,
+    "Perleri, el açarken de, tek tek açabilir, taşını atana kadar geri alabilirsin",
   ],
   [
     /^A table okey goes to whoever puts down the tile it stands for$/,

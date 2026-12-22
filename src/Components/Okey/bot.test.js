@@ -453,3 +453,36 @@ test("a bot sits in an empty seat, or in place of one who's gone", () => {
   assert.equal(game.seat(s, 2).away, "u2");
   assert.deepEqual(game.seat(s, 2).hand, hand);
 });
+
+test("a turn left half opened, its seat handed to a bot, still passes", () => {
+  const deal = {
+    okeyTile: "blue13-1",
+    hands: [
+      [
+        ...["red5-0", "blue5-0", "black5-0", "yellow13-0", "yellow11-0"],
+        ...["red1-0", "black3-0", "yellow8-0", "red9-0", "black11-0"],
+        ...["blue3-0", "yellow1-0", "red12-0", "black9-0", "blue10-0"],
+      ],
+    ],
+  };
+  const rounds = [
+    {
+      name: "two",
+      melds: [
+        ["kut", 3],
+        ["seri", 4],
+      ],
+    },
+  ];
+  const rules = { ...AMERICANO, rounds };
+  let s = okey.startGame(seated(2), deal, rules);
+  s = okey.layMelds(s, 1, [["red5-0", "blue5-0", "black5-0"]]);
+  assert.lengthOf(s.melds, 1);
+  for (let i = 0; i < 5 && s.currentPlayer === 1; i++) {
+    s = bot.step(s, 1, Infinity, 0);
+    assert.isOk(s?.players);
+  }
+  assert.equal(s.currentPlayer, 2);
+  assert.deepEqual(s.melds, []);
+  assertAllTiles(s);
+});

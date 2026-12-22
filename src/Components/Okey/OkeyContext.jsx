@@ -625,10 +625,6 @@ export function OkeyProvider({ children }) {
     },
     [act, heldDraw],
   );
-  const openHand = useCallback(
-    () => lay(okey.openHand, me, picked()),
-    [lay, me, picked],
-  );
   const layMelds = useCallback(
     () => lay(okey.layMelds, me, picked()),
     [lay, me, picked],
@@ -653,7 +649,7 @@ export function OkeyProvider({ children }) {
     [act, me],
   );
 
-  // a tile I added to a meld this turn, back on my rack
+  // a tile I put down this turn, back on my rack
   const takeBack = useCallback(
     (tile, toIndex) => {
       dragged.current = tile.id;
@@ -1032,7 +1028,6 @@ export function OkeyProvider({ children }) {
       heldDraw,
       unhold,
       waiting,
-      openHand,
       layMelds,
       addPick,
       playOnMeld,
@@ -1088,7 +1083,6 @@ export function OkeyProvider({ children }) {
       heldDraw,
       unhold,
       waiting,
-      openHand,
       layMelds,
       addPick,
       playOnMeld,

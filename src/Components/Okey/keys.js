@@ -36,7 +36,6 @@ export function useKeyPlay() {
     toggleSelected,
     discardTile,
     finishGame,
-    openHand,
     layMelds,
     waiting,
     dragged,
@@ -159,10 +158,5 @@ export function useKeyPlay() {
   };
   useKey("enter", on && toss((tile) => discardTile(me, tile)));
   useKey("shift+enter", on && toss(finishGame));
-  useKey(
-    "l",
-    plays &&
-      selected.length > 0 &&
-      (() => (okeyState.opened?.[me] ? layMelds : openHand)()),
-  );
+  useKey("l", plays && selected.length > 0 && layMelds);
 }

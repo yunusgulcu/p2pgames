@@ -4,7 +4,7 @@ import { findKey, sum } from "lodash";
 import { OkeyContext } from "./OkeyContext";
 // playOnMeld here is the rule, tried out for the ghost
 import {
-  addedThisTurn,
+  laidThisTurn,
   addPick as pickOn,
   canLay,
   claimants,
@@ -173,8 +173,8 @@ function Meld({ meld, index }) {
   const lifted = useCursor((s) => cursor && s.lifted?.tile);
   const held = dragged ?? (lifted || null);
   const atEnd = dragged ? overEnd : lifted && endFor(lifted, cursorX());
-  // a tile I added this turn can be dragged back to my rack
-  const back = (x) => addedThisTurn(okeyState, me, x.id);
+  // a tile I put down this turn can be dragged back to my rack
+  const back = (x) => laidThisTurn(okeyState, me, x.id);
   const ghost = useMemo(() => {
     if (!held) return null;
     // a pick: its tiles as they lie on my rack
@@ -424,8 +424,7 @@ const overflows = (el) =>
   el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth;
 
 export function Melds({ underPile }) {
-  const { okeyState, me, selected, openHand, layMelds } =
-    useContext(OkeyContext);
+  const { okeyState, me, selected, layMelds } = useContext(OkeyContext);
   const { melds, opened } = okeyState;
 
   // Picked tiles open (or, once opened, lay down) when one of them is
@@ -437,11 +436,11 @@ export function Melds({ underPile }) {
       accept: "TILE",
       drop: (e, monitor) => {
         if (monitor.didDrop() || !selected.includes(e.tile.id)) return;
-        (opened[me] ? layMelds : openHand)();
+        layMelds();
       },
       collect: (monitor) => ({ over: monitor.isOver({ shallow: true }) }),
     }),
-    [selected, opened, me, openHand, layMelds],
+    [selected, layMelds],
   );
 
   // by kind, as the turn began (shownOrder); each Meld keeps its

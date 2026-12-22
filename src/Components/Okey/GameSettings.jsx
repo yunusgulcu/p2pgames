@@ -50,6 +50,10 @@ const GROUPS = [
         "Lay more melds and add to the table on the turn you open",
       ],
       [
+        "takeBackMelds",
+        "Lay melds one at a time, the opening too, and take them back until you discard",
+      ],
+      [
         "raiseOpening",
         "Opening with points takes more than the highest opening so far this hand",
       ],

@@ -644,29 +644,138 @@ export function openHand(state, player, groups, withPairs = true) {
 
   // the required melds, out of the picked tiles wherever they sit on the
   // rack; picked tiles left over stay on the rack
-  const [melds, pairs, total = 0] = opening
+  const [melds, pairs] = opening
     ? (openingOf(state, player, groups.flat(), withPairs) ?? [])
     : [splitMelds(tiles, state.okeyTile, required, wrap(state), true), false];
-  if (!melds) {
-    return opening
-      ? `Open with ${pointsToOpen(state)}+ or ${opening.pairs} pairs`
-      : `Open with exactly: ${roundOf(state).name}`;
-  }
-  const taken = takeFromHand(state, player, [
-    melds.flatMap((m) => m.tiles.map((t) => t.id)),
-  ]);
+  if (!melds) return openWith(state);
+  const s = layOpening(state, player, melds, groups);
+  if (typeof s === "string") return s;
+  s.opened = { ...s.opened, [player]: true };
+  if (pairs) s.openedWithPairs = { ...s.openedWithPairs, [player]: true };
+  return s;
+}
+
+// what the round opens with, said when a pick or a turn falls short of it
+const openWith = (state) => {
+  const { name, opening } = roundOf(state);
+  return opening
+    ? `Open with ${pointsToOpen(state)}+ or ${opening.pairs} pairs`
+    : `Open with exactly: ${name}`;
+};
+
+// an opening's melds, or some of them, out of the hand and onto the table
+function layOpening(state, player, melds, groups) {
+  const tiles = melds.flatMap((m) => m.tiles);
+  const taken = takeFromHand(state, player, [tiles.map((t) => t.id)]);
   if (typeof taken === "string") return taken;
   const [s] = taken;
   lay(s, player, melds, groups.flat());
-  game.logMove(
-    s,
-    player,
-    "opened",
-    melds.flatMap((m) => m.tiles),
+  game.logMove(s, player, "opened", tiles);
+  return s;
+}
+
+// the ids of the tiles a player put on the table this turn, by these moves
+const putDown = (state, player, moves) =>
+  new Set(
+    (state.turnMoves ?? [])
+      .filter((m) => m.by === player && moves.includes(m.move))
+      .flatMap((m) => m.tiles),
   );
-  s.opened = { ...s.opened, [player]: true };
-  if (pairs) s.openedWithPairs = { ...s.openedWithPairs, [player]: true };
-  s.highestOpening = Math.max(s.highestOpening ?? 0, total);
+
+// the melds a player laid this turn, as they lie
+function laidNow(state, player, moves = ["opened", "laid"]) {
+  const ids = putDown(state, player, moves);
+  return state.melds.filter((m) => m.tiles.some((t) => ids.has(t.id)));
+}
+
+// what they're worth, the tiles added to them since left out
+function worthOf(state, player, melds) {
+  const added = putDown(state, player, ["added"]);
+  return sum(
+    melds.map((m) =>
+      points(
+        { ...m, tiles: m.tiles.filter((t) => !added.has(t.id)) },
+        state.okeyTile,
+      ),
+    ),
+  );
+}
+
+// the round's melds still to lay to open, each laid one filling a place of
+// its kind, the biggest first
+function stillToLay(state, player) {
+  const left = sortBy(roundOf(state).melds, ([, size]) => -size);
+  for (const m of sortBy(laidNow(state, player), (m) => -m.tiles.length)) {
+    const i = left.findIndex(
+      ([type, size]) => type === m.type && size <= m.tiles.length,
+    );
+    if (i >= 0) left.splice(i, 1);
+  }
+  return left;
+}
+
+// Laid one at a time (takeBackMelds), a hand is open from the meld that
+// meets the round's opening, and no longer once one taken back undoes it
+function settleOpening(s, player) {
+  const { opening } = roundOf(s);
+  const laid = laidNow(s, player);
+  const pairs = !!opening && laid.length > 0 && laid.every(isPair);
+  const last = seat(s, player).hand.filter(Boolean).length === 1;
+  const opens =
+    laid.length > 0 &&
+    (!opening
+      ? !stillToLay(s, player).length
+      : pairs
+        ? laid.length >= opening.pairs
+        : worthOf(s, player, laid) >= pointsToOpen(s) ||
+          (s.rules.finishInOne && last));
+  s.opened = omit(s.opened, player);
+  s.openedWithPairs = omit(s.openedWithPairs, player);
+  if (opens) s.opened[player] = true;
+  if (opens && pairs) s.openedWithPairs[player] = true;
+}
+const isPair = (meld) => meld.type === "pair";
+
+// Part of an opening (takeBackMelds): as many of the round's melds still to
+// lay as the pick makes, or the sets and runs, else the pairs, in it.
+// Nobody opens with both
+function layPart(state, player, groups) {
+  const { opening } = roundOf(state);
+  const ids = groups.flat();
+  const cant = cantTake(state, player, ids);
+  if (cant && cant !== KEEP) return cant;
+  const hand = seat(state, player).hand;
+  const tiles = ids.map((id) => hand.find((t) => t?.id === id));
+  const split = (shapes) =>
+    shapes.length &&
+    splitMelds(tiles, state.okeyTile, shapes, wrap(state), true);
+  let melds;
+  if (opening) {
+    const laid = laidNow(state, player);
+    if (!laid.some(isPair)) {
+      melds = groupsOf(
+        hand.map((t) => (ids.includes(t?.id) ? t : null)),
+        game.lineOf(state, player),
+      ).flatMap((g) => asLaid(g, state.okeyTile, wrap(state)).melds);
+    }
+    if (!melds?.length && laid.every(isPair)) {
+      for (let n = Math.floor(tiles.length / 2); n && !melds?.length; n--) {
+        melds = split(Array(n).fill(["pair", 2]));
+      }
+    }
+  } else {
+    // the most of them first
+    const some = stillToLay(state, player).reduce(
+      (all, shape) => [...all, ...all.map((s) => [...s, shape])],
+      [[]],
+    );
+    for (const shapes of sortBy(some, (s) => -s.length)) {
+      melds ||= split(shapes);
+    }
+  }
+  if (!melds?.length) return openWith(state);
+  const s = layOpening(state, player, melds, groups);
+  if (typeof s !== "string") settleOpening(s, player);
   return s;
 }
 
@@ -707,7 +816,21 @@ function lay(s, player, melds, ids) {
   s.melds = [...s.melds, ...table];
 }
 
+// Lays the pick: the opening, or once open any melds. The opening goes
+// down whole or, with takeBackMelds, in parts too, checked at the discard
 export function layMelds(state, player, groups) {
+  if (state.opened[player] || isElden(state))
+    return layMore(state, player, groups);
+  const part = state.rules.takeBackMelds && laidNow(state, player).length > 0;
+  const whole = part ? null : openHand(state, player, groups);
+  return typeof whole !== "string" && whole
+    ? whole
+    : state.rules.takeBackMelds
+      ? layPart(state, player, groups)
+      : whole;
+}
+
+function layMore(state, player, groups) {
   const blocked = canBuild(state, player);
   if (blocked) return blocked;
   const taken = takeFromHand(state, player, groups);
@@ -764,36 +887,60 @@ export function addPick(state, player, groups, meldIndex, atEnd) {
     }
   }
   if (!left.length && s !== state) return s;
-  return (state.opened[player] ? layMelds : openHand)(state, player, groups);
+  return layMelds(state, player, groups);
 }
 
-// a tile the player added to a meld this turn (they can take it back)
-export const addedThisTurn = (state, player, tileId) =>
+// a tile the player put down this turn, which they can take back: one added
+// to a meld, or with takeBackMelds any they laid
+export const laidThisTurn = (state, player, tileId) =>
   state.gameState === "play" &&
   state.currentPlayer === player &&
-  (state.turnMoves ?? []).some(
-    (m) => m.by === player && m.move === "added" && m.tiles[0] === tileId,
-  );
+  putDown(
+    state,
+    player,
+    state.rules.takeBackMelds ? ["opened", "laid", "added"] : ["added"],
+  ).has(tileId);
 
-// A tile added to a meld this turn comes back to the rack, at toIndex: off
-// a seri's end, so one added past it comes back first
+// What comes off with a tile taken back: it alone, when what's left is
+// still a meld (off a seri's end), or else the whole meld, when it's all the
+// player's from this turn; null for neither
+export function comesBack(state, player, tileId) {
+  if (!laidThisTurn(state, player, tileId)) return null;
+  const { type, tiles } = state.melds.find((m) =>
+    m.tiles.some((t) => t.id === tileId),
+  );
+  const i = tiles.findIndex((t) => t.id === tileId);
+  const end = type !== "seri" || i === 0 || i === tiles.length - 1;
+  if (end && tiles.length > 3) return [tiles[i]];
+  const mine = putDown(state, player, game.MELDS);
+  return state.rules.takeBackMelds && tiles.every((t) => mine.has(t.id))
+    ? tiles
+    : null;
+}
+
+// Tiles put down this turn come back to the rack, at toIndex
 export function takeBack(state, player, tileId, toIndex) {
   if (roundOver(state)) return roundOver(state);
-  if (!addedThisTurn(state, player, tileId)) {
-    return "Only a tile you added this turn comes back";
+  if (!laidThisTurn(state, player, tileId)) {
+    return "Only a tile you laid this turn comes back";
   }
-  const k = state.melds.findIndex((m) => m.tiles.some((t) => t.id === tileId));
-  const { type, tiles } = state.melds[k];
-  const i = tiles.findIndex((t) => t.id === tileId);
-  if (type === "seri" && i > 0 && i < tiles.length - 1) {
-    return "Take back the tile past it first";
-  }
+  const back = comesBack(state, player, tileId);
+  if (!back) return "Take back the tile past it first";
+  const ids = back.map((t) => t.id);
+  const first = game.justOpened(state, player) || !state.opened[player];
   const s = cloneDeep(state);
-  s.melds[k].tiles.splice(i, 1);
+  s.melds = s.melds
+    .map((m) => ({ ...m, tiles: m.tiles.filter((t) => !ids.includes(t.id)) }))
+    .filter((m) => m.tiles.length);
   const me = seat(s, player);
-  const tile = { ...tiles[i], source: `hand-${player}`, hidden: false };
-  me.hand = game.placeTiles(me.hand, game.lineOf(s, player), [tile], toIndex);
-  game.unlog(s, "added", tileId);
+  me.hand = game.placeTiles(
+    me.hand,
+    game.lineOf(s, player),
+    back.map((t) => ({ ...t, source: `hand-${player}`, hidden: false })),
+    toIndex,
+  );
+  game.unlay(s, player, ids);
+  if (first && s.rules.takeBackMelds) settleOpening(s, player);
   return s;
 }
 
@@ -893,34 +1040,29 @@ export function swapOkey(state, player, tileId, meldIndex) {
   s.melds[meldIndex].tiles[i] = tableTile(tile);
   const me = seat(s, player);
   me.hand = me.hand.map((t) => (t?.id === tileId ? okey : t));
-  if (!opened) {
-    s.tookOkeys = [...(s.tookOkeys ?? []), { player, meld: meldIndex, tileId }];
-  }
   game.logMove(s, player, "swapped", [tile]);
   return s;
 }
 
 // an okey taken before opening goes back where it came from, the real tile
 // back to the hand, if you can't open with it after all: every one taken
-// this turn (tookOkeys) goes back before the discard, any okey in the hand
+// this turn (turnMoves) goes back before the discard, any okey in the hand
 // for any of them
 function putOkeyBack(state, player, tileId, meldIndex) {
-  const took = state.tookOkeys?.findLast(
-    (t) => t.player === player && t.meld === meldIndex,
-  );
+  const swapped = putDown(state, player, ["swapped"]);
+  const took = state.melds[meldIndex]?.tiles.findLast((t) => swapped.has(t.id));
   const okey = seat(state, player).hand.find((t) => t?.id === tileId);
   if (!took || state.opened[player] || !okey || !isOkey(okey, state.okeyTile)) {
     return;
   }
   const s = cloneDeep(state);
   const tiles = s.melds[meldIndex].tiles;
-  const i = tiles.findIndex((t) => t.id === took.tileId);
+  const i = tiles.findIndex((t) => t.id === took.id);
   const real = { ...tiles[i], source: `hand-${player}` };
   tiles[i] = tableTile(okey);
   const me = seat(s, player);
   me.hand = me.hand.map((t) => (t?.id === tileId ? real : t));
-  s.tookOkeys = s.tookOkeys.filter((t) => t.tileId !== took.tileId);
-  game.unlog(s, "swapped", took.tileId);
+  game.unlog(s, "swapped", took.id);
   return s;
 }
 
@@ -1193,11 +1335,10 @@ export function discardTile(state, player, tile, now = Date.now()) {
 function throwTile(state, player, tile, now = Date.now()) {
   const wait = claimWait(state, player, now);
   if (wait) return `Give the others ${Math.ceil(wait)}s to take the discard`;
-  if (
-    state.tookOkeys?.some((t) => t.player === player) &&
-    !state.opened[player]
-  ) {
-    return "You took an okey: open your hand, or put the okey back";
+  if (!state.opened[player] && putDown(state, player, game.MELDS).size) {
+    return putDown(state, player, ["opened", "laid", "added"]).size
+      ? `${openWith(state)}, or take your tiles back`
+      : "You took an okey: open your hand, or put the okey back";
   }
   const took = state.tookDiscard;
   if (
@@ -1210,6 +1351,14 @@ function throwTile(state, player, tile, now = Date.now()) {
   }
   const s = game.discardTile(state, player, tile);
   if (!s || typeof s === "string") return s;
+  if (roundOf(state).opening && !state.openedWithPairs?.[player]) {
+    // what this turn opened with, for the next to beat (raiseOpening)
+    const melds = laidNow(state, player, ["opened"]);
+    s.highestOpening = Math.max(
+      s.highestOpening ?? 0,
+      worthOf(state, player, melds),
+    );
+  }
   s.discards = (s.discards ?? 0) + 1;
   if (!seat(s, player).hand.some(Boolean)) {
     // the finishing tile lies in the middle, not on the pile

@@ -18,6 +18,7 @@ import {
   canPeek as peekable,
   catchDiscard,
   claimDiscard,
+  comesBack,
   drawTile as drawRule,
   returnDiscard,
   cantCatch,
@@ -285,9 +286,11 @@ function Rack({ player, hands }) {
             .map((id) => shown.find((t) => t?.id === id))
             .filter(Boolean)
         : shown.filter((t) => t && movedWith(dragging).includes(t.id))
-      : claim(dragging) || okeyState.currentPlayer === me
-        ? [dragging]
-        : [];
+      : dragging.source === "table"
+        ? (comesBack(okeyState, me, dragging.id) ?? [dragging])
+        : claim(dragging) || okeyState.currentPlayer === me
+          ? [dragging]
+          : [];
   const ids = moved.map((t) => t.id);
   const lift = (tile) => () => {
     const lead = selected.includes(tile?.id)
