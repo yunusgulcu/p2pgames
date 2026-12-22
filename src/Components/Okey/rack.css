@@ -906,7 +906,11 @@ html:has(.fit) {
 }
 
 /* the table's buttons, dark see-through pills as every table's (index.css) */
-.board button:not(:where(.menu, .dialog, .layer) button, :where(.avatar)),
+.board
+  button:not(
+    :where(.menu, .dialog, .layer, .first-hint) button,
+    :where(.avatar)
+  ),
 .scores > summary {
   height: max(var(--t) * 0.7, 44px);
   padding: 0 calc(var(--t) * 0.3);

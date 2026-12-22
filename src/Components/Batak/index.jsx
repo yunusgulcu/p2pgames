@@ -366,7 +366,7 @@ export default function Batak() {
     <Table
       table={table}
       draws={on}
-      tips={["ahead"]}
+      tips={g?.phase === "play" ? ["ahead"] : []}
       device={
         <label>
           <span>{t("Hand in two rows")}</span>

@@ -1,4 +1,5 @@
-import { computer, useHints } from "../hooks/useStore";
+import { useState } from "react";
+import { computer, made, useHints } from "../hooks/useStore";
 import { t } from "../i18n";
 import "./hint.css";
 import "./hint.float.css";
@@ -6,8 +7,9 @@ import "./hint.float.css";
 // First-game hints, at every table: the moves you'd never find on your own,
 // gestures with nothing on screen to say they're there, never how to play
 // (HowToPlay.jsx). One short line at a time, gone once you've made its move
-// (`made`, called where the move is), on this device for good; ⋯ → Settings
-// turns them off, and on again from the first.
+// (`made`, called where the move is) or closed it with its ×, on this device
+// for good; one closed, the next waits for the next round. ⋯ → Settings turns
+// them off, and on again from the first.
 const HINTS = {
   several: "Draw a box round tiles to pick up several",
   turn: computer
@@ -24,15 +26,22 @@ const ON = import.meta.env.MODE !== "e2e" || !!sessionStorage.hints;
 
 // `tips`: the table's hints in the order they show
 export default function Hint({ tips }) {
-  const { on, done, set } = useHints();
+  const { on, done } = useHints();
+  const [closed, setClosed] = useState(false);
   const tip = tips.find((id) => !done.includes(id));
-  if (!ON || !on || !tip) return null;
+  if (!ON || !on || !tip || closed) return null;
   return (
     <div className="first-hint">
       <span>{t(HINTS[tip])}</span>
-      {!done.length && (
-        <button onClick={() => set(false)}>{t("Don't show hints")}</button>
-      )}
+      <button
+        aria-label={t("Close")}
+        onClick={() => {
+          made(tip);
+          setClosed(true);
+        }}
+      >
+        ✕
+      </button>
     </div>
   );
 }

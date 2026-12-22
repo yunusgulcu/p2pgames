@@ -4310,8 +4310,20 @@ test("a hint goes once its move's made, and none show once they're off", async (
   await expect(hint).toContainText(/box round tiles|kutu çiz/);
   await page.locator(".rack:not(.mini) .tile").nth(1).click();
   await expect(hint).toContainText(/turn it over|çevirmek/);
-  // the one who's made a move knows them: no button beside the rest
-  await expect(button).toHaveCount(0);
+  // a pile's only where the rules let one be looked through: Americano's
+  // round of pairs
+  await page.evaluate(async () => {
+    const { useHints } = await import("/src/hooks/useStore.js");
+    useHints.setState({ done: ["several", "turn"] });
+  });
+  await table(page, "play", 5);
+  await expect(hint).toContainText(/bare table|Masaya vurmak/);
+  await page.evaluate(() => {
+    const s = window.okey.get();
+    const pairs = (r) => r.melds?.some(([type]) => type === "pair");
+    window.okey.set({ ...s, round: s.rules.rounds.findIndex(pairs) + 1 });
+  });
+  await expect(hint).toContainText(/pile of discards|Atılan/);
   // off, and on again from the first
   const set = async (on) => {
     await page.getByRole("button", { name: MENU }).click();
@@ -4323,8 +4335,12 @@ test("a hint goes once its move's made, and none show once they're off", async (
   await expect(hint).toHaveCount(0);
   await set(true);
   await expect(hint).toContainText(/box round tiles|kutu çiz/);
+  // closed: gone for good, the next one from the next round
   await button.click();
   await expect(hint).toHaveCount(0);
+  await table(page, "playToEnd");
+  await page.getByRole("button", { name: NEXT }).click();
+  await expect(hint).toContainText(/turn it over|çevirmek/);
 });
 
 // drawing (Drawing.jsx): ⋯ turns the table to paper, a line lands on the

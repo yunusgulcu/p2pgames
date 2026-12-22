@@ -113,7 +113,7 @@
 
   /* a first-game hint (Hint.jsx), and the corners' buttons it keeps clear of */
   --hint-text: 13px;
-  --hint-pad: 2px 12px;
+  --hint-pad: 0 0 0 14px;
   --hint-round: 14px;
   --hint-corners: 240px;
   --hint-aside: 124px;

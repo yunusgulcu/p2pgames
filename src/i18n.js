@@ -933,7 +933,6 @@ const TR = [
   [/^No one has answered yet$/, "Henüz kimse yanıt vermedi"],
   [/^Play on without them$/, "Onlarsız devam et"],
   [/^Hints$/, "İpuçları"],
-  [/^Don't show hints$/, "İpucu gösterme"],
   [
     /^Draw a box round tiles to pick up several$/,
     "Birkaç taşı almak için çevrelerine kutu çiz",

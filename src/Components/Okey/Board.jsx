@@ -588,8 +588,15 @@ function useTablePick() {
   ];
 }
 
-// first-game hints (Hint.jsx)
-const TIPS = ["several", "turn", "pile", "knock"];
+// first-game hints (Hint.jsx); a pile's only while one can be looked through
+const tips = (state) => [
+  "several",
+  "turn",
+  ...(okey.canPeek(state) && state.players.some((p) => p.discardPile.length > 1)
+    ? ["pile"]
+    : []),
+  "knock",
+];
 
 function Board() {
   const { okeyState, me, view, knock, check, rolling } =
@@ -703,7 +710,7 @@ function Board() {
             {/* till melds need the room */}
             {me &&
               okeyState.gameState === "play" &&
-              !okeyState.melds.length && <Hint tips={TIPS} />}
+              !okeyState.melds.length && <Hint tips={tips(okeyState)} />}
           </div>
           <div className="side" ref={side}>
             <RoundInfo />
