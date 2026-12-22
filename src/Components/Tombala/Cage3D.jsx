@@ -20,7 +20,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { ALL } from "./rules";
-import { CAGE, RADIUS, balls, fill, step } from "./drum";
+import { CAGE, RADIUS, balls, fill, frame as move, step } from "./drum";
 
 // Tombala's cage in 3D (index.jsx; the SVG one, Cage.jsx, stands in while
 // three.js loads and where there's no WebGL): a ball of wire on its axle
@@ -44,11 +44,7 @@ const ARM = 0.5;
 const DOOR = new Vector3(0, -R - 0.05, 0.25);
 const CUP = new Vector3(0, FLOOR + 0.3, 0.95);
 const BIG = 2.4;
-// the balls moved in steps of the same length, however long a frame
-// takes (an uneven step sets them shaking), as many as a frame needs up
-// to MOST; still when the fastest is slower than REST (units a second)
-const STEP = 1 / 60;
-const MOST = 3;
+// the balls lie still when the fastest is slower than REST (units a second)
 const REST = 0.1;
 const UP = new Vector3(0, 1, 0);
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
@@ -239,7 +235,7 @@ function build(canvas) {
   let raf = 0;
   let then = 0;
   let quiet = 0;
-  let due = 0;
+  const clock = { due: 0, at: 0, fast: 0 };
   let theta = 0;
   let extra = 0;
   let spin = null;
@@ -250,7 +246,7 @@ function build(canvas) {
 
   const frame = (now) => {
     raf = 0;
-    const dt = then ? Math.min((now - then) / 1000, MOST * STEP) : STEP;
+    const dt = then ? Math.min((now - then) / 1000, 0.05) : 1 / 60;
     then = now;
     let target = (-props.angle * Math.PI) / 180 + extra;
     if (spin) {
@@ -261,19 +257,8 @@ function build(canvas) {
         spin = null;
       }
     }
-    const from = theta;
     theta += (target - theta) * Math.min(1, dt * 18);
-    due += dt;
-    const steps = Math.floor(due / STEP + 1e-6);
-    due -= steps * STEP;
-    let fast = 0;
-    for (let k = 0; k < steps; k++)
-      fast = step(
-        b,
-        from + ((theta - from) * k) / steps,
-        from + ((theta - from) * (k + 1)) / steps,
-        STEP,
-      );
+    const fast = move(b, clock, theta, dt);
     drum.rotation.x = theta;
     for (let i = 0; i < ALL; i++) {
       if (!b.on[i]) continue;

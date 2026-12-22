@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { CAGE, RADIUS, balls, step } from "./drum";
+import { CAGE, RADIUS, balls, frame, step } from "./drum";
 
 // every ball in the cage, none sunk into another
 function inside(b) {
@@ -48,6 +48,27 @@ test("turned, they tumble, stay in, and settle again at the bottom", () => {
   inside(b);
   assert.isBelow(fast, 0.05);
   assert.isBelow(meanY(b), -0.4);
+});
+
+test("they're carried up as high on a fast screen as on a slow one", () => {
+  const high = (hz) => {
+    const b = balls(90);
+    const clock = { due: 0, at: 0, fast: 0 };
+    let sum = 0;
+    for (let f = 1; f <= 3 * hz; f++) {
+      frame(b, clock, (f / hz) * 5, 1 / hz);
+      if (f > hz) sum += meanY(b) / (2 * hz);
+    }
+    // let go, they lie still, on a frame with no step too
+    let still = 0;
+    for (let f = 0; f < 4 * hz; f++)
+      still = frame(b, clock, 15, 1 / hz) < 0.05 ? still + 1 : 0;
+    assert.isAbove(still, hz / 4);
+    return sum;
+  };
+  const slow = high(60);
+  assert.isAbove(slow, -0.4);
+  for (const hz of [30, 144, 240]) assert.closeTo(high(hz), slow, 0.05);
 });
 
 test("a ball taken out leaves the rest to it", () => {

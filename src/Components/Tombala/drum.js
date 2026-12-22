@@ -15,6 +15,11 @@ const ITERATIONS = 3;
 const ROOM = CAGE - RADIUS;
 const D2 = 4 * RADIUS * RADIUS;
 const TOUCH = 1e-3;
+// the balls moved in steps of the same length, however long a frame
+// takes (an uneven step sets them shaking), as many as a frame needs up
+// to MOST
+const STEP = 1 / 60;
+const MOST = 3;
 
 // `n` balls, all in the cage (`on`), at rest at its bottom
 export function balls(n) {
@@ -43,6 +48,20 @@ export function fill(b) {
     b.p.set([x, y, z], 3 * i);
     b.q.set([x, y, z], 3 * i);
   }
+}
+
+// A frame `dt` seconds after the last, the cage now at angle `to`: the steps
+// due by now, turning it on from where the last step left it (`clock`: { due,
+// at, fast }), so a frame too short for a step, as on a screen faster than
+// STEP, leaves its turn for the next. The fastest ball's speed at the last.
+export function frame(b, clock, to, dt) {
+  clock.due += Math.min(dt, MOST * STEP);
+  const steps = Math.floor(clock.due / STEP + 1e-6);
+  clock.due -= steps * STEP;
+  const by = (to - clock.at) / steps;
+  for (let k = 0; k < steps; k++, clock.at += by)
+    clock.fast = step(b, clock.at, clock.at + by, STEP);
+  return clock.fast;
 }
 
 // `dt` seconds on, the cage turning from angle `from` to `to` (radians, about
