@@ -2974,6 +2974,34 @@ async function secondPlayer(page, room, build) {
   return other;
 }
 
+// a game's own address: a new room each time, at that game played that way
+test("a link to a game opens a new room at it", async ({ browser }) => {
+  const page = await (await browser.newContext({ locale: "en-GB" })).newPage();
+  const rooms = new Set();
+  for (const [link, table] of [
+    ["tombala", ".tm-card"],
+    ["Dama", ".ck-board"],
+    ["tavla", ".bg-board"],
+    ["superxox", ".tt-sheet.super"],
+    ["okey", ".board"],
+  ]) {
+    await page.goto(`/${link}`);
+    await expect(page).toHaveURL(/\/[0-9a-z]{4}$/);
+    await expect(page).not.toHaveURL(new RegExp(`/${link}$`, "i"));
+    await expect(page.locator(table).first()).toBeVisible();
+    rooms.add(page.url());
+  }
+  expect(rooms.size).toBe(5);
+  // the room's own link, once in it, is a room like any other
+  await page.goto("/dama");
+  await expect(page.locator(".ck-board")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".ck-board")).toBeVisible();
+  expect(
+    await page.evaluate(() => window.backgammon.get()?.mode ?? "dama"),
+  ).toBe("dama");
+});
+
 // a browser that's never played: in a room at once under a name picked for
 // it (useStore.js), ☰ and ✎ dotted till it's changed, then for good
 test("a new browser plays at once under a picked name, dotted till it's changed", async ({

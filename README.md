@@ -7,6 +7,7 @@ demo: <https://p2p.yunusgulcu.com/>
 ### Features
 
 - You are given a room if you just visit the demo page. you can share this room link with your friends to let them join the same room.
+- A link can open a new room at a game: `/tictactoe`, `/supertictactoe`, `/backgammon` (`/tavla`), `/checkers`, `/dama`, `/okey`, `/batak`, `/go`, `/gomoku`, `/fourinarow`, `/tombala`, `/wordtiles`
 - No sign-up and no name to type: a new browser plays at once under a name picked for it (Merry Stork, Çevik Tavşan), changed in ☰, which shows an orange dot till it is
 - See a list of all users in the current room
 - play TicTacToe on a sheet of squared paper

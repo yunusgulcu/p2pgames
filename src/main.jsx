@@ -16,6 +16,7 @@ import Root from "./routes/root";
 import ErrorPage from "./error-page";
 import "./index.css";
 import NewRoom from "./routes/newRoom";
+import { PLAYS } from "./Components/Menu";
 import { peerOpts, webrtc } from "./constants";
 import { t } from "./i18n";
 import { useAuthStore } from "./hooks/useStore";
@@ -97,6 +98,14 @@ function ToRoom() {
   return <Navigate to={`/${roomId}`} replace />;
 }
 
+// a game's own address (/tombala, PLAYS' `links`): a new room at it, never
+// one there is already; any other's a room's
+function Room() {
+  const link = useParams().roomId.toLowerCase();
+  const play = PLAYS.find((p) => p.links.includes(link));
+  return play ? <NewRoom play={play} /> : <Root />;
+}
+
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route errorElement={<ErrorPage />}>
@@ -104,7 +113,7 @@ const router = createBrowserRouter(
       {/* where a name was asked before: a new room too */}
       <Route path="/login" element={<NewRoom />} />
       {/* the room, at the game it's playing (root.jsx) */}
-      <Route path="/:roomId" element={<Root />} />
+      <Route path="/:roomId" element={<Room />} />
       <Route path="/:roomId/*" element={<ToRoom />} />
     </Route>,
   ),

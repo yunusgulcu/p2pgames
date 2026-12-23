@@ -71,10 +71,12 @@ const tile = (
     </text>
   </>
 );
+// `links`: the addresses that open a new room at it (main.jsx)
 export const PLAYS = [
   {
     game: "tictactoe",
     mode: "classic",
+    links: ["tictactoe", "xox"],
     name: t("Tic-tac-toe"),
     kind: t("Classic"),
     icon: (
@@ -88,6 +90,7 @@ export const PLAYS = [
   {
     game: "tictactoe",
     mode: "super",
+    links: ["supertictactoe", "superxox"],
     name: t("Tic-tac-toe"),
     kind: t("Super"),
     icon: (
@@ -109,6 +112,7 @@ export const PLAYS = [
   {
     game: "backgammon",
     mode: "tavla",
+    links: ["backgammon", "tavla"],
     name: t("Backgammon"),
     icon: (
       <>
@@ -124,6 +128,7 @@ export const PLAYS = [
   {
     game: "backgammon",
     mode: "checkers",
+    links: ["checkers"],
     name: t("Checkers"),
     icon: (
       <>
@@ -140,6 +145,7 @@ export const PLAYS = [
   {
     game: "backgammon",
     mode: "dama",
+    links: ["dama"],
     name: t("Dama"),
     icon: (
       <>
@@ -158,6 +164,7 @@ export const PLAYS = [
   {
     // its rules picked in its lobby (⋯ → Rules), Americano's till then
     game: "okey",
+    links: ["okey"],
     name: "Okey",
     kinds: { americano: t("Americano"), classic: t("Classic"), 101: "101" },
     icon: tile,
@@ -165,6 +172,7 @@ export const PLAYS = [
   {
     // its mode, a match's length, picked at the table (⋯), as Go's size
     game: "batak",
+    links: ["batak"],
     name: "Batak",
     icon: (
       <>
@@ -213,6 +221,7 @@ export const PLAYS = [
   // its board's size picked at the table (its ⋯): the rules are the same
   {
     game: "go",
+    links: ["go"],
     name: "Go",
     icon: (
       <>
@@ -229,6 +238,7 @@ export const PLAYS = [
   },
   {
     game: "fourinarow",
+    links: ["fourinarow"],
     name: t("Four in a row"),
     icon: (
       <>
@@ -248,6 +258,7 @@ export const PLAYS = [
   // a card, a number covered, and the bag's last
   {
     game: "tombala",
+    links: ["tombala"],
     name: "Tombala",
     icon: (
       <>
@@ -284,6 +295,7 @@ export const PLAYS = [
     // its language picked at the table, before Start: at first the one the
     // page of whoever opens it is in
     game: "wordtiles",
+    links: ["wordtiles", "kelime"],
     first: () => (turkish ? "tr" : "en"),
     name: t("Word tiles"),
     kinds: { tr: t("Turkish"), en: t("English"), mixed: t("Mixed") },
@@ -314,6 +326,7 @@ export const PLAYS = [
   // on Go's board
   {
     game: "gomoku",
+    links: ["gomoku"],
     name: t("Five in a row"),
     icon: (
       <>
@@ -332,6 +345,13 @@ export const PLAYS = [
     ),
   },
 ];
+
+// the way of playing `p` (one of PLAYS) says, for its table to take up
+export const pickMode = (p) => {
+  const mode = p.mode ?? p.first?.();
+  if (mode)
+    usePlaying.setState({ pick: { game: p.game, mode, first: !p.mode } });
+};
 
 // The room's game, the same for everyone in it, in the room's Yjs map
 // `room`: Okey till one's picked, and for someone joining, till the
@@ -465,11 +485,7 @@ export default function Menu({ onClose }) {
       if (why) return toast(t(why), { id: "why" });
       setGame(p.game);
     }
-    const mode = p.mode ?? p.first?.();
-    if (mode)
-      usePlaying.setState({
-        pick: { game: p.game, mode, first: !p.mode },
-      });
+    pickMode(p);
   };
   const list = useRef();
   useEffect(() => {
