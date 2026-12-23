@@ -8,7 +8,15 @@ import Start from "../Table/Start";
 import Sheet from "./Sheet";
 import Tray from "./Tray";
 import bot from "./bot";
-import { ROLLS, canRoll, closeSeat, joinSeat, newGame, roll } from "./rules";
+import {
+  PLACES,
+  ROLLS,
+  canRoll,
+  closeSeat,
+  joinSeat,
+  newGame,
+  roll,
+} from "./rules";
 import "./yacht.css";
 import "./yacht.float.css";
 
@@ -40,6 +48,7 @@ export default function Yacht() {
   useKey("n", next);
   useKey("Enter", rolls);
   const state = game ?? EMPTY;
+  const { last } = state;
   return (
     <Table
       table={table}
@@ -70,9 +79,18 @@ export default function Yacht() {
           <div className="tb-side tb-says" data-felt="">
             <Tray state={state} table={table} />
             <div className="yt-foot">
-              <p>
-                <b>{saysOf(table)}</b>
-              </p>
+              <div className="yt-said">
+                <p>
+                  <b>{saysOf(table)}</b>
+                </p>
+                {/* what was marked last, as its player's turn ends */}
+                {last.kind === "mark" && (
+                  <p>
+                    {nameAt(table, last.seat)}: {t(PLACES[last.place][0])},{" "}
+                    {last.points}
+                  </p>
+                )}
+              </div>
               {yours && (
                 <button className="yt-roll" disabled={!rolls} onClick={rolls}>
                   {t("Roll")} <small>{ROLLS - game.rolls}</small>

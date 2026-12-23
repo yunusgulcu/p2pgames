@@ -433,6 +433,18 @@
   min-height: var(--yt-roll-tall);
 }
 
+.yt-said {
+  min-width: 0;
+}
+
+.yt-said p {
+  line-height: 1.2;
+}
+
+.yt-said p + p {
+  font-size: var(--yt-last);
+}
+
 .yt-roll {
   flex: none;
   min-width: var(--yt-roll);

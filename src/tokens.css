@@ -442,6 +442,7 @@
   --yt-die-p: calc(var(--yt-die) * 0.94);
   --yt-aside: calc(((var(--yt-wide) - 16px) / 5 - var(--yt-die)) / 2);
   --yt-fall: calc(var(--yt-tall) - var(--yt-die) * 2 - 22px);
+  --yt-last: clamp(12px, 1.5cqw, 16px);
   --yt-roll: 116px;
   --yt-roll-tall: 56px;
   --yt-roll-text: 20px;

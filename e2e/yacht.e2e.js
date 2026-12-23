@@ -61,6 +61,11 @@ test("yacht: dice rolled and kept in sight of both, a place marked, the most poi
     await expect(mark(page, SIXES, 1)).toHaveText("");
     await expect(mark(page, SIXES, 1)).toHaveClass(/up/);
   }
+  // and said beside it, to both
+  for (const page of [ayse, bora])
+    await expect(page.locator(".tb-says p").last()).toHaveText(
+      /^Ayşe: (Sixes|Altılar), 18$/,
+    );
   await expect(ayse.locator(".yt-sub").first()).toContainText("18");
   // Bora's turn, by the keys: a die kept, and all but the last places used
   await bora.keyboard.press("Enter");
