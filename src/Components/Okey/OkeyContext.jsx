@@ -306,21 +306,6 @@ export function OkeyProvider({ children }) {
       .filter(([, l]) => l && l.game === gameId),
   );
 
-  // every game played at this seat recorded on the device, for the stats
-  // and the titles on the score sheet once it's over (Stats/store.js)
-  useRecord(
-    okeyState.gameState === "start" ? null : okeyState.gameId,
-    { ...okeyState, life },
-    {
-      kind: "okey",
-      mode: okeyState.rules?.id ?? okeyState.rules?.name,
-      me: currentUser?.id,
-      // (a seat of yours someone plays meanwhile is still your game)
-      seated: (me ?? lent) !== undefined,
-      over: okeyState.gameState === "finish",
-    },
-  );
-
   const isMyTurn = useCallback(
     () => okeyState.currentPlayer === me,
     [okeyState.currentPlayer, me],
@@ -357,6 +342,23 @@ export function OkeyProvider({ children }) {
     starts: startsHere,
   });
   const paused = check.open;
+
+  // every game played at this seat recorded on the device, for the stats
+  // and the titles on the score sheet once it's over (Stats/store.js)
+  useRecord(
+    okeyState.gameState === "start" ? null : okeyState.gameId,
+    // (held by a ready check: no time of the turn's)
+    { ...okeyState, life, ...(paused && { held: true }) },
+    {
+      kind: "okey",
+      mode: okeyState.rules?.id ?? okeyState.rules?.name,
+      me: currentUser?.id,
+      // (a seat of yours someone plays meanwhile is still your game)
+      seated: (me ?? lent) !== undefined,
+      over: okeyState.gameState === "finish",
+    },
+  );
+
   // the roll for who starts, between Start and the deal; a player gone
   // meanwhile is waited for, their seat kept
   const lobby = okeyState.gameState === "start";

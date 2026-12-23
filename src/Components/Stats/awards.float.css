@@ -1,0 +1,6 @@
+/* the players' names stay as the titles scroll under them (awards.css) */
+.awards thead :is(th, td) {
+  position: sticky;
+  top: 0;
+  background: #fff;
+}

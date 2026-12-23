@@ -151,7 +151,7 @@
   --awards-wide: min(900px, 96vw);
   --award-name: 36%;
   --award-name-wide: 40%;
-  --award-pad: 3px 2px;
+  --award-pad: 2px;
 
   /* How to play's pin, beside its × (32px, 8px in) */
   --pin: 32px;

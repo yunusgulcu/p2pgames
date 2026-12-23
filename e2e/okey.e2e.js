@@ -2369,13 +2369,7 @@ test("a title tapped opens them all, everyone's numbers beside it", async ({
   await expect(row).toContainText(/Hawk-eye|Şahin Göz/);
   await expect(row.locator("td")).toHaveText(["3", "0", "0", "0"]);
   await expect(row.locator("td.best")).toHaveText(["3"]);
-  // another tab, its rows
-  await awards.getByRole("tab", { name: /^(Melds|Perler)$/ }).click();
-  await expect(
-    awards.getByRole("row", { name: /Early Bird|Erkenci/ }),
-  ).toBeVisible();
-  await expect(row).toHaveCount(0);
-  await awards.getByRole("tab", { name: /^(The table|Masa)$/ }).click();
+  // the rest with it, those nobody has any of left out
   const done = (name) =>
     awards.getByRole("row", { name }).locator("td").first();
   await expect(done(/Knock Knock|Tıktıkçı/)).toHaveText("2");

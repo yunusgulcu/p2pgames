@@ -23,7 +23,7 @@ import {
   withTitles,
   unfinishedGone,
 } from "./history";
-import { couldFinish } from "./missed";
+import { could, tilesById } from "./missed";
 
 // four bots play an Americano round out from `s`, every state a page
 // would see
@@ -136,6 +136,14 @@ test("an Okey round's takes, claims and finish are counted as they happened", ()
       0,
     );
     assert.equal(fed, taken);
+    // a claim seen only once it's on the rack is a claim all the same
+    const late = states.filter(
+      (s) => s.gameState !== "play" || !s.players.some((p) => p.inbox?.length),
+    );
+    for (const p of summarize(meta, record("okey", late)).players) {
+      assert.equal(p.claimed ?? 0, end.takes?.[p.seat] ?? 0);
+      assert.equal(p.took ?? 0, took[p.seat] ?? 0);
+    }
     // "P2 finished round 5": the round's message names who finished it
     const finisher = end.message.match(/^P(\d) finished/)?.[1];
     assert.deepEqual(
@@ -242,15 +250,18 @@ test("everyone gets a title, each one player's: where they stand out most", () =
     null,
     "fed",
   ]);
-  // the quickest and the slowest by their average turn, bots in neither
+  // the quickest by their average turn, the slowest by their longest, bots in
+  // neither
   assert.deepEqual(
     titles(
       { turns: 10, turnMs: 50000 },
-      { turns: 2, turnMs: 60000 },
+      { turns: 2, turnMs: 60000, longest: 40000 },
       { turns: 10, turnMs: 1000, bot: true, late: 1 },
     ),
     ["quick", "slow", "late"],
   );
+  // all the same isn't anyone's
+  assert.deepEqual(titles({ big: 8, late: 1 }, { big: 8 }), ["late", "big"]);
   // eight players, all with something: eight titles, none twice
   const eight = titles(
     ...Array.from({ length: 8 }, (_, i) => ({
@@ -329,7 +340,7 @@ test("a finish that was there and thrown away is missed, a bot's isn't", () => {
   while (!states.at(-1).finishTile);
   const last = states.findLast((s) => s.gameState === "play" && s.drawn);
   const p = last.currentPlayer;
-  assert.isTrue(couldFinish(snapshot("okey", last).view));
+  assert.isTrue(could(snapshot("okey", last).view).finish);
   const thrown = okey.discardTile(
     last,
     p,
@@ -351,6 +362,156 @@ test("a finish that was there and thrown away is missed, a bot's isn't", () => {
   };
   assert.equal(missed({}), 1);
   assert.isUndefined(missed({ bot: true }));
+});
+
+test("a turn's time is what's past the others' wait to claim, and none of a ready check's", () => {
+  const s = { ...round(1)[0], currentPlayer: 1, drawn: false };
+  const drawn = { ...s, drawn: true };
+  const time = (...states) => {
+    let last = null;
+    const steps = states.map(([state, secs]) => {
+      const now = snapshot("okey", state);
+      const next = step(last, now, secs * 1000);
+      last = now;
+      return next;
+    });
+    const { players } = summarize({ id: "g", kind: "okey", me: "u1" }, steps);
+    const { turnMs, longest, turns } = players.find((p) => p.seat === 1);
+    return [turnMs, longest, turns];
+  };
+  const thrown = { ...s, currentPlayer: 2 };
+  assert.equal(s.rules.claimWaitSeconds, 8);
+  assert.deepEqual(time([s, 0], [drawn, 5], [thrown, 12]), [4000, 4000, 1]);
+  assert.deepEqual(
+    time([s, 0], [{ ...s, held: true }, 2], [s, 90], [thrown, 100]),
+    [4000, 4000, 1],
+  );
+  // sooner than the wait (a discard taken from the side): no time at all
+  assert.deepEqual(
+    time([s, 0], [thrown, 3], [s, 10], [thrown, 30]),
+    [12000, 12000, 2],
+  );
+});
+
+// a round dealt as `dealt`, as it's recorded: `tiles` where each is at each
+// step, the rest as given
+const moves = (dealt, ...views) => {
+  const s = {
+    ...dealt,
+    ...{ gameState: "play", drawn: true, opened: {}, melds: [] },
+    ...{ drawPile: [], currentPlayer: 1 },
+  };
+  const byId = tilesById(s.rules);
+  const put = ({ tiles, ...rest }) => {
+    const at = (where) =>
+      Object.keys(tiles)
+        .filter((id) => tiles[id] === where)
+        .map((id) => byId.get(id));
+    return {
+      ...s,
+      ...rest,
+      drawPile: at("p"),
+      finishTile: at("f")[0] ?? null,
+      players: s.players.map((p) => ({
+        ...p,
+        inbox: [],
+        hand: at(`h${p.id}`),
+        discardPile: at(`d${p.id}`),
+      })),
+    };
+  };
+  const { players } = summarize(
+    { id: "g", kind: "okey", me: "u1" },
+    record("okey", views.map(put)),
+  );
+  return (seat, k) => players.find((p) => p.seat === seat)[k] ?? 0;
+};
+
+test("a round finished on a tile just taken: who threw it, who was a tile or two short, the okey it ended with", () => {
+  const dealt = round(1)[0];
+  const { okeyTile, rules } = dealt;
+  const all = [...tilesById(rules).values()];
+  const [joker] = all.filter((t) => isOkey(t, okeyTile)).map((t) => t.id);
+  const [a, b, c] = all.filter((t) => !isOkey(t, okeyTile)).map((t) => t.id);
+  const opened = { 1: true, 3: true, 4: true };
+  const now = { opened, drawn: false };
+  const n = moves(
+    dealt,
+    { ...now, tiles: { [a]: "d4", [joker]: "h1", [b]: "h3" } },
+    { ...now, drawn: true, tiles: { [a]: "h1", [joker]: "h1", [b]: "h3" } },
+    {
+      ...now,
+      gameState: "roundEnd",
+      tiles: { [joker]: "f", [b]: "h3", [c]: "h2" },
+    },
+  );
+  assert.equal(n(4, "crowned"), 1);
+  assert.equal(n(1, "flourish"), 1);
+  assert.equal(n(3, "close"), 1);
+  // never opened: not close
+  assert.equal(n(2, "close"), 0);
+});
+
+test("an okey thrown away, and the twin drawn of a tile on your own discards", () => {
+  const dealt = round(1)[0];
+  const { okeyTile, rules } = dealt;
+  const all = [...tilesById(rules).values()];
+  const joker = all.find((t) => isOkey(t, okeyTile)).id;
+  const plain = all.find((t) => !isOkey(t, okeyTile));
+  const twin = all.find(
+    (t) =>
+      t.id !== plain.id && t.color === plain.color && t.rank === plain.rank,
+  );
+  // of its colour, but another number: no twin
+  const next = all.find(
+    (t) => t.color === plain.color && ![plain.rank, "👌"].includes(t.rank),
+  );
+  const other = { [joker]: "h1" };
+  const n = moves(
+    dealt,
+    { drawn: false, tiles: { ...other, [plain.id]: "d1", [twin.id]: "p" } },
+    { tiles: { ...other, [plain.id]: "d1", [twin.id]: "h1" } },
+    {
+      currentPlayer: 2,
+      drawn: false,
+      tiles: { [joker]: "d1", [plain.id]: "d1", [twin.id]: "h1" },
+    },
+  );
+  assert.equal(n(1, "again"), 1);
+  const none = moves(
+    dealt,
+    { drawn: false, tiles: { [plain.id]: "d1", [next.id]: "p" } },
+    { tiles: { [plain.id]: "d1", [next.id]: "h1" } },
+  );
+  assert.equal(none(1, "again"), 0);
+  assert.equal(n(1, "burned"), 1);
+});
+
+test("an opening held back is counted each turn it could have been made", () => {
+  // up to a turn a bot opened on, which it throws from instead
+  let states, i;
+  do {
+    states = round(1);
+    i = states.findIndex(
+      (s, k) =>
+        k &&
+        !Object.keys(states[k - 1].opened).length &&
+        Object.keys(s.opened).length,
+    );
+  } while (i < 0);
+  const last = states.slice(0, i).findLast((s) => s.drawn);
+  const p = last.currentPlayer;
+  const thrown = okey.discardTile(
+    last,
+    p,
+    game.seat(last, p).hand.find((t) => t && !isOkey(t, last.okeyTile)),
+    Number.MAX_SAFE_INTEGER,
+  );
+  const { players } = summarize(
+    { id: "g", kind: "okey", me: "u1" },
+    record("okey", [{ ...last, drawn: false }, last, thrown]),
+  );
+  assert.equal(players.find((q) => q.seat === p).held, 1);
 });
 
 test("knocks, drinks, spun okeys and time away are counted by who did them", () => {

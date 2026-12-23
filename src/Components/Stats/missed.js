@@ -58,14 +58,16 @@ function stateOf(view) {
   };
 }
 
-// Whether the player whose turn it is, a tile drawn, could finish the round
-// this turn, however their rack lay: played out as a bot that never slips
-// plays it (bot.js), so each finish found is one the rules allow
-// shortcut: a finish the bot doesn't see isn't counted either; search every
-// way to lay the hand if players say one was missed
-export function couldFinish(view) {
+// What the player whose turn it is, a tile drawn, could do this turn, however
+// their rack lay: { finish, open } (`open` once they have already, too).
+// Played out as a bot that never slips plays it (bot.js), so each one found
+// is one the rules allow
+// shortcut: one the bot doesn't see isn't counted either; search every way to
+// lay the hand if players say one was missed
+export function could(view) {
   let s = stateOf(view);
   const me = s.currentPlayer;
+  let open = !!s.opened?.[me];
   const { hand } = seat(s, me);
   if (isElden(s)) {
     const wrap = s.rules.wrapRuns;
@@ -79,14 +81,15 @@ export function couldFinish(view) {
         ),
       )
     )
-      return true;
+      return { finish: true, open };
   }
   for (let i = 0; i < 40; i++) {
     const next = bot.build(s, me, 0);
-    if (!next) return false;
-    if (next.finishTile) return true;
-    if (next.currentPlayer !== me || !next.drawn) return false;
+    if (!next) break;
+    open ||= !!next.opened?.[me];
+    if (next.finishTile) return { finish: true, open };
+    if (next.currentPlayer !== me || !next.drawn) break;
     s = next;
   }
-  return false;
+  return { finish: false, open };
 }

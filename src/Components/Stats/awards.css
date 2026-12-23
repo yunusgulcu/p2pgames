@@ -1,28 +1,14 @@
 /* The game's titles in full (Awards.jsx), in a dialog of Saves.jsx's */
 .dialog.awards {
-  width: var(--awards-wide);
-}
-
-/* a tab each their share of the line, a finger tall */
-.award-tabs {
   display: flex;
-  gap: var(--apart);
+  flex-direction: column;
+  width: var(--awards-wide);
+  overflow: hidden;
 }
 
-.award-tabs button {
-  flex: 1 1 auto;
-  min-height: var(--tap);
-  padding: 0;
-  border: 0;
-  border-bottom: var(--next-edge) solid transparent;
-  background: none;
-  box-shadow: none;
-  color: inherit;
-}
-
-.award-tabs button[aria-selected="true"] {
-  border-color: currentColor;
-  font-weight: 700;
+/* the titles scroll, the dialog's name and × don't */
+.award-list {
+  overflow: auto;
 }
 
 .awards table {

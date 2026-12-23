@@ -1,9 +1,17 @@
-import { groupBy, isEqual, isPlainObject, omit, sortBy, sum } from "lodash";
+import {
+  countBy,
+  groupBy,
+  isEqual,
+  isPlainObject,
+  omit,
+  sortBy,
+  sum,
+} from "lodash";
 import { MELDS } from "../Okey/game";
 import { isOkey } from "../Okey/melds";
 import { isElden, outcome, totalOf } from "../Okey/okey";
 import { BAR } from "../Backgammon/rules";
-import { couldFinish, tilesById } from "./missed";
+import { could, tilesById } from "./missed";
 
 // A game as this device records it (store.js): after every change seen, a
 // step with what changed (`ops`) since the one before, a short hash of the
@@ -162,11 +170,23 @@ const MINUTE = 60 * 1000;
 // Okey/OkeyContext.jsx)
 const LIFE = ["knocks", "pours", "spins", "moved"];
 
+// the same tile as `id`, another of the set, at `where`
+function twinOn(view, byId, id, where) {
+  const { color, rank } = byId.get(id) ?? {};
+  return Object.entries(view.tiles).some(([other, at]) => {
+    if (at !== where || other === id) return false;
+    const tile = byId.get(other);
+    return tile?.color === color && tile?.rank === rank;
+  });
+}
+
 // Okey, within a round in play: who took whose discard (from the side, or
 // claimed out of turn), whose tiles were caught by whom, who called wrongly,
 // who finished the round and who opened first; who drew an okey, added to
-// someone else's meld, took how long over their turns, could have finished
-// but threw, and was left at a round's end unopened or holding an okey
+// someone else's meld, took how long over their turns, could have finished or
+// opened but threw, threw an okey or the tile another finished with, drew the
+// twin of one on their own discards, and was left at a round's end unopened,
+// holding an okey or a tile or two short of done
 function okeyCounts(prev, view, add, ms, memo) {
   if (prev.gameId === view.gameId) {
     for (const [seat, now] of Object.entries(view.life ?? {})) {
@@ -182,6 +202,7 @@ function okeyCounts(prev, view, add, ms, memo) {
     prev.deal !== view.deal ||
     prev.round !== view.round
   ) {
+    memo.turn = 0;
     return;
   }
   const byId = tilesById(view.rules);
@@ -193,9 +214,21 @@ function okeyCounts(prev, view, add, ms, memo) {
   const at = prev.players.find((p) => p.id === player);
   const over = view.gameState !== "play";
   const passed = over || view.currentPlayer !== player;
-  if (at?.user && !prev.owes) {
-    add(player, "turnMs", ms);
-    if (passed) add(player, "turns");
+  // a turn's own time: past the others' to claim the discard, which everyone
+  // sits out alike (okey.claimWait), and none of a ready check's; not one
+  // seen in part, across a gap
+  if (!prev.owes && !prev.held) memo.turn = (memo.turn ?? 0) + ms;
+  if (passed) {
+    const { outOfTurnTakes, claimWaitSeconds = 0 } = view.rules ?? {};
+    const wait = outOfTurnTakes ? claimWaitSeconds * 1000 : 0;
+    if (at?.user && !memo.partly) {
+      const took = Math.max((memo.turn ?? 0) - wait, 0);
+      add(player, "turnMs", took);
+      add(player, "longest", took);
+      add(player, "turns");
+    }
+    memo.turn = 0;
+    memo.partly = false;
   }
   // a turn's tiles laid, once it's over, if it opened
   if (passed) {
@@ -213,7 +246,9 @@ function okeyCounts(prev, view, add, ms, memo) {
     const { drawn } = memo;
     memo.drawn = null;
     if (!over && drawn?.currentPlayer === player && at?.user && !at.user.bot) {
-      if (couldFinish(drawn)) add(player, "missed");
+      const { finish, open } = could(drawn);
+      if (finish) add(player, "missed");
+      if (open && !isElden(view) && !view.opened?.[player]) add(player, "held");
     }
   }
   if (over) {
@@ -223,21 +258,38 @@ function okeyCounts(prev, view, add, ms, memo) {
     for (const [id, where] of Object.entries(view.tiles)) {
       if (where[0] === "h" && okey(id)) add(where.slice(1), "hoarded");
     }
+    const left = countBy(Object.values(view.tiles));
+    const won = Object.values(view.tiles).includes("f");
+    for (const p of won ? view.players : []) {
+      const n = left[`h${p.id}`];
+      if (view.opened?.[p.id] && (n === 1 || n === 2)) add(p.id, "close");
+    }
   }
   for (const [id, to] of Object.entries(view.tiles)) {
     const from = prev.tiles[id];
     if (!from || from === to) continue;
     const [a, x, b, y] = [from[0], from.slice(1), to[0], to.slice(1)];
     if (a === "d" && (b === "h" || b === "i") && x !== y) {
-      add(y, b === "h" ? "took" : "claimed");
+      // out of turn it's a claim, seen in the inbox or already on the rack
+      const turns = y === String(player);
+      add(y, turns ? "took" : "claimed");
       add(x, "fed");
+      if (turns) memo.taken = x;
     }
     // a taken discard put back on its pile (101)
     if (a === "h" && b === "d" && x !== y) {
       add(x, "took", -1);
       add(y, "fed", -1);
+      memo.taken = null;
     }
-    if (b === "f") add(x, "finished");
+    if (b === "f") {
+      add(x, "finished");
+      if (okey(id)) add(x, "flourish");
+    }
+    if (a === "h" && b === "d" && x === y && okey(id)) add(x, "burned");
+    if (a === "p" && b === "h" && twinOn(prev, byId, id, `d${y}`)) {
+      add(y, "again");
+    }
     if (a === "p" && (b === "h" || b === "i") && okey(id)) add(y, "okeys");
     // onto someone else's meld, and off it again (an okey swapped out for
     // its tile is one on and one off)
@@ -249,6 +301,11 @@ function okeyCounts(prev, view, add, ms, memo) {
       if (owner && String(owner) !== seat) add(seat, "built", added ? 1 : -1);
     }
   }
+  // the round finished the turn a discard was taken, by whoever took it
+  if (memo.taken && Object.values(view.tiles).includes("f")) {
+    add(memo.taken, "crowned");
+  }
+  if (passed) memo.taken = null;
   for (const p of view.players) {
     const was = prev.players.find((q) => q.id === p.id);
     // a call of a tile that didn't fit (okey.catchDiscard)
@@ -311,7 +368,7 @@ const COUNTS = { okey: okeyCounts, backgammon: backgammonCounts };
 
 // the stats a game's summary has, worked out again for every game recorded
 // whenever this changes
-export const VERSION = 4;
+export const VERSION = 5;
 
 // Okey's titles, in the order the full table shows them (Awards.jsx), each
 // for whoever did the most of it at that game's table: `of`, a player's
@@ -324,15 +381,25 @@ export const TITLES = {
   caught: { name: "Hawk-eye" },
   dropped: { name: "Butterfingers" },
   wrong: { name: "Cries Wolf" },
+  crowned: { name: "Kingmaker" },
+  burned: { name: "Money to Burn" },
   first: { name: "Early Bird" },
   big: { name: "Big Opener" },
   built: { name: "The Builder" },
   finished: { name: "The Closer" },
   late: { name: "Late Bloomer" },
+  flourish: { name: "Showstopper" },
   missed: { name: "Missed It" },
+  close: { name: "So Close" },
+  held: { name: "Poker Face" },
   quick: { name: "Quick Draw", of: pace, least: true },
-  slow: { name: "The Thinker", of: pace },
+  slow: {
+    name: "The Thinker",
+    of: (p) => (p.bot ? null : (p.longest ?? 0)),
+    amount: true,
+  },
   okeys: { name: "Lucky Draw" },
+  again: { name: "Déjà Vu" },
   hoarded: { name: "The Hoarder" },
   heavy: { name: "Heavy Hand", amount: true },
   climbed: { name: "Comeback Kid" },
@@ -350,10 +417,12 @@ export const TITLES = {
 export const numberOf = (p, k) =>
   TITLES[k].of ? TITLES[k].of(p) : Math.max(p[k] ?? 0, 0);
 
-// who has the most of title `k` (or the least), of the `players` with any
+// who has the most of title `k` (or the least), of the `players` with any; no
+// one where they all have the same
 export function winners(players, k) {
-  const numbers = players.map((p) => numberOf(p, k)).filter((n) => n > 0);
-  if (!numbers.length) return [];
+  const all = players.map((p) => numberOf(p, k)).filter((n) => n !== null);
+  const numbers = all.filter((n) => n > 0);
+  if (!numbers.length || (all.length > 1 && new Set(all).size === 1)) return [];
   const best = (TITLES[k].least ? Math.min : Math.max)(...numbers);
   return players.filter((p) => numberOf(p, k) === best);
 }
@@ -469,8 +538,9 @@ function people(kind, views) {
   const lastIn = {};
   const count = COUNTS[kind];
   const memo = {};
-  // `big`, the most tiles in one opening, isn't added up
-  const plus = (k, a = 0, b = 0) => (k === "big" ? Math.max(a, b) : a + b);
+  // the most of its kind, not added up
+  const most = ["big", "longest"];
+  const plus = (k, a = 0, b = 0) => (most.includes(k) ? Math.max(a, b) : a + b);
   const add = (seat, key, by = 1) => {
     const p = lastIn[seat];
     if (p) p.n[key] = plus(key, p.n[key], by);
@@ -482,7 +552,7 @@ function people(kind, views) {
       p.last = i;
       lastIn[seat] = p;
     }
-    if (gap) memo.drawn = null;
+    if (gap) Object.assign(memo, { drawn: null, taken: null, partly: true });
     else if (count && i > 0) {
       count(views[i - 1].view, view, add, between(views, i), memo);
     }
