@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { shuffle } from "lodash";
+import { shuffle } from "lodash-es";
 import { made } from "../../hooks/useStore";
 import { opened, useKey } from "../../hooks/useKey";
 import { tell, useChangedAt, useTok } from "../Table";

@@ -23,7 +23,7 @@
     "lint": "eslint src e2e functions scripts *.js && stylelint \"src/**/*.css\""
   },
   "dependencies": {
-    "lodash": "^4.17.21",
+    "lodash-es": "^4.18.1",
     "nanoid": "^6.0.2",
     "react": "^19.1.0",
     "react-dnd": "^16.0.1",

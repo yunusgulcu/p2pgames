@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { sortBy } from "lodash";
+import { sortBy } from "lodash-es";
 import { Dialog } from "../Saves";
 import { t } from "../../i18n";
 import { seatColors } from "../Okey/constants";

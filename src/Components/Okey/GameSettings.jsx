@@ -1,5 +1,5 @@
 import { Fragment, useContext, useReducer, useState } from "react";
-import { isEmpty, isEqual, pickBy, uniq } from "lodash";
+import { isEmpty, isEqual, pickBy, uniq } from "lodash-es";
 import { createPortal } from "react-dom";
 import { toast } from "react-hot-toast";
 import { OkeyContext } from "./OkeyContext";

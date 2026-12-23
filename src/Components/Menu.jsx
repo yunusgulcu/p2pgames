@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { uniqBy } from "lodash";
+import { uniqBy } from "lodash-es";
 import { useAwareness, useDoc, useMap, useWebRtc } from "../vendor/y-react";
 import { useAuthStore } from "../hooks/useStore";
 import { useEscape } from "../hooks/useKey";

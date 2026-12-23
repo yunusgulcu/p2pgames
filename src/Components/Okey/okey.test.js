@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { cloneDeep, sum } from "lodash";
+import { cloneDeep, sum } from "lodash-es";
 import * as okey from "./okey";
 import * as game from "./game";
 import * as bots from "./bot";

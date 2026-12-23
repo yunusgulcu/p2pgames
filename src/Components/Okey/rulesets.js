@@ -1,4 +1,4 @@
-import { sum } from "lodash";
+import { sum } from "lodash-es";
 
 // Rulesets: a game's rounds, numbers and switches, stored in its state
 // (`rules`), so a game keeps the rules it was started with. The three here

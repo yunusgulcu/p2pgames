@@ -1,6 +1,6 @@
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useDrop } from "react-dnd";
-import { findKey, sum } from "lodash";
+import { findKey, sum } from "lodash-es";
 import { OkeyContext } from "./OkeyContext";
 // playOnMeld here is the rule, tried out for the ghost
 import {

@@ -1,3 +1,5 @@
+// first, for the site's own CSS to go over it
+import "./vendor/bootstrap.css";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import {

@@ -1,4 +1,4 @@
-import { cloneDeep, max, omit, shuffle, sortBy, sum } from "lodash";
+import { cloneDeep, max, omit, shuffle, sortBy, sum } from "lodash-es";
 import * as game from "./game";
 import { nameOf } from "./game";
 import {

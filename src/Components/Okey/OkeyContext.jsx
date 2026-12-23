@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo, useCallback } from "react";
-import _ from "lodash";
+import { groupBy } from "lodash-es";
 import { useAwareness, useDoc, useMap, useWebRtc } from "../../vendor/y-react";
 import { toast } from "react-hot-toast";
 import useSound from "use-sound";
@@ -155,10 +155,9 @@ export function OkeyProvider({ children }) {
   );
   const duplicates = useMemo(
     () =>
-      _(allTiles)
-        .groupBy("name")
-        .filter((group) => group.length > sets)
-        .value(),
+      Object.values(groupBy(allTiles, "name")).filter(
+        (group) => group.length > sets,
+      ),
     [allTiles, sets],
   );
 

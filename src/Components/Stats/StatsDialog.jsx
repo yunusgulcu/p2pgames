@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { countBy, groupBy, maxBy, sortBy, sumBy } from "lodash";
+import { countBy, groupBy, maxBy, sortBy, sumBy } from "lodash-es";
 import { toast } from "react-hot-toast";
 import { Dialog } from "../Saves";
 import { t } from "../../i18n";

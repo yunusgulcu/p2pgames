@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { isEqual } from "lodash";
+import { isEqual } from "lodash-es";
 import { useDoc, useMap } from "../../vendor/y-react";
 import { BUILD } from "../../version";
 import { decodeSave, encodeSave } from "../saveCode";

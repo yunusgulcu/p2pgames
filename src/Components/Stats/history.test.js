@@ -1,5 +1,5 @@
 import { assert, describe, expect, test } from "vitest";
-import { isEqual } from "lodash";
+import { isEqual } from "lodash-es";
 import * as okey from "../Okey/okey";
 import * as bot from "../Okey/bot";
 import * as game from "../Okey/game";

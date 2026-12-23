@@ -1,6 +1,6 @@
 import { DrawItems } from "../Drawing";
 import { useContext, useEffect, useState } from "react";
-import { sum, uniqBy } from "lodash";
+import { sum, uniqBy } from "lodash-es";
 import { toast } from "react-hot-toast";
 import { OkeyContext } from "./OkeyContext";
 import * as okey from "./okey";

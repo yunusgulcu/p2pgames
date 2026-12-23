@@ -1,4 +1,4 @@
-import { countBy } from "lodash";
+import { countBy } from "lodash-es";
 import { colorOf, meldOrder, rankOf } from "./melds";
 
 // The classic finish (and Elden's): every group of tiles between gaps on

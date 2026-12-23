@@ -1,4 +1,4 @@
-import { shuffle } from "lodash";
+import { shuffle } from "lodash-es";
 import { JOKER, allTiles, lettersOf, shown } from "./letters";
 
 // Word tiles, a crossword game: letter tiles laid in turn on a board, each

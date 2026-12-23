@@ -1,4 +1,13 @@
-import _, { cloneDeep } from "lodash";
+import {
+  clamp,
+  cloneDeep,
+  groupBy,
+  minBy,
+  sample,
+  sampleSize,
+  shuffle,
+  sortBy,
+} from "lodash-es";
 import { decodeSave as decode } from "../saveCode";
 import { colorMap, colors } from "./constants";
 import { colorOf, isOkey, rankOf } from "./melds";
@@ -35,7 +44,7 @@ export function gathers(hand, row, ids) {
 // (a fake okey as the tile it stands for)
 export function gatherOrder(tiles, indicator) {
   const colour = Object.values(colorMap);
-  return _.sortBy(
+  return sortBy(
     tiles,
     (t) => isOkey(t, indicator),
     (t) => rankOf(t, indicator),
@@ -64,14 +73,14 @@ export function placeTiles(
   gather = false,
 ) {
   const at = (id) => hand.findIndex((t) => t?.id === id);
-  const rows = _.groupBy(tiles, (t) => Math.floor(at(t.id) / row));
+  const rows = groupBy(tiles, (t) => Math.floor(at(t.id) / row));
   const both = Object.keys(rows).length > 1;
   if (!gather && both && tiles.every((t) => at(t.id) >= 0)) {
     const shift = (toIndex % row) - (at(held) % row);
     return Object.entries(rows).reduce((h, [r, group]) => {
       const lead =
-        group.find((t) => t.id === held) ?? _.minBy(group, (t) => at(t.id));
-      const col = _.clamp((at(lead.id) % row) + shift, 0, row - 1);
+        group.find((t) => t.id === held) ?? minBy(group, (t) => at(t.id));
+      const col = clamp((at(lead.id) % row) + shift, 0, row - 1);
       return placeTiles(h, row, group, r * row + col, lead.id);
     }, hand);
   }
@@ -208,7 +217,7 @@ export function dealHand(drawPile, player, count, ids, slots) {
             player,
           ),
       )
-    : _.sampleSize(drawPile, count).map((tile) => handTile(tile, player));
+    : sampleSize(drawPile, count).map((tile) => handTile(tile, player));
 
   return hand.concat(Array(slots - hand.length).fill(null));
 }
@@ -219,7 +228,7 @@ export function pickOkeyTile(drawPile, id, rules) {
   const { colours, numbers } = rules ?? {};
   const okeyTile = id
     ? drawPile.find((t) => t.id === id)
-    : _.sample(drawPile.filter((t) => t.rank !== "👌"));
+    : sample(drawPile.filter((t) => t.rank !== "👌"));
   return {
     ...okeyTile,
     hidden: false,
@@ -246,7 +255,7 @@ export const tiles = tileSet();
 export const setsOf = (state) => state.rules?.tileSets ?? 2;
 
 export const shuffledPile = (rules) =>
-  _.shuffle(tileSet(rules ?? {})).map((t) => ({ ...t, hidden: true }));
+  shuffle(tileSet(rules ?? {})).map((t) => ({ ...t, hidden: true }));
 // `pile`, if it has the tiles `rules` play with, else one of those
 export function pileFor(rules, pile) {
   const ids = new Set(tileSet(rules ?? {}).map((t) => t.id));
@@ -638,7 +647,7 @@ export function moveTiles(state, player, ids, toIndex, held, waiting, gather) {
   const newState = cloneDeep(state);
   const myPlayer = seat(newState, player);
   if (!myPlayer) return;
-  const tiles = _.sortBy(
+  const tiles = sortBy(
     [...myPlayer.hand, waiting?.tile, waiting?.penalty?.tile].filter(
       (t) => t && ids.includes(t.id),
     ),
@@ -696,7 +705,7 @@ export const pileOut = (state, player) =>
 export function shuffleDiscards(state, player) {
   if (!pileOut(state, player)) return;
   const s = cloneDeep(state);
-  s.drawPile = _.shuffle(s.players.flatMap((p) => p.discardPile)).map((t) => ({
+  s.drawPile = shuffle(s.players.flatMap((p) => p.discardPile)).map((t) => ({
     ...t,
     source: "draw-pile",
     hidden: true,

@@ -1,4 +1,4 @@
-import { cloneDeep, maxBy, minBy, sortBy, sum } from "lodash";
+import { cloneDeep, maxBy, minBy, sortBy, sum } from "lodash-es";
 import * as okey from "./okey";
 import { colorOf, coloursOf, isOkey, rankOf, topOf } from "./melds";
 import { colorMap } from "./constants";

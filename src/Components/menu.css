@@ -295,7 +295,14 @@
   text-decoration: underline;
 }
 
-/* Buy me a coffee's own button, small */
+/* Buy me a coffee's own button, small, in its own font (Cookie, by Ania
+   Kruk, SIL Open Font License), only the letters it has */
+@font-face {
+  font-family: "Cookie";
+  font-display: swap;
+  src: url("./cookie.woff2") format("woff2");
+}
+
 .bmc-btn {
   display: inline-flex;
   flex: none;

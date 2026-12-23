@@ -1,4 +1,4 @@
-import { isEqual, omit } from "lodash";
+import { isEqual, omit } from "lodash-es";
 
 // The game state is split into Yjs keys by who writes them, so moves made at
 // the same moment by different players don't overwrite each other: a hand is

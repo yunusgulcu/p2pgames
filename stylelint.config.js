@@ -25,7 +25,9 @@ export default {
   ignoreDisables: true,
   // The CSS from before these rules, left as it is: a rule of it that
   // changes moves to a new file, under them.
+  // And what isn't ours.
   ignoreFiles: [
+    "src/vendor/**",
     "src/index.css",
     "src/Components/Backgammon/backgammon.css",
     "src/Components/Batak/batak.css",

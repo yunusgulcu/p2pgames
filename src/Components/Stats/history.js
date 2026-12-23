@@ -7,7 +7,7 @@ import {
   omit,
   sortBy,
   sum,
-} from "lodash";
+} from "lodash-es";
 import { MELDS } from "../Okey/game";
 import { isOkey } from "../Okey/melds";
 import { isElden, outcome, totalOf } from "../Okey/okey";
