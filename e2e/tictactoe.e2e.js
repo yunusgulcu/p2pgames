@@ -553,6 +553,65 @@ test("a voice message, held to record, is heard first, sent or thrown away; whoe
   expect(new Set(his.map((m) => m.text))).toEqual(new Set(["Hoş geldin"]));
 });
 
+test("a voice message is as loud as the device's Sound, changed as it plays too", async ({
+  browser,
+}, info) => {
+  const page = await enter(browser, info, room("ttt"), "tictactoe", "Ayşe");
+  // the loudest it gets at full, at a fifth, and turned off half way
+  const [full, low, off] = await page.evaluate(async () => {
+    const { play, record } = await import("/src/Components/voice.js");
+    const { speaker } = await import("/src/Components/knock.js");
+    const { useVolume } = await import("/src/hooks/useStore.js");
+    const out = speaker();
+    await out.resume();
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    // a tone for a microphone, what's sent to the speakers heard on its way
+    navigator.mediaDevices.getUserMedia = async () => {
+      const tone = out.createOscillator();
+      const mic = out.createMediaStreamDestination();
+      tone.connect(mic);
+      tone.start();
+      return mic.stream;
+    };
+    const ear = out.createAnalyser();
+    const { connect } = AudioNode.prototype;
+    AudioNode.prototype.connect = function (to, ...rest) {
+      if (to === out.destination) connect.call(this, ear);
+      return connect.call(this, to, ...rest);
+    };
+    const loudest = async () => {
+      const wave = new Float32Array(ear.fftSize);
+      let most = 0;
+      for (let i = 0; i < 12; i++) {
+        await wait(25);
+        ear.getFloatTimeDomainData(wave);
+        most = Math.max(most, ...wave.map(Math.abs));
+      }
+      return most;
+    };
+    const recording = await record();
+    await wait(2000);
+    const clip = await recording.stop();
+    const at = async (volume) => {
+      useVolume.setState({ volume });
+      const stop = play(clip, () => {});
+      await wait(400);
+      return [await loudest(), stop];
+    };
+    const [full, stop] = await at(1);
+    stop();
+    const [low, stopLow] = await at(0.2);
+    useVolume.setState({ volume: 0 });
+    await wait(100);
+    const off = await loudest();
+    stopLow();
+    return [full, low, off];
+  });
+  expect(full).toBeGreaterThan(0.3);
+  expect(low / full).toBeCloseTo(0.2, 1);
+  expect(off).toBeLessThan(0.01);
+});
+
 test("a reload shows the sheet as it is: no ink being drawn", async ({
   browser,
 }, info) => {

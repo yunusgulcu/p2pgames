@@ -1,3 +1,6 @@
+import { useVolume } from "../hooks/useStore";
+import { speaker } from "./knock";
+
 // A voice message: { type, secs, data }, its sound in base64, about 3 KB a
 // second
 export const SECS = 15; // the longest
@@ -53,16 +56,26 @@ export async function record() {
   };
 }
 
-// plays it, `done` once it's over or stopped, by what this gives
+// plays it as loud as this device's Sound is set, `done` once it's over or
+// stopped, by what this gives. Through Web Audio, as the table's sounds: an
+// iPhone ignores an <audio>'s own volume.
 export function play({ type, data }, done) {
   const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
   const url = URL.createObjectURL(new Blob([bytes], { type }));
   const audio = new Audio(url);
+  const out = speaker();
+  out.resume();
+  const loud = out.createGain();
+  loud.gain.value = useVolume.getState().volume;
+  const leave = useVolume.subscribe((s) => (loud.gain.value = s.volume));
+  out.createMediaElementSource(audio).connect(loud).connect(out.destination);
   let over = false;
   const stop = () => {
     if (over) return;
     over = true;
     audio.pause();
+    leave();
+    loud.disconnect();
     URL.revokeObjectURL(url);
     done();
   };

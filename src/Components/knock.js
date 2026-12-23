@@ -49,15 +49,12 @@ export function showKnock({ x, y }) {
 // browsers let a page make sound only after a tap or a key: the first one
 // readies it, so a knock from someone else can be heard (no page in tests)
 let audio;
+export const speaker = () => (audio ??= new AudioContext());
 for (const type of ["pointerdown", "keydown"]) {
-  globalThis.addEventListener?.(
-    type,
-    () => (audio ??= new AudioContext()).resume(),
-    {
-      once: true,
-      capture: true,
-    },
-  );
+  globalThis.addEventListener?.(type, () => speaker().resume(), {
+    once: true,
+    capture: true,
+  });
 }
 
 // the page's sound, or null till it may make any
@@ -67,7 +64,7 @@ export const ears = () => (audio?.state === "running" ? audio : null);
 export function playKnock(pan, volume) {
   if (import.meta.env.DEV) window.knocks = [...(window.knocks ?? []), pan];
   if (!volume) return;
-  audio ??= new AudioContext();
+  speaker();
   audio.resume();
   const out = new StereoPannerNode(audio, { pan });
   out.connect(audio.destination);
@@ -106,7 +103,7 @@ export function playKnock(pan, volume) {
 export function playChime(volume) {
   if (import.meta.env.DEV) window.chimes = (window.chimes ?? 0) + 1;
   if (!volume) return;
-  audio ??= new AudioContext();
+  speaker();
   audio.resume();
   for (const [i, frequency] of [880, 1320].entries()) {
     const t = audio.currentTime + i * 0.12;
