@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { heardOf } from "./Talk";
+import { heardOf, plain } from "./Talk";
 
 const heard = (said) => heardOf({ by: 1, from: { name: "Ayşe" }, ...said });
 
@@ -24,4 +24,11 @@ test("only words, cut to fit, or a clip that is one, come of another page's", ()
   assert.equal(heard({ text: "a", by: "u1" }).by, "u1");
   for (const said of odd) assert.isNull(said && heard(said));
   assert.isNull(heardOf(null));
+});
+
+test("in a public room only a reaction or an emote is heard, not words", () => {
+  assert.isTrue(plain({ text: "👍" }));
+  assert.isTrue(plain({ text: "EZ" }));
+  for (const said of [{ text: "EZ gel" }, { text: "👍👍" }, { clip: {} }])
+    assert.isFalse(plain(said));
 });

@@ -12,8 +12,7 @@ export function addressOf([from, id, ...more] = []) {
   return null;
 }
 
-// An emote's picture, /api/emote/bttv/<id> or /api/emote/7tv/<id>, fetched by
-// the site and kept by the browser for good: an id's picture never changes
+// An emote's picture, /api/emote/7tv/<id> or /api/emote/bttv/<id>, fetched by the site and kept by the browser for good: an id's picture never changes
 export async function onRequestGet({ params }) {
   const url = addressOf(params.path);
   const none = (status) =>

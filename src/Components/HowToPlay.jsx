@@ -73,9 +73,10 @@ const BOARD_KEYS = [
 ];
 // and at every table
 const KEYS = [
-  ["R", "Ready check"],
+  ["R", "Start a ready check"],
   ["K", "Knock on the table"],
   ["M", "Say something"],
+  ["Tab", "As you write: finish an emote's name, then on to the next match"],
 ];
 // what's said at the table (Talk.jsx), and who can read it: at every one,
 // and where there are more than two
@@ -394,8 +395,14 @@ export const okeyKind = (rules) =>
 // the room's table (Table's useTable, Okey's): the mode it plays, for the ?
 // and the site's menu; why you can't take the room to another game now
 // (null: you can); and a game picked in the menu, { game, mode, first }, for
-// its table to take up (Menu.jsx), `first` where the table may have its own
-export const usePlaying = create(() => ({ mode: null, why: null, pick: null }));
+// its table to take up (Menu.jsx), `first` where the table may have its own;
+// `full`: no seat for this page, nor a bot's to take
+export const usePlaying = create(() => ({
+  mode: null,
+  why: null,
+  pick: null,
+  full: false,
+}));
 
 const rulesOf = (game, mode) =>
   RULES[game][mode] ?? Object.values(RULES[game])[0];

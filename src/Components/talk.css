@@ -121,8 +121,8 @@
   color: #1b5e20;
 }
 
-/* as wide as the reactions, two rows and a bit of the next, the rest a
-   scroll away; fewer on a short screen */
+/* as wide as the reactions, a row and half of the next, so it shows there
+   are more a scroll away */
 .talk .emotes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--tap), 1fr));
@@ -136,6 +136,11 @@
 
 .talk .emotes button {
   width: auto;
+}
+
+/* the one Tab completed to */
+.talk .emotes button.at {
+  background: #fff;
 }
 
 .talk .reactions,

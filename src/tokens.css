@@ -184,7 +184,7 @@
   --talk-list-tall: min(30vh, 260px, max(60px, 100vh - 260px));
   --emote: 1.6em;
   --emote-alone: 56px;
-  --emotes-tall: clamp(58px, 50vh - 118px, 120px);
+  --emotes-tall: calc(var(--tap) * 1.5 + var(--talk-gap));
   /* your name's tap at Okey, a finger tall however small the name: how far
      it rises over the name's own line */
   --name-rise: min(0px, 1lh - var(--tap));

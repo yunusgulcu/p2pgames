@@ -11,15 +11,16 @@ import { create } from "zustand";
 import { useDismiss, useKey } from "../hooks/useKey";
 import { computer, made, useAuthStore } from "../hooks/useStore";
 import { t } from "../i18n";
+import { inPublic } from "../publicRooms";
 import { direct } from "./direct";
-import { loadEmotes, offered, wordsOf, useEmotes, withEmote } from "./emotes";
+import { EMOTES, found, lastWord, offered, wordsOf, withEmote } from "./emotes";
 import { seatColors } from "./Okey/constants";
 import { canRecord, isClip, play, record, SECS } from "./voice";
 import "./talk.css";
 import "./talk.float.css";
 
 // Talking at the table, at every table: 💬 in the top row (at Okey, whose row
-// is full, your own name: `talks`), or M, opens a plate at it with a few quick reactions, BTTV's and 7TV's emotes (emotes.js), a line to write, a voice
+// is full, your own name: `talks`), or M, opens a plate at it with a few quick reactions, 7TV's emotes (emotes.js), a line to write, a voice
 // message to hold a button for, heard before it's sent if you like, and what's
 // been said so far. Another player's name opens it at theirs, to them alone;
 // with two of them or more, who it's for is picked on it too, everyone each
@@ -64,7 +65,7 @@ const openAt = (seat, to = null) =>
 export function useTalkTips({ me, others }, named = true) {
   const heard = useTalk((s) => s.list.some((m) => m.by !== me));
   return [
-    ...(others.length && canRecord() ? ["voice"] : []),
+    ...(others.length && canRecord() && !inPublic() ? ["voice"] : []),
     ...(heard ? ["said"] : []),
     ...(named && others.length > 1 ? ["alone"] : []),
   ];
@@ -126,6 +127,10 @@ export function heardOf(said) {
   return { ...who, text: text.slice(0, MOST) };
 }
 
+// All there is to say in a public room, to strangers: a reaction or an emote
+// by itself, whatever their pages send
+export const plain = ({ text }) => REACTIONS.includes(text) || EMOTES.has(text);
+
 // this tab's own, the latest room's; the oldest voice messages left out
 // where they don't all fit
 function keep(room, list) {
@@ -155,7 +160,7 @@ function tune(provider) {
   line?.close();
   const hear = (said) => {
     const message = heardOf(said);
-    if (message) add(message);
+    if (message && (!inPublic() || plain(message))) add(message);
   };
   line = { provider, ...direct(provider, hear) };
   useTalk.setState({ list: keptIn(provider.roomName), now: {}, draft: null });
@@ -244,16 +249,15 @@ function usePlaceBy(selector) {
   return ref;
 }
 
-const kind = ({ text, clip }, emotes) =>
-  `said${REACTIONS.includes(text) || emotes.has(text) ? " reaction" : ""}${clip ? " voice" : ""}`;
+const kind = ({ text, clip }) =>
+  `said${REACTIONS.includes(text) || EMOTES.has(text) ? " reaction" : ""}${clip ? " voice" : ""}`;
 
 const Emote = ({ name, src }) => (
   <img className="emote" src={src} alt={name} title={name} loading="lazy" />
 );
 
 function Words({ text }) {
-  const emotes = useEmotes();
-  return wordsOf(text, emotes).map(({ word, src }, i) =>
+  return wordsOf(text, EMOTES).map(({ word, src }, i) =>
     src ? <Emote key={i} name={word} src={src} /> : word,
   );
 }
@@ -271,9 +275,8 @@ const What = ({ to, text, clip }) => (
 
 function Bubble({ said }) {
   const ref = usePlaceBy(`[data-says="${said.by}"]`);
-  const emotes = useEmotes();
   return (
-    <div ref={ref} className={kind(said, emotes)}>
+    <div ref={ref} className={kind(said)}>
       <What {...said} />
     </div>
   );
@@ -371,16 +374,77 @@ function useMic() {
   return { secs, note, hold, letGo };
 }
 
+const BATCH = 24; // emotes drawn at a time, a few rows of them
+
+// the emotes to pick from, more of them drawn as they're scrolled to
+// or completed to (`at`)
+function Emotes({ names, at = -1, pick }) {
+  const [more, setDrawn] = useState(BATCH);
+  const drawn = Math.max(more, at + 1);
+  const on = useRef(null);
+  useEffect(() => {
+    on.current?.scrollIntoView({ block: "nearest" });
+  }, [at]);
+  return (
+    <div
+      className="emotes"
+      role="group"
+      aria-label={t("Emotes")}
+      onScroll={({ currentTarget: e }) =>
+        e.scrollTop + 2 * e.clientHeight > e.scrollHeight &&
+        setDrawn((n) => Math.min(n + BATCH, names.length))
+      }
+    >
+      {names.slice(0, drawn).map((name, i) => (
+        <button
+          key={name}
+          ref={i === at ? on : null}
+          type="button"
+          className={i === at ? "at" : undefined}
+          onClick={() => pick(name)}
+        >
+          <Emote name={name} src={EMOTES.get(name)} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Plate({ others, say, close }) {
   const { open, to, list, draft } = useTalk();
   const ref = usePlaceBy(
     open === "own" ? '[data-talk="own"]' : `[data-says="${open}"]`,
   );
   const [text, setText] = useState("");
-  const emotes = useEmotes();
+  // Tab completes the last word to an emote it finds, the next one with each
+  // Tab, back with Shift: `from` the line as it was written, `i` which one
+  const [tab, setTab] = useState(null);
+  const from = tab?.from ?? text;
   const input = useRef(null);
+  const write = (line) => {
+    setTab(null);
+    setText(line);
+  };
+  const put = (name) => {
+    const next = withEmote(from, name);
+    if (next.trimEnd().length > MOST) return false;
+    setText(next.slice(0, MOST));
+    return true;
+  };
+  const complete = (e) => {
+    if (e.key !== "Tab" || e.target.selectionStart < text.length) return;
+    const names = found(from, EMOTES);
+    if (!names.length) return; // Tab goes on to the next button
+    e.preventDefault();
+    const by = e.shiftKey ? -1 : 1;
+    const i = tab ? (tab.i + by + names.length) % names.length : 0;
+    if (put(names[i])) setTab({ from, i });
+  };
   const mic = useMic();
   const recording = mic.secs !== null;
+  // in a public room the line only finds an emote
+  const only = !!inPublic();
+  const asks = only ? "Find an emote" : "Say something";
   // the name that opened it closes it by its own tap
   const inside = useRef({
     contains: (el) =>
@@ -400,7 +464,11 @@ function Plate({ others, say, close }) {
       className="talk"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!recording) say(draft ? { clip: draft } : { text: text.trim() });
+        if (only) {
+          const [name] = found(text.trim(), EMOTES);
+          if (name) say({ text: name });
+        } else if (!recording)
+          say(draft ? { clip: draft } : { text: text.trim() });
       }}
       // its keys are its own, but for Escape: Enter here throws no tile
       onKeyDown={(e) => e.key !== "Escape" && e.stopPropagation()}
@@ -429,24 +497,18 @@ function Plate({ others, say, close }) {
       </div>
       {/* sent by itself, as a reaction is, or put in the line being written,
           whose last word finds them */}
-      {emotes.size > 0 && !recording && !draft && (
-        <div className="emotes" role="group" aria-label={t("Emotes")}>
-          {offered(text, emotes).map((name) => (
-            <button
-              key={name}
-              type="button"
-              onClick={() => {
-                if (!text.trim()) return say({ text: name });
-                const next = withEmote(text, name);
-                if (next.trimEnd().length > MOST) return;
-                setText(next.slice(0, MOST));
-                input.current.focus();
-              }}
-            >
-              <Emote name={name} src={emotes.get(name)} />
-            </button>
-          ))}
-        </div>
+      {!recording && !draft && (
+        <Emotes
+          key={lastWord(from)}
+          names={offered(from, EMOTES)}
+          at={tab?.i}
+          pick={(name) => {
+            if (only || !text.trim()) return say({ text: name });
+            if (!put(name)) return;
+            setTab(null);
+            input.current.focus();
+          }}
+        />
       )}
       <div className="line">
         {draft && (
@@ -472,20 +534,21 @@ function Plate({ others, say, close }) {
           ref={input}
           type="text"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => write(e.target.value)}
+          onKeyDown={complete}
           hidden={recording || !!draft}
           maxLength={MOST}
           autoComplete="off"
-          enterKeyHint="send"
-          placeholder={t(mic.note ?? "Say something")}
-          aria-label={t("Say something")}
+          enterKeyHint={only ? "search" : "send"}
+          placeholder={t(mic.note ?? asks)}
+          aria-label={t(asks)}
           // a touch screen's keyboard only once asked for: the reactions
           // are there without it
           autoFocus={computer}
         />
         {/* one place for the two: nothing to send, there's a voice message
             to record */}
-        {micHere ? (
+        {only ? null : micHere ? (
           <button
             type="button"
             className={`mic${recording ? " on" : ""}`}
@@ -535,12 +598,6 @@ export default function Talk({
   seatOnly,
 }) {
   const { open, now } = useTalk();
-  const emotes = useEmotes();
-  // someone to say them to
-  const company = others.length > 0;
-  useEffect(() => {
-    if (company) loadEmotes();
-  }, [company]);
   const close = () => useTalk.setState({ open: null });
   const can = me != null || !seatOnly;
   useKey("m", can && (() => openAt("own")));
@@ -582,7 +639,7 @@ export default function Talk({
         ))}
         <div className={`said-pile${nameless ? "" : " edge"}`}>
           {piled.map((s) => (
-            <div key={s.by} className={kind(s, emotes)}>
+            <div key={s.by} className={kind(s)}>
               <small>
                 <Who {...s.from} />
               </small>{" "}
