@@ -1,0 +1,209 @@
+/* Mangala's board: a store at either end, two rows of six pits between,
+   and a strip over and under it for a word and Undo. In --mg-u, a pit's
+   width, and --mg-v, its height (tokens.css). Names start with mg-. */
+/* the room it takes, for the players' names to have the rest (table.css) */
+.tb-fit:has(.mg-scene) {
+  --board-aspect: var(--mg-aspect);
+}
+
+.mg-scene {
+  --mg-v: var(--mg-pit);
+  display: grid;
+  grid-template-rows: var(--mg-strip) auto var(--mg-strip);
+  justify-items: center;
+}
+
+/* upright: the pits taller */
+@container (aspect-ratio < 1) {
+  .mg-scene {
+    --mg-u: var(--mg-u-tall);
+    --mg-v: var(--mg-pit-tall);
+  }
+}
+
+.mg-board {
+  display: grid;
+  grid-template:
+    "far-store far near-store" auto
+    "far-store near near-store" auto / var(--mg-store) auto var(--mg-store);
+  padding: var(--mg-wood);
+  border-radius: var(--mg-band);
+  background:
+    var(--grain), linear-gradient(160deg, #8a5a34, #6f4526 50%, #5a371e);
+  box-shadow:
+    inset 0 var(--hairline) var(--mg-hollow) rgba(255, 225, 185, 0.35),
+    0 var(--mg-hollow) var(--mg-band) rgba(0, 0, 0, 0.55);
+}
+
+.mg-row {
+  grid-area: far;
+  display: grid;
+  grid-template-columns: repeat(6, var(--mg-u));
+}
+
+.mg-row.near {
+  grid-area: near;
+}
+
+/* a pit, or a store, and its number along its player's edge */
+.mg-pit,
+.mg-store {
+  display: grid;
+  grid-template-rows: var(--mg-band) minmax(0, 1fr);
+  justify-items: stretch;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mg-band);
+  background: none;
+  box-shadow: none;
+  color: #fff3dc;
+}
+
+.mg-pit {
+  height: calc(var(--mg-v) + var(--mg-band));
+}
+
+.mg-store {
+  grid-area: far-store;
+}
+
+.mg-store.near {
+  grid-area: near-store;
+}
+
+:is(.near .mg-pit, .mg-store.near) {
+  grid-template-rows: minmax(0, 1fr) var(--mg-band);
+}
+
+:is(.mg-pit, .mg-store) > span {
+  grid-row: 2;
+  margin: var(--mg-hollow);
+  border-radius: var(--pill);
+  background: radial-gradient(ellipse at 50% 60%, #57351b, #3f2511 75%);
+  box-shadow:
+    inset 0 var(--mg-deep) var(--mg-deep) rgba(0, 0, 0, 0.55),
+    0 var(--hairline) 0 rgba(255, 225, 185, 0.25);
+}
+
+:is(.near .mg-pit, .mg-store.near) > span {
+  grid-row: 1;
+}
+
+:is(.mg-pit, .mg-store) > b {
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+  font-size: var(--mg-count);
+  font-weight: 700;
+  line-height: 1;
+}
+
+:is(.near .mg-pit, .mg-store.near) > b {
+  grid-row: 2;
+}
+
+.mg-store > b {
+  font-size: var(--mg-total);
+}
+
+.mg-pit:is(:hover, :active) {
+  box-shadow: none;
+  transform: none;
+}
+
+.mg-pit.open {
+  cursor: pointer;
+}
+
+/* yours to play, and the one just picked up */
+.mg-pit.open > span {
+  outline: var(--drop-line) solid rgba(255, 213, 79, 0.55);
+}
+
+@media (hover: hover) {
+  .mg-pit.open:hover > span {
+    outline-color: #ffd54f;
+  }
+}
+
+.mg-pit.from > span {
+  outline: var(--drop-line) dashed rgba(255, 243, 220, 0.6);
+}
+
+/* a side's colour: round its store, and on its plate */
+:is(.mg-store, .mg-dot).red {
+  --mg-side: #d8432f;
+}
+
+:is(.mg-store, .mg-dot).blue {
+  --mg-side: #2f9fc4;
+}
+
+.mg-store > span {
+  outline: var(--drop-line) solid var(--mg-side);
+}
+
+.mg-dot {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--mg-side) 55%);
+}
+
+/* glass, lit from the top left */
+.mg-stone {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    #fff,
+    var(--glass) 38%,
+    var(--glass-deep)
+  );
+  box-shadow: 0 var(--hairline) var(--drop-line) rgba(0, 0, 0, 0.6);
+}
+
+.mg-stone.c0 {
+  --glass: #5cc4e8;
+  --glass-deep: #17708f;
+}
+
+.mg-stone.c1 {
+  --glass: #f2b134;
+  --glass-deep: #a8650a;
+}
+
+.mg-stone.c2 {
+  --glass: #7dcf6b;
+  --glass-deep: #2c7a2c;
+}
+
+.mg-stone.c3 {
+  --glass: #ef7d6d;
+  --glass-deep: #a32a22;
+}
+
+.mg-stone.c4 {
+  --glass: #c9b8ee;
+  --glass-deep: #6a4fae;
+}
+
+.mg-side {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--apart);
+}
+
+.mg-said {
+  margin: 0;
+  color: #fff;
+  font-size: var(--mg-said);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-shadow: 0 var(--hairline) var(--drop-line) rgba(0, 0, 0, 0.5);
+}
+
+.mg-undo {
+  flex: none;
+  width: var(--mg-undo);
+  height: var(--mg-undo);
+}

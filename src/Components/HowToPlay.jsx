@@ -182,6 +182,19 @@ export const RULES = {
       ],
     },
   },
+  mangala: {
+    mangala: {
+      title: "Mangala",
+      keys: BOARD_KEYS,
+      lines: [
+        "The pits along your edge are yours, and the store on your right. Tap a pit to sow its stones to the right, one by one, the first back into it; one alone goes to the next pit. They go on round the board, past the other's store.",
+        "The last stone in your store: you play again.",
+        "The last one making a pit of the other's even, 2, 4, 6…: every stone in it is yours.",
+        "The last one in an empty pit of yours, with stones across from it: they're yours, and so is it.",
+        "Once a side has no stones left, whoever's side it is gets all that are left on the other. The most stones win the game and a point; 24 each is a draw. The other starts the next game.",
+      ],
+    },
+  },
   gomoku: {
     gomoku: {
       title: "Five in a row",

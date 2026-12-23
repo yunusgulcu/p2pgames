@@ -51,6 +51,7 @@ const WHAT = {
   kings: "Kings made",
   checks: "Checks given",
   promoted: "Pawns promoted",
+  extra: "Turns won again",
   tricks: "Tricks taken",
   high: "Highest bid taken",
   made: "Bids made",

@@ -96,6 +96,7 @@ const TR = [
   [/^The Hunter$/, "Avcı"],
   [/^Royal House$/, "Hanedan"],
   [/^On the Attack$/, "Hücumda"],
+  [/^One More Go$/, "Bir Daha"],
   [/^Rags to Riches$/, "Sıfırdan Zirveye"],
   [/^Trick Magnet$/, "El Mıknatısı"],
   [/^True to Their Word$/, "Sözünün Eri"],
@@ -151,6 +152,7 @@ const TR = [
   [/^Taken from the other side$/, "Rakipten aldığı"],
   [/^Kings made$/, "Çıkardığı dama"],
   [/^Checks given$/, "Çektiği şah"],
+  [/^Turns won again$/, "Kazandığı ek hamle"],
   [/^Pawns promoted$/, "Terfi eden piyonu"],
   [/^Tricks taken$/, "Aldığı el"],
   [/^Highest bid taken$/, "Aldığı en yüksek ihale"],
@@ -209,6 +211,26 @@ const TR = [
     ["Backgammon", "Tavla"],
     ["Checkers", "Amerikan daması"],
     ["Dama", "Dama"],
+    [
+      "The pits along your edge are yours, and the store on your right. Tap a pit to sow its stones to the right, one by one, the first back into it; one alone goes to the next pit. They go on round the board, past the other's store.",
+      "Önündeki altı kuyu ile sağındaki hazine senin. Bir kuyuna dokun: taşları sağa doğru birer birer dağılır, ilki aldığın kuyuya kalır; tek taş bir sonraki kuyuya gider. Taşlar tahtayı dolaşır, rakibin hazinesini atlar.",
+    ],
+    [
+      "The last stone in your store: you play again.",
+      "Son taş hazinene gelirse bir daha oynarsın.",
+    ],
+    [
+      "The last one making a pit of the other's even, 2, 4, 6…: every stone in it is yours.",
+      "Son taş rakibin bir kuyusunu çift yaparsa (2, 4, 6…) içindeki bütün taşlar senin olur.",
+    ],
+    [
+      "The last one in an empty pit of yours, with stones across from it: they're yours, and so is it.",
+      "Son taş kendi boş kuyuna gelir, karşısındaki kuyuda da taş varsa o taşlar da son taşın da senin olur.",
+    ],
+    [
+      "Once a side has no stones left, whoever's side it is gets all that are left on the other. The most stones win the game and a point; 24 each is a draw. The other starts the next game.",
+      "Bir tarafın taşları bitince oyun biter: taşı biten, rakibin kuyularında kalanları da alır. En çok taş oyunu ve bir puanı kazanır; 24-24 berabere. Sonraki oyunu öteki başlatır.",
+    ],
     ["Chess", "Satranç"],
     [
       "Tap a piece, then where it goes. White moves first, and you swap colours each game.",
@@ -970,6 +992,11 @@ const TR = [
   [/^Shuffle and play on$/, "Karıştır, devam et"],
   [/^End the round$/, "Eli bitir"],
   [/^End the game$/, "Oyunu bitir"],
+  // Mangala
+  [/^Red$/, "Kırmızı"],
+  [/^Blue$/, "Mavi"],
+  [/^(.+) plays again$/, "$1 bir daha oynuyor"],
+  [/^Pit (\d): (\d+)$/, "$1. kuyu: $2"],
   // Chess
   [/^Resign$/, "Terk et"],
   [/^Check!$/, "Şah!"],

@@ -1,0 +1,32 @@
+/* the stones over the board, each lying in its pit or on its way to the
+   next: --x in pits' widths across, --y in their heights down (Board.jsx) */
+.mg-board {
+  position: relative;
+}
+
+.mg-stones {
+  position: absolute;
+  inset: calc(var(--mg-wood) + var(--mg-band)) var(--mg-wood);
+  pointer-events: none;
+}
+
+.mg-stone {
+  position: absolute;
+  left: calc(var(--mg-stone) / -2);
+  top: calc(var(--mg-stone) / -2);
+  width: var(--mg-stone);
+  height: var(--mg-stone);
+  translate: calc(var(--mg-u) * var(--x)) calc(var(--mg-v) * var(--y));
+}
+
+.mg-board.sowing .mg-stone {
+  transition:
+    translate 0.22s ease-out,
+    scale 0.15s;
+}
+
+/* in the hand, over the board */
+.mg-stone.held {
+  z-index: 1;
+  scale: 1.2;
+}

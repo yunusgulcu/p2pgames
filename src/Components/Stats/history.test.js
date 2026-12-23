@@ -12,6 +12,7 @@ import * as batak from "../Batak/rules";
 import batakBot from "../Batak/bot";
 import * as checkers from "../Checkers/rules";
 import * as chess from "../Chess/rules";
+import * as mangala from "../Mangala/rules";
 import { JOKER } from "../WordTiles/letters";
 import * as words from "../WordTiles/rules";
 import {
@@ -780,6 +781,51 @@ test("chess: pieces taken, checks given and pawns promoted, a move taken back no
   assert.isTrue(players.every((p) => p.title));
 });
 
+test("mangala: stones taken and turns won again, a sowing taken back not counted", () => {
+  const seats = [ayse, { id: "b", name: "Bora" }];
+  let s = mangala.newGame(null, ["a", "b"]);
+  let id = 0;
+  const pits = [2, 0, 1, 0, 0, 1, 18, 6, 0, 0, 6, 0, 1, 13].map((n) =>
+    Array.from({ length: n }, () => id++),
+  );
+  s = { ...s, pits };
+  const states = [s];
+  const go = (next) => states.push((s = next));
+  go(mangala.sow(s, 0, 5)); // into the store: again
+  go(mangala.undo(s, 0));
+  go(mangala.sow(s, 0, 5));
+  // into the empty 1, none of the other's across: nothing taken
+  go(mangala.sow(s, 0, 0));
+  go(mangala.sow(s, 1, 12)); // into the store: again
+  go(mangala.sow(s, 1, 10)); // round to 1, two there now: taken
+  go(mangala.sow(s, 0, 2)); // to 3, empty, none across: nothing taken
+  while (s.turn !== null) go(mangala.sow(s, s.turn, playable(s)));
+  const { players } = summarize(
+    { id: "mg", kind: "mangala", mode: null, me: "a" },
+    record(
+      "mangala",
+      states.map((x) => ({ ...x, seats })),
+    ),
+  );
+  // counted again from the sowings that stood
+  const stood = states.filter((_, i) => i !== 1 && i !== 2);
+  for (const { seat, taken = 0, extra = 0 } of players) {
+    const by = (x) => stood[stood.indexOf(x) - 1]?.turn;
+    const sown = stood.filter((x) => x.last.kind === "sow");
+    assert.equal(
+      extra,
+      sown.filter((x) => by(x) === seat && x.last.again).length,
+    );
+    const stones = sown.flatMap(({ last }) => [...last.took, ...last.swept]);
+    const theirs = new Set(
+      stones.filter(([, pit]) => mangala.seatOf(pit) !== seat).map(([x]) => x),
+    );
+    const store = s.pits[mangala.storeOf(seat)];
+    assert.equal(taken, store.filter((x) => theirs.has(x)).length);
+  }
+  assert.isTrue(players.every((p) => p.title));
+});
+
 test("word tiles: points, words, letters, stars and turns without one", () => {
   const seats = [ayse, { id: "b", name: "Bora" }];
   let s = words.newGame(null, ["a", "b"], "en");
@@ -913,3 +959,8 @@ test("the games never finished dropped are all but the latest two of each kind",
     ["a"],
   );
 });
+
+// the first pit there's anything to sow from
+function playable({ pits, turn }) {
+  return mangala.pitsOf(turn).find((i) => pits[i].length);
+}

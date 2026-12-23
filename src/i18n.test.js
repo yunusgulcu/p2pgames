@@ -16,6 +16,7 @@ test("every message the rules return has a Turkish version", () => {
     "FourInARow/rules.js",
     "Checkers/rules.js",
     "Chess/rules.js",
+    "Mangala/rules.js",
     "Batak/rules.js",
     "Tombala/rules.js",
     "WordTiles/rules.js",
@@ -110,6 +111,7 @@ test("every game's How to play reads in Turkish, and in English as written", () 
           "Dama",
           "Batak",
           "Tombala",
+          "Mangala",
           "101",
           "Americano",
         ].includes(line)

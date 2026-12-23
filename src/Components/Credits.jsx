@@ -37,7 +37,7 @@ function Credits({ game }) {
       </div>
     );
   }
-  if (["chess", "go", "gomoku", "fourinarow"].includes(game)) {
+  if (["chess", "go", "gomoku", "fourinarow", "mangala"].includes(game)) {
     return (
       <div style={{ flexDirection: "column" }}>
         {t("Sound Effects from")}{" "}

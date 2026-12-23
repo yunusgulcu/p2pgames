@@ -34,6 +34,7 @@ const GAMES = {
   gomoku: lazy(() => import("../Components/Gomoku")),
   fourinarow: lazy(() => import("../Components/FourInARow")),
   batak: lazy(() => import("../Components/Batak")),
+  mangala: lazy(() => import("../Components/Mangala")),
   tombala: lazy(() => import("../Components/Tombala")),
   wordtiles: lazy(() => import("../Components/WordTiles")),
 };

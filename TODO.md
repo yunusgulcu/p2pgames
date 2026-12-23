@@ -20,7 +20,6 @@
 
 Two-player board games can sit at the shared table (`Table/`), as Backgammon, Checkers, Go and Tic-tac-toe do.
 
-- **Mangala.** Two rows of six pits and a store each, sown round the board, captured by evens and by landing in an empty pit of your own.
 - **Dots and boxes.** On Tic-tac-toe's paper, with its pen sound.
 - **Kızma Birader (Ludo).** Two to four race their pieces round the board, sending each other home. Rolls Backgammon's dice.
 - **Yılan merdiven (Snakes and ladders).** Pure luck, for kids; rolls Backgammon's dice.

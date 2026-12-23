@@ -13,6 +13,7 @@ import { isOkey } from "../Okey/melds";
 import { isElden, outcome, totalOf } from "../Okey/okey";
 import { BAR } from "../Backgammon/rules";
 import { could, tilesById } from "./missed";
+import { seatOf } from "../Mangala/rules";
 import { rollCounts, rowCounts } from "./passed";
 
 // A game as this device records it (store.js): after every change seen, a
@@ -369,6 +370,23 @@ function checkersCounts(prev, view, add) {
   if (kind === "undo" && prev.check === 1 - by) add(by, "checks", -1);
 }
 
+// Mangala: stones taken from the other's side, those swept up at the end
+// too, and turns won again, by whoever sowed, or took the sowing back
+function mangalaCounts(prev, view, add) {
+  const undone = view.last.kind === "undo";
+  const last = undone ? prev.last : view.last;
+  if (last.kind !== "sow") return;
+  const by = undone ? view.turn : prev.turn;
+  const n = undone ? -1 : 1;
+  const theirs = last.took.filter(([, pit]) => seatOf(pit) !== by).length;
+  if (theirs) add(by, "taken", n * theirs);
+  if (last.again) add(by, "extra", n);
+  // whoever's side ran out swept up the other's
+  if (last.swept.length) {
+    add(1 - seatOf(last.swept[0][1]), "taken", n * last.swept.length);
+  }
+}
+
 // Batak: bids passed, and a trick taken with a trump over another suit; as
 // each deal ends, its tricks, the bid (the highest one taken), made or
 // missed, and who took none at all
@@ -471,6 +489,7 @@ const COUNTS = {
   backgammon: backgammonCounts,
   checkers: checkersCounts,
   chess: checkersCounts,
+  mangala: mangalaCounts,
   batak: batakCounts,
   wordtiles: wordCounts,
   ...Object.fromEntries(
@@ -495,6 +514,7 @@ export const VERSION = 7;
 // the games it's given at, Okey when not given
 const EVERY = [
   ...["okey", "backgammon", "checkers", "chess", "go", "batak", "wordtiles"],
+  "mangala",
   ...ROWS,
 ];
 const pace = (p) => (p.bot || !p.turns ? null : p.turnMs / p.turns);
@@ -542,9 +562,10 @@ export const TITLES = {
   entered: { name: "Straight Back In", in: ["backgammon"] },
   spared: { name: "The Merciful", in: ["backgammon"] },
   stayed: { name: "In No Hurry", in: ["backgammon"] },
-  taken: { name: "The Hunter", in: ["checkers", "chess", "go"] },
+  taken: { name: "The Hunter", in: ["checkers", "chess", "go", "mangala"] },
   kings: { name: "Royal House", in: ["checkers"] },
   checks: { name: "On the Attack", in: ["chess"] },
+  extra: { name: "One More Go", in: ["mangala"] },
   promoted: { name: "Rags to Riches", in: ["chess"] },
   tricks: { name: "Trick Magnet", in: ["batak"] },
   high: { name: "The Gambler", amount: true, in: ["batak"] },

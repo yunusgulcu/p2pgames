@@ -232,6 +232,39 @@ export const PLAYS = [
       </>
     ),
   },
+  // two rows of pits, glass stones in them, and the stores
+  {
+    game: "mangala",
+    links: ["mangala"],
+    name: "Mangala",
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#2a6a1f" />
+        <rect x="2" y="9" width="36" height="22" rx="5" fill="#7a4c2a" />
+        <g fill="#3f2511">
+          <rect x="4" y="12" width="5" height="16" rx="2.5" />
+          <rect x="31" y="12" width="5" height="16" rx="2.5" />
+          {[13, 20, 27].flatMap((x) =>
+            [15.5, 24.5].map((y) => (
+              <circle key={`${x}-${y}`} cx={x} cy={y} r="3" />
+            )),
+          )}
+        </g>
+        {[
+          [12, 15, "#5cc4e8"],
+          [14.2, 16.3, "#f2b134"],
+          [20, 24.5, "#ef7d6d"],
+          [26, 15, "#7dcf6b"],
+          [28, 16.5, "#5cc4e8"],
+          [33.5, 17, "#f2b134"],
+          [33.2, 21, "#ef7d6d"],
+          [6.5, 23, "#7dcf6b"],
+        ].map(([x, y, fill]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" fill={fill} />
+        ))}
+      </>
+    ),
+  },
   // its board's size picked at the table (its ⋯): the rules are the same
   {
     game: "go",

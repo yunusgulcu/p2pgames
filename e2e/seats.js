@@ -72,6 +72,7 @@ const FIRST = {
   gomoku: /^(Five in a row|Sırada beş)$/,
   fourinarow: /^(Four in a row|Sırada dört)$/,
   batak: /^Batak$/,
+  mangala: /^Mangala$/,
   tombala: /^Tombala$/,
   wordtiles: /^(Word tiles|Kelime taşları)$/,
 };
