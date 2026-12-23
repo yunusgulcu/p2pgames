@@ -134,6 +134,17 @@ export const RULES = {
       ],
     },
   },
+  snakes: {
+    snakes: {
+      title: "Snakes and ladders",
+      keys: [["Space", "Roll the die"]],
+      lines: [
+        "2 to 6 players, all starting on the first square. In your turn, tap the die: your piece goes that far.",
+        "At a ladder's foot it climbs up; at a snake's head it slides down.",
+        "Roll a six and you go again. The first to the last square wins.",
+      ],
+    },
+  },
   memory: {
     memory: {
       title: "Memory",
@@ -404,9 +415,15 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
             )}{" "}
             {t(TALK)}
           </li>
-          {["okey", "batak", "tombala", "wordtiles", "memory", "ludo"].includes(
-            game,
-          ) && <li>{t(ALONE)}</li>}
+          {[
+            "okey",
+            "batak",
+            "tombala",
+            "wordtiles",
+            "memory",
+            "ludo",
+            "snakes",
+          ].includes(game) && <li>{t(ALONE)}</li>}
         </ul>
         {hints && (
           <>

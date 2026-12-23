@@ -1,0 +1,20 @@
+/* a player's piece on a board drawn as SVG (Pawn.jsx), a square its unit */
+.tb-pawn {
+  transition: transform 0.16s linear;
+}
+
+.tb-pawn-body {
+  fill: var(--seat);
+  stroke: #3b2a14;
+  stroke-width: 0.05;
+}
+
+.tb-pawn-shadow {
+  fill: rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-pawn {
+    transition: none;
+  }
+}

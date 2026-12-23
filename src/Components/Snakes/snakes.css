@@ -1,0 +1,74 @@
+/* Snakes and ladders (index.jsx), laid out as Table/around.css has it: the
+   board in squares of its own (Board.jsx). Names start with sn-, clear of
+   Bootstrap 3's. */
+.sn-board {
+  grid-area: 1 / 1;
+  width: var(--wt-board);
+  height: var(--wt-board);
+  border-radius: var(--tb-gap);
+  background: #5b3a1e;
+  box-shadow: var(--tm-lift);
+}
+
+.sn-square {
+  fill: #fff3d6;
+}
+
+.sn-square.other {
+  fill: #f6d9a0;
+}
+
+.sn-number {
+  fill: #4e3b1f;
+  stroke: rgba(255, 243, 214, 0.75);
+  stroke-width: 0.05;
+  paint-order: stroke;
+  font-weight: 700;
+}
+
+.sn-end {
+  text-anchor: middle;
+}
+
+.sn-ladder {
+  fill: none;
+  stroke: #a8713a;
+  stroke-width: 0.075;
+  stroke-linecap: round;
+}
+
+.sn-ladder.under {
+  stroke: #4e3115;
+  stroke-width: 0.13;
+}
+
+.sn-snake {
+  fill: none;
+  stroke: var(--skin);
+  stroke-width: 0.22;
+  stroke-linecap: round;
+}
+
+.sn-snake.under {
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 0.28;
+}
+
+/* the marks along its back */
+.sn-snake.back {
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 0.07;
+  stroke-dasharray: 0.02 0.18;
+}
+
+.sn-head {
+  fill: var(--skin);
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 0.03;
+}
+
+.sn-tongue {
+  fill: none;
+  stroke: #d50000;
+  stroke-width: 0.035;
+}

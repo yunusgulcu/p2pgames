@@ -20,7 +20,6 @@
 
 Two-player board games can sit at the shared table (`Table/`), as Backgammon, Checkers, Go and Tic-tac-toe do.
 
-- **Yılan merdiven (Snakes and ladders).** Pure luck, for kids; rolls Backgammon's dice.
 - **İsim Şehir Hayvan.** A letter drawn, everyone writes a name, a city, an animal… starting with it; a word someone else wrote too scores less. To settle: who judges a word.
 - **Amiral Battı (Sea battle).** Each fleet hidden from the other, as Okey's hands are.
 - **Adam asmaca (Hangman).** On Tic-tac-toe's paper, with its pen.

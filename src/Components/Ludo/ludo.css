@@ -1,5 +1,5 @@
 /* Kızma birader (index.jsx), laid out as Table/around.css has it: the board
-   in squares of its own (Board.jsx), the die beside it. Names start with
+   in squares of its own (Board.jsx). Names start with
    ld-, clear of Bootstrap 3's. */
 .ld-board {
   grid-area: 1 / 1;
@@ -29,32 +29,18 @@
   fill: var(--seat);
 }
 
-.ld-at {
-  transition: transform 0.16s linear;
-}
-
-.ld-body {
-  fill: var(--seat);
-  stroke: #3b2a14;
-  stroke-width: 0.05;
-}
-
-.ld-shadow {
-  fill: rgba(0, 0, 0, 0.35);
-}
-
 /* one that can move */
 .ld-piece.can {
   transform-box: fill-box;
   animation: ld-hop 0.7s ease-in-out infinite;
 }
 
-.ld-piece.can .ld-body {
+.ld-piece.can .tb-pawn-body {
   stroke: #ffd54f;
   stroke-width: 0.11;
 }
 
-.ld-piece.spot-on .ld-body {
+.ld-piece.spot-on .tb-pawn-body {
   stroke: #000;
 }
 
@@ -64,70 +50,8 @@
   }
 }
 
-.ld-die,
-.ld-die:is(:hover, :active) {
-  align-self: center;
-  width: var(--ld-die);
-  height: var(--ld-die);
-  padding: 0;
-  border: var(--drop-line) solid var(--seat, #fffdf8);
-  border-radius: var(--apart);
-  background: linear-gradient(135deg, #fffdf6, #e8dec6);
-  box-shadow: var(--tm-lift);
-  opacity: 1;
-}
-
-.ld-die:enabled {
-  cursor: pointer;
-}
-
-.ld-die.yours {
-  outline: var(--cursor-ring) solid #ffd54f;
-}
-
-.ld-face {
-  display: grid;
-  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  width: 100%;
-  height: 100%;
-  padding: var(--ld-pad);
-}
-
-.ld-face i {
-  place-self: center;
-  width: var(--ld-pip);
-  height: var(--ld-pip);
-  border-radius: 50%;
-  background: #222;
-}
-
-.ld-face.thrown {
-  animation: ld-throw 0.4s ease-out;
-}
-
-@keyframes ld-throw {
-  from {
-    rotate: -300deg;
-    scale: 0.4;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ld-at {
-    transition: none;
-  }
-
-  .ld-piece.can,
-  .ld-face.thrown {
+  .ld-piece.can {
     animation: none;
-  }
-}
-
-/* upright: the die beside the words, as tall with it as without */
-@media (orientation: portrait) {
-  .ld-side {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--tm-gap);
   }
 }

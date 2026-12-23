@@ -5,7 +5,7 @@ import { BOT, NET, NEXT, SIT, START, drawn, enter, room } from "./seats";
 // Its state through the dev-only window.ludo.
 const game = (page) => page.evaluate(() => window.ludo?.get());
 const piece = (page, id) => page.locator(`[data-piece="${id}"]`);
-const die = (page) => page.locator(".ld-die");
+const die = (page) => page.locator(".tb-die");
 const seat = (page, s) => page.locator(".tb-seat").nth(s);
 const sit = async (page, s) => {
   await seat(page, s).getByRole("button", { name: SIT }).click();
@@ -101,7 +101,7 @@ test("ludo: by the keys, against three bots, all of it on the screen @sizes", as
   const { width, height } = page.viewportSize();
   const boxes = [];
   for (const el of await page
-    .locator(".tb-seat, .ld-board, .ld-die, .top-row button")
+    .locator(".tb-seat, .ld-board, .tb-die, .top-row button")
     .all())
     boxes.push(await el.boundingBox());
   boxes.forEach((a, k) => {

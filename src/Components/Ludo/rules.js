@@ -12,7 +12,8 @@
 // - quarter: which quarter of the board each seat has, clockwise, or null
 // - pieces: each seat's four, how far each has gone: YARD, 0 (its start) to
 //   39 round the track, 40 to 43 home; null for nobody
-// - die: thrown and not moved yet, or null; thrown: the last one, { seat, n }
+// - die: thrown and not moved yet, or null; thrown: the last one, { seat, n, at },
+//   `at` its last.n
 // - tries: throws without a six so far, with none on the track
 // - last: { n, kind: "roll" | "move" | "new", seat, die, piece, from, to,
 //   sent: { seat, piece, from } | null }
@@ -95,7 +96,7 @@ export function roll(state, seat, n = d6()) {
   const next = {
     ...state,
     die: n,
-    thrown: { seat, n },
+    thrown: { seat, n, at: state.last.n + 1 },
     last: { n: state.last.n + 1, kind: "roll", seat, die: n },
   };
   if (movable(next).length) return next;

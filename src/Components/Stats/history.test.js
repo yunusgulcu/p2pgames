@@ -15,6 +15,7 @@ import * as chess from "../Chess/rules";
 import * as mangala from "../Mangala/rules";
 import * as memory from "../Memory/rules";
 import * as ludo from "../Ludo/rules";
+import * as snakes from "../Snakes/rules";
 import { JOKER } from "../WordTiles/letters";
 import * as words from "../WordTiles/rules";
 import {
@@ -893,6 +894,29 @@ test("ludo: pieces sent back, by whom and whose, sixes, and rolls that moved not
   const [a, b] = [0, 1].map((seat) => players.find((p) => p.seat === seat));
   assert.deepEqual([a.sent, a.sixes, a.returned], [1, 1, undefined]);
   assert.deepEqual([b.returned, b.stuck, b.sent], [1, 1, undefined]);
+});
+
+test("snakes and ladders: ladders, snakes, the longest slide, sixes", () => {
+  const seats = [ayse, { id: "b", name: "Bora" }];
+  let s = { ...snakes.newGame(null, ["a", "b"]), score: [15, 1] };
+  const states = [s];
+  const go = (die) => states.push((s = snakes.roll(s, s.turn, die)));
+  go(6); // Ayşe's to 21, again
+  go(6); // to 27, a snake down to 5, again
+  go(1);
+  go(3); // Bora's to 4, a ladder
+  s = { ...s, score: [38, 25] };
+  go(2); // Ayşe's to 40, a snake down to 3
+  const { players } = summarize(
+    { id: "sn", kind: "snakes", mode: null, me: "a" },
+    record(
+      "snakes",
+      states.map((x) => ({ ...x, seats })),
+    ),
+  );
+  const [a, b] = [0, 1].map((seat) => players.find((p) => p.seat === seat));
+  assert.deepEqual([a.sixes, a.slides, a.fall], [2, 2, 37]);
+  assert.deepEqual([b.climbs, b.slides], [1, undefined]);
 });
 
 test("word tiles: points, words, letters, stars and turns without one", () => {

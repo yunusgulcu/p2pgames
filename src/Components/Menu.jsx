@@ -433,6 +433,34 @@ export const PLAYS = [
     ),
   },
   {
+    game: "snakes",
+    links: ["snakes", "snakesandladders", "yilanmerdiven"],
+    name: t("Snakes and ladders"),
+    // a ladder up four of its squares, a snake down them
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#fff3d6" />
+        <path d="M0 0h20v20H0zM20 20h20v20H20z" fill="#f6d9a0" />
+        <path
+          d="M7 36L15 5M13 37L21 6M8.5 30l6 1.5M10.5 22l6 1.5M12.5 14l6 1.5"
+          fill="none"
+          stroke="#a8713a"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M30 8q-8 6 0 12t0 13"
+          fill="none"
+          stroke="#2e7d32"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+        />
+        <circle cx="30.5" cy="7.5" r="3.8" fill="#2e7d32" />
+        <circle cx="31.5" cy="6.5" r="1" fill="#fff" />
+      </>
+    ),
+  },
+  {
     game: "memory",
     links: ["memory", "hafiza"],
     name: t("Memory"),

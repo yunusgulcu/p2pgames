@@ -456,6 +456,19 @@ function ludoCounts(prev, view, add) {
   }
 }
 
+// Snakes and ladders: ladders climbed, snakes slid down and the furthest
+// of those slides, and sixes thrown
+function snakesCounts(prev, view, add) {
+  const { kind, seat, die, hit, to, n } = view.last;
+  if (n !== prev.last.n + 1 || kind !== "move") return;
+  if (die === 6) add(seat, "sixes");
+  if (to > hit) add(seat, "climbs");
+  if (to < hit) {
+    add(seat, "slides");
+    add(seat, "fall", hit - to);
+  }
+}
+
 // Memory: pairs found, how many in one turn, those with neither card seen
 // before (luck) and those whose second had been (remembered); and a first
 // card's twin seen before, not found
@@ -546,6 +559,7 @@ const COUNTS = {
   wordtiles: wordCounts,
   memory: memoryCounts,
   ludo: ludoCounts,
+  snakes: snakesCounts,
   ...Object.fromEntries(
     ROWS.map((kind) => [
       kind,
@@ -568,7 +582,7 @@ export const VERSION = 7;
 // the games it's given at, Okey when not given
 const EVERY = [
   ...["okey", "backgammon", "checkers", "chess", "go", "batak", "wordtiles"],
-  ...["mangala", "dots", "sos", "memory", "ludo"],
+  ...["mangala", "dots", "sos", "memory", "ludo", "snakes"],
   ...ROWS,
 ];
 const pace = (p) => (p.bot || !p.turns ? null : p.turnMs / p.turns);
@@ -639,7 +653,10 @@ export const TITLES = {
   idle: { name: "Lost for Words", in: ["wordtiles"] },
   sent: { name: "The Bully", in: ["ludo"] },
   returned: { name: "Punching Bag", in: ["ludo"] },
-  sixes: { name: "Six Appeal", in: ["ludo"] },
+  sixes: { name: "Six Appeal", in: ["ludo", "snakes"] },
+  climbs: { name: "Social Climber", in: ["snakes"] },
+  slides: { name: "Snake Charmer", in: ["snakes"] },
+  fall: { name: "Freefall", amount: true, in: ["snakes"] },
   stuck: { name: "Going Nowhere", in: ["ludo"] },
   pairs: { name: "The Matchmaker", in: ["memory"] },
   run: { name: "On a Roll", amount: true, in: ["memory"] },
@@ -778,7 +795,16 @@ function people(kind, views) {
   const count = COUNTS[gameOf(kind, views[0].view.mode)];
   const memo = {};
   // the most of its kind, not added up
-  const most = ["big", "longest", "best", "long", "crossed", "high", "run"];
+  const most = [
+    "big",
+    "longest",
+    "best",
+    "long",
+    "crossed",
+    "high",
+    "run",
+    "fall",
+  ];
   const plus = (k, a = 0, b = 0) => (most.includes(k) ? Math.max(a, b) : a + b);
   const add = (seat, key, by = 1) => {
     const p = lastIn[seat];

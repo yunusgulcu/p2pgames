@@ -1,9 +1,9 @@
 import { useRef } from "react";
-import { useChangedAt } from "../Table";
 import Spot, { useBoardKeys } from "../Table/Spot";
 import { tint } from "../Table/Face";
+import { Pawn, PawnShape } from "../Table/Pawn";
+import { useSteps } from "../Table/useSteps";
 import { seatColors } from "../Okey/constants";
-import { useWake } from "../../hooks/useWake";
 import { HOME, TRACK, YARD, movable, move } from "./rules";
 import { SIZE, STEP_MS, showMs, shownAt, spotOf, yardOf } from "./show";
 
@@ -14,23 +14,19 @@ const range = (from, to) =>
 // a finger's reach round a piece, in px either way
 const REACH = 30;
 
-// The pieces of a page's `state` as they're seen now, a move a square at a
-// time; `moving` while one's on its way
-function useShown(state, live) {
-  const at = useChangedAt(state.last.n, live);
-  const ms = Date.now() - at;
-  const moving = ms < showMs(state.last);
-  useWake(moving ? at + (Math.floor(ms / STEP_MS) + 1) * STEP_MS : 0);
-  return { pieces: shownAt(state, ms), moving };
-}
-
 // The board, each quarter in its player's colour: a yard in the corner, its
 // start, and its way home up the middle. The pieces that can move pulse; a
 // tap goes to the one nearest it, so a small board needs no aiming.
 export default function Board({ state, table }) {
   const { live, mine, act } = table;
   const { quarter, turn } = state;
-  const { pieces, moving } = useShown(state, live);
+  const { ms, moving } = useSteps(
+    state.last,
+    live,
+    STEP_MS,
+    showMs(state.last),
+  );
+  const pieces = shownAt(state, ms);
   const yours = turn !== null && mine.includes(turn);
   const can = yours && !moving ? movable(state) : [];
   const go = (piece) => act(move(state, turn, piece));
@@ -120,26 +116,19 @@ export default function Board({ state, table }) {
               }
             : {};
           return (
-            <g
+            <Pawn
               key={id}
               ref={(el) => void (els.current[id] = el)}
-              className="ld-at"
+              seat={seat}
+              x={x}
+              y={y}
               data-piece={id}
               data-far={far}
-              style={{
-                "--seat": colorOf(seat),
-                transform: `translate(${x}px, ${y}px)`,
-              }}
             >
               <Tag className={`ld-piece${open ? " can" : ""}`} {...more}>
-                <ellipse className="ld-shadow" cy="0.3" rx="0.36" ry="0.16" />
-                <path
-                  className="ld-body"
-                  d="M-0.33 0.28C-0.3 0 -0.14 -0.05 -0.13 -0.2H0.13C0.14 -0.05 0.3 0 0.33 0.28Q0 0.44 -0.33 0.28Z"
-                />
-                <circle className="ld-body" cy="-0.32" r="0.21" />
+                <PawnShape />
               </Tag>
-            </g>
+            </Pawn>
           );
         }),
       )}

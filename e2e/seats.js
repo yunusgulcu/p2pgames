@@ -71,6 +71,7 @@ const FIRST = {
   sos: /^SOS$/,
   memory: /^(Memory|Hafıza)$/,
   ludo: /^(Ludo|Kızma birader)$/,
+  snakes: /^(Snakes and ladders|Yılan merdiven)$/,
   chess: /^(Chess|Satranç)$/,
   go: /^Go$/,
   gomoku: /^(Five in a row|Sırada beş)$/,

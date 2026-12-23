@@ -4,14 +4,13 @@ import Around, { SIX, nameAt, saysOf } from "../Table/Around";
 import { Face } from "../Table/Face";
 import NextTap from "../Table/NextTap";
 import Start from "../Table/Start";
+import Die from "../Table/Die";
 import { useRattle } from "../Table/dice";
 import Board from "./Board";
-import Die from "./Die";
 import bot from "./bot";
-import { newGame } from "./rules";
+import { movable, move, newGame, roll } from "./rules";
 import { STEP_MS, showMs } from "./show";
 import "./ludo.css";
-import "./ludo.float.css";
 
 // The room's Kızma birader table: two to four players, from a player's Start
 const FOUR = SIX.slice(0, 4);
@@ -36,6 +35,15 @@ export default function Ludo() {
     },
     tok,
   );
+  // yours to throw; thrown, with one piece it can move, a tap moves that
+  const can = game && mine.includes(game.turn) ? movable(game) : null;
+  const press = !can
+    ? null
+    : game.die === null
+      ? () => table.act(roll(game, game.turn))
+      : can.length === 1
+        ? () => table.act(move(game, game.turn, can[0]))
+        : null;
   const next = game && game.turn === null && table.deal;
   useKey("n", next);
   return (
@@ -59,11 +67,19 @@ export default function Ludo() {
               </div>
             )}
           </div>
-          <div className="tb-side tb-says ld-side" data-felt="">
+          <div className="tb-side tb-says" data-felt="">
             <p>
               <b>{saysOf(table)}</b>
             </p>
-            {game && game.turn !== null && <Die state={game} table={table} />}
+            {game && game.turn !== null && (
+              <Die
+                thrown={game.thrown}
+                at={game.thrown?.at ?? 0}
+                live={table.live}
+                press={press}
+                say={game.die === null ? "Roll" : "Move"}
+              />
+            )}
             {next && (
               <NextTap className="tb-next-alone" table={table} onClick={next} />
             )}

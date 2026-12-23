@@ -163,6 +163,12 @@ const TR = [
   [/^Own pieces sent back$/, "Kırılan piyonu"],
   [/^Sixes rolled$/, "Attığı altı"],
   [/^Rolls that moved nothing$/, "Boşa giden zar"],
+  [/^Social Climber$/, "Basamak Basamak"],
+  [/^Snake Charmer$/, "Yılan Oynatıcısı"],
+  [/^Freefall$/, "Serbest Düşüş"],
+  [/^Ladders climbed$/, "Çıktığı merdiven"],
+  [/^Snakes slid down$/, "Kaydığı yılan"],
+  [/^Squares lost to one snake$/, "Bir yılanda gerilediği kare"],
   [/^The Matchmaker$/, "Çöpçatan"],
   [/^On a Roll$/, "Hızını Alamayan"],
   [/^Elephant Memory$/, "Fil Hafızalı"],
@@ -278,6 +284,19 @@ const TR = [
     [
       "Home takes the exact number, and pieces there can't be passed.",
       "Eve tam sayıyla girilir, evdeki piyonların üstünden atlanmaz.",
+    ],
+    ["Snakes and ladders", "Yılan merdiven"],
+    [
+      "2 to 6 players, all starting on the first square. In your turn, tap the die: your piece goes that far.",
+      "2-6 oyuncu, herkes ilk kareden başlar. Sıran gelince zara dokun: piyonun o kadar gider.",
+    ],
+    [
+      "At a ladder's foot it climbs up; at a snake's head it slides down.",
+      "Merdivenin dibinde yukarı çıkar, yılanın başında aşağı kayar.",
+    ],
+    [
+      "Roll a six and you go again. The first to the last square wins.",
+      "Altı atarsan bir daha atarsın. Son kareye ilk varan kazanır.",
     ],
     ["Memory", "Hafıza"],
     [

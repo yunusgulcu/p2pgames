@@ -1,0 +1,63 @@
+/* a game's one die (Die.jsx), beside its board */
+.tb-die,
+.tb-die:is(:hover, :active) {
+  align-self: center;
+  width: var(--die);
+  height: var(--die);
+  padding: 0;
+  border: var(--drop-line) solid var(--seat, #fffdf8);
+  border-radius: var(--apart);
+  background: linear-gradient(135deg, #fffdf6, #e8dec6);
+  box-shadow: var(--tm-lift);
+  opacity: 1;
+}
+
+.tb-die:enabled {
+  cursor: pointer;
+}
+
+.tb-die.yours {
+  outline: var(--cursor-ring) solid #ffd54f;
+}
+
+.tb-pips {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: var(--die-pad);
+}
+
+.tb-pips i {
+  place-self: center;
+  width: var(--die-pip);
+  height: var(--die-pip);
+  border-radius: 50%;
+  background: #222;
+}
+
+.tb-pips.thrown {
+  animation: tb-throw 0.4s ease-out;
+}
+
+@keyframes tb-throw {
+  from {
+    rotate: -300deg;
+    scale: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-pips.thrown {
+    animation: none;
+  }
+}
+
+/* upright: beside the words */
+@media (orientation: portrait) {
+  .tb-says:has(.tb-die) {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--tm-gap);
+  }
+}
