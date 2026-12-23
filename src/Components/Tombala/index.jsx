@@ -14,6 +14,7 @@ import { Face } from "../Table/Face";
 import NextTap from "../Table/NextTap";
 import Layer from "../Layer";
 import { useDismiss, useKey } from "../../hooks/useKey";
+import { useWake } from "../../hooks/useWake";
 import {
   useAuthStore,
   useReadAloud,
@@ -490,12 +491,7 @@ export default function Tombala() {
   // when it's out: `drawnAt` and its spin
   const outAt = drawnAt && drawnAt + (game?.last.spin || 0);
   const rolling = Date.now() < outAt;
-  const [, rolled] = useState(0);
-  useEffect(() => {
-    if (!rolling) return;
-    const timer = setTimeout(() => rolled((k) => k + 1), outAt - Date.now());
-    return () => clearTimeout(timer);
-  }, [outAt, rolling]);
+  useWake(rolling ? outAt : null);
   const shown = rolling ? drawn.slice(0, -1) : drawn;
 
   // your covers, yours to change: on and off, a number drawn or not

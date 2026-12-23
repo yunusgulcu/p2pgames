@@ -149,6 +149,42 @@ test("3-2 also offers 5, played in one go, seen by the other", async ({
   await expect(black.locator(".bg-checker.came, .bg-was")).toHaveCount(0);
 });
 
+// a timer can end a moment early (Firefox): the checker still goes all the
+// way, not left on its stop till something else draws the board
+test("a checker moved by two dice arrives though timers end early", async ({
+  browser,
+}, info) => {
+  const { white, black } = await twoPlayers(browser, info);
+  await black.evaluate(() => {
+    const real = window.setTimeout;
+    window.setTimeout = (f, ms, ...rest) =>
+      real(f, ms > 100 ? ms - 5 : ms, ...rest);
+  });
+  await setUp(white, { 13: 1, 1: 14 }, { 1: 15 }, [3, 2]);
+  // a play of its own, for the move to be seen made from there
+  await white.evaluate(() => {
+    const g = window.backgammon.get();
+    window.backgammon.set({ ...g, last: { n: g.last.n + 1, kind: "roll" } });
+  });
+  await expect.poll(async () => (await game(black)).left, NET).toEqual([3, 2]);
+  await point(white, 13).click();
+  await point(white, 8).click();
+  await expect.poll(async () => (await game(black)).left, NET).toEqual([]);
+  // white's 8 is black's 17: the checker in its middle
+  const left = (el) => Number(el.style.getPropertyValue("--x"));
+  const to = (await point(black, 17).evaluate(left)) + 0.04;
+  await expect
+    .poll(async () => {
+      const all = await black
+        .locator(".bg-checker.white")
+        .evaluateAll((els) =>
+          els.map((el) => Number(el.style.getPropertyValue("--x"))),
+        );
+      return all.some((x) => Math.abs(x - to) < 0.01);
+    })
+    .toBe(true);
+});
+
 test("bearing off the last checker: mars, 2-0 on both pages", async ({
   browser,
 }, info) => {
@@ -380,6 +416,112 @@ test("the room's game, picked in the menu, goes for everyone", async ({
   await expect(hers.locator(".away")).toHaveCount(1, NET);
   await pick(bora, /^Go$/);
   await expect(bora.locator(".go-scene")).toBeVisible();
+});
+
+// a piece picked up is seen lifted by the other, till it's put back or
+// moved, at backgammon and at checkers
+test("a piece picked up is seen lifted by the other player", async ({
+  browser,
+}, info) => {
+  const { white, black } = await twoPlayers(browser, info);
+  const lifted = black.locator(".bg-checker.picked");
+  await setUp(white, { 13: 2, 8: 2, 6: 2 }, { 1: 2, 2: 2 }, [2, 1]);
+  await expect.poll(async () => (await game(black)).dice, NET).toEqual([2, 1]);
+  await expect(lifted).toHaveCount(0);
+  await point(white, 8).click();
+  await expect(lifted).toHaveCount(1, NET);
+  await expect(lifted).toHaveClass(/white/);
+  // put back: a second tap sooner would play it (TWICE_MS)
+  await white.waitForTimeout(500);
+  await point(white, 8).click();
+  await expect(lifted).toHaveCount(0, NET);
+  await point(white, 13).click();
+  await expect(lifted).toHaveCount(1, NET);
+  await point(white, 11).click();
+  await expect.poll(async () => (await game(black)).left, NET).toEqual([1]);
+  await expect(lifted).toHaveCount(0);
+
+  // checkers: white's to move first on a board of their own
+  await white.evaluate(async () => {
+    const { newGame } = await import("/src/Components/Checkers/rules.js");
+    const g = window.backgammon.get();
+    window.backgammon.set({
+      ...newGame(g, g.players, "checkers"),
+      id: "held",
+      turn: 0,
+    });
+  });
+  await expect(black.locator(".ck-board")).toBeVisible(NET);
+  await expect(lifted).toHaveCount(0);
+  const from = await white.evaluate(async () => {
+    const rules = await import("/src/Components/Checkers/rules.js");
+    return rules.movable(window.backgammon.get())[0];
+  });
+  await white.locator(`[data-at="${from}"]`).click();
+  await expect(lifted).toHaveCount(1, NET);
+  await expect(lifted).toHaveClass(/white/);
+});
+
+// a cocked throw (cocked.js): a die on its edge on both pages, nothing to
+// play till they're thrown again, the roll that counts
+test("a cocked die is thrown again before anything's played", async ({
+  browser,
+}, info) => {
+  const { white, black } = await twoPlayers(browser, info);
+  await setUp(white, { 13: 2, 6: 2 }, { 1: 2, 2: 2 }, []);
+  await expect.poll(async () => (await game(black)).left, NET).toEqual([]);
+  for (const page of [white, black]) {
+    await page.evaluate(() => (sessionStorage.cocked = "1"));
+  }
+  await white.evaluate(() => (window.backgammon.dice = [3, 1]));
+  await white.keyboard.press("Space");
+  for (const page of [white, black]) {
+    await expect(page.locator(".bg-die.leans")).toHaveCount(1, NET);
+    await expect(page.locator(".bg-die")).toHaveCount(2);
+    await expect(page.locator(".bg-checker.movable")).toHaveCount(0);
+    await expect(page.locator(".bg-status")).toHaveText(
+      /^(Cocked dice!|Zar kırık!)$/,
+    );
+  }
+  for (const page of [white, black]) {
+    await expect(page.locator(".bg-die.leans")).toHaveCount(0);
+    const shown = page.locator(".bg-die");
+    await expect(shown).toHaveCount(2);
+    const n = await shown.evaluateAll((els) => els.map((e) => e.dataset.n));
+    expect(n.sort()).toEqual(["1", "3"]);
+  }
+  await expect(white.locator(".bg-checker.movable")).toHaveCount(2);
+});
+
+// ⋯ has it only once the game's as good as lost, and only for the one
+// losing it; they call it, and the other has won on both pages
+test("it's a game: the one too far behind calls it in ⋯ @sizes", async ({
+  browser,
+}, info) => {
+  const { white, black } = await twoPlayers(browser, info);
+  const call = (page) =>
+    page.getByRole("button", {
+      name: /^(It's a game: Ayşe wins|Oyun belli: Ayşe kazanır)$/,
+    });
+  const menu = (page) => page.getByRole("button", { name: MENU }).click();
+  await menu(black);
+  await expect(call(black)).toHaveCount(0);
+  await black.keyboard.press("Escape");
+  await setUp(white, { 0: 12, 1: 3 }, { 0: 5, 5: 5, 6: 5 }, [2, 1]);
+  await expect.poll(async () => (await game(black)).left, NET).toEqual([2, 1]);
+  await menu(white);
+  await expect(call(white)).toHaveCount(0);
+  await white.keyboard.press("Escape");
+  await menu(black);
+  await call(black).click();
+  expect((await game(black)).winner).toBeNull();
+  await black
+    .getByRole("button", { name: /^(Sure\? Tap again|Emin misin\?.*)$/ })
+    .click();
+  for (const page of [white, black]) {
+    await expect(page.locator(".bg-status")).toHaveText(WINS, NET);
+    expect((await game(page)).score).toEqual([1, 0]);
+  }
 });
 
 test("two quick taps on a checker: the game moves it, hitting the blot", async ({

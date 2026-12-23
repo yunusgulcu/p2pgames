@@ -3,7 +3,7 @@ import { Table, useHeard, useTable, useTok } from "../Table";
 import { t } from "../../i18n";
 import Board from "./Board";
 import bot from "./bot";
-import { newGame, pips } from "./rules";
+import { beaten, concede, newGame, pips } from "./rules";
 import "./backgammon.css";
 import "./roll.css";
 import Checkers from "../Checkers/Board";
@@ -82,9 +82,16 @@ export default function Backgammon() {
       };
     },
   };
+  // too far behind to win, they can call it a game; a bot's is said for it
+  const behind = tavla && game ? beaten(game) : null;
+  const calls =
+    behind !== null &&
+    (table.mine.includes(behind) || (table.seated && table.seats[behind]?.bot));
   return (
     <Table
       table={table}
+      end={calls && (() => table.act(concede(game, behind)))}
+      ending={`It's a game: ${table.names[1 - behind]} wins`}
       draws={on}
       tips={tavla ? ["best"] : []}
       mark={(s) => <i className={`bg-dot ${s ? "black" : "white"}`} />}

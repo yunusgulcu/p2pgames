@@ -302,10 +302,7 @@ export function move(state, seat, from, to) {
   };
   if (checkers[seat][OFF] === 15) {
     // mars: the other has borne nothing off, and it counts two
-    const points = checkers[1 - seat][OFF] ? 1 : 2;
-    const score = [...state.score];
-    score[seat] += points;
-    return { ...next, left: [], undo: [], score, winner: { seat, points } };
+    return wonBy(next, seat, checkers[1 - seat][OFF] ? 1 : 2);
   }
   return plays(next).length ? next : { ...next, left: [], turn: 1 - seat };
 }
@@ -324,3 +321,38 @@ export function undo(state, seat) {
 // how far a seat's checkers have to go
 export const pips = (seat) =>
   seat.reduce((sum, count, n) => sum + count * n, 0);
+
+const wonBy = (state, seat, points) => ({
+  ...state,
+  left: [],
+  undo: [],
+  score: state.score.with(seat, state.score[seat] + points),
+  winner: { seat, points },
+});
+
+const LEAD = 6;
+const furthest = (seat) => seat.findLastIndex(Boolean);
+
+// The seat that has lost already, all but played out, or null: the two past
+// each other, the lead over LEAD times the root of the leader's pips (one
+// behind by that wins 1 game in 100, bots playing on), and no mars to come:
+// a checker of theirs off, or all home with more than two rolls to go
+export function beaten({ checkers, winner }) {
+  if (winner || furthest(checkers[0]) + furthest(checkers[1]) >= 25) {
+    return null;
+  }
+  const togo = checkers.map(pips);
+  const behind = togo[0] > togo[1] ? 0 : 1;
+  const [mine, theirs] = [checkers[behind], checkers[1 - behind]];
+  const lead = togo[behind] - togo[1 - behind];
+  if (lead < LEAD * Math.sqrt(togo[1 - behind])) return null;
+  const one = mine[OFF] || (furthest(mine) <= 6 && 15 - theirs[OFF] > 8);
+  return one ? behind : null;
+}
+
+// "It's a game": said by the one behind (⋯), it goes to the other
+export function concede(state, seat) {
+  if (beaten(state) !== seat) return;
+  const last = { n: state.last.n + 1, kind: "game" };
+  return wonBy({ ...state, last }, 1 - seat, 1);
+}

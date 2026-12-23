@@ -27,6 +27,7 @@ const WHAT = {
   late: "Rounds never opened",
   flourish: "Finished with an okey",
   missed: "Finishes missed",
+  open: "Blocks missed",
   close: "Lost with a tile or two left",
   held: "Turns an opening was held back",
   quick: "Time a turn, past the wait",
@@ -44,6 +45,8 @@ const WHAT = {
   doubles: "Doubles rolled",
   hits: "Checkers sent to the bar",
   entered: "Back in from the bar at the first roll",
+  spared: "Hits passed up",
+  stayed: "Turns a checker could have been borne off",
   taken: "Taken from the other side",
   kings: "Kings made",
   tricks: "Tricks taken",
@@ -62,9 +65,9 @@ const WHAT = {
   idle: "Turns without a word",
 };
 const TIMES = ["quick", "slow"];
-// only Okey's turns have a wait in them
-const whatOf = (k, game) =>
-  k === "quick" && game !== "okey" ? "Time a turn" : WHAT[k];
+// only Okey's turns have a wait in them, and rounds to finish
+const NOT_OKEY = { quick: "Time a turn", missed: "Wins missed" };
+const whatOf = (k, game) => (game !== "okey" && NOT_OKEY[k]) || WHAT[k];
 
 const toMiddle = (row) => row?.scrollIntoView({ block: "center" });
 

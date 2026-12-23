@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Undo, tell, useChangedAt } from "../Table";
 import { t } from "../../i18n";
+import { useHolds } from "../../hooks/useHolds";
 import { useKey } from "../../hooks/useKey";
+import { useWake } from "../../hooks/useWake";
 import { colOf, hop, movable, rowOf, targets, undo, whyNot } from "./rules";
 import "./checkers.css";
 import NextTap from "../Table/NextTap";
@@ -44,30 +46,20 @@ export default function Board({ state, table }) {
   const [picked, setPicked] = useState(null);
   const from = playing ? movable(state) : [];
   // mid-jump, or the only piece that can go, it's picked already
+  const up = !state.jumping && from.includes(picked) ? picked : null;
   const sel = !playing
     ? null
     : state.jumping
       ? state.jumping.at
-      : picked !== null && from.includes(picked)
-        ? picked
-        : from.length === 1
-          ? from[0]
-          : null;
+      : (up ?? (from.length === 1 ? from[0] : null));
+  const held = useHolds(table, up);
   const to = sel === null ? [] : targets(state, sel);
 
   // pieces slide only for a hop seen happen, and are simply in place once
   // they have, or when the game arrives or the board turns
   const movedAt = useChangedAt(state.last.n, live);
   const sliding = Date.now() - movedAt < SLIDE_MS;
-  const [, slid] = useState(0);
-  useEffect(() => {
-    if (!sliding) return;
-    const timer = setTimeout(
-      () => slid(movedAt),
-      movedAt + SLIDE_MS - Date.now(),
-    );
-    return () => clearTimeout(timer);
-  }, [sliding, movedAt]);
+  useWake(sliding ? movedAt + SLIDE_MS : null);
 
   const tap = (i) => {
     if (!playing) return;
@@ -133,7 +125,7 @@ export default function Board({ state, table }) {
       "bg-checker",
       COLOR[p.seat],
       p.king && "king",
-      i === sel && "picked",
+      i === (playing ? sel : held) && "picked",
       sel === null && from.includes(i) && "movable",
     ];
     pieces.push(

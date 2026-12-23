@@ -1,14 +1,16 @@
 import { assert, test } from "vitest";
 import {
   BAR,
-  OFF,
+  beaten,
+  best,
+  concede,
   move,
   newGame,
+  OFF,
   pips,
   roll,
   sources,
   targets,
-  best,
   undo,
   whyNot,
 } from "./rules";
@@ -238,4 +240,35 @@ test("bearing off the last checker wins once: mars counts two", () => {
   assert.lengthOf(newGame(checkers, IDS).dice, 2);
   assert.isOk(newGame(checkers, IDS).opening);
   assert.deepEqual(newGame(won, ["a", "c"]).score, [0, 0]);
+});
+
+// a race: white to roll, each seat's checkers by point
+const race = (white, black) => {
+  const seat = (points) => Array.from({ length: 26 }, (_, n) => points[n] ?? 0);
+  return {
+    ...newGame(null, ["a", "b"]),
+    checkers: [seat(white), seat(black)],
+    ...{ turn: 0, by: 1, left: [], undo: [], opening: null },
+  };
+};
+
+test("it's a game: called by the one too far behind, for a point", () => {
+  const s = race({ 0: 12, 1: 3 }, { 0: 5, 5: 5, 6: 5 });
+  assert.equal(beaten(s), 1);
+  assert.isUndefined(concede(s, 0), "not by the one ahead");
+  const end = concede(s, 1);
+  assert.deepEqual(end.winner, { seat: 0, points: 1 });
+  assert.deepEqual(end.score, [1, 0]);
+  assert.isNull(beaten(end), "once");
+  assert.isUndefined(concede(end, 1));
+});
+
+test("not a game yet: close, still to pass each other, or a mars to come", () => {
+  assert.isNull(beaten(race({ 0: 10, 2: 5 }, { 0: 9, 2: 6 })), "close");
+  const back = race({ 0: 12, 1: 2, 24: 1 }, { 0: 5, 5: 5, 6: 5 });
+  assert.isNull(beaten(back), "one still to pass");
+  const mars = race({ 0: 12, 1: 3 }, { 5: 5, 6: 5, 12: 5 });
+  assert.isNull(beaten(mars), "none of theirs off");
+  // all home, one's off well before the other's eleven are
+  assert.equal(beaten(race({ 0: 4, 1: 11 }, { 5: 8, 6: 7 })), 1);
 });

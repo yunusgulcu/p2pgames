@@ -119,6 +119,7 @@ export const RULES = {
         "Two or more of the other's checkers close a point. A lone one is a blot: land on it to hit it, and it goes to the bar.",
         "A checker on the bar comes back in on the other's home board before anything else moves.",
         "A win is a point; a mars, the other having borne none off, is two. A die each decides who starts the first game; its winner starts the next.",
+        "Too far behind to win once you've passed each other? Call it a game in ⋯, and it goes to the other.",
       ],
     },
     checkers: {

@@ -120,6 +120,9 @@ const TR = [
   [/^The Builder$/, "Duvarcı Ustası"],
   [/^Late Bloomer$/, "Geç Açan"],
   [/^Missed It$/, "Elinden Kaçıran"],
+  [/^Asleep on Guard$/, "Nöbette Uyuyan"],
+  [/^The Merciful$/, "Merhametli"],
+  [/^In No Hurry$/, "Acelesi Yok"],
   [/^So Close$/, "Ramak Kala"],
   [/^Poker Face$/, "Belli Etmez"],
   [/^Showstopper$/, "Şov Yıldızı"],
@@ -169,6 +172,13 @@ const TR = [
   [/^Added to others' melds$/, "Başkasına işlediği"],
   [/^Rounds never opened$/, "Hiç açmadığı el"],
   [/^Finishes missed$/, "Kaçırdığı bitiş"],
+  [/^Wins missed$/, "Kaçırdığı galibiyet"],
+  [/^Blocks missed$/, "Kesmediği dizi"],
+  [/^Hits passed up$/, "Kırmadığı pul"],
+  [
+    /^Turns a checker could have been borne off$/,
+    "Pul toplayabilecekken toplamadığı el",
+  ],
   [/^Lost with a tile or two left$/, "Bir iki taş kala kaybettiği"],
   [/^Turns an opening was held back$/, "Açabilecekken açmadığı tur"],
   [/^Finished with an okey$/, "Okeyle bitirdiği"],
@@ -399,6 +409,10 @@ const TR = [
     [
       "A win is a point; a mars, the other having borne none off, is two. A die each decides who starts the first game; its winner starts the next.",
       "Kazanmak bir puan; mars, öteki hiç pul toplamamışken, iki puan. İlk oyuna kimin başlayacağını birer zar belirler; sonrakine kazanan başlar.",
+    ],
+    [
+      "Too far behind to win once you've passed each other? Call it a game in ⋯, and it goes to the other.",
+      "Pullar birbirini geçti ve yetişemeyecek kadar geride misin? ⋯ menüsünden oyunu bitir, oyun ötekinin olur.",
     ],
     [
       "Men step diagonally forward on the dark squares; black moves first, and you swap colours each game.",
@@ -927,6 +941,7 @@ const TR = [
   [/^Shuffle and play on$/, "Karıştır, devam et"],
   [/^End the round$/, "Eli bitir"],
   [/^End the game$/, "Oyunu bitir"],
+  [/^It's a game: (.+) wins$/, "Oyun belli: $1 kazanır"],
   [/^The game ends after this deal$/, "Oyun bu dağıtımdan sonra bitiyor"],
   [/^Scores$/, "Puanlar"],
   [/^Total$/, "Toplam"],
@@ -1257,6 +1272,7 @@ const TR = [
   [/^(.+) starts$/, "$1 başlıyor"],
   [/^(.+): no moves$/, "$1: oynayacak hamle yok"],
   [/^Mars! 2 points$/, "Mars! 2 puan"],
+  [/^Cocked dice!$/, "Zar kırık!"],
   // TicTacToe, Go
   [/^Draw$/, "Berabere"],
   [/^That square is taken$/, "Bu kare dolu"],

@@ -2,9 +2,8 @@
 
 ## Every table
 
-- **A piece someone holds, shown in their hand.** A watcher at Okey sees the tile a player holds (`Okey/Watched.jsx`); a card or checker someone has picked up or is dragging isn't shown to the others yet. Players' cursors aren't wanted, nor the network load of sending them. To settle: what it looks like at each table, and that nothing hidden (a tile from a rack, a card from a hand) shows its face.
-- **Missed moves at every table,** as Okey's missed finishes (under Okey): a count and a title wherever a game has a clear miss. In Backgammon a hit or a bear-off passed up, in Tic-tac-toe a win or a block. To settle: which games have one (Checkers' captures may be forced already; Go's misses aren't clear-cut).
 - **Two players in a room who can't see each other,** at a four-player Okey table, till one reloaded. Next time, before anyone reloads, both send ⋯ → Report a problem (it carries whom the page is connected to and whose presence it has, `connections.json`), then compare the two.
+- **Two Firefox players in one room.** Headless, they connect. To check on the live site: one room in two real Firefox browsers, both players there.
 - **ESLint 10.** Waits for an `eslint-plugin-react` release that supports it (jsx-eslint/eslint-plugin-react#3977); then `eslint` and `@eslint/js` together. `eslint-plugin-react-hooks` 7's React Compiler rules flag 64 deliberate places: `eslint.config.js` keeps the hooks' own two.
 - **Fullscreen on iPhone.** Safari has no Fullscreen API for pages; "Add to Home Screen" opens the site without bars once `index.html` has `apple-mobile-web-app-capable`, an `apple-touch-icon` and a manifest with `display: standalone`. To settle: how players learn of it, the status bar over the corner buttons (safe-area insets), and that a Home Screen app keeps its own saves. Check on a real iPhone.
 - **A live call at the table, and muting.** Reactions, written lines and voice messages are there (`Talk.jsx`). To settle: whether a call's wanted, and how a player mutes someone.
@@ -16,12 +15,6 @@
 - **The bot buttons covered on a phone upright** (Firefox on a phone; fine on its side). Not reproduced in headless Chromium, WebKit or Firefox at thirteen phone sizes: needs a screenshot or a report from the phone.
 - Sitting down or adding a bot mid-round replaces the table, so a move someone makes in that same moment is lost (their tile snaps back). A version that loses nothing: the joining page only takes the seat, and the page whose turn it is deals them in through their inbox, as out-of-turn takes do. Worth it once players report it.
 - From the README's old list, not seen since: with a bad connection, a tile drawn from the middle shows before it goes back; animations stopped after a long session and Chrome crashed (a memory leak?).
-
-## Backgammon
-
-- **A move shown late at Backgammon,** sometimes only after the opponent rolled. Not looked into. First: on whose screen, and whether the checker stayed or the board jumped; both players' recorded steps (`Stats/history.js`) show which page saw what when.
-- **"It's a game" before the end.** When the outcome is clear, a player can offer to end the game early instead of playing out the rest, offered only when the game isn't close. To settle: what counts as not close (no contact left and a big lead in pips?), whether the other player has to accept, and whether it scores a mars when the loser hasn't borne any checkers off. Like any move that ends a game, it lives in the ⋯ menu behind a second tap.
-- **Cocked dice, rarely.** Once in a long while a die lands on a checker or leans against the frame and is thrown again, as at a real table. Rare enough to be funny.
 
 ## New games
 

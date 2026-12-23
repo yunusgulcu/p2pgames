@@ -13,6 +13,7 @@ import { isOkey } from "../Okey/melds";
 import { isElden, outcome, totalOf } from "../Okey/okey";
 import { BAR } from "../Backgammon/rules";
 import { could, tilesById } from "./missed";
+import { rollCounts, rowCounts } from "./passed";
 
 // A game as this device records it (store.js): after every change seen, a
 // step with what changed (`ops`) since the one before, a short hash of the
@@ -328,9 +329,10 @@ function okeyCounts(prev, view, add, ms, memo) {
 
 // Backgammon (not the checkers on the back of its case): dice rolled,
 // doubles among them, checkers sent to the bar, by who sent them, and those
-// back in from it at the first roll
+// back in from it at the first roll; what a turn passed up (passed.js)
 function backgammonCounts(prev, view, add, ms, memo) {
   if (!view.checkers || !prev.checkers) return;
+  rollCounts(prev, view, add, memo);
   const { by } = view;
   if (view.rolled !== prev.rolled) {
     add(by, "rolls");
@@ -458,12 +460,20 @@ function okeyEnd(end, seat) {
   };
 }
 
+// the games of so many in a row
+const ROWS = ["tictactoe", "fourinarow", "gomoku"];
 const COUNTS = {
   okey: okeyCounts,
   backgammon: backgammonCounts,
   checkers: checkersCounts,
   batak: batakCounts,
   wordtiles: wordCounts,
+  ...Object.fromEntries(
+    ROWS.map((kind) => [
+      kind,
+      (prev, view, add, ms, memo) => rowCounts(kind, prev, view, add, memo),
+    ]),
+  ),
 };
 // what a game's counted and given titles as: checkers, on the back of the
 // backgammon case, its own
@@ -472,13 +482,16 @@ export const gameOf = (kind, mode) =>
 
 // the stats a game's summary has, worked out again for every game recorded
 // whenever this changes
-export const VERSION = 6;
+export const VERSION = 7;
 
 // The titles, in the order the full table shows them (Awards.jsx), each
 // for whoever did the most of it at that game's table: `of`, a player's
 // number, else their count of that name; `least`, the smallest wins; `in`,
 // the games it's given at, Okey when not given
-const EVERY = ["okey", "backgammon", "checkers", "go", "batak", "wordtiles"];
+const EVERY = [
+  ...["okey", "backgammon", "checkers", "go", "batak", "wordtiles"],
+  ...ROWS,
+];
 const pace = (p) => (p.bot || !p.turns ? null : p.turnMs / p.turns);
 export const TITLES = {
   took: { name: "The Scavenger" },
@@ -495,7 +508,8 @@ export const TITLES = {
   finished: { name: "The Closer" },
   late: { name: "Late Bloomer" },
   flourish: { name: "Showstopper" },
-  missed: { name: "Missed It" },
+  missed: { name: "Missed It", in: ["okey", ...ROWS] },
+  open: { name: "Asleep on Guard", in: ROWS },
   close: { name: "So Close" },
   held: { name: "Poker Face" },
   quick: { name: "Quick Draw", of: pace, least: true, in: EVERY },
@@ -521,6 +535,8 @@ export const TITLES = {
   doubles: { name: "Lucky Roller", in: ["backgammon"] },
   hits: { name: "The Bouncer", in: ["backgammon"] },
   entered: { name: "Straight Back In", in: ["backgammon"] },
+  spared: { name: "The Merciful", in: ["backgammon"] },
+  stayed: { name: "In No Hurry", in: ["backgammon"] },
   taken: { name: "The Hunter", in: ["checkers", "go"] },
   kings: { name: "Royal House", in: ["checkers"] },
   tricks: { name: "Trick Magnet", in: ["batak"] },
@@ -682,7 +698,14 @@ function people(kind, views) {
       p.last = i;
       lastIn[seat] = p;
     }
-    if (gap) Object.assign(memo, { drawn: null, taken: null, partly: true });
+    if (gap)
+      Object.assign(memo, {
+        drawn: null,
+        taken: null,
+        move: null,
+        roll: null,
+        partly: true,
+      });
     else if (i > 0) {
       const [prev, ms] = [views[i - 1].view, between(views, i)];
       count?.(prev, view, add, ms, memo);

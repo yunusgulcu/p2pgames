@@ -563,6 +563,9 @@ export function useTable(
     near,
     far: 1 - near,
     knock,
+    // who's here, for a piece held (useHolds.js)
+    awareness: provider.awareness,
+    states,
     // talking (Talk.jsx), from your seat (the first, playing both), or
     // without one
     talk: {
@@ -755,6 +758,7 @@ function Menu({
   free,
   newGame,
   end,
+  ending,
   resetScore,
   saves,
   check,
@@ -834,9 +838,7 @@ function Menu({
               {newGame && (
                 <Confirm label={t("New Game")} onConfirm={then(newGame)} />
               )}
-              {end && (
-                <Confirm label={t("End the game")} onConfirm={then(end)} />
-              )}
+              {end && <Confirm label={t(ending)} onConfirm={then(end)} />}
               {resetScore && (
                 <Confirm
                   label={t("Reset score")}
@@ -872,7 +874,8 @@ function Menu({
 // sheet (`sheet`: its rounds' `rows`, ScoreSheet.jsx, and where not every
 // seat plays, the `seats` in it), beside ⋯; its
 // totals are the rows', so the score isn't reset on its own. A game with
-// no end of its own (Batak's endless match) is ended from ⋯: `end`.
+// no end of its own (Batak's endless match), or one that's over all but
+// played out (Backgammon's), is ended from ⋯: `end`, called `ending`.
 // `draws`: where lines drawn on it are (Drawing.jsx), its board's selector
 // as `area`, or with `sent` and `turn` too. `tips`: its own
 // hints (Hint.jsx). `nameless`: a board with no plates on it
@@ -885,6 +888,7 @@ export function Table({
   everyone,
   sheet,
   end,
+  ending = "End the game",
   draws = { area: "[data-knocks]" },
   tips = [],
   nameless,
@@ -1054,6 +1058,7 @@ export function Table({
               deal={!table.watching && deal}
               force={!table.watching && table.force}
               end={!table.watching && end}
+              ending={ending}
               resetScore={
                 !sheet &&
                 !table.watching &&

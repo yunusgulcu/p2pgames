@@ -15,10 +15,14 @@ import {
 } from "./rules";
 import { t } from "../../i18n";
 import Spot, { useBoardKeys } from "../Table/Spot";
+import { useHolds } from "../../hooks/useHolds";
 import { useKey } from "../../hooks/useKey";
+import { useWake } from "../../hooks/useWake";
 import { Undo, tell as told, useChangedAt, useHeard, useTok } from "../Table";
 import diceSound from "./assets/dice.mp3";
 import NextTap from "../Table/NextTap";
+import { COCKED_MS, cocked } from "./cocked";
+import "./cocked.css";
 import { winsOf } from "../Table/match";
 
 // The board as the viewer sits at it: their home bottom right, their
@@ -204,6 +208,19 @@ function landing(count) {
   return Math.random() < 0.5 ? spots : spots.reverse();
 }
 
+// Where a cocked throw's do: the first on its edge against the frame, at
+// the end of that half, the other lying clear of it
+const LEAN = 38;
+const leaning = () => [
+  {
+    x: BAR_X + BAR_W + 6 - 0.12,
+    y: H / 2 + (Math.random() - 0.5) * 0.4,
+    yaw: Math.random() * 16 - 8,
+    lean: -LEAN,
+  },
+  { ...landing(1)[0], x: colX(6) + 0.6 + Math.random() * 3 },
+];
+
 // A die's throw, from the thrower's side (`from`: 1 the viewer's, -1 the
 // other's): it flies in from a height, bounces on the felt as it tumbles
 // and comes to rest on `n`, every throw its own way (backgammon.css).
@@ -242,10 +259,10 @@ function toss(yaw, from) {
 
 // a die at x, y on `n`, turned `yaw`, its shadow under it on the felt:
 // thrown in (`toss`), or lying still, up already when the page opened
-function Die({ n, used, toss, x, y, yaw }) {
+function Die({ n, used, toss, x, y, yaw, lean }) {
   return (
     <span
-      className={`bg-die${used ? " used" : ""}${toss ? "" : " still"}`}
+      className={`bg-die${used ? " used" : ""}${toss ? "" : " still"}${lean ? " leans" : ""}`}
       data-n={n}
       style={{
         ...toss?.style,
@@ -254,6 +271,7 @@ function Die({ n, used, toss, x, y, yaw }) {
         "--rx": `${SHOWN[n][0]}deg`,
         "--ry": `${SHOWN[n][1]}deg`,
         "--rz": `${yaw}deg`,
+        "--lean": lean && `${lean}deg`,
       }}
     >
       <span className="shadow" />
@@ -278,11 +296,13 @@ function Die({ n, used, toss, x, y, yaw }) {
 
 // The roll, the dice played faded: thrown once, heard as the first of them
 // hits the felt (`onLand`), then they stay where they came to rest till
-// the next roll (keyed by it, Board).
-function Dice({ state, viewer, still, onLand }) {
-  const { dice, left } = state;
-  const all = dice[0] === dice[1] ? [...dice, ...dice] : dice;
-  const [spots] = useState(() => landing(all.length));
+// the next roll (keyed by it, Board). `leans`: a cocked throw's dice, seen
+// first.
+function Dice({ state, viewer, still, leans, onLand }) {
+  const dice = leans ?? state.dice;
+  const left = leans ?? state.left;
+  const all = !leans && dice[0] === dice[1] ? [...dice, ...dice] : dice;
+  const [spots] = useState(() => (leans ? leaning() : landing(all.length)));
   // the other's throw lands in their right half: the viewer's left
   const near = state.by === viewer;
   const [throws] = useState(() =>
@@ -300,13 +320,14 @@ function Dice({ state, viewer, still, onLand }) {
   const shown = all.map((n, i) => {
     const at = unused.indexOf(n);
     if (at >= 0) unused.splice(at, 1);
-    const { x, y, yaw } = spots[i];
+    const { x, y, yaw, lean } = spots[i];
     return {
       n,
       used: at < 0,
       x: near ? x : 2 * MIDDLE - x,
       y: near ? y : H - y,
       yaw,
+      lean: lean && (near ? lean : -lean),
     };
   });
   return shown.map((d, i) => <Die key={i} {...d} toss={throws?.[i]} />);
@@ -387,21 +408,20 @@ export default function Board({
   const still = Math.max(movedAt + SLIDE_MS, stops.end);
   const sliding = Date.now() < still;
   // drawn again at each stop, and once it's slid, without the transition
-  const wake = sliding ? Math.min(stops.next, still) : null;
-  const [, woke] = useState(0);
-  useEffect(() => {
-    if (!wake) return;
-    const timer = setTimeout(() => woke(wake), wake - Date.now());
-    return () => clearTimeout(timer);
-  }, [wake]);
+  useWake(sliding ? Math.min(stops.next, still) : null);
   const rolledAt = useChangedAt(state.rolled, live);
-  const playing = me !== undefined && state.turn === me && state.left.length;
+  // a cocked throw, till it's thrown again: nothing to play yet
+  const leans = rolledAt ? cocked(state) : null;
+  const again = leans ? rolledAt + COCKED_MS : 0;
+  const lying = Date.now() < again;
+  useWake(lying ? again : null);
+  const playing =
+    me !== undefined && state.turn === me && !lying && state.left.length;
   const from = playing ? sources(state) : [];
   // the only checker that can move (from the bar, often) is picked already
-  const sel = playing
-    ? ((picked !== null && from.includes(picked) ? picked : null) ??
-      (from.length === 1 ? from[0] : null))
-    : null;
+  const up = from.includes(picked) ? picked : null;
+  const sel = playing ? (up ?? (from.length === 1 ? from[0] : null)) : null;
+  const held = useHolds(table, up);
   const to = sel === null ? new Map() : targets(state, sel);
   // a roll with nothing to choose still waits for the player's tap: its
   // checker comes picked, its landing spots lit
@@ -534,7 +554,11 @@ export default function Board({
           "bg-checker",
           seat ? "black" : "white",
           pos === OFF && "off",
-          mine && top && pos === sel && "picked",
+          top &&
+            (mine && playing
+              ? pos === sel
+              : seat === state.turn && pos === held) &&
+            "picked",
           mine && top && sel === null && from.includes(pos) && "movable",
           drag && mine && top && pos === drag.pos && "lifted",
           i >= ids.length - came && "came",
@@ -596,6 +620,7 @@ export default function Board({
     me !== undefined &&
     state.turn === me &&
     !state.left.length &&
+    !lying &&
     !state.winner;
   // the one who rolled takes back, the turn passed or not
   const canUndo =
@@ -621,7 +646,9 @@ export default function Board({
   // who starts, who couldn't move, whose roll it is
   const status =
     note ??
-    (won ? (
+    (lying ? (
+      t("Cocked dice!")
+    ) : won ? (
       <>
         {winsOf(state, name(won.seat))}
         {won.points === 2 && (
@@ -719,10 +746,13 @@ export default function Board({
       <div className="bg-air">
         {rolled && (
           <Dice
-            key={state.rolled}
+            key={`${state.rolled}${lying ? " cocked" : ""}`}
             state={state}
             viewer={viewer}
-            still={Date.now() - rolledAt > SLIDE_MS}
+            leans={lying ? leans : null}
+            still={
+              Date.now() - Math.max(rolledAt, lying ? 0 : again) > SLIDE_MS
+            }
             onLand={thrown}
           />
         )}

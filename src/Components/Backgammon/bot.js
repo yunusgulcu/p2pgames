@@ -1,4 +1,5 @@
-import { BAR, apply, move, pips, plays, roll } from "./rules";
+import { COCKED_MS, cocked } from "./cocked";
+import { BAR, OFF, apply, move, pips, plays, roll } from "./rules";
 
 // A bot (Table's): it rolls, then plays the dice one checker at a time,
 // each the first step of the way to play them that leaves it best placed
@@ -10,6 +11,9 @@ import { BAR, apply, move, pips, plays, roll } from "./rules";
 // one die or both, blocked points not counted
 const SHOTS = [0, 11, 12, 14, 15, 15, 17, 6, 6, 5, 3, 2, 3];
 
+// what a checker borne off is worth in a race, in pips, over its own
+const OFF_WORTH = 8;
+
 // how good `checkers` are for `seat`, in pips: the race, points made (home
 // ones most), and each blot's chance of being hit times what that costs
 export function value(checkers, seat) {
@@ -20,6 +24,10 @@ export function value(checkers, seat) {
   // bar its 0): each hits a blot ahead of it, the way they move
   const at = [];
   for (let n = 1; n <= BAR; n++) if (theirs[n]) at.push(25 - n);
+  // past each other, nothing's hit or blocked any more: only a race, the
+  // checkers off first
+  if (mine.findLastIndex(Boolean) < Math.min(...at))
+    return v + OFF_WORTH * mine[OFF];
   for (let n = 1; n <= 24; n++) {
     if (mine[n] >= 2) v += n <= 6 ? 4 : n <= 9 ? 3 : 1;
     if (mine[n] !== 1) continue;
@@ -48,7 +56,9 @@ function play(state, seat) {
   return best && move(state, seat, best.from, best.to);
 }
 
-// the dice tumble for up to 1.5s (Board.jsx): it plays once they're down
-const wait = (state) => (state.last.kind === "roll" ? 1800 : 700);
+// the dice tumble for up to 1.5s (Board.jsx), cocked ones twice: it plays
+// once they're down
+const wait = (state) =>
+  state.last.kind === "roll" ? 1800 + (cocked(state) ? COCKED_MS : 0) : 700;
 
 export default { play, wait };

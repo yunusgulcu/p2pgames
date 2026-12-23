@@ -1,0 +1,4 @@
+/* a cocked die (cocked.js), on its edge against the frame */
+.bg-die.leans .hop {
+  rotate: y var(--lean);
+}
