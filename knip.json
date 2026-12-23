@@ -4,6 +4,7 @@
   "ignoreUnresolved": ["/e2e/table.js"],
   "project": ["src/**/*.{js,jsx}"],
   "ignoreDependencies": [],
+  "ignoreBinaries": ["bunzip2"],
   "ignoreExportsUsedInFile": true,
   "paths": {
     "src": ["src/**"]

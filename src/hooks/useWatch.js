@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 // the app keeps, not a lock: every hand reaches every browser.
 //
 // `states`: the room's presence (useAwareness), `user`: this page's
-// ({ id, name }).
+// ({ id, name }); `awareness` null at a table with no hands to watch.
 // Returns, for someone watching: `ask(id)`, `see(id)` (a player who's let
 // them), `stop()`, `asked` (ids), `allowed` (ids that have let them),
 // `sees` (the id watched now, only while it's let); for a player:
@@ -21,7 +21,7 @@ export function useWatch(awareness, states, user) {
   const [mine, setMine] = useState({ asks: [], sees: null, lets: [] });
   const [declined, setDeclined] = useState([]);
   useEffect(() => {
-    awareness.setLocalStateField("watch", mine);
+    awareness?.setLocalStateField("watch", mine);
   }, [awareness, mine]);
   // read at every render: `states` is one map, changed in place
   const others = [...states.values()]

@@ -23,6 +23,27 @@ const OKEY = [
 // played by keys (Okey's keys.js), under its rules: each key and what it
 // does, on this device's keyboard (a Mac's, or the others')
 const MAC = MOD === "⌘";
+const WORDS = {
+  title: "Word tiles",
+  keys: [
+    ["← → ↑ ↓", "Move over the board, and turn the word"],
+    ["A … Z", "Put down a letter"],
+    ["⌫", "Take the last tile back"],
+    ["Enter", "Play the word"],
+    ["Esc", "Take every tile back, then leave the board"],
+  ],
+  lines: [
+    "2 to 6 players, seven tiles each. In your turn, lay a word in one line, joined to those on the board; the first goes over the middle.",
+    "Drag your tiles to the board, or tap a square, then the word's letters; tap the square again to write down instead of across.",
+    "Try a word while the others play, and drag your tiles along the rack to arrange them: only you see it.",
+    "Every word your tiles make has to be in the word list: Vikisözlük's words in Turkish, without endings, every form of a word in English, either in mixed.",
+    "Each letter scores its number. A square's bonus counts once, for the tile laid on it: 2L and 3L the letter, 2W and 3W the word. All seven tiles at once: 50 more.",
+    "★ stands for any letter, and scores nothing.",
+    "Or swap any of your tiles, while the bag has seven, or pass.",
+    "A bot plays about as well as you do.",
+    "It ends when someone's out of tiles and the bag's empty: they gain what the others hold, and the others lose it. Or after two turns each with no word. The highest score wins.",
+  ],
+};
 const OKEY_KEYS = [
   ["← → ↑ ↓", "Move over your tiles and the melds"],
   [MAC ? "⌥ ← →" : "Ctrl ← →", "Jump a group"],
@@ -144,6 +165,7 @@ export const RULES = {
       ],
     },
   },
+  wordtiles: { tr: WORDS, en: WORDS, mixed: WORDS },
   tombala: {
     tombala: {
       title: "Tombala",
@@ -232,8 +254,8 @@ export const okeyKind = (rules) =>
 
 // the room's table (Table's useTable, Okey's): the mode it plays, for the ?
 // and the site's menu; why you can't take the room to another game now
-// (null: you can); and a game picked in the menu, { game, mode }, for its
-// table to take up (Menu.jsx)
+// (null: you can); and a game picked in the menu, { game, mode, first }, for
+// its table to take up (Menu.jsx), `first` where the table may have its own
 export const usePlaying = create(() => ({ mode: null, why: null, pick: null }));
 
 const rulesOf = (game, mode) =>
@@ -290,7 +312,9 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
             )}{" "}
             {t(TALK)}
           </li>
-          {["okey", "batak", "tombala"].includes(game) && <li>{t(ALONE)}</li>}
+          {["okey", "batak", "tombala", "wordtiles"].includes(game) && (
+            <li>{t(ALONE)}</li>
+          )}
         </ul>
         {hints && (
           <>

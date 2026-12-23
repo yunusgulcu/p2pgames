@@ -63,9 +63,8 @@ export default function StatsDialog({ plays, onClose }) {
       plays.find((p) => p.game === s.kind && p.mode === s.mode) ??
       plays.find((p) => p.game === s.kind);
     if (!p) return s.kind;
-    return p.mode === s.mode
-      ? [p.name, p.kind].filter(Boolean).join(" ")
-      : p.name;
+    const kind = p.kinds?.[s.mode] ?? (p.mode === s.mode && p.kind);
+    return [p.name, kind].filter(Boolean).join(" ");
   };
 
   const save = async () => {

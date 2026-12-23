@@ -1,0 +1,12 @@
+/* along the foot of a plate, taking no room in it */
+.tb-plate {
+  position: relative;
+}
+
+.tb-time {
+  position: absolute;
+  right: var(--time-in);
+  bottom: var(--time-up);
+  left: var(--time-in);
+  pointer-events: none;
+}

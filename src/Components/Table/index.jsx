@@ -42,8 +42,15 @@ import "./plate.css";
 import { botName } from "../botName";
 import "./top.float.css";
 import DotsMenu from "../DotsMenu";
+import TurnTime from "./TurnTime";
+import { useWatch } from "../../hooks/useWatch";
+import { useTurnTimer } from "../../hooks/useTurnTimer";
+import { WatchItems, WatcherItems, useWatchAsks } from "../Watching";
 import TopRow from "../TopRow";
 import "./layer.float.css";
+
+// what a turn's time can be, 0 for none
+const TURN_SECONDS = [0, 30, 60, 90, 120, 180];
 
 // A table in the room, for a game played in turns (Backgammon, Go,
 // TicTacToe for two, Batak for four; Tombala, as many as come, whose
@@ -63,24 +70,37 @@ import "./layer.float.css";
 // its ⋯ (`setMode`), by those seated while no game is in play (`idle`), or
 // by anyone while nobody sits: before a player's first move (`touched`),
 // it deals again; once a game's over, the next one.
-// `bot`: the game's, { play(state, seat): its move, the next state;
-// wait(state): ms before it, 900 when not given }. Each game dealt has an
-// `id`, as it's kept on the device (Saves.jsx). `options`: a game played
-// in hands (Batak), `hand`: { over(state): one's over, the next to deal;
-// next(state): its deal }; a table that waits to start (`lobby`, Batak's):
+// `bot`: the game's, { play(state, seat): its move, the next state, or a
+// promise of it (Word tiles' waits for its words); wait(state): ms before
+// it, 900 when not given }. Each game dealt has an `id`, as it's kept on
+// the device (Saves.jsx). `options`: a game played in hands (Batak),
+// `hand`: { over(state): one's over, the next to deal; next(state): its
+// deal }; a table that waits to start (`lobby`, Batak's):
 // a full table deals only at a player's Start (`start`), and a new game
 // goes back to that. `min`: the players a table plays with,
 // its seats not all taken (Tombala's), every seat when not given.
 // `turns`: false where nobody starts (Tombala's). For two, the players may
 // play a match (match.js), its length `match` in the map; `points(mode)`:
 // where it's played to points (Backgammon's).
+// `timeOut(game, seat)`: where a turn can have a time (⋯ → Settings, none
+// at first), the move that ends one out of it. `holds(game, seat)`: where
+// hands are hidden, whether a seat has one in this game, which someone who
+// hasn't may ask to watch (Watching.jsx).
 export function useTable(
   name,
   newGame,
   sides,
   first,
   bot,
-  { hand, lobby, min = sides.length, turns = true, points = () => false } = {},
+  {
+    hand,
+    lobby,
+    min = sides.length,
+    turns = true,
+    points = () => false,
+    timeOut,
+    holds,
+  } = {},
 ) {
   const { roomId } = useParams();
   const provider = useWebRtc(roomId, { signaling: signalingServers, peerOpts });
@@ -150,7 +170,7 @@ export function useTable(
   // dealt, or by players new to each other, rolled for first
   const dealFirst = (m) =>
     turns && begin && !ids.every((id, i) => game?.players?.[i] === id)
-      ? begin(sides.map((_, i) => i))
+      ? begin(seats.flatMap((u, i) => (u ? [i] : [])))
       : deal(m);
   // a new game: dealt, or at a table that waits to start, back to waiting
   const again = () => (lobby ? map.set("game", null) : dealFirst());
@@ -226,7 +246,7 @@ export function useTable(
     starts: firstHere >= 0 ? startsHere : dealer,
     hold: check.open,
     go: ({ dice }, starter) =>
-      deal(mode, { starter, dice: sides.map((_, i) => dice[i].at(-1)) }),
+      deal(mode, { starter, dice: sides.map((_, i) => dice[i]?.at(-1)) }),
   });
   const together = useTogether({
     map,
@@ -269,21 +289,64 @@ export function useTable(
     } catch {
       // blocked: its own pace
     }
+    let off = false;
     const timer = setTimeout(
-      () => {
+      async () => {
         // as it is now: a score reset since doesn't come back
         const now = map.get("game");
         // a hand's end, waiting for everyone: dealt by one page (above)
         if (together.waits && hand?.over(now)) return;
         if (now.turn !== null && !now.winner && seats[now.turn]?.bot) {
-          const next = bot.play(now, now.turn);
-          if (next) map.set("game", next);
+          const next = await bot.play(now, now.turn);
+          if (next && !off && map.get("game") === now) map.set("game", next);
         }
       },
       Number(pace ?? bot.wait?.(game) ?? 900),
     );
-    return () => clearTimeout(timer);
+    return () => {
+      off = true;
+      clearTimeout(timer);
+    };
   }, [plays, game?.id, game?.last.n, together.waits, check.open, !!rolling]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // a turn's time: a player's own page counts it, their first tab
+  const pageOf = (u) =>
+    Math.min(
+      ...[...states].filter(([, s]) => s?.user?.id === u.id).map(([id]) => id),
+    );
+  const turnSeconds = (timeOut && map.get("turnSeconds")) || 0;
+  const timed = turnSeconds && up && !up.bot;
+  const page = timed ? pageOf(up) : null;
+  const turnTime = useTurnTimer({
+    awareness: provider.awareness,
+    states,
+    total: turnSeconds,
+    key: timed ? `${game.id}.${game.last.n}` : null,
+    page,
+    mine: page !== null && page === localID,
+    alone:
+      states.size <= 1 &&
+      seats.some((u) => u && !u.bot && u.id !== currentUser.id),
+    paused: check.open || !!rolling,
+    move: () => {
+      const next = timeOut(map.get("game"), game.turn);
+      if (next) map.set("game", { ...next, touched: true });
+    },
+  });
+
+  // a hand watched by its player's leave, by those without one in the game
+  // in play
+  const watch = useWatch(
+    holds ? provider.awareness : null,
+    states,
+    currentUser,
+  );
+  const watchSeat = useWatchAsks(watch, seated);
+  const has = (i) => !!game && game.turn !== null && !!holds?.(game, i);
+  const inGame = mine.some(has);
+  useEffect(() => {
+    if (inGame && watch.sees) watch.stop();
+  }, [inGame, watch.sees]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the game kept on this device once a move's been made in it, so a deal
   // nobody's played yet doesn't push out the last one kept; a kept one
@@ -375,6 +438,8 @@ export function useTable(
     if (pick?.game !== name) return;
     usePlaying.setState({ pick: null });
     if (pick.mode === playing) return;
+    // only what a table nobody's picked one at starts with
+    if (pick.first && (map.has("mode") || !canMode)) return;
     if (canMode) setMode(pick.mode);
     else if (!playersHere) tell("Its players are away: free their seats in ⋯");
     else tell(why ?? "Only the players can change the game");
@@ -477,6 +542,22 @@ export function useTable(
     // who's pressed: for the ready check while one's open
     ready: check.open ? check.ready : together.ready,
     check,
+    turnTime,
+    turnSeconds,
+    setTurnSeconds: timeOut ? (n) => map.set("turnSeconds", n) : null,
+    // `seat`: the one watched, null for none; `players`: those there are to
+    // watch
+    watch: {
+      ...watch,
+      watchSeat,
+      seat:
+        !inGame && watch.sees
+          ? seats.findIndex((u) => u?.id === watch.sees)
+          : null,
+      players: inGame
+        ? []
+        : seats.filter((u, i) => u && !u.bot && !mine.includes(i) && has(i)),
+    },
     mode,
     setMode: canMode ? setMode : null,
     match: canMatch ? length : (game?.match ?? 0),
@@ -510,6 +591,8 @@ function Plate({
   bot,
   over,
   empty,
+  eyes,
+  time,
 }) {
   const Tag = reach ? "button" : "div";
   return (
@@ -539,6 +622,11 @@ function Plate({
       )}
       {user && !here && <small className="away">{t("away")}</small>}
       {ready && <small className="ready">{t("ready")}</small>}
+      {eyes.length > 0 && (
+        <small className="eyes" title={eyes.join(", ")}>
+          👁 {eyes.length > 1 && eyes.length}
+        </small>
+      )}
       {info && !sit && <small title={info.title}>{info.value}</small>}
       <b
         className="tb-points"
@@ -547,6 +635,7 @@ function Plate({
         {points}
         {to > 0 && <i>/{to}</i>}
       </b>
+      <TurnTime time={time} />
     </Tag>
   );
 }
@@ -568,6 +657,7 @@ function Menu({
   force,
   deal,
   watching,
+  watch,
 }) {
   const [saved, setSaved] = useState(false);
   const [settings, setSettings] = useState(false);
@@ -587,6 +677,10 @@ function Menu({
                 <button onClick={then(playBoth)}>{t("Play both sides")}</button>
               )}
               {stand && <button onClick={then(stand)}>{t("Stand")}</button>}
+            </div>
+            <div className="group">
+              <WatchItems {...watch} watch={watch} then={then} />
+              <WatcherItems watch={watch} then={then} />
             </div>
             {/* anyone frees a seat someone left without standing (a closed
                 tab, another browser): the game waits in it */}
@@ -661,7 +755,8 @@ function Menu({
 // and the room's (Settings.jsx). A board that
 // seats its players round it itself (Batak) is a function, given each
 // seat's plate: `children(plate)`. A game played as a match keeps a score
-// sheet (`sheet`: its rounds' `rows`, ScoreSheet.jsx), beside ⋯; its
+// sheet (`sheet`: its rounds' `rows`, ScoreSheet.jsx, and where not every
+// seat plays, the `seats` in it), beside ⋯; its
 // totals are the rows', so the score isn't reset on its own. A game with
 // no end of its own (Batak's endless match) is ended from ⋯: `end`.
 // `draws`: where lines drawn on it are (Drawing.jsx), its board's selector
@@ -686,6 +781,8 @@ export function Table({
   const { hints } = useKeyHints();
   const talkTips = useTalkTips(table.talk, !nameless);
   const score = game?.score ?? seats.map(() => 0);
+  // the seats on its sheet: all, or those the game says are in it
+  const cols = sheet?.seats ?? seats.map((_, i) => i);
   // a line drawn goes at the next deal
   const deal = `${game?.id}/${game?.round}`;
   const around = typeof children === "function";
@@ -717,6 +814,9 @@ export function Table({
       bot={!table.watching && table.addBot(s)}
       over={across && s === far}
       empty={t(table.sides[s])}
+      // who's watching this hand, for everyone to see
+      eyes={seats[s] ? table.watch.watchers(seats[s].id) : []}
+      time={game?.turn === s ? table.turnTime : null}
     />
   );
   return (
@@ -750,6 +850,23 @@ export function Table({
               everyone={
                 <>
                   {everyone}
+                  {table.setTurnSeconds && (
+                    <label>
+                      <span>{t("Time a turn")}</span>
+                      <select
+                        value={table.turnSeconds}
+                        onChange={(e) =>
+                          table.setTurnSeconds(Number(e.target.value))
+                        }
+                      >
+                        {TURN_SECONDS.map((n) => (
+                          <option key={n} value={n}>
+                            {t(n ? `${n} s` : "None")}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   {seats.length === 2 && (
                     <label>
                       <span>{t("Match")}</span>
@@ -793,6 +910,7 @@ export function Table({
                   go: () => table.free(i),
                 }))}
               watching={table.watching}
+              watch={table.watch}
               newGame={!table.watching && table.newGame}
               saves={!table.watching && table.saves}
               check={table.watching ? {} : table.check}
@@ -809,12 +927,9 @@ export function Table({
             />
             {sheet && (
               <ScoreSheet
-                columns={seats.map((u, i) => ({
-                  key: i,
-                  head: table.names[i],
-                }))}
+                columns={cols.map((i) => ({ key: i, head: table.names[i] }))}
                 rows={sheet.rows}
-                totals={score}
+                totals={cols.map((i) => score[i])}
                 lead={sheet.lead}
               />
             )}

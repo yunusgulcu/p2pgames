@@ -10,13 +10,14 @@ import Credits from "./Credits";
 import StatsDialog from "./Stats/StatsDialog";
 import { usePlaying } from "./HowToPlay";
 import coffee from "../assets/coffee.svg";
-import { t } from "../i18n";
+import { t, turkish } from "../i18n";
 import "./menu.css";
 import "./nudge.float.css";
 
 // Each way to play a game the room can (root.jsx): the game, the room's
-// `game`, and the mode its table plays (Table's useTable, Okey's preset;
-// none, Go: the game as its table has it);
+// `game`, and the mode its table plays (Table's useTable; none, Go:
+// the game as its table has it), or `kinds`, the modes picked at the table,
+// for the search and the stats, the `first` of them till one is;
 // its name (Okey and Go as they are: t() would make Go the login's "Gir"),
 // a kind of it under the name, and its icon, the game's own material:
 // grid paper, the walnut case, a tile on the felt, the kaya board
@@ -154,17 +155,13 @@ export const PLAYS = [
       </>
     ),
   },
-  ...[
-    ["americano", t("Americano")],
-    ["classic", t("Classic")],
-    ["101", "101"],
-  ].map(([mode, kind]) => ({
+  {
+    // its rules picked in its lobby (⋯ → Rules), Americano's till then
     game: "okey",
-    mode,
     name: "Okey",
-    kind,
+    kinds: { americano: t("Americano"), classic: t("Classic"), 101: "101" },
     icon: tile,
-  })),
+  },
   {
     // its mode, a match's length, picked at the table (⋯), as Go's size
     game: "batak",
@@ -280,6 +277,37 @@ export const PLAYS = [
         >
           42
         </text>
+      </>
+    ),
+  },
+  {
+    // its language picked at the table, before Start: at first the one the
+    // page of whoever opens it is in
+    game: "wordtiles",
+    first: () => (turkish ? "tr" : "en"),
+    name: t("Word tiles"),
+    kinds: { tr: t("Turkish"), en: t("English"), mixed: t("Mixed") },
+    // two letter tiles on its board
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#eadfc8" />
+        <path d="M0 10h40M0 30h40M20 0v40" stroke="#5b3a1e" strokeWidth="0.8" />
+        {["A", "Z"].map((l, i) => (
+          <g key={l} transform={`translate(${i * 18} 0)`}>
+            <rect x="3" y="12" width="16" height="17" rx="2.5" fill="#cbb68a" />
+            <rect x="3" y="11" width="16" height="16" rx="2.5" fill="#fbf6e8" />
+            <text
+              x="11"
+              y="23.5"
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="800"
+              fill="#222"
+            >
+              {l}
+            </text>
+          </g>
+        ))}
       </>
     ),
   },
@@ -421,7 +449,8 @@ export default function Menu({ onClose }) {
   const [q, setQ] = useState("");
   const [stats, setStats] = useState(false);
   const plays = PLAYS.filter((p) =>
-    `${p.name} ${p.kind ?? ""}`
+    [p.name, p.kind, ...Object.values(p.kinds ?? {})]
+      .join(" ")
       .toLocaleLowerCase()
       .includes(q.trim().toLocaleLowerCase()),
   );
@@ -436,7 +465,11 @@ export default function Menu({ onClose }) {
       if (why) return toast(t(why), { id: "why" });
       setGame(p.game);
     }
-    if (p.mode) usePlaying.setState({ pick: { game: p.game, mode: p.mode } });
+    const mode = p.mode ?? p.first?.();
+    if (mode)
+      usePlaying.setState({
+        pick: { game: p.game, mode, first: !p.mode },
+      });
   };
   const list = useRef();
   useEffect(() => {

@@ -1,4 +1,4 @@
-/* a turn's time running out (Rack.jsx's Timer, turnTimer.js): the ring round
+/* a turn's time running out (Rack.jsx's Timer, useTurnTimer): the ring round
    an avatar, or your rack's bar, empties, from as much as is gone (--gone,
    below zero), and stands still while its player's page is away */
 .timer.drains,

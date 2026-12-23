@@ -70,6 +70,7 @@ const FIRST = {
   fourinarow: /^(Four in a row|Sırada dört)$/,
   batak: /^Batak$/,
   tombala: /^Tombala$/,
+  wordtiles: /^(Word tiles|Kelime taşları)$/,
 };
 const made = new Set();
 

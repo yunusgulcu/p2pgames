@@ -17,6 +17,7 @@ test("every message the rules return has a Turkish version", () => {
     "Checkers/rules.js",
     "Batak/rules.js",
     "Tombala/rules.js",
+    "WordTiles/rules.js",
   ]
     .map((f) => readFileSync(`src/Components/${f}`, "utf8"))
     .join("\n");

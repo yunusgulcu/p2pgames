@@ -46,6 +46,10 @@ demo: <https://p2p.yunusgulcu.com/>
   - a call on the same draw as the first shares the prize; what each prize wins can be written down in ⋯ → Settings
   - at the end, everyone's card as they left it, the closest first; the next game starts with picking cards again
   - a page that doesn't sit is the room's TV: the last number big, the board of all ninety, the prizes, and every check; ⋯ → Settings can read the numbers aloud there
+- play Word tiles, two to six at the table, on a bigger board from four up: letter tiles laid as crossing words, scored by letter and square; in Turkish, English, or both mixed
+  - its own board, tiles and letter values; every word is checked as it's laid, against ENABLE in English and [Vikisözlük](https://tr.wiktionary.org) in Turkish
+  - ⋯ → Settings can give a turn a time: out of it, the word on the board is played, or the turn passed; someone without a seat can ask a player to watch their hand
+  - tiles go down by a drag, by taps or typed, tried out while the others play; ★ is any letter; 🤖 plays about as well as who it plays
 - your stats, from the bar chart in ☰: every game you sit at is recorded move by move on your device (IndexedDB) and the stats worked out from the record, so a stat added later counts the games already played: wins, streaks, time played, your nemesis, who takes the discard and who feeds the table at Okey, doubles and hits at backgammon, and more; Export and Import take the record to another device; each finished game's summary (its players' names and counts, the rules played and this device's settings) also goes to the site's own store
   - an Okey game over puts a title on the score sheet under everyone, each where they stood out most at that game (The Feeder, Hawk-eye…); a tap on one opens every title with everyone's numbers
   - someone who stands up and sits back down on another device under the same name is one player, in that game and every game either device played
@@ -69,4 +73,4 @@ In [TODO.md](TODO.md).
 
 ## License
 
-© Yunus Gülcü. All rights reserved; [ask me](https://github.com/yunusgulcu) if you'd like to use it. Parts made by others keep their own terms: `src/vendor/y-react` (MIT) and the sounds credited in each game.
+© Yunus Gülcü. All rights reserved; [ask me](https://github.com/yunusgulcu) if you'd like to use it. Parts made by others keep their own terms: `src/vendor/y-react` (MIT), Word tiles' Turkish words (CC BY-SA 4.0, `src/Components/WordTiles/words.js`) and the sounds credited in each game.

@@ -13,9 +13,9 @@ function Credits({ game }) {
       </div>
     );
   }
-  // the stones: backgammon's wooden toks (Tombala's numbers, and its
-  // clapping: Okey's, from Pixabay)
-  if (game === "tombala") {
+  // the stones: backgammon's wooden toks (Tombala's numbers and Word tiles'
+  // words, and their clapping: Okey's, from Pixabay)
+  if (["tombala", "wordtiles"].includes(game)) {
     return (
       <div style={{ flexDirection: "column" }}>
         {t("Sound Effects from")}{" "}
@@ -23,6 +23,17 @@ function Credits({ game }) {
         <a href="https://pixabay.com/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=102855">
           Pixabay
         </a>
+        {game === "wordtiles" && (
+          <>
+            {" "}
+            {t("Words from")} ENABLE &amp;{" "}
+            <a href="https://tr.wiktionary.org">Vikisözlük</a> (
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/">
+              CC BY-SA
+            </a>
+            )
+          </>
+        )}
       </div>
     );
   }

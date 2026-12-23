@@ -1,0 +1,19 @@
+/* a turn's time running out (TurnTime.jsx), from as much as is gone (--gone,
+   below zero) */
+.tb-time {
+  height: var(--time-tall);
+  border-radius: var(--pill);
+  background: #ffd54f;
+  transform-origin: left;
+  animation: tb-time var(--wait) var(--gone) linear both;
+}
+
+.tb-time.stands {
+  animation-play-state: paused;
+}
+
+@keyframes tb-time {
+  to {
+    transform: scaleX(0);
+  }
+}

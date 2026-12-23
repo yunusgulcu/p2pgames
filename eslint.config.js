@@ -30,9 +30,9 @@ export default [
       "no-constant-condition": "off",
     },
   },
-  // run by node: the configs and the e2e tests
+  // run by node: the configs, the e2e tests and the scripts
   {
-    files: ["*.config.js", "e2e/*.e2e.js"],
+    files: ["*.config.js", "e2e/*.e2e.js", "scripts/*.mjs"],
     languageOptions: { globals: globals.node },
   },
 ];

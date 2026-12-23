@@ -220,6 +220,51 @@ const TR = [
       "Tap a checker, then where it goes, or drag it there; two quick taps on it and the game moves it.",
       "Bir pula, sonra gideceği yere dokun ya da pulu oraya sürükle; pula art arda iki kez dokunursan oyun onu oynar.",
     ],
+    ["Word tiles", "Kelime taşları"],
+    ["Move over the board, and turn the word", "Tahtada gez, kelimeyi çevir"],
+    ["Put down a letter", "Harf koy"],
+    ["Take the last tile back", "Son taşı geri al"],
+    ["Play the word", "Kelimeyi oyna"],
+    [
+      "Take every tile back, then leave the board",
+      "Bütün taşları geri al, sonra tahtadan çık",
+    ],
+    [
+      "2 to 6 players, seven tiles each. In your turn, lay a word in one line, joined to those on the board; the first goes over the middle.",
+      "2-6 oyuncu, yedişer taş. Sıran gelince tek bir sıraya, tahtadakilere bağlı bir kelime diz; ilk kelime ortadan geçer.",
+    ],
+    [
+      "Drag your tiles to the board, or tap a square, then the word's letters; tap the square again to write down instead of across.",
+      "Taşlarını tahtaya sürükle ya da bir kareye, sonra kelimenin harflerine dokun; soldan sağa değil de aşağı yazmak için kareye bir daha dokun.",
+    ],
+    [
+      "Every word your tiles make has to be in the word list: Vikisözlük's words in Turkish, without endings, every form of a word in English, either in mixed.",
+      "Taşlarının oluşturduğu her kelime listede olmalı: Türkçede Vikisözlük'teki kelimeler, ek almadan; İngilizcede kelimelerin her çekimi; karışıkta ikisi de.",
+    ],
+    [
+      "Each letter scores its number. A square's bonus counts once, for the tile laid on it: 2L and 3L the letter, 2W and 3W the word. All seven tiles at once: 50 more.",
+      "Her harf üstündeki sayı kadar puandır. Karenin katı bir kez, üstüne konan taş için sayılır: H2 ve H3 harfi, K2 ve K3 kelimeyi katlar. Yedi taş birden: 50 puan daha.",
+    ],
+    [
+      "Try a word while the others play, and drag your tiles along the rack to arrange them: only you see it.",
+      "Ötekiler oynarken kelimeni dene, taşlarını ıstakada sürükleyerek diz: yalnız sen görürsün.",
+    ],
+    [
+      "A bot plays about as well as you do.",
+      "Bot aşağı yukarı senin kadar iyi oynar.",
+    ],
+    [
+      "★ stands for any letter, and scores nothing.",
+      "★ istediğin harfin yerine geçer, puanı yoktur.",
+    ],
+    [
+      "Or swap any of your tiles, while the bag has seven, or pass.",
+      "Ya da torbada yedi taş varken istediğin taşları değiştir veya pas geç.",
+    ],
+    [
+      "It ends when someone's out of tiles and the bag's empty: they gain what the others hold, and the others lose it. Or after two turns each with no word. The highest score wins.",
+      "Torba boşken birinin taşı bitince oyun biter: ötekilerin elindekiler ona eklenir, onlardan düşülür. Herkes üst üste iki tur kelime yazmazsa da biter. En yüksek puan kazanır.",
+    ],
     ["Five in a row", "Sırada beş"],
     ["Four in a row", "Sırada dört"],
     [
@@ -879,6 +924,8 @@ const TR = [
     "İstenen taşı atan, fazladan taşı kendi elinden verir",
   ],
   [/^The turn$/, "Sıra"],
+  [/^Time a turn$/, "Tur süresi"],
+  [/^(\d+) s$/, "$1 sn"],
   [
     exact(
       "Seconds a turn may take; then it plays itself: a tile drawn, and the one a bot would throw thrown",
@@ -1028,6 +1075,44 @@ const TR = [
   [/^Black$/, "Siyah"],
   // Four in a row
   [/^Column (\d)$/, "$1. sütun"],
+  // Word tiles
+  [/^Turkish$/, "Türkçe"],
+  [/^English$/, "İngilizce"],
+  [/^Mixed$/, "Karışık"],
+  [/^([23])L$/, "H$1"],
+  [/^([23])W$/, "K$1"],
+  [/^Play$/, "Oyna"],
+  [/^Swap$/, "Değiştir"],
+  [/^Swap \/ Pass$/, "Değiştir / Pas"],
+  [/^Take back$/, "Geri al"],
+  [/^Joker$/, "Joker taşı"],
+  [/^Shuffle your tiles$/, "Taşlarını karıştır"],
+  [/^Tiles left in the bag$/, "Torbada kalan taş"],
+  [/^Words from$/, "Kelimeler:"],
+  [
+    /^Tap a square to write from it, again to write down$/,
+    "Yazmaya başlamak için bir kareye dokun, aşağı yazmak için bir daha dokun",
+  ],
+  [
+    /^Drag your tiles along the rack to arrange them$/,
+    "Taşlarını dizmek için ıstakada sürükle",
+  ],
+  [
+    /^Try your word on the board while the others play$/,
+    "Ötekiler oynarken kelimeni tahtada dene",
+  ],
+  [/^(.+) swapped tiles$/, "$1 taş değiştirdi"],
+  [/^The word list is still on its way$/, "Kelime listesi daha yükleniyor"],
+  [/^Lay your tiles in one line$/, "Taşlarını tek bir sıraya diz"],
+  [/^Leave no gap between your tiles$/, "Taşlarının arasında boşluk bırakma"],
+  [/^The first word goes over the middle$/, "İlk kelime ortadan geçmeli"],
+  [/^A word has two letters or more$/, "Kelime en az iki harfli olmalı"],
+  [/^Join it to a word on the board$/, "Kelimeni tahtadaki bir kelimeye bağla"],
+  [/^(.+) isn't in the word list$/, "$1 kelime listesinde yok"],
+  [
+    /^The bag has too few tiles to swap$/,
+    "Torbada taş değiştirmeye yetecek kadar taş yok",
+  ],
   // Tombala
   [/^First line$/, "Birinci çinko"],
   [/^Second line$/, "İkinci çinko"],

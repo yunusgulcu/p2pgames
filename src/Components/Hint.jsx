@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { computer, made, useHints } from "../hooks/useStore";
 import { t } from "../i18n";
 import { minute } from "./hintTime";
@@ -21,6 +22,9 @@ const HINTS = {
   ahead: "Tap a card early to play it on your turn",
   crank:
     "Turn the crank till a ball drops in the small cup, then bring it to the top",
+  square: "Tap a square to write from it, again to write down",
+  rack: "Drag your tiles along the rack to arrange them",
+  early: "Try your word on the board while the others play",
   peek: "Drag a disc aside to see the number under it",
   talk: "Tap your name to say something",
   alone: "Tap another player's name to message them alone",
@@ -61,7 +65,7 @@ export default function Hint({ tips, room = true }) {
   }, [tip]);
   if (!on || !tip || !room || done.includes(tip) || !tips.includes(tip))
     return null;
-  return (
+  const plate = (
     <div className="table-hint">
       <span>{t(HINTS[tip])}</span>
       <button aria-label={t("Close")} onClick={() => made(tip)}>
@@ -69,4 +73,8 @@ export default function Hint({ tips, room = true }) {
       </button>
     </div>
   );
+  // along the foot of what the table marks for it, where your tiles and
+  // buttons reach the foot of the screen
+  const spot = document.querySelector("[data-hint]");
+  return spot ? createPortal(plate, spot) : plate;
 }

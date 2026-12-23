@@ -73,7 +73,7 @@ function MyName({ player, name }) {
 // Whose turn it is, filling once in the time they wait before they may
 // discard (rack.css), from when the turn reaches this device; full at once
 // when they don't. The key starts it again on a new deal with the same
-// starter. With a turn timer (turnTimer.js) it empties instead, as the
+// starter. With a turn timer (useTurnTimer) it empties instead, as the
 // turn's time runs, and stands still while that does.
 function Timer({ okeyState }) {
   const { turnTime } = useContext(OkeyContext);

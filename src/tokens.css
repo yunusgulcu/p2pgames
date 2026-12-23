@@ -159,6 +159,11 @@
   --bk-asks: clamp(15px, 2.6cqmin, 22px);
   --bk-breath: 1.12;
 
+  /* a turn's time (Table/TurnTime.jsx): how thick, and how far in from its
+     plate's edges */
+  --time-tall: 3px;
+  --time-in: 14px;
+  --time-up: 1px;
   /* a hint (Hint.jsx), and the corners' buttons it keeps clear of */
   --hint-text: 13px;
   --hint-pad: 0 0 0 14px;
@@ -303,6 +308,61 @@
   --tm-radius: 6px;
   /* the prizes' lines, bigger on a TV */
   --tm-prize-text: clamp(14px, 2cqmin, 28px);
+
+  /* Word tiles' (WordTiles/wordtiles.css), by the table's box (cq…). What's
+     either side of the board: a seat's Sit and bot at the least, and at the
+     end, under the four buttons there (the box 8px in from the screen's edge,
+     table.css), so none's over the board; the board, its height */
+  --wt-side: max(148px, 20cqw);
+  --wt-side-end: max(var(--btn) * 4 + 24px + var(--edge) - 8px, 20cqw);
+  --wt-high: 100cqh;
+  /* by the board's own box: the board, square; between its squares; a letter
+     on one, what it's worth, a bonus's words */
+  --wt-board: 100cqmin;
+  --wt-line: max(1px, 0.25cqmin);
+  --wt-letter: 4.7cqmin;
+  --wt-worth: max(7px, 1.9cqmin);
+  --wt-bonus: max(8px, 2.4cqmin);
+  --wt-round: 0.8cqmin;
+  /* a tile of your rack: a finger's size, and as big as goes in its row */
+  --wt-tile-tall: clamp(var(--tap), 4.4cqw, 64px);
+  --wt-tile: minmax(var(--wt-tile-tall), 1fr);
+  --wt-tile-most: 68px;
+  --wt-rack-letter: clamp(26px, 2.6cqw, 34px);
+  --wt-rack-worth: 11px;
+  --wt-gap: 6px;
+  /* between a rack's tiles upright, eight across a phone's 390px */
+  --wt-gap-up: 2px;
+  /* a player's plate, less tall where six don't fit; its name, six across */
+  --wt-seat: minmax(0, 48px);
+  --wt-seat-gap: clamp(2px, 0.8cqh, 6px);
+  --wt-name: 12px;
+  --wt-text: 14px;
+  --wt-says: 16px;
+  --wt-said-rows: 23px 20px;
+  --wt-pad: 4px;
+  --wt-face: 24px;
+  --wt-bag: 24px;
+  /* a row of what each had left: six of them over the next game's button */
+  --wt-left: clamp(18px, 6.4cqh - 2px, 24px);
+  /* what a word's worth, a badge on a square, half over the next */
+  --wt-badge: clamp(13px, 4cqmin, 26px);
+  --wt-badge-text: clamp(9px, 2.6cqmin, 17px);
+  --wt-bag-letter: 14px;
+  /* a tile dragged, over the finger that drags it */
+  --wt-ghost: 48px;
+  /* the letters a joker can be */
+  --wt-letters-wide: 520px;
+  --wt-lift: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Word tiles' bigger board: two more squares in the same room */
+.wt-big {
+  --wt-letter: 4.1cqmin;
+  --wt-worth: max(7px, 1.65cqmin);
+  --wt-bonus: max(8px, 2.1cqmin);
+  --wt-badge: clamp(13px, 3.5cqmin, 24px);
+  --wt-badge-text: clamp(9px, 2.3cqmin, 16px);
 }
 
 /* Tombala's spread, set where its rows are (index.jsx's rowsOf). A card is

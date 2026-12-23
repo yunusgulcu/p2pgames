@@ -11,6 +11,7 @@ import { t } from "../../i18n";
 import { Confirm, Pick } from "../Confirm";
 import { Dialog, SavedGames, useAutoSave } from "../Saves";
 import Settings from "../Settings";
+import { WatchItems, WatcherItems } from "../Watching";
 import DotsMenu from "../DotsMenu";
 
 export { Confirm, Dialog };
@@ -309,35 +310,16 @@ export default function TableMenu() {
               here, then a tap to go from one who's let you to another;
               and a player's own watchers, each sent off */}
             <div className="group">
-              {!me &&
-                okeyState.players
-                  .filter((p) => p.user && !p.user.bot)
-                  .map((p) =>
-                    watch.sees === p.user.id ? (
-                      <button key={p.id} onClick={then(watch.stop)}>
-                        {t(`Stop watching: ${p.user.name}`)}
-                      </button>
-                    ) : watch.allowed.includes(p.user.id) ? (
-                      <button
-                        key={p.id}
-                        onClick={then(() => watch.see(p.user.id))}
-                      >
-                        {t(`Watch: ${p.user.name}`)}
-                      </button>
-                    ) : (
-                      <button
-                        key={p.id}
-                        disabled={watch.asked.includes(p.user.id)}
-                        onClick={then(() => watchSeat(p.user))}
-                      >
-                        {t(
-                          watch.asked.includes(p.user.id)
-                            ? `Asked: ${p.user.name}`
-                            : `Ask to watch: ${p.user.name}`,
-                        )}
-                      </button>
-                    ),
+              {!me && (
+                <WatchItems
+                  watch={watch}
+                  watchSeat={watchSeat}
+                  players={okeyState.players.flatMap(({ user }) =>
+                    user && !user.bot ? [user] : [],
                   )}
+                  then={then}
+                />
+              )}
               {/* your seat, played by one of them while you're away
                 (okey.handOver), and yours again at a tap */}
               {me &&
@@ -363,12 +345,7 @@ export default function TableMenu() {
                   {t("Give the seat back")}
                 </button>
               )}
-              {me &&
-                watch.letting.map(({ id, name }) => (
-                  <button key={id} onClick={then(() => watch.end(id))}>
-                    {t(`No more watching for: ${name}`)}
-                  </button>
-                ))}
+              {me && <WatcherItems watch={watch} then={then} />}
             </div>
             {/* anyone's, gone or still here: mid-round every seat is in the
               round, stood up from or not, and leaves it (okey.freeSeat) */}

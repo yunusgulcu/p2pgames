@@ -3027,9 +3027,9 @@ test("the menu finds a game by name and goes to it", async ({ page }) => {
   const room = await sitDown(page);
   await siteMenu(page).click();
   const games = page.locator(".site-menu .games button");
-  await expect(games).toHaveCount(13);
+  await expect(games).toHaveCount(12);
   await expect(page.locator(".site-menu .games .active")).toHaveAccessibleName(
-    "Okey Americano",
+    "Okey",
   );
   const footer = page.locator(".site-menu footer");
   await expect(footer).toBeVisible();
@@ -3037,12 +3037,12 @@ test("the menu finds a game by name and goes to it", async ({ page }) => {
   await expect(footer).toBeHidden();
   await page.setViewportSize({ width: 1348, height: 870 });
   await expect(footer).toBeVisible();
-  // a preset, found by its kind: the lobby's rules
+  // found by a kind of it too, its rules picked in the lobby
   await page.getByRole("searchbox").fill("101");
   await expect(games).toHaveCount(1);
-  await expect(games).toHaveAccessibleName("Okey 101");
+  await expect(games).toHaveAccessibleName("Okey");
   await games.click();
-  await expect(page.locator(".start-game")).toHaveText(/101/);
+  await expect(page.locator(".start-game")).toHaveText(/Americano/);
   await siteMenu(page).click();
   await page.getByRole("searchbox").fill("BACK");
   await expect(games).toHaveText(["Backgammon"]);
@@ -3056,6 +3056,23 @@ test("the menu finds a game by name and goes to it", async ({ page }) => {
   await expect(page.locator(".site-menu .none")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".site-menu")).toHaveCount(0);
+});
+
+// alone in a room taken to Okey, a reload comes back to the rules its lobby
+// had
+test("a reload alone in the lobby keeps its rules", async ({ page }) => {
+  await sitDown(page);
+  for (const name of [/^Go$/, /^Okey$/]) {
+    await siteMenu(page).click();
+    await page
+      .locator(".site-menu .games")
+      .getByRole("button", { name })
+      .click();
+  }
+  await pickRules(page, "101");
+  await expect(page.locator(".start-game")).toHaveText(/101/);
+  await page.reload();
+  await expect(page.locator(".start-game")).toHaveText(/101/);
 });
 
 // the room's game is its players' to change, not someone watching

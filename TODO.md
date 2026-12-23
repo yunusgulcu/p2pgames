@@ -19,7 +19,7 @@
 
 ### To design
 
-- **Watching a hand: what's left.** Okey has it (`hooks/useWatch.js`: asked by a tap on a seat or in ⋯, an eye by the name, the player ends it in ⋯); the other tables with a hidden hand (Batak) take it up with a call. An accept is a courtesy, not a lock: every hand reaches every browser.
+- **Watching a hand: what's left.** Okey has it (`hooks/useWatch.js`: asked by a tap on a seat or in ⋯, an eye by the name, the player ends it in ⋯); Word tiles too (`holds` in `useTable`); Batak takes it up with the same. An accept is a courtesy, not a lock: every hand reaches every browser.
 
 
 ### Known
@@ -57,13 +57,12 @@ Two-player board games can sit at the shared table (`Table/`), as Backgammon, Ch
 - **Puzzles solved together: Sudoku, Minesweeper.** Both players on the same board at once, not in turns.
 - **Jigsaw puzzles together.** Everyone dragging pieces onto one picture. Freely licensed pictures, or a player's own, sent to the others' pages as the game is.
 - **Memory (Hafıza).** Cards face down, two turned a turn, a pair kept and played again; most pairs wins.
-- **Kelime avı (word search) together.** Everyone finding the hidden words in one grid at once. The grid is made from the word list Word tiles and Draw and guess use.
+- **Kelime avı (word search) together.** Everyone finding the hidden words in one grid at once. The grid is made from Word tiles' lists (`WordTiles/words.js`).
 - **Draw and guess.** One player draws a word, the others guess it. On Tic-tac-toe's paper, with its pen. To settle: the word lists, in English and Turkish.
 - **Card games: Pişti, King.** On Batak's deck, deal, card face, trick taker and sounds (`Cards/`), at the shared table seating four (`Table/`), each hand shown only to its player. To settle: what else they share (King's tricks are Batak's).
 - **Batak, more of it.** Eşli (partners across), two or three players, the ×10 scores some apps keep, and a match to a points target as well as a number of deals.
 - **Yacht.** Five dice, rolled up to three times a turn, scored in a card of categories. It can roll Backgammon's dice.
 - **Dominoes.** Tiles laid end to end, matching numbers, for two to four players. To settle: which game (block, draw, or one scored by the ends, like All Fives), partners at four as in Okey's eşli, and what it takes from the Okey table (tiles in a rack, the seats round a table).
-- **Word tiles.** A crossword game: letter tiles laid on a grid to make words, scored by letter and square. To settle: its own board and letter values, which word list checks a word in English and in Turkish, and whether a word is checked when it's played or only when another player challenges it.
 
 ## Site
 

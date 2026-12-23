@@ -19,7 +19,8 @@
     "test:e2e": "playwright test",
     "look": "e2e/look.sh",
     "bench": "node perf/bench.mjs",
-    "lint": "eslint src e2e functions *.js && stylelint \"src/**/*.css\""
+    "words": "node scripts/words.mjs",
+    "lint": "eslint src e2e functions scripts *.js && stylelint \"src/**/*.css\""
   },
   "dependencies": {
     "lodash": "^4.17.21",

@@ -6,9 +6,7 @@ import {
 } from "react";
 import { DndProvider, useDragDropManager } from "react-dnd";
 import { TouchBackend } from "react-dnd-touch-backend";
-import { toast } from "react-hot-toast";
 import { okeyKind, usePlaying } from "../HowToPlay";
-import { t } from "../../i18n";
 import Board from "./Board";
 import { OkeyContext, OkeyProvider } from "./OkeyContext";
 import { PRESETS } from "./rulesets";
@@ -20,11 +18,10 @@ import "./rack.css";
 // the kind of game it plays, and whether the room can go to another game:
 // at its players' word in the lobby or once a game's over, or anyone's
 // while no one's playing in it (a player gone keeps their seat for their
-// return). A preset picked there sets the lobby up, as its rules picker
-// does, anyone's (GameSettings.jsx), or once a game's over, or with bots
-// only at the table, the next game.
+// return). A tab reloaded alone in its room sets the lobby up with the
+// preset it was at (root.jsx).
 function MenuPicks() {
-  const { okeyState, setSetup, newGame, me } = useContext(OkeyContext);
+  const { okeyState, setSetup, me } = useContext(OkeyContext);
   const { gameState, players } = okeyState;
   const mode = okeyKind(
     gameState === "start" ? okeyState.setup : okeyState.rules,
@@ -43,12 +40,8 @@ function MenuPicks() {
     if (pick?.game !== "okey") return;
     usePlaying.setState({ pick: null });
     if (pick.mode === mode) return;
-    const preset = PRESETS.find((p) => p.id === pick.mode);
-    if (gameState === "start") setSetup(preset);
-    // bots only: no one's game is lost
-    else if (between || !players.some((p) => p.away || (p.user && !p.user.bot)))
-      newGame(preset);
-    else toast(t("A game is in play: finish it, or start a new one in ⋯"));
+    if (gameState === "start")
+      setSetup(PRESETS.find((p) => p.id === pick.mode));
   }, [pick]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }

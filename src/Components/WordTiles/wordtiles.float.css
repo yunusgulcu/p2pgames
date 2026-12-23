@@ -1,0 +1,58 @@
+/* Word tiles' buttons that carry a keycap on their corner (table.css's
+   .tb-fit kbd), the table a dragged tile is placed by, and the board a hint
+   is along the foot of */
+.wt-table,
+.wt-said,
+.wt-middle,
+.wt-start,
+.wt-buttons button,
+.wt-square {
+  position: relative;
+}
+
+/* past its end, over the empty square after it more than its letters */
+.wt-points {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--wt-badge) / -2);
+  bottom: calc(var(--wt-badge) / -2);
+  pointer-events: none;
+}
+
+/* your turn's time, between its words and your rack */
+.wt-said > .tb-time {
+  right: 0;
+  bottom: calc(var(--time-tall) * -1);
+  left: 0;
+}
+
+/* the next game's sign a button of its own, not along the board's edge */
+.wt-next .tb-next {
+  position: static;
+}
+
+/* over the squares, placed for their badges */
+.wt-lobby {
+  position: relative;
+  z-index: 3;
+}
+
+/* a tile dragged: over the finger, taking no touch itself */
+.wt-ghost {
+  position: absolute;
+  z-index: 30;
+  width: var(--wt-ghost);
+  height: var(--wt-ghost);
+  translate: -50% -50%;
+  filter: drop-shadow(var(--tm-lift));
+  pointer-events: none;
+}
+
+.wt-ghost .wt-tile {
+  border-radius: var(--wt-gap);
+  font-size: var(--wt-rack-letter);
+}
+
+.wt-ghost .wt-tile > small {
+  font-size: var(--wt-rack-worth);
+}

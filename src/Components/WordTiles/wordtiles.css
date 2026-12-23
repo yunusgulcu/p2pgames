@@ -1,0 +1,537 @@
+/* Word tiles' table (index.jsx), in the shared table's box (Table: .tb-wrap,
+   a size container its cq sizes go by): the players, the board, square and as
+   big as fits, and your rack with its buttons, side by side; upright, one
+   under the other. Names start with wt-, clear of Bootstrap 3's. */
+.wt-table {
+  --face: var(--wt-face);
+
+  display: grid;
+  grid-template-columns:
+    minmax(var(--wt-side), 1fr) minmax(0, var(--wt-high))
+    minmax(var(--wt-side-end), 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--apart);
+  width: 100%;
+  height: var(--wt-high);
+}
+
+.wt-seats,
+.wt-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wt-gap);
+  min-width: 0;
+  /* under the buttons in the corners */
+  padding-top: var(--strip);
+}
+
+/* six of them on a phone's side, each a little less tall */
+.wt-seats {
+  display: grid;
+  grid-auto-rows: var(--wt-seat);
+  gap: var(--wt-seat-gap);
+}
+
+.wt-seat {
+  display: flex;
+  min-width: 0;
+}
+
+.wt-seat .tb-plate {
+  flex: 1;
+  height: 100%;
+}
+
+.wt-seat .tb-mark {
+  width: var(--wt-face);
+  height: var(--wt-face);
+}
+
+/* an empty seat's score, always 0, leaves its Sit and bot the room */
+.wt-seat .tb-plate:has(.tb-bot) .tb-points {
+  display: none;
+}
+
+.wt-middle {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.wt-board {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  grid-template-rows: repeat(13, minmax(0, 1fr));
+  gap: var(--wt-line);
+  width: var(--wt-board);
+  height: var(--wt-board);
+  padding: var(--wt-pad);
+  border-radius: var(--apart);
+  background: #5b3a1e;
+  box-shadow: var(--tm-lift);
+}
+
+/* four players or more */
+.wt-big {
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  grid-template-rows: repeat(15, minmax(0, 1fr));
+}
+
+/* a square, its bonus's words on it */
+.wt-square,
+.wt-square:is(:hover, :active) {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--wt-round);
+  background: #eadfc8;
+  box-shadow: none;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: var(--wt-bonus);
+  font-weight: 700;
+  line-height: 1;
+  transform: none;
+}
+
+.wt-square.b2L {
+  background: #cfe3a8;
+}
+
+.wt-square.b3L {
+  background: #8fbf5a;
+}
+
+.wt-square.b2W {
+  background: #d8c4ea;
+}
+
+.wt-square.b3W {
+  background: #a57fc9;
+  color: #fff;
+}
+
+.wt-square.wt-star {
+  font-size: var(--wt-letter);
+}
+
+/* where the next letter goes, and which way */
+.wt-square:is(.cursor, .drop) {
+  outline: var(--cursor-ring) solid #ffd54f;
+  background: #fff3c4;
+}
+
+.wt-way {
+  color: #333;
+  font-size: var(--wt-letter);
+  font-style: normal;
+}
+
+/* a letter tile, filling its place: the letter, what it's worth in the
+   corner */
+.wt-tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--wt-round);
+  background: #fbf6e8;
+  box-shadow: inset 0 calc(var(--hairline) * -2) #cbb68a;
+  color: #222;
+  font-size: var(--wt-letter);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.wt-tile > b,
+.wt-tile > small {
+  grid-area: 1 / 1;
+  font-weight: inherit;
+}
+
+.wt-tile > small {
+  place-self: end;
+  padding: 0 var(--hairline) calc(var(--hairline) * 2);
+  color: inherit;
+  font-size: var(--wt-worth);
+  opacity: 0.8;
+}
+
+.wt-tile.joker {
+  color: #c62828;
+}
+
+/* the word laid last; the tiles you're putting down, yours to take back */
+.wt-square.last .wt-tile {
+  background: #ffe9a8;
+}
+
+.wt-square.put {
+  touch-action: none;
+  cursor: grab;
+}
+
+.wt-square.put .wt-tile {
+  background: #fff;
+  box-shadow: inset 0 0 0 var(--drop-line) #2e7d32;
+}
+
+/* a word that isn't one, shaken as it's refused */
+.wt-square.wrong .wt-tile {
+  box-shadow: inset 0 0 0 var(--drop-line) #c62828;
+  color: #c62828;
+  animation: wt-shake 0.35s;
+}
+
+@keyframes wt-shake {
+  25% {
+    translate: calc(var(--drop-line) * -2);
+  }
+
+  75% {
+    translate: calc(var(--drop-line) * 2);
+  }
+}
+
+/* someone else's word, laid a tile at a time (index.jsx's toks) */
+.wt-square.fresh .wt-tile {
+  animation: wt-land 0.25s calc(var(--i) * 90ms) ease-in backwards;
+}
+
+@keyframes wt-land {
+  from {
+    scale: 1.6;
+    opacity: 0;
+  }
+}
+
+/* what a word's worth, on its last letter */
+.wt-points {
+  min-width: var(--wt-badge);
+  padding: 0 var(--wt-pad);
+  border-radius: var(--pill);
+  background: #1b5e20;
+  box-shadow: var(--wt-lift);
+  color: #fff;
+  font-size: var(--wt-badge-text);
+  font-style: normal;
+  line-height: var(--wt-badge);
+  text-align: center;
+  animation: wt-pop 0.2s calc(var(--i, 0) * 90ms) backwards;
+}
+
+@keyframes wt-pop {
+  from {
+    scale: 0;
+  }
+}
+
+@media (hover: hover) {
+  .wt-table.playing .wt-square:hover:not(:has(.wt-tile)) {
+    background: #fff3c4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wt-points,
+  .wt-square:is(.fresh, .wrong) .wt-tile {
+    animation: none;
+  }
+}
+
+/* before a game: the language, and Start */
+.wt-lobby {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--tm-gap);
+  padding: var(--draw-pad);
+  border-radius: var(--said-round);
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.wt-lobby p {
+  margin: 0;
+  font-size: var(--wt-says);
+}
+
+.wt-languages {
+  display: flex;
+  gap: var(--apart);
+}
+
+.wt-languages button,
+.wt-buttons button {
+  min-height: var(--tap);
+  padding: 0 var(--apart);
+  border-radius: var(--apart);
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: var(--wt-text);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.wt-languages button.on {
+  background: #fff;
+  color: #1b5e20;
+}
+
+.wt-start {
+  min-height: var(--next-tall);
+  padding: 0 var(--next-pad);
+  border: var(--next-edge) solid #1b5e20;
+  border-radius: var(--pill);
+  background: #fff;
+  color: #1b5e20;
+  font-size: var(--plate-text-big);
+  font-weight: 700;
+}
+
+/* whose turn, what the last one did, and the bag */
+.wt-said {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wt-gap);
+  font-size: var(--wt-text);
+}
+
+.wt-said p {
+  /* its two lines, the second yet to come: the rack stays where it is */
+  display: grid;
+  flex: 1;
+  grid-template-rows: var(--wt-said-rows);
+  min-width: 0;
+  margin: 0;
+}
+
+.wt-side {
+  justify-content: center;
+}
+
+.wt-said p > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wt-said p > b {
+  font-size: var(--wt-says);
+}
+
+.wt-bag {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--wt-gap);
+  font-weight: 700;
+}
+
+.wt-bag svg {
+  width: var(--wt-bag);
+  height: var(--wt-bag);
+  fill: #d9b98a;
+}
+
+/* the game over: what each had left, and the next one */
+.wt-left {
+  --face: var(--wt-left);
+
+  display: grid;
+  gap: var(--wt-seat-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wt-left li {
+  display: flex;
+  align-items: center;
+  gap: var(--wt-pad);
+  min-height: var(--wt-left);
+}
+
+.wt-left li > b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* seven of them and a number, narrower than they'd be where there's less */
+.wt-left .wt-tile {
+  flex: 0 1 var(--wt-bag);
+  width: auto;
+  min-width: 0;
+  height: var(--wt-left);
+  border-radius: var(--wt-pad);
+  font-size: var(--wt-bag-letter);
+}
+
+.wt-left .wt-tile > small {
+  display: none;
+}
+
+.wt-next,
+.wt-next:is(:hover, :active) {
+  align-self: center;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.wt-rack {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--wt-tile));
+  gap: var(--wt-gap);
+}
+
+.wt-rack button,
+.wt-rack button:is(:hover, :active) {
+  height: var(--wt-tile-tall);
+  max-width: var(--wt-tile-most);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  touch-action: none;
+}
+
+.wt-rack .wt-tile {
+  border-radius: var(--wt-gap);
+  box-shadow:
+    inset 0 calc(var(--hairline) * -3) #cbb68a,
+    var(--wt-lift);
+  font-size: var(--wt-rack-letter);
+}
+
+.wt-rack .wt-tile > small {
+  padding: 0 var(--wt-pad) var(--wt-pad);
+  font-size: var(--wt-rack-worth);
+}
+
+.wt-rack button.gone {
+  opacity: 0.25;
+}
+
+.wt-rack button.picked .wt-tile {
+  background: #ffd54f;
+}
+
+.wt-rack .wt-shuffle {
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.wt-shuffle svg {
+  width: var(--wt-bag);
+  height: var(--wt-bag);
+}
+
+.wt-buttons button:disabled {
+  opacity: 0.45;
+}
+
+.wt-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--apart);
+}
+
+.wt-buttons .wt-go:enabled {
+  background: #fff;
+  color: #1b5e20;
+}
+
+/* a joker's letter to pick, in the table's layer */
+.wt-letters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--tap));
+  justify-content: center;
+  gap: var(--wt-gap);
+  width: min(100%, var(--wt-letters-wide));
+  padding: var(--apart);
+  border-radius: var(--tm-gap);
+}
+
+.wt-letters button {
+  height: var(--tap);
+  padding: 0;
+  background: #fbf6e8;
+  color: #c62828;
+  font-size: var(--row-sign);
+  font-weight: 800;
+}
+
+/* upright: the players two by two, the board, your rack in one row */
+@media (orientation: portrait) {
+  .wt-table {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--wt-gap);
+  }
+
+  .wt-seats {
+    grid-template-columns: 1fr 1fr;
+    padding-top: 0;
+  }
+
+  /* side by side to someone playing, the board as wide as the screen */
+  .wt-table.playing .wt-seats {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+
+  /* four or more in that one row: the name over the score, who's away dim */
+  .playing .wt-seats:has(> :nth-child(4)) .tb-plate {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding: 0 var(--wt-gap-up);
+    border-radius: var(--apart);
+    line-height: 1.2;
+  }
+
+  .playing .wt-seats:has(> :nth-child(4)) .tb-plate :is(.tb-mark, small) {
+    display: none;
+  }
+
+  .playing .wt-seats:has(> :nth-child(4)) .name {
+    max-width: 100%;
+    font-size: var(--wt-name);
+  }
+
+  .playing .wt-seats:has(> :nth-child(4)) .tb-plate:has(.away) .name {
+    opacity: 0.5;
+  }
+
+  .playing .wt-seats:has(> :nth-child(4)) .tb-points {
+    margin: 0;
+  }
+
+  /* their hand watched */
+  .playing .wt-seats:has(> :nth-child(4)) .tb-plate:has(.eyes) .name::before {
+    content: "👁 ";
+  }
+
+  /* someone gone in the middle of a game: the bot to play on for them */
+  .playing .wt-seats:has(> :nth-child(4)) .name.empty {
+    display: none;
+  }
+
+  .wt-left {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--draw-pad);
+  }
+
+  .wt-side {
+    padding-top: 0;
+  }
+
+  .wt-rack {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: var(--wt-gap-up);
+  }
+}

@@ -26,8 +26,8 @@ import { useTestGame } from "../../hooks/useTestGame";
 import { useRoll } from "../../hooks/useRoll";
 import { useSample } from "../../hooks/useSample";
 import { useWatch } from "../../hooks/useWatch";
-import { useTurnTimer } from "./turnTimer";
-import "./watch.css";
+import { useOkeyTimer } from "./turnTimer";
+import { useWatchAsks } from "../Watching";
 import { useRecord } from "../Stats/store";
 import { worstCase } from "./worst";
 import { invalid, setupOf } from "./rulesets";
@@ -208,41 +208,7 @@ export function OkeyProvider({ children }) {
   )?.id;
   const view =
     me ?? lent ?? okeyState.players.find((p) => p.user?.id === watch.sees)?.id;
-  // a tap on a player's seat, or their line in ⋯: watch them, if they've
-  // let you, or ask
-  const watchSeat = useCallback(
-    (user) => {
-      if (watch.allowed.includes(user.id)) return watch.see(user.id);
-      watch.ask(user.id);
-      toast(t(`Asked: ${user.name}`));
-    },
-    [watch],
-  );
-  // a player's asked: Accept or Decline, till answered
-  const asking = watch.requests.map((r) => r.id).join();
-  React.useEffect(() => {
-    if (!me) return;
-    for (const r of watch.requests) {
-      const answer = (how) => () => {
-        how(r.id);
-        toast.dismiss(`watch-${r.id}`);
-      };
-      toast(
-        <span className="watch-ask">
-          <span>{t(`${r.name} wants to watch your hand`)}</span>
-          <button onClick={answer(watch.accept)}>{t("Accept")}</button>
-          <button onClick={answer(watch.decline)}>{t("Decline")}</button>
-        </span>,
-        {
-          id: `watch-${r.id}`,
-          duration: Infinity,
-          className: "watch-plate",
-        },
-      );
-    }
-    // gone, or seated since: nothing left to answer
-    return () => watch.requests.forEach((r) => toast.dismiss(`watch-${r.id}`));
-  }, [asking, me]); // eslint-disable-line react-hooks/exhaustive-deps
+  const watchSeat = useWatchAsks(watch, !!me);
 
   const waitsFor = okey.awaited(okeyState);
   useTurnNotice(okeyState.gameState === "play" && !!me && waitsFor === me);
@@ -1082,7 +1048,7 @@ export function OkeyProvider({ children }) {
     pausedWas.current = paused;
   }, [paused]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const turnTime = useTurnTimer({
+  const turnTime = useOkeyTimer({
     awareness: provider.awareness,
     states,
     okeyState,
