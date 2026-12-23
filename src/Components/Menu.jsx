@@ -10,6 +10,7 @@ import Credits from "./Credits";
 import StatsDialog from "./Stats/StatsDialog";
 import { usePlaying } from "./HowToPlay";
 import coffee from "../assets/coffee.svg";
+import king from "./Chess/assets/kl.svg";
 import { t, turkish } from "../i18n";
 import "./menu.css";
 import "./nudge.float.css";
@@ -158,6 +159,19 @@ export const PLAYS = [
         {black(25, 15)}
         {white(15, 25)}
         {white(25, 25)}
+      </>
+    ),
+  },
+  // two squares' pieces
+  {
+    game: "chess",
+    links: ["chess", "satranc"],
+    name: t("Chess"),
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#ead9c0" />
+        <path d="M20 0h20v20H20zM0 20h20v20H0z" fill="#6e4b33" />
+        <image href={king} x="1" y="1" width="38" height="38" />
       </>
     ),
   },

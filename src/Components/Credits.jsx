@@ -37,11 +37,25 @@ function Credits({ game }) {
       </div>
     );
   }
-  if (["go", "gomoku", "fourinarow"].includes(game)) {
+  if (["chess", "go", "gomoku", "fourinarow"].includes(game)) {
     return (
       <div style={{ flexDirection: "column" }}>
         {t("Sound Effects from")}{" "}
         <a href="https://kenney.nl/assets/impact-sounds">Kenney</a>
+        {game === "chess" && (
+          <>
+            {" "}
+            {t("Pieces by")}{" "}
+            <a href="https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces">
+              Cburnett
+            </a>{" "}
+            (
+            <a href="https://creativecommons.org/licenses/by-sa/3.0/">
+              CC BY-SA
+            </a>
+            )
+          </>
+        )}
       </div>
     );
   }

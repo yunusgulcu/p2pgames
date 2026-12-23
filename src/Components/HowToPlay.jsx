@@ -143,6 +143,20 @@ export const RULES = {
       ],
     },
   },
+  chess: {
+    chess: {
+      title: "Chess",
+      keys: BOARD_KEYS,
+      lines: [
+        "Tap a piece, then where it goes. White moves first, and you swap colours each game.",
+        "Attack the other's king so that it can't get away, checkmate, to win the game and a point. A king in check has to be made safe at once.",
+        "Castle by moving the king two squares towards a rook, with nothing between them and neither moved yet, unless the king is in check or crosses one.",
+        "A pawn that has just gone two squares can be taken by one beside it as if it had gone one. A pawn reaching the far row becomes the piece you pick.",
+        "A draw: no move left with the king not in check, the same position three times, 50 moves each with no pawn moved and nothing taken, or too few pieces left to win.",
+        "Lost already? Resign in ⋯. Agreed on a draw? Start a new game there.",
+      ],
+    },
+  },
   go: {
     go: {
       title: "Go",

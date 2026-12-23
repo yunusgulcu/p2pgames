@@ -95,6 +95,8 @@ const TR = [
   [/^Straight Back In$/, "Kapıdan Bacadan"],
   [/^The Hunter$/, "Avcı"],
   [/^Royal House$/, "Hanedan"],
+  [/^On the Attack$/, "Hücumda"],
+  [/^Rags to Riches$/, "Sıfırdan Zirveye"],
   [/^Trick Magnet$/, "El Mıknatısı"],
   [/^True to Their Word$/, "Sözünün Eri"],
   [/^Big Talker$/, "Büyük Konuşan"],
@@ -148,6 +150,8 @@ const TR = [
   [/^Back in from the bar at the first roll$/, "İlk zarda bardan girişi"],
   [/^Taken from the other side$/, "Rakipten aldığı"],
   [/^Kings made$/, "Çıkardığı dama"],
+  [/^Checks given$/, "Çektiği şah"],
+  [/^Pawns promoted$/, "Terfi eden piyonu"],
   [/^Tricks taken$/, "Aldığı el"],
   [/^Highest bid taken$/, "Aldığı en yüksek ihale"],
   [/^Tricks taken with a trump$/, "Kozla aldığı el"],
@@ -205,6 +209,31 @@ const TR = [
     ["Backgammon", "Tavla"],
     ["Checkers", "Amerikan daması"],
     ["Dama", "Dama"],
+    ["Chess", "Satranç"],
+    [
+      "Tap a piece, then where it goes. White moves first, and you swap colours each game.",
+      "Bir taşa, sonra gideceği yere dokun. Önce beyaz oynar, her oyunda renkler değişir.",
+    ],
+    [
+      "Attack the other's king so that it can't get away, checkmate, to win the game and a point. A king in check has to be made safe at once.",
+      "Ötekinin şahına kaçamayacağı bir saldırı yap: şah mat, oyunu ve bir puanı kazanır. Şah çekilince önce şahını kurtarman gerekir.",
+    ],
+    [
+      "Castle by moving the king two squares towards a rook, with nothing between them and neither moved yet, unless the king is in check or crosses one.",
+      "Rok için şahı kaleye doğru iki kare götür: aralarında taş yoksa, ikisi de hiç oynamadıysa, şah çekilmemişse ve şah saldırı altındaki bir kareden geçmiyorsa.",
+    ],
+    [
+      "A pawn that has just gone two squares can be taken by one beside it as if it had gone one. A pawn reaching the far row becomes the piece you pick.",
+      "İki kare birden ilerlemiş piyonu yanındaki piyon hemen sonraki hamlede, bir kare gitmiş gibi alabilir (geçerken alma). Son sıraya varan piyon seçtiğin taşa dönüşür.",
+    ],
+    [
+      "A draw: no move left with the king not in check, the same position three times, 50 moves each with no pawn moved and nothing taken, or too few pieces left to win.",
+      "Berabere: şah çekilmemişken oynayacak hamle kalmaması (pat), aynı konumun üç kez gelmesi, piyon sürülmeden ve taş alınmadan geçen kişi başı 50 hamle ya da mat etmeye yetmeyen taş kalması.",
+    ],
+    [
+      "Lost already? Resign in ⋯. Agreed on a draw? Start a new game there.",
+      "Oyun gitti mi? ⋯ menüsünden terk et. Berabereye mi anlaştınız? Oradan yeni oyun başlatın.",
+    ],
     // Tombala
     [
       "Any number of players, a card each: three rows of five numbers from 1 to 90.",
@@ -941,6 +970,26 @@ const TR = [
   [/^Shuffle and play on$/, "Karıştır, devam et"],
   [/^End the round$/, "Eli bitir"],
   [/^End the game$/, "Oyunu bitir"],
+  // Chess
+  [/^Resign$/, "Terk et"],
+  [/^Check!$/, "Şah!"],
+  [/^The pawn becomes$/, "Piyon şuna dönüşür"],
+  [/^Queen$/, "Vezir"],
+  [/^Rook$/, "Kale"],
+  [/^Bishop$/, "Fil"],
+  [/^Knight$/, "At"],
+  [/^Your king is in check$/, "Şahın tehdit altında"],
+  [/^That would leave your king in check$/, "Bu hamle şahını açıkta bırakır"],
+  [/^Stalemate: a draw$/, "Pat: berabere"],
+  [
+    /^Too few pieces left to win: a draw$/,
+    "Mat etmeye yetecek taş kalmadı: berabere",
+  ],
+  [
+    /^The same position three times: a draw$/,
+    "Aynı konum üç kez geldi: berabere",
+  ],
+  [/^50 moves with nothing taken: a draw$/, "Taş alınmadan 50 hamle: berabere"],
   [/^It's a game: (.+) wins$/, "Oyun belli: $1 kazanır"],
   [/^The game ends after this deal$/, "Oyun bu dağıtımdan sonra bitiyor"],
   [/^Scores$/, "Puanlar"],
@@ -1144,6 +1193,7 @@ const TR = [
   [/^Shuffle your tiles$/, "Taşlarını karıştır"],
   [/^Tiles left in the bag$/, "Torbada kalan taş"],
   [/^Words from$/, "Kelimeler:"],
+  [/^Pieces by$/, "Taşlar:"],
   [
     /^Tap a square to write from it, again to write down$/,
     "Yazmaya başlamak için bir kareye dokun, aşağı yazmak için bir daha dokun",

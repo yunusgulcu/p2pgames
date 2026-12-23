@@ -7,7 +7,7 @@ demo: <https://p2p.yunusgulcu.com/>
 ### Features
 
 - You are given a room if you just visit the demo page. you can share this room link with your friends to let them join the same room.
-- A link can open a new room at a game: `/tictactoe`, `/supertictactoe`, `/backgammon` (`/tavla`), `/checkers`, `/dama`, `/okey`, `/batak`, `/go`, `/gomoku`, `/fourinarow`, `/tombala`, `/wordtiles`
+- A link can open a new room at a game: `/tictactoe`, `/supertictactoe`, `/backgammon` (`/tavla`), `/checkers`, `/dama`, `/chess`, `/okey`, `/batak`, `/go`, `/gomoku`, `/fourinarow`, `/tombala`, `/wordtiles`
 - No sign-up and no name to type: a new browser plays at once under a name picked for it (Merry Stork, Çevik Tavşan), changed in ☰, which shows an orange dot till it is
 - See a list of all users in the current room
 - play TicTacToe on a sheet of squared paper
@@ -27,6 +27,7 @@ demo: <https://p2p.yunusgulcu.com/>
   - a tap on the dice rolls them, and starts the next game once one's won
   - ⋯ has the home on the left for those who play so
   - the back of the case is a checkerboard: American checkers or Turkish dama, picked on the board between games, against each other or a bot
+- play Chess, by [FIDE's Laws](https://handbook.fide.com/chapter/E012023): castling, taking in passing, a pawn becoming what you pick, and every draw; a bot plays too, and ⋯ resigns
 - play Okey
   - 2 to 8 players
   - on a computer, D draws from the middle, T takes the discard and Space calls a tile that fits the table; a wrong call costs no points, but after two warnings each one locks calling until everyone has thrown

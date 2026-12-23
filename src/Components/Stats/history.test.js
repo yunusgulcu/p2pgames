@@ -11,6 +11,7 @@ import backgammonBot from "../Backgammon/bot";
 import * as batak from "../Batak/rules";
 import batakBot from "../Batak/bot";
 import * as checkers from "../Checkers/rules";
+import * as chess from "../Chess/rules";
 import { JOKER } from "../WordTiles/letters";
 import * as words from "../WordTiles/rules";
 import {
@@ -745,6 +746,38 @@ test("checkers: pieces taken and kings made, a move taken back not counted", () 
       assert.notProperty(p, "rolls");
     }
   }
+});
+
+test("chess: pieces taken, checks given and pawns promoted, a move taken back not counted", () => {
+  const seats = [ayse, { id: "b", name: "Bora" }];
+  const at = (sq) => (8 - sq[1]) * 8 + sq.charCodeAt(0) - 97;
+  let s = chess.newGame(null, ["a", "b"]);
+  const states = [s];
+  const go = (line) => {
+    for (const m of line.split(" ")) {
+      s = chess.hop(s, s.turn, at(m), at(m.slice(2)));
+      states.push(s);
+    }
+  };
+  // a pawn takes its way to a queen, from b7 onto a8; the check it gives on
+  // the way is taken back once, then made again
+  go("e2e4 d7d5 e4d5 c7c6 d5c6 d8d2");
+  states.push((s = chess.undo(s, 1)));
+  go("d8d2 c1d2 a7a6 c6b7 a6a5 b7a8");
+  s = chess.resign(s, 1);
+  states.push(s);
+  const { players } = summarize(
+    { id: "ch", kind: "chess", mode: null, me: "a" },
+    record(
+      "chess",
+      states.map((x) => ({ ...x, seats })),
+    ),
+  );
+  const [a, b] = players;
+  assert.deepEqual([a.taken, a.promoted, a.checks ?? 0], [5, 1, 0]);
+  assert.deepEqual([b.taken, b.promoted ?? 0, b.checks], [1, 0, 1]);
+  assert.equal(a.result, "won");
+  assert.isTrue(players.every((p) => p.title));
 });
 
 test("word tiles: points, words, letters, stars and turns without one", () => {

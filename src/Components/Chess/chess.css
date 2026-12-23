@@ -1,0 +1,77 @@
+/* Chess on the checkers' board (checkers.css): its pieces, what's lit on
+   the squares, and what each side has taken */
+.cs-piece {
+  display: grid;
+  pointer-events: none;
+  transition: scale 0.15s;
+}
+
+.cs-piece img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 var(--hairline) var(--hairline) rgba(0, 0, 0, 0.5));
+}
+
+/* a move seen happen slides, over the pieces standing */
+.ck-board.sliding .cs-piece {
+  transition:
+    translate 0.35s cubic-bezier(0.3, 0.7, 0.4, 1),
+    scale 0.15s;
+}
+
+.cs-piece.picked {
+  scale: 1.15;
+}
+
+/* the last move, where from and where to */
+.ck-square.last {
+  background: linear-gradient(135deg, #e6d27a, #d9c164);
+}
+
+.ck-square.dark.last {
+  background: linear-gradient(135deg, #a98a3c, #96782f);
+}
+
+/* the king in check */
+.ck-square.check,
+.ck-square.dark.check {
+  background: radial-gradient(circle, #f0533f 30%, #b3261e);
+}
+
+/* a piece that can be taken: a ring round it, where an empty square has a
+   dot (checkers.css) */
+.ck-square.full.target::after {
+  inset: 0;
+  border: var(--take-ring) solid #ffc93d;
+  background: none;
+}
+
+/* taken, the pawns first, small, at the side of whoever took them */
+.cs-taken {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  color: #fff;
+  font-size: var(--taken-more);
+}
+
+.cs-taken img {
+  width: var(--taken-piece);
+  height: var(--taken-piece);
+}
+
+/* off the board, on the felt and the plates: edged in white, for black's to
+   show */
+.cs-taken img,
+.cs-mark {
+  filter: drop-shadow(0 0 var(--hairline) #fff)
+    drop-shadow(0 0 var(--hairline) #fff);
+}
+
+/* a seat's side on its plate */
+.cs-mark {
+  width: var(--side-mark);
+  height: var(--side-mark);
+}

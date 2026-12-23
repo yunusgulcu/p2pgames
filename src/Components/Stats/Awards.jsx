@@ -49,6 +49,8 @@ const WHAT = {
   stayed: "Turns a checker could have been borne off",
   taken: "Taken from the other side",
   kings: "Kings made",
+  checks: "Checks given",
+  promoted: "Pawns promoted",
   tricks: "Tricks taken",
   high: "Highest bid taken",
   made: "Bids made",

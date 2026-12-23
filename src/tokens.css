@@ -107,6 +107,17 @@
   /* a finger's size: the least anything tapped shows, each way */
   --tap: 44px;
 
+  /* Chess (chess.css): a piece, in squares; the ring round one that can be
+     taken; the ones taken, and how much more they're worth; a side's king
+     on its plate; and what a pawn can become, four fingers' sizes and their
+     gaps across the smallest board */
+  --piece: 0.92;
+  --take-ring: 3px;
+  --taken-piece: clamp(18px, 4.4cqmin, 34px);
+  --taken-more: clamp(12px, 2.4cqmin, 18px);
+  --side-mark: 24px;
+  --becomes: clamp(var(--tap), 13cqmin, 84px);
+
   /* a line drawn on the table, and the dark round it (Drawing.jsx) */
   --ink-wide: 4px;
   --ink-edge: 7px;

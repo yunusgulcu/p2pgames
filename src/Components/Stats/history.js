@@ -349,8 +349,8 @@ function backgammonCounts(prev, view, add, ms, memo) {
   }
 }
 
-// Checkers and Dama: the other's pieces taken, and kings made, by whoever
-// moved, or took the move back
+// Checkers, Dama and Chess: the other's pieces taken, kings made or pawns
+// promoted, and checks given, by whoever moved, or took the move back
 function checkersCounts(prev, view, add) {
   if (!view.cells || !prev.cells) return;
   const kind = view.last.kind;
@@ -363,6 +363,10 @@ function checkersCounts(prev, view, add) {
   const kings = more((p) => p.seat === by && p.king);
   if (taken) add(by, "taken", taken);
   if (kings) add(by, "kings", kings);
+  const pawns = more((p) => p.seat === by && p.kind === "p");
+  if (pawns) add(by, "promoted", -pawns);
+  if (kind === "hop" && view.check === 1 - by) add(by, "checks");
+  if (kind === "undo" && prev.check === 1 - by) add(by, "checks", -1);
 }
 
 // Batak: bids passed, and a trick taken with a trump over another suit; as
@@ -466,6 +470,7 @@ const COUNTS = {
   okey: okeyCounts,
   backgammon: backgammonCounts,
   checkers: checkersCounts,
+  chess: checkersCounts,
   batak: batakCounts,
   wordtiles: wordCounts,
   ...Object.fromEntries(
@@ -489,7 +494,7 @@ export const VERSION = 7;
 // number, else their count of that name; `least`, the smallest wins; `in`,
 // the games it's given at, Okey when not given
 const EVERY = [
-  ...["okey", "backgammon", "checkers", "go", "batak", "wordtiles"],
+  ...["okey", "backgammon", "checkers", "chess", "go", "batak", "wordtiles"],
   ...ROWS,
 ];
 const pace = (p) => (p.bot || !p.turns ? null : p.turnMs / p.turns);
@@ -537,8 +542,10 @@ export const TITLES = {
   entered: { name: "Straight Back In", in: ["backgammon"] },
   spared: { name: "The Merciful", in: ["backgammon"] },
   stayed: { name: "In No Hurry", in: ["backgammon"] },
-  taken: { name: "The Hunter", in: ["checkers", "go"] },
+  taken: { name: "The Hunter", in: ["checkers", "chess", "go"] },
   kings: { name: "Royal House", in: ["checkers"] },
+  checks: { name: "On the Attack", in: ["chess"] },
+  promoted: { name: "Rags to Riches", in: ["chess"] },
   tricks: { name: "Trick Magnet", in: ["batak"] },
   high: { name: "The Gambler", amount: true, in: ["batak"] },
   made: { name: "True to Their Word", in: ["batak"] },

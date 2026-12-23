@@ -15,6 +15,7 @@ test("every message the rules return has a Turkish version", () => {
     "Gomoku/rules.js",
     "FourInARow/rules.js",
     "Checkers/rules.js",
+    "Chess/rules.js",
     "Batak/rules.js",
     "Tombala/rules.js",
     "WordTiles/rules.js",

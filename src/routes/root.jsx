@@ -29,6 +29,7 @@ const GAMES = {
   okey: Okey,
   tictactoe: lazy(() => import("../Components/TicTacToe")),
   backgammon: lazy(() => import("../Components/Backgammon")),
+  chess: lazy(() => import("../Components/Chess")),
   go: lazy(() => import("../Components/Go")),
   gomoku: lazy(() => import("../Components/Gomoku")),
   fourinarow: lazy(() => import("../Components/FourInARow")),
