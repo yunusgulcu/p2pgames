@@ -4648,6 +4648,43 @@ test("a save code brings the game back, and can't be read", async ({
   await expect.poll(() => handIds(page)).toEqual(before);
 });
 
+// Two browsers whose connection fails the moment it's made (a network or
+// an extension that blocks them) try again ever later, not a hundred times
+// a second (patches/y-webrtc), and nothing throws
+test("a connection that keeps failing is tried again ever later", async ({
+  page,
+  browser,
+}, info) => {
+  const fails = () => {
+    window.made = 0;
+    const Real = window.RTCPeerConnection;
+    window.RTCPeerConnection = class extends Real {
+      constructor(...args) {
+        super(...args);
+        window.made++;
+      }
+      setLocalDescription() {
+        return Promise.reject(new Error("blocked"));
+      }
+    };
+  };
+  const { viewport, hasTouch, locale } = info.project.use;
+  const context = await browser.newContext({ viewport, hasTouch, locale });
+  const other = await context.newPage();
+  const errors = [];
+  for (const p of [page, other]) {
+    await p.addInitScript(fails);
+    p.on("pageerror", (e) => errors.push(e.message));
+  }
+  const room = await sitDown(page);
+  await sitDown(other, { room, name: "Bora", sit: false });
+  const made = (p) => p.evaluate(() => window.made);
+  await expect.poll(() => made(page), NET).toBeGreaterThan(1);
+  await page.waitForTimeout(5000);
+  for (const p of [page, other]) expect(await made(p)).toBeLessThan(12);
+  expect(errors).toEqual([]);
+});
+
 // A browser with WebRTC turned off (Firefox's about:config), following a
 // link into a room someone's in: at the table at once, as there's no one
 // to wait to hear from, saying it can't play with others, till tapped, and

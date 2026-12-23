@@ -1,0 +1,51 @@
+diff --git a/src/y-webrtc.js b/src/y-webrtc.js
+index 609328a25583f5000571bdec8b3e5ff53b322315..47ad1a55be89e8198b590ab3dc87f31dc3982e02 100644
+--- a/src/y-webrtc.js
++++ b/src/y-webrtc.js
+@@ -223,11 +223,11 @@ export class WebrtcConn {
+       checkIsSynced(room)
+       this.peer.destroy()
+       log('closed connection to ', logging.BOLD, remotePeerId)
+-      announceSignalingInfo(room)
++      announceAgain(room)
+     })
+     this.peer.on('error', err => {
+       log('Error in connection to ', logging.BOLD, remotePeerId, ': ', err)
+-      announceSignalingInfo(room)
++      announceAgain(room)
+     })
+     this.peer.on('data', data => {
+       const answer = readPeerMessage(this, data)
+@@ -278,6 +278,23 @@ const announceSignalingInfo = room => {
+   })
+ }
+ 
++/**
++ * After a connection's gone: at once, and while they keep failing, 1 s
++ * later, then 2, 4, 8 and every 10 (p2pgames: where they fail the moment
++ * they're made, two pages would try a hundred times a second).
++ * @param {Room} room
++ */
++const announceAgain = room => {
++  if (room.again) return
++  const since = Date.now() - (room.announcedAgain ?? 0)
++  room.wait = since < 20000 ? Math.min(Math.max(room.wait * 2, 1000), 10000) : 0
++  room.again = setTimeout(() => {
++    room.again = null
++    room.announcedAgain = Date.now()
++    if (rooms.get(room.name) === room) announceSignalingInfo(room)
++  }, room.wait)
++}
++
+ /**
+  * @param {Room} room
+  */
+@@ -536,6 +553,8 @@ export class SignalingConn extends ws.WebsocketClient {
+                 if (data.signal.type === 'answer') {
+                   log('offer answered by: ', data.from)
+                   const existingConn = webrtcConns.get(data.from)
++                  // gone since its offer (p2pgames)
++                  if (!existingConn) return
+                   existingConn.glareToken = undefined
+                 }
+                 if (data.to === peerId) {
