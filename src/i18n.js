@@ -1139,6 +1139,7 @@ const TR = [
   [
     /^A game is in play: finish it, or start a new one in ⋯$/,
     "Oyun sürüyor: bitirin ya da ⋯ menüsünden yenisini başlatın",
+  [/^How many tricks will you take\?$/, "Kaç el alırsın?"],
   ],
   [
     /^Only the players can change the game$/,

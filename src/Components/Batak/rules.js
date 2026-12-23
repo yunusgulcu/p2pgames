@@ -154,7 +154,7 @@ function dealt(state, dealer) {
   };
 }
 
-const highest = (bids) => Math.max(0, ...bids);
+export const highest = (bids) => Math.max(0, ...bids);
 
 // what the seat to speak may bid: 0 to pass, or one over the highest so
 // far, at least MIN_BID, up to 13

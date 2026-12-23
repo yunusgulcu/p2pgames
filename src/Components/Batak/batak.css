@@ -81,6 +81,7 @@
     --plate: 30px;
     --chip: 34px;
     --rows: 0;
+    --seat: 166px;
   }
 }
 
@@ -423,155 +424,7 @@
     0 3px 6px rgba(0, 0, 0, 0.45);
 }
 
-/* the bids, sized to fit the frame: five chips to a row, Pass at the end
-   of the second, each player's face above the one they bid; on a big
-   board all in a row, Pass under it; on a phone on its side four to a
-   row, and upright one line up the frame from Pass at the bottom, the
-   faces small on the chips' corners */
-.bk-bids {
-  --said: calc(var(--chip) * 0.8);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: calc(var(--said) + var(--chip) * 0.25 + 6px) 6px;
-  width: calc(var(--chip) * 5 + 40px);
-}
-
-.bk-break {
-  display: none;
-  flex-basis: 100%;
-  height: 0;
-  /* one gap between the chips and Pass, not one either side of it */
-  margin-bottom: calc((var(--said) + var(--chip) * 0.25 + 6px) * -1);
-}
-
-/* the frame wide enough for a row of nine, 5 to 13: --cw 102px and up
-   (the first rule's, or upright 13cqw and a height to match) */
-@container ((min-width: 870px) and (min-height: 780px)) or ((min-width: 790px) and (min-height: 920px) and (orientation: portrait)) {
-  .bk-bids {
-    --chip: min(40px, (var(--cw) * 4 - 20px - 8 * 6px) / 9);
-    width: max-content;
-  }
-
-  .bk-break {
-    display: block;
-  }
-}
-
-@container (max-height: 560px) {
-  .bk-bids {
-    --chip: 44px;
-    --said: calc(var(--chip) * 0.55);
-    gap: 8px 6px;
-    width: calc(var(--chip) * 4 + 18px);
-  }
-
-  .bk-bids .bk-chip.pass {
-    width: var(--chip);
-    height: var(--chip);
-    font-size: calc(var(--chip) * 0.28);
-  }
-}
-
-/* a phone upright: the bids in two rows of five, Pass first, the frame
-   round them as wide and as tall as that needs, in the middle less your
-   undo's room above your plate (.bk-by, --room), the frame centred unless
-   that leaves the undo too little room (--lift). The frame is left out
-   where the chips wouldn't fit inside it (a narrow or a short screen). */
-@container (max-width: 600px) and (orientation: portrait) {
-  .bk-middle:has(> .bk-bids) {
-    --chip: 44px;
-    /* the space between the chips, across and down: what the width has
-       over the five chips, the frame's 28px and 16px either side, shared
-       by the four gaps; 10px on the narrowest phone, 20px at most */
-    --gap: clamp(10px, (100cqw - var(--chip) * 5 - 28px - 32px) / 4, 20px);
-    --room: calc(100% - 40px);
-    --fh: min(var(--room), calc(var(--chip) * 2 + var(--gap) + 40px));
-    --lift: max(0px, 40px - (100% - var(--fh)) / 2);
-  }
-
-  .bk-middle:has(> .bk-bids) .bk-frame {
-    width: calc(var(--chip) * 5 + var(--gap) * 4 + 28px);
-  }
-
-  .bk-bids {
-    --chip: 44px;
-    --said: calc(var(--chip) * 0.55);
-    position: absolute;
-    left: 50%;
-    top: calc(50% - var(--lift));
-    flex-flow: row wrap;
-    justify-content: center;
-    align-content: center;
-    /* well apart, for a tap to land on the chip meant */
-    gap: var(--gap);
-    width: calc(var(--chip) * 5 + var(--gap) * 4);
-    height: auto;
-    translate: -50% -50%;
-  }
-
-  .bk-bids .bk-chip.pass {
-    order: -1;
-    width: var(--chip);
-    height: var(--chip);
-    font-size: calc(var(--chip) * 0.28);
-  }
-}
-
-/* 284px wide for the chips and 8px either side */
-@container (max-width: 300px) and (orientation: portrait) {
-  .bk-middle:has(> .bk-bids) .bk-frame {
-    display: none;
-  }
-}
-
-/* 138px tall for the two rows, and the undo's 40px above; the chips
-   centred in what lies between the seats then, no frame to keep clear */
-@container (max-height: 460px) and (orientation: portrait) {
-  .bk-middle:has(> .bk-bids) {
-    --lift: 0px;
-  }
-
-  .bk-middle:has(> .bk-bids) .bk-frame {
-    display: none;
-  }
-}
-
-@container (max-height: 560px) {
-  .bk-bids .bk-said {
-    top: calc(var(--said) * -0.35);
-    right: calc(var(--said) * -0.35);
-    bottom: auto;
-    left: auto;
-    translate: none;
-  }
-
-  .bk-said .tb-face + .tb-face {
-    margin-left: calc(var(--said) * -0.3);
-  }
-}
-
-@container (max-width: 600px) and (orientation: portrait) {
-  .bk-bids .bk-said {
-    top: calc(var(--said) * -0.35);
-    right: calc(var(--said) * -0.35);
-    bottom: auto;
-    left: auto;
-    translate: none;
-  }
-
-  /* the faces on Pass (up to every seat) lie over each other by two
-     fifths: any more hides their letters, any less and the pile reaches
-     past the chip's left across the frame */
-  .bk-said .tb-face + .tb-face {
-    margin-left: calc(var(--said) * -0.4);
-  }
-}
-
 .bk-chip.pass {
-  width: calc(var(--chip) * 1.3);
-  height: calc(var(--chip) * 1.3);
   border-color: #bdbdbd;
   background: #757575;
   color: #fff;
@@ -581,60 +434,9 @@
     0 3px 6px rgba(0, 0, 0, 0.45);
 }
 
-/* yours to tap: lifts gold under the pointer, Pass a darker grey */
-.bk-chip:enabled:hover {
-  translate: 0 -6px;
-  border-color: #fff3c4;
-  background: #ffc928;
-  color: #3e2c00;
-  box-shadow:
-    0 0 0 2px #ffc928,
-    0 8px 14px rgba(0, 0, 0, 0.5);
-}
-
-.bk-chip.pass:enabled:hover {
-  border-color: #e0e0e0;
-  background: #616161;
-  color: #fff;
-  box-shadow:
-    0 0 0 2px #616161,
-    0 8px 14px rgba(0, 0, 0, 0.5);
-}
-
-/* too low to bid now: worn flat, faded unless someone bid it */
-.bk-chip.off {
-  border-color: #5f7d5b;
-  background: #8aa186;
-  color: #4d6449;
-  box-shadow: 0 0 0 2px #8aa186;
-}
-
-.bk-chip.off:not(:has(.bk-said)) {
-  opacity: 0.45;
-}
-
-/* someone else bidding: the chips there, none to tap */
-.bk-chip.wait {
-  opacity: 0.75;
-  cursor: default;
-}
-
-/* who bid it, above it: their faces */
-.bk-said {
-  --face: var(--said);
-  position: absolute;
-  bottom: calc(100% + var(--chip) * 0.25);
-  left: 50%;
-  display: flex;
-  translate: -50% 0;
-}
-
-/* the four suits to name trumps from, as cards, four across the frame */
+/* the four suits to name trumps from, as cards, a finger's size at least */
 .bk-suits {
-  --sw: min(
-    max(var(--cw) * 0.86, 40px),
-    (var(--cw) * 4 - 12px - min(12px, var(--cw) * 0.2) * 3) / 4
-  );
+  --sw: max(var(--cw) * 0.86, var(--tap));
   display: flex;
   gap: min(12px, calc(var(--cw) * 0.2));
 }
@@ -668,11 +470,6 @@
     0 10px 18px rgba(0, 0, 0, 0.5);
 }
 
-.bk-suits button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
 /* the middle: the frame round it, what's being done in it */
 .bk-middle {
   grid-area: middle;
@@ -692,16 +489,13 @@
 .bk-frame {
   position: absolute;
   left: 50%;
-  top: calc(50% - var(--lift, 0px));
+  top: 50%;
   width: calc(var(--cw) * 4);
   height: var(--fh, min(calc(var(--cw) * 4), 100%));
   border: 2px solid rgba(255, 255, 255, 0.28);
   border-radius: min(28px, calc(var(--cw) * 0.4));
   translate: -50% -50%;
   pointer-events: none;
-  transition:
-    height 0.2s ease-out,
-    top 0.2s ease-out;
 }
 
 .bk-print {
@@ -1002,15 +796,11 @@
    in one row show a finger 19px each on a phone upright), none raised
    then, so none hides the row above, the ones you can't play dimmed */
 .bk-hand {
-  /* the corners' buttons either side (the site's, the table's ? ⋯ and the
-     sheet above ⋯), over the board's bottom corners on a wide screen
-     (table.css), under it upright */
-  --corners: calc(var(--pair) * 2 + var(--btn) + 8px);
-  /* how far apart: as wide as the board, less the corners and a margin,
+  /* how far apart: as wide as the board, less a margin,
      for a row's cards (--per of them in two, spread a little wider) */
   --step: min(
     var(--cw) * (0.72 + var(--rows) * 0.14),
-    (100cqw - var(--corners) - var(--t) * 1.8 - var(--cw)) /
+    (100cqw - var(--t) * 1.8 - var(--cw)) /
       max(var(--n) + (var(--per) - var(--n)) * var(--rows) - 1, 1)
   );
   grid-area: hand;
@@ -1022,12 +812,6 @@
   /* a card's height with none in it (before a deal, after the last card),
      so nothing above moves */
   min-height: calc(var(--cw) * (1.6 + var(--rows) * 0.5));
-}
-
-@media (orientation: portrait) {
-  .bk-hand {
-    --corners: 0px;
-  }
 }
 
 .bk-table.rows .bk-hand {
@@ -1053,8 +837,7 @@
   margin-left: calc((var(--step) - var(--cw)) * (1 - var(--rows)));
 }
 
-/* a phone upright: the whole width, the corners' buttons all in the row
-   under it, the cards as far apart as that lets them */
+/* a phone upright: the whole width, the cards as far apart as that lets them */
 @container (max-width: 600px) and (orientation: portrait) {
   .bk-hand {
     --step: min(

@@ -3,7 +3,7 @@ import { Dealer, Fan } from "../Cards/Deck";
 import { Face, Ring } from "../Table/Face";
 import { Trophy } from "../Table/Trophy";
 import { t } from "../../i18n";
-import { MIN_BID, bidsOpen } from "./rules";
+import { bidsOpen, highest } from "./rules";
 
 // What lies on the Batak table round the cards (index.jsx): each seat's
 // face, the bidder's chip and trumps, the others' hands, the frame round
@@ -33,18 +33,25 @@ export function SeatFace({ state, s, name }) {
 }
 
 // By a seat's plate on the felt: the hand it holds face down (`fan`, not
-// your own, which you hold), the bidder's gold chip with the bid and trumps
-// face up by it, beside your last bid's undo (`undo`), and once the match
+// your own, which you hold), while bidding what it's bid, the most in gold,
+// then the bidder's gold chip still there with the trumps face up by it, beside your last bid's undo (`undo`), and once the match
 // is won, its trophy or the tea glass
 export function SeatFelt({ state, s, fan, undo }) {
-  const { phase, bidder, contract, trump, hands, score, turn } = state;
+  const { phase, bids, bidder, contract, trump, hands, score, turn } = state;
   const bidding = s === bidder && playing(phase);
+  const said = phase === "bid" ? bids[s] : null;
   return (
     <>
       {fan && <Fan n={hands[s]?.length ?? 0} />}
-      {(undo || bidding) && (
+      {(undo || bidding || said !== null) && (
         <span className="bk-by">
           {undo}
+          {said === 0 && <span className="bk-chip pass">{t("Pass")}</span>}
+          {said > 0 && (
+            <span className={`bk-chip${said === highest(bids) ? " gold" : ""}`}>
+              {said}
+            </span>
+          )}
           {bidding && (
             <>
               <span className="bk-chip gold">{contract}</span>
@@ -60,19 +67,21 @@ export function SeatFelt({ state, s, fan, undo }) {
   );
 }
 
-// The frame round the middle: the trumps printed in it once named, and at
+// The frame round the middle once the trumps are named, printed in it, and at
 // a deal's end what it was worth to each seat on its border by them, the
 // bidder's gold if made, red if not; gone once the match is won
 export function Frame({ state, place }) {
   const { phase, trump, points, bidder, turn } = state;
-  if (phase === "none" || (phase === "over" && turn === null)) return null;
+  if (
+    ["none", "bid", "trump"].includes(phase) ||
+    (phase === "over" && turn === null)
+  )
+    return null;
   return (
     <div className="bk-frame">
-      {trump !== null && phase !== "bid" && (
-        <span className="bk-print">
-          <Suit suit={trump} />
-        </span>
-      )}
+      <span className="bk-print">
+        <Suit suit={trump} />
+      </span>
       {phase === "over" &&
         points.map((p, s) => (
           <span
@@ -86,56 +95,61 @@ export function Frame({ state, place }) {
   );
 }
 
-// The bids, for everyone to see the whole bidding: a chip for each from
-// the least there is to 13, each player's face above the one they bid, the
-// passes' above Pass; yours to tap on your turn (`onBid`), those too low
-// worn flat.
-export function Bids({ state, names, onBid }) {
-  const open = bidsOpen(state);
-  const chip = (n, label, className = "") => {
-    const said = state.bids.flatMap((b, s) => (b === n ? [s] : []));
-    const ok = open.includes(n);
-    return (
-      <button
-        key={n}
-        className={`bk-chip${className}${ok ? (onBid ? "" : " wait") : " off"}`}
-        disabled={!ok || !onBid}
-        aria-label={label}
-        onClick={() => onBid(n)}
-      >
-        {said.length > 0 && (
-          <span className="bk-said" aria-hidden="true">
-            {said.map((s) => (
-              <Face key={s} seat={s} name={names[s]} />
-            ))}
-          </span>
-        )}
-        {label}
-      </button>
-    );
-  };
+// The bids you may make (`onBid`), on your turn alone, so there's no taking
+// them for the table's: five to a row, Pass the width that's left of the last
+const PER = 5;
+export function Bids({ state, onBid }) {
+  const open = bidsOpen(state).filter(Boolean);
+  const chip = (n, label, props) => (
+    <button key={n} {...props} onClick={() => onBid(n)}>
+      {label}
+    </button>
+  );
   return (
-    <div className="bk-bids" role="group" aria-label={t("Bid")}>
-      {Array.from({ length: 14 - MIN_BID }, (_, i) =>
-        chip(MIN_BID + i, String(MIN_BID + i)),
-      )}
-      {/* Pass on a line of its own, but on a phone (batak.css) */}
-      <i className="bk-break" />
-      {chip(0, t("Pass"), " pass")}
+    <Ask what="How many tricks will you take?">
+      <div className="bk-bids">
+        {open.map((n) => chip(n, n, { className: "bk-chip" }))}
+        {chip(0, t("Pass"), {
+          className: "bk-pass",
+          style: { "--span": PER - (open.length % PER) },
+        })}
+      </div>
+    </Ask>
+  );
+}
+
+// what's asked of you, over what there is to pick from
+function Ask({ what, children }) {
+  return (
+    <div className="bk-ask" role="group" aria-label={t(what)}>
+      <b>{t(what)}</b>
+      {children}
     </div>
   );
 }
 
-// trumps named from four big suit cards, shown to the bidder alone, theirs
-// to tap (`onPick`) but under a ready check's plate
+// whose bid, or trumps, the table waits for: theirs to pick, so nothing's
+// here to tap
+export function Speaks({ seat, name }) {
+  return (
+    <p className="bk-speaks">
+      <Face seat={seat} name={name} />
+      <span>{t(`${name}'s turn`)}</span>
+    </p>
+  );
+}
+
+// trumps named from four big suit cards, shown to the bidder alone
 export function Trumps({ onPick }) {
   return (
-    <div className="bk-suits" role="group" aria-label={t("Trumps")}>
-      {[0, 1, 2, 3].map((s) => (
-        <button key={s} disabled={!onPick} onClick={() => onPick(s)}>
-          <Suit suit={s} />
-        </button>
-      ))}
-    </div>
+    <Ask what="Trumps">
+      <div className="bk-suits">
+        {[0, 1, 2, 3].map((s) => (
+          <button key={s} onClick={() => onPick(s)}>
+            <Suit suit={s} />
+          </button>
+        ))}
+      </div>
+    </Ask>
   );
 }

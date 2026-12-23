@@ -1,0 +1,15 @@
+/* the smallest phone upright, the middle all the bids': what's bid over the
+   side plates, in the hands' place (bids.css), and right of yours */
+@container (max-height: 460px) and (orientation: portrait) {
+  .bk-table:has(.bk-ask, .bk-speaks) .bk-seat:is(.left, .right) .bk-by {
+    top: auto;
+    bottom: calc(100% + var(--ring));
+  }
+
+  .bk-table:has(.bk-ask, .bk-speaks) .bk-seat.me .bk-by {
+    top: 50%;
+    bottom: auto;
+    left: calc(100% + var(--apart));
+    translate: 0 -50%;
+  }
+}

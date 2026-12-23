@@ -163,9 +163,9 @@ test("a match with three bots: its length, every card legal, the sheet, the winn
     .toEqual(["0", "0", "0", "0"], NET);
   await expect(page.locator(".bk-hand .cd-card")).toHaveCount(0);
   // the sheet: a row a deal, the totals the plates'
-  await page.locator(".tb-scores summary").click();
-  await expect(page.locator(".tb-scores tbody tr")).toHaveCount(2);
-  await expect(page.locator(".tb-scores tfoot td")).toHaveText(
+  await page.locator(".scores summary").click();
+  await expect(page.locator(".scores tbody tr")).toHaveCount(2);
+  await expect(page.locator(".scores tfoot td")).toHaveText(
     end.score.map(String),
   );
   await page.keyboard.press("Escape");
@@ -196,6 +196,8 @@ test("a match with three bots: its length, every card legal, the sheet, the winn
   await expect(
     page.locator(".dialog.stats h4", { hasText: /^Batak$/ }),
   ).toHaveCount(1);
+  // the stats, then the menu they opened from
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await page
     .getByRole("button", { name: /^(How to play|Nasıl oynanır)$/ })
@@ -210,8 +212,8 @@ test("an endless match: picked as ∞, its sheet only what's been dealt", async 
 }, info) => {
   const page = await withBots(browser, info, "0");
   expect((await game(page)).deals).toBe(0);
-  await page.locator(".tb-scores summary").click();
-  await expect(page.locator(".tb-scores tbody tr")).toHaveCount(1);
+  await page.locator(".scores summary").click();
+  await expect(page.locator(".scores tbody tr")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await settings(page);
   await expect(
@@ -226,7 +228,7 @@ test("an endless match: picked as ∞, its sheet only what's been dealt", async 
   const end = async () => {
     await page.getByRole("button", { name: MENU }).click();
     await page.getByRole("button", { name: END_GAME }).click();
-    await page.locator(".tb-menu button.armed").click();
+    await page.locator(".table-menu button.armed").click();
   };
   // a deal played, the next one bid in, Ayşe's to bid (the bots' passed):
   // ended from ⋯, it plays on to its end, said at the table, End gone
@@ -366,7 +368,7 @@ test("a ready check holds a bot's turn till both players are back", async ({
   await expect(bora.locator(".ready-plate")).toHaveCount(1, NET);
   await page.getByRole("button", { name: MENU }).click();
   await page.getByRole("button", { name: NEW_GAME }).click();
-  await page.locator(".tb-menu button.armed").click();
+  await page.locator(".table-menu button.armed").click();
   await expect.poll(() => game(bora), NET).toBeFalsy();
   await expect(bora.locator(".ready-plate")).toHaveCount(1);
   await expect(page.getByRole("button", { name: START })).toHaveCount(0);
@@ -566,61 +568,58 @@ test("trumps named by the bidder alone, the others shown a ? by the bid @sizes",
   await expect(page.locator(".bk-suits button:enabled")).toHaveCount(4);
 });
 
-// a phone held upright: the bids in two lines of five, Pass first, then 5 to
-// 8, and 9 to 13 under them (batak.css), every chip inside the frame and
-// taking its own tap
-test("upright: the bids in two lines from Pass, each its own tap", async ({
-  browser,
-}, info) => {
-  const page = await withBots(browser, info, null, SLOW);
-  await expect(page.locator(".bk-hand .cd-card")).toHaveCount(13, NET);
-  await expect(page.locator(".cd-flights .cd-card")).toHaveCount(0, NET);
-  const ask = () =>
-    page.evaluate(() =>
-      window.batak.set({
-        ...window.batak.get(),
-        phase: "bid",
-        bids: [null, null, null, null],
-        bidder: null,
-        contract: null,
-        trump: null,
-        dealer: 3,
-        turn: 0,
-        back: null,
-      }),
+// the middle says whose bid it is (Felt.jsx): on another's turn their name,
+// nothing to tap; on yours the bids you may make, each its own tap; what's
+// been bid by each seat's name
+for (const at of ["", "upright: "]) {
+  test(`${at}the bids are there to tap on your turn alone, whose it is said on another's`, async ({
+    browser,
+  }, info) => {
+    const page = await withBots(browser, info, null, SLOW);
+    await expect(page.locator(".bk-hand .cd-card")).toHaveCount(13, NET);
+    await expect(page.locator(".cd-flights .cd-card")).toHaveCount(0, NET);
+    const ask = (turn, bids) =>
+      page.evaluate(
+        (now) => window.batak.set({ ...window.batak.get(), ...now }),
+        {
+          ...{ phase: "bid", bidder: null, contract: null, trump: null },
+          ...{ dealer: 3, back: null, turn, bids },
+        },
+      );
+    const bids = page.locator(".bk-bids");
+    const said = (s) => page.locator(`.bk-seat[data-seat="${s}"] .bk-chip`);
+    await ask(1, [6, null, null, null]);
+    const plate = page.locator('.bk-seat[data-seat="1"] .tb-plate .name');
+    await expect(page.locator(".bk-speaks")).toContainText(
+      await plate.textContent(),
     );
-  await ask();
-  const bids = page.locator(".bk-bids");
-  const chip = (n) =>
-    bids.getByRole("button", { name: String(n), exact: true });
-  const pass = bids.getByRole("button", { name: PASS });
-  await expect(bids.locator("button:enabled")).toHaveCount(10);
-  const frame = await page.locator(".bk-frame").boundingBox();
-  for (const b of await bids.locator("button").all()) {
-    const r = await b.boundingBox();
-    expect(r.x).toBeGreaterThanOrEqual(frame.x);
-    expect(r.y).toBeGreaterThanOrEqual(frame.y);
-    expect(r.x + r.width).toBeLessThanOrEqual(frame.x + frame.width);
-    expect(r.y + r.height).toBeLessThanOrEqual(frame.y + frame.height);
-  }
-  // Pass first, 5 to 8 along its line, 9 to 13 on the next, under Pass,
-  // well apart
-  const [p, five, eight, nine, thirteen] = await Promise.all(
-    [pass, chip(5), chip(8), chip(9), chip(13)].map((l) => l.boundingBox()),
-  );
-  expect(Math.abs(five.y - p.y)).toBeLessThan(1);
-  expect(Math.abs(eight.y - p.y)).toBeLessThan(1);
-  expect(five.x - (p.x + p.width)).toBeGreaterThanOrEqual(7);
-  expect(nine.y).toBeGreaterThan(p.y + p.height);
-  expect(Math.abs(nine.x - p.x)).toBeLessThan(1);
-  expect(Math.abs(thirteen.y - nine.y)).toBeLessThan(1);
-  // each takes its own tap
-  await chip(7).click();
-  await expect.poll(async () => (await game(page)).bids[0]).toBe(7);
-  await ask();
-  await pass.click();
-  await expect.poll(async () => (await game(page)).bids[0]).toBe(0);
-});
+    await expect(bids).toHaveCount(0);
+    await expect(said(0)).toHaveText("6");
+
+    await ask(0, [6, 7, 0, null]);
+    await expect(page.locator(".bk-speaks")).toHaveCount(0);
+    await expect(bids.locator("button")).toHaveText([
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      PASS,
+    ]);
+    await expect(said(1)).toHaveText("7");
+    await expect(said(2)).toHaveText(PASS);
+    for (const b of await bids.locator("button").all()) {
+      const r = await b.boundingBox();
+      expect(Math.min(r.width, r.height)).toBeGreaterThanOrEqual(43.5);
+    }
+    await bids.getByRole("button", { name: "9", exact: true }).click();
+    await expect.poll(async () => (await game(page)).bids[0]).toBe(9);
+    await ask(0, [6, 7, 0, null]);
+    await bids.getByRole("button", { name: PASS }).click();
+    await expect.poll(async () => (await game(page)).bids[0]).toBe(0);
+  });
+}
 
 // your hand in two rows if you'd like it, this device's setting (⋯ →
 // Settings), kept for every game; on a phone upright it is anyway, and

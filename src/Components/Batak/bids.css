@@ -1,0 +1,87 @@
+/* Batak's bidding, in the middle (Felt.jsx): on your turn a panel of what
+   you may bid, or the trumps to name; on another's, whose turn it is */
+.bk-ask {
+  --chip: var(--bk-bid);
+
+  display: grid;
+  justify-items: center;
+  gap: var(--apart);
+  width: max-content;
+  padding: var(--bk-ask-pad);
+  border-radius: var(--said-round);
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 var(--next-edge) #ffd54f;
+  font-size: var(--bk-asks);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.bk-bids {
+  display: grid;
+  grid-template-columns: repeat(5, var(--chip));
+  gap: var(--bk-bid-gap);
+}
+
+/* what's left of the last row */
+.bk-pass {
+  grid-column: span var(--span);
+  height: var(--chip);
+  padding: 0;
+  border: none;
+  border-radius: var(--pill);
+  background: #757575;
+  color: #fff;
+  font-size: var(--bk-asks);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .bk-bids button:hover {
+    background: #ffc928;
+    color: #3e2c00;
+  }
+}
+
+/* yours to name: no need of the ? by your bid */
+.bk-table:has(.bk-ask) .bk-trumps {
+  display: none;
+}
+
+/* the smallest phone upright: the others' hands make room for their bids */
+@container (max-height: 460px) and (orientation: portrait) {
+  .bk-table:has(.bk-ask, .bk-speaks) .bk-seat:is(.left, .right) .cd-fan {
+    display: none;
+  }
+}
+
+.bk-speaks {
+  --face: var(--bk-bid);
+
+  display: grid;
+  justify-items: center;
+  gap: var(--apart);
+  margin: 0;
+  font-size: var(--bk-asks);
+  font-weight: 700;
+  text-align: center;
+}
+
+.bk-speaks .tb-face {
+  animation: bk-speaks 0.9s ease-in-out infinite alternate;
+}
+
+.bk-speaks span::first-letter {
+  text-transform: uppercase;
+}
+
+@keyframes bk-speaks {
+  to {
+    scale: var(--bk-breath);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-speaks .tb-face {
+    animation: none;
+  }
+}

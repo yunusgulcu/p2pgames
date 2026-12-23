@@ -30,8 +30,10 @@ import {
   undo,
   whyNot,
 } from "./rules";
-import { Bids, Frame, SeatFace, SeatFelt, Trumps } from "./Felt";
+import { Bids, Frame, SeatFace, SeatFelt, Speaks, Trumps } from "./Felt";
 import "./batak.css";
+import "./bids.css";
+import "./bids.float.css";
 
 // The room's Batak table (Table: its own Yjs map, the four seats, ⋯), the
 // rules' state in rules.js. Each page sits its own seat at the bottom, the
@@ -105,9 +107,8 @@ const SHUFFLE_MS = 700;
 // slides to its taker (batak.css); a bot leads once it's gone (bot.js)
 const GATHER_MS = 1000;
 
-// The middle of the table: the bids while bidding (Felt.jsx), everyone's
-// to see, yours to tap when it's your turn; the trumps to name, only the
-// bidder's, the others seeing the felt bare and a "?" by the bid; the
+// The middle of the table: the bids, then the trumps to name, on your turn,
+// and on another's whose it is (Felt.jsx); the
 // trick on the table; at a deal's end the deck, the next deal's tap for its
 // players, and at the match's end who won it over a new match's deck. A
 // card played comes from its player; a trick taken lies 1 s, its taking
@@ -151,20 +152,18 @@ function Middle({ state, table, place, dealing, from }) {
     );
   }
   if (phase === "none") return <p className="bk-note">{table.note}</p>;
-  // the bids once the cards are dealt (Cards/deal.js); none to tap while
-  // a ready check holds the table (its plate's over the middle)
-  const asked = yours && !table.check.open;
-  if (phase === "bid" && !dealing) {
-    return (
-      <Bids
-        state={state}
-        names={[0, 1, 2, 3].map((s) => nameAt(table, s))}
-        onBid={asked ? (n) => act(bid(state, turn, n)) : null}
-      />
+  // the bids once the cards are dealt (Cards/deal.js), then the trumps: yours
+  // to pick on your turn, but while a ready check holds the table (its
+  // plate's over the middle), else whose turn it is
+  if ((phase === "bid" && !dealing) || phase === "trump") {
+    if (!yours || table.check.open) {
+      return <Speaks seat={turn} name={nameAt(table, turn)} />;
+    }
+    return phase === "bid" ? (
+      <Bids state={state} onBid={(n) => act(bid(state, turn, n))} />
+    ) : (
+      <Trumps onPick={(s) => act(trump(state, turn, s))} />
     );
-  }
-  if (phase === "trump" && yours) {
-    return <Trumps onPick={asked ? (s) => act(trump(state, turn, s)) : null} />;
   }
   const taken = !trick.length && seen && lastTrick;
   const shown = trick.length ? trick : taken ? lastTrick.cards : [];
