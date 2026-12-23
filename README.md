@@ -7,7 +7,7 @@ demo: <https://p2p.yunusgulcu.com/>
 ### Features
 
 - You are given a room if you just visit the demo page. you can share this room link with your friends to let them join the same room.
-- A link can open a new room at a game: `/tictactoe`, `/supertictactoe`, `/dots`, `/sos`, `/backgammon` (`/tavla`), `/checkers`, `/dama`, `/chess`, `/okey`, `/batak`, `/go`, `/gomoku`, `/fourinarow`, `/mangala`, `/tombala`, `/wordtiles`
+- A link can open a new room at a game: `/tictactoe`, `/supertictactoe`, `/dots`, `/sos`, `/backgammon` (`/tavla`), `/checkers`, `/dama`, `/chess`, `/okey`, `/batak`, `/go`, `/gomoku`, `/fourinarow`, `/mangala`, `/memory` (`/hafiza`), `/tombala`, `/wordtiles`
 - No sign-up and no name to type: a new browser plays at once under a name picked for it (Merry Stork, Çevik Tavşan), changed in ☰, which shows an orange dot till it is
 - See a list of all users in the current room
 - play TicTacToe on a sheet of squared paper
@@ -50,6 +50,7 @@ demo: <https://p2p.yunusgulcu.com/>
   - a call on the same draw as the first shares the prize; what each prize wins can be written down in ⋯ → Settings
   - at the end, everyone's card as they left it, the closest first; the next game starts with picking cards again
   - a page that doesn't sit is the room's TV: the last number big, the board of all ninety, the prizes, and every check; ⋯ → Settings can read the numbers aloud there
+- play Memory, two to six at the table: eighteen pairs of pictures face down, two turned over a turn; bots play too
 - play Word tiles, two to six at the table, on a bigger board from four up: letter tiles laid as crossing words, scored by letter and square; in Turkish, English, or both mixed
   - its own board, tiles and letter values; every word is checked as it's laid, against ENABLE in English and [Vikisözlük](https://tr.wiktionary.org) in Turkish
   - ⋯ → Settings can give a turn a time: out of it, the word on the board is played, or the turn passed; someone without a seat can ask a player to watch their hand

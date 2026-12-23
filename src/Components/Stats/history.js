@@ -442,6 +442,30 @@ function wordCounts(prev, view, add) {
   if (jokers) add(seat, "jokers", jokers);
 }
 
+// Memory: pairs found, how many in one turn, those with neither card seen
+// before (luck) and those whose second had been (remembered); and a first
+// card's twin seen before, not found
+function memoryCounts(prev, view, add, ms, memo) {
+  const { kind, at, n } = view.last;
+  if (n !== prev.last.n + 1 || !["pair", "miss"].includes(kind)) return;
+  const by = prev.turn;
+  const [first, second] = at;
+  const knew = (i) => prev.seen.includes(i);
+  if (kind === "miss") {
+    memo.run = 0;
+    const twin = view.cards.findIndex(
+      (c, i) => c === view.cards[first] && i !== first,
+    );
+    if (knew(twin)) add(by, "forgot");
+    return;
+  }
+  memo.run = (memo.run ?? 0) + 1;
+  add(by, "pairs");
+  add(by, "run", memo.run);
+  if (knew(second)) add(by, "recalled");
+  else if (!knew(first)) add(by, "luck");
+}
+
 // at every table but Okey, whose turns have a wait in them: a turn's time,
 // from the one before it, a Batak card a turn of its own (whoever takes a
 // trick leads the next); not one seen in part, across a gap.
@@ -506,6 +530,7 @@ const COUNTS = {
   sos: paperCounts("sos", (last) => last.made),
   batak: batakCounts,
   wordtiles: wordCounts,
+  memory: memoryCounts,
   ...Object.fromEntries(
     ROWS.map((kind) => [
       kind,
@@ -528,7 +553,7 @@ export const VERSION = 7;
 // the games it's given at, Okey when not given
 const EVERY = [
   ...["okey", "backgammon", "checkers", "chess", "go", "batak", "wordtiles"],
-  ...["mangala", "dots", "sos"],
+  ...["mangala", "dots", "sos", "memory"],
   ...ROWS,
 ];
 const pace = (p) => (p.bot || !p.turns ? null : p.turnMs / p.turns);
@@ -597,6 +622,11 @@ export const TITLES = {
   sevens: { name: "Clean Sweep", in: ["wordtiles"] },
   jokers: { name: "Star Player", in: ["wordtiles"] },
   idle: { name: "Lost for Words", in: ["wordtiles"] },
+  pairs: { name: "The Matchmaker", in: ["memory"] },
+  run: { name: "On a Roll", amount: true, in: ["memory"] },
+  recalled: { name: "Elephant Memory", in: ["memory"] },
+  luck: { name: "Beginner's Luck", in: ["memory"] },
+  forgot: { name: "In One Ear", in: ["memory"] },
 };
 
 // the titles given at `game` (gameOf); a game with none of its own has none
@@ -729,7 +759,7 @@ function people(kind, views) {
   const count = COUNTS[gameOf(kind, views[0].view.mode)];
   const memo = {};
   // the most of its kind, not added up
-  const most = ["big", "longest", "best", "long", "crossed", "high"];
+  const most = ["big", "longest", "best", "long", "crossed", "high", "run"];
   const plus = (k, a = 0, b = 0) => (most.includes(k) ? Math.max(a, b) : a + b);
   const add = (seat, key, by = 1) => {
     const p = lastIn[seat];

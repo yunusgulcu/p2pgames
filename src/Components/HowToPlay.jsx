@@ -120,6 +120,19 @@ export const RULES = {
       ],
     },
   },
+  memory: {
+    memory: {
+      title: "Memory",
+      keys: BOARD_KEYS,
+      lines: [
+        "2 to 6 players, eighteen pairs of pictures face down.",
+        "In your turn, turn two cards over. Everyone sees them.",
+        "A pair is yours, and you go again. Two that differ are turned back, and the turn passes: remember where they are.",
+        "Once every pair's found, the most pairs win.",
+        "A bot remembers only the last few cards turned.",
+      ],
+    },
+  },
   sos: {
     sos: {
       title: "SOS",
@@ -377,9 +390,9 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
             )}{" "}
             {t(TALK)}
           </li>
-          {["okey", "batak", "tombala", "wordtiles"].includes(game) && (
-            <li>{t(ALONE)}</li>
-          )}
+          {["okey", "batak", "tombala", "wordtiles", "memory"].includes(
+            game,
+          ) && <li>{t(ALONE)}</li>}
         </ul>
         {hints && (
           <>

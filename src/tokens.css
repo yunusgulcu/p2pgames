@@ -351,13 +351,14 @@
   /* the prizes' lines, bigger on a TV */
   --tm-prize-text: clamp(14px, 2cqmin, 28px);
 
-  /* Word tiles' (WordTiles/wordtiles.css), by the table's box (cq…). What's
+  /* A table of two to six (Table/around.css: Word tiles, Memory), by its
+     box (cq…), and Word tiles' own (WordTiles/wordtiles.css). What's
      either side of the board: a seat's Sit and bot at the least, and at the
      end, under the four buttons there (the box 8px in from the screen's edge,
      table.css), so none's over the board; the board, its height */
-  --wt-side: max(148px, 20cqw);
-  --wt-side-end: max(var(--btn) * 4 + 24px + var(--edge) - 8px, 20cqw);
-  --wt-high: 100cqh;
+  --tb-side: max(148px, 20cqw);
+  --tb-side-end: max(var(--btn) * 4 + 24px + var(--edge) - 8px, 20cqw);
+  --tb-high: 100cqh;
   /* by the board's own box: the board, square; between its squares; a letter
      on one, what it's worth, a bonus's words */
   --wt-board: 100cqmin;
@@ -372,18 +373,18 @@
   --wt-tile-most: 68px;
   --wt-rack-letter: clamp(26px, 2.6cqw, 34px);
   --wt-rack-worth: 11px;
-  --wt-gap: 6px;
+  --tb-gap: 6px;
   /* between a rack's tiles upright, eight across a phone's 390px */
-  --wt-gap-up: 2px;
+  --tb-gap-up: 2px;
   /* a player's plate, less tall where six don't fit; its name, six across */
-  --wt-seat: minmax(0, 48px);
-  --wt-seat-gap: clamp(2px, 0.8cqh, 6px);
-  --wt-name: 12px;
+  --tb-seat: minmax(0, 48px);
+  --tb-seat-gap: clamp(2px, 0.8cqh, 6px);
+  --tb-seat-name: 12px;
   --wt-text: 14px;
   --wt-says: 16px;
   --wt-said-rows: 23px 20px;
   --wt-pad: 4px;
-  --wt-face: 24px;
+  --tb-seat-face: 24px;
   --wt-bag: 24px;
   /* a row of what each had left: six of them over the next game's button */
   --wt-left: clamp(18px, 6.4cqh - 2px, 24px);
@@ -396,6 +397,13 @@
   /* the letters a joker can be */
   --wt-letters-wide: 520px;
   --wt-lift: 0 1px 2px rgba(0, 0, 0, 0.45);
+  /* Memory's cards (Memory/memory.css), six by six in the board's box */
+  --mm-gap: 1.2cqmin;
+  --mm-picture: 9.5cqmin;
+  --mm-round: 1.6cqmin;
+  --mm-ring: max(2px, 0.6cqmin);
+  --mm-stripe: 1.4cqmin;
+  --mm-side: 84px;
 }
 
 /* Word tiles' bigger board: two more squares in the same room */

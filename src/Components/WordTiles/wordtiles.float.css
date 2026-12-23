@@ -1,10 +1,7 @@
 /* Word tiles' buttons that carry a keycap on their corner (table.css's
    .tb-fit kbd), the table a dragged tile is placed by, and the board a hint
    is along the foot of */
-.wt-table,
 .wt-said,
-.wt-middle,
-.wt-start,
 .wt-buttons button,
 .wt-square {
   position: relative;
@@ -49,7 +46,7 @@
 }
 
 .wt-ghost .wt-tile {
-  border-radius: var(--wt-gap);
+  border-radius: var(--tb-gap);
   font-size: var(--wt-rack-letter);
 }
 

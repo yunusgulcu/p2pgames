@@ -1,0 +1,11 @@
+/* a game's Start (Start.jsx), white as the next game's sign (next.css) */
+.tb-start {
+  min-height: var(--next-tall);
+  padding: 0 var(--next-pad);
+  border: var(--next-edge) solid #1b5e20;
+  border-radius: var(--pill);
+  background: #fff;
+  color: #1b5e20;
+  font-size: var(--plate-text-big);
+  font-weight: 700;
+}

@@ -1,7 +1,8 @@
 import { useRef } from "react";
 import { Table, useHeard, useTable, useTok } from "../Table";
 import { Face } from "../Table/Face";
-import Play, { nameAt } from "./Play";
+import Around, { SIX, nameAt } from "../Table/Around";
+import Play from "./Play";
 import bot from "./bot";
 import { shown } from "./letters";
 import { newGame } from "./rules";
@@ -13,8 +14,6 @@ import "./wordtiles.float.css";
 // tiles you put down are your page's alone till you play them; everyone's
 // hand is in the room's state, shown only to its player, as at the Okey
 // table.
-const SIDES = Array.from({ length: 6 }, (_, i) => `Player ${i + 1}`);
-
 // The score sheet: a row a round, each seat's word (the one along the tiles
 // laid) and all it scored, and at the end the tiles left in hand
 function sheetOf({ hands, moves, ends, score, mode }) {
@@ -44,7 +43,7 @@ function sheetOf({ hands, moves, ends, score, mode }) {
 export default function WordTiles() {
   // the move that ends a turn out of time (Play)
   const late = useRef(null);
-  const table = useTable("wordtiles", newGame, SIDES, "tr", bot, {
+  const table = useTable("wordtiles", newGame, SIX, "tr", bot, {
     lobby: true,
     min: 2,
     timeOut: (game, seat) => late.current(game, seat),
@@ -74,20 +73,9 @@ export default function WordTiles() {
       sheet={game && sheetOf(game)}
     >
       {(plate) => (
-        <div className={`wt-table${playing ? " playing" : ""}`} data-felt="">
-          <div className="wt-seats" data-felt="">
-            {/* in a game, those in it, and whoever's come for the next */}
-            {seats.map(
-              (u, s) =>
-                (!game || u || game.hands[s]) && (
-                  <div key={s} className="wt-seat">
-                    {plate(s)}
-                  </div>
-                ),
-            )}
-          </div>
+        <Around table={table} plate={plate} playing={playing}>
           <Play table={table} late={late} />
-        </div>
+        </Around>
       )}
     </Table>
   );

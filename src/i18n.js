@@ -155,6 +155,16 @@ const TR = [
   [/^Kings made$/, "Çıkardığı dama"],
   [/^Checks given$/, "Çektiği şah"],
   [/^Turns won again$/, "Kazandığı ek hamle"],
+  [/^The Matchmaker$/, "Çöpçatan"],
+  [/^On a Roll$/, "Hızını Alamayan"],
+  [/^Elephant Memory$/, "Fil Hafızalı"],
+  [/^Beginner's Luck$/, "Acemi Şansı"],
+  [/^In One Ear$/, "Balık Hafızalı"],
+  [/^Pairs found$/, "Bulduğu çift"],
+  [/^Most pairs in a turn$/, "Bir sırada en çok çift"],
+  [/^Pairs remembered$/, "Hatırladığı çift"],
+  [/^Pairs found by luck$/, "Şansla bulduğu çift"],
+  [/^Pairs seen and not found$/, "Görüp de bulamadığı çift"],
   [/^Boxes closed$/, "Kapattığı kare"],
   [/^SOS made$/, "Yaptığı SOS"],
   [/^Pawns promoted$/, "Terfi eden piyonu"],
@@ -234,6 +244,27 @@ const TR = [
     [
       "Once a side has no stones left, whoever's side it is gets all that are left on the other. The most stones win the game and a point; 24 each is a draw. The other starts the next game.",
       "Bir tarafın taşları bitince oyun biter: taşı biten, rakibin kuyularında kalanları da alır. En çok taş oyunu ve bir puanı kazanır; 24-24 berabere. Sonraki oyunu öteki başlatır.",
+    ],
+    ["Memory", "Hafıza"],
+    [
+      "2 to 6 players, eighteen pairs of pictures face down.",
+      "2-6 oyuncu, kapalı on sekiz çift resim.",
+    ],
+    [
+      "In your turn, turn two cards over. Everyone sees them.",
+      "Sıran gelince iki kart aç. Herkes görür.",
+    ],
+    [
+      "A pair is yours, and you go again. Two that differ are turned back, and the turn passes: remember where they are.",
+      "Çift bulursan senin olur, bir daha açarsın. Farklıysa geri kapanır, sıra geçer: yerlerini aklında tut.",
+    ],
+    [
+      "Once every pair's found, the most pairs win.",
+      "Bütün çiftler bulununca en çok çifti olan kazanır.",
+    ],
+    [
+      "A bot remembers only the last few cards turned.",
+      "Bot yalnızca son açılan birkaç kartı hatırlar.",
     ],
     ["Dots and boxes", "Kare kapmaca"],
     [
@@ -1027,6 +1058,8 @@ const TR = [
   [/^Shuffle and play on$/, "Karıştır, devam et"],
   [/^End the round$/, "Eli bitir"],
   [/^End the game$/, "Oyunu bitir"],
+  // Memory
+  [/^Card face down$/, "Kapalı kart"],
   // Dots and boxes, SOS
   [/^Boxes$/, "Kareler"],
   [/^Letter$/, "Harf"],

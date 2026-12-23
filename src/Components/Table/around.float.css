@@ -1,0 +1,7 @@
+/* what a dragged piece is placed by, the box a hint is along the foot of,
+   and the button that carries a keycap on its corner */
+.tb-around,
+.tb-middle,
+.tb-start {
+  position: relative;
+}

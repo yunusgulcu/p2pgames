@@ -13,6 +13,7 @@ import batakBot from "../Batak/bot";
 import * as checkers from "../Checkers/rules";
 import * as chess from "../Chess/rules";
 import * as mangala from "../Mangala/rules";
+import * as memory from "../Memory/rules";
 import { JOKER } from "../WordTiles/letters";
 import * as words from "../WordTiles/rules";
 import {
@@ -824,6 +825,39 @@ test("mangala: stones taken and turns won again, a sowing taken back not counted
     assert.equal(taken, store.filter((x) => theirs.has(x)).length);
   }
   assert.isTrue(players.every((p) => p.title));
+});
+
+test("memory: pairs found, by luck or remembered, the most in a turn, and those missed", () => {
+  const seats = [ayse, { id: "b", name: "Bora" }];
+  const [a, b, ...rest] = memory.PICTURES.slice(0, 18);
+  const cards = [a, a, b, ...rest, b, ...rest];
+  let s = { ...memory.newGame(null, ["a", "b"]), cards };
+  const states = [s];
+  const go = (at) => states.push((s = memory.turn(s, s.turn, at)));
+  const third = 3;
+  (go(0), go(1)); // a, neither seen: luck
+  (go(2), go(third)); // no pair
+  (go(third + 1), go(2)); // Bora's: no pair, its twin not seen
+  (go(third + 17), go(third)); // Ayşe's: seen before, remembered
+  (go(third + 2), go(third + 3)); // no pair
+  (go(third + 18), go(third + 2)); // Bora's twin seen, and not found
+  const { players } = summarize(
+    { id: "mm", kind: "memory", mode: null, me: "a" },
+    record(
+      "memory",
+      states.map((x) => ({ ...x, seats })),
+    ),
+  );
+  const of = ({ pairs, luck, recalled, run, forgot }) => ({
+    ...{ pairs, luck, recalled, run, forgot },
+  });
+  assert.deepEqual(of(players.find((p) => p.seat === 0)), {
+    ...{ pairs: 2, luck: 1, recalled: 1, run: 1, forgot: undefined },
+  });
+  assert.deepEqual(of(players.find((p) => p.seat === 1)), {
+    ...{ pairs: undefined, luck: undefined, recalled: undefined },
+    ...{ run: undefined, forgot: 1 },
+  });
 });
 
 test("word tiles: points, words, letters, stars and turns without one", () => {

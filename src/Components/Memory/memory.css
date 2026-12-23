@@ -1,0 +1,127 @@
+/* Memory (index.jsx), laid out as Table/around.css has it: the cards, six by
+   six. Names start with mm-, clear of Bootstrap 3's. */
+.mm-board {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: var(--mm-gap);
+  width: var(--wt-board);
+  height: var(--wt-board);
+}
+
+.mm-card,
+.mm-card:is(:hover, :active) {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--mm-round);
+  background: none;
+  box-shadow: none;
+  cursor: default;
+  perspective: var(--wt-board);
+  transform: none;
+}
+
+.mm-card.open {
+  cursor: pointer;
+}
+
+/* turned over round its middle, its back and its face one on the other */
+.mm-turn {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.3s;
+}
+
+.mm-card.up .mm-turn {
+  transform: rotateY(180deg);
+}
+
+.mm-back,
+.mm-face {
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  box-shadow: var(--wt-lift);
+}
+
+.mm-turn {
+  border-radius: inherit;
+}
+
+.mm-back {
+  border: var(--mm-ring) solid #fffdf8;
+  background: repeating-linear-gradient(
+    45deg,
+    #1f4e79 0 var(--mm-stripe),
+    #2b6399 var(--mm-stripe) calc(var(--mm-stripe) * 2)
+  );
+}
+
+.mm-face {
+  background: #fffdf8;
+  color: #222;
+  font-size: var(--mm-picture);
+  font-weight: 400;
+  line-height: 1;
+  transform: rotateY(180deg);
+}
+
+/* a pair found, in its finder's colour, out of the way of those left */
+.mm-card.taken .mm-face {
+  background: color-mix(in srgb, var(--seat) 45%, transparent);
+  box-shadow: inset 0 0 0 var(--mm-ring) var(--seat);
+  transition: background 0.4s 0.7s;
+}
+
+@media (hover: hover) {
+  .mm-card.open:not(.up):hover .mm-back {
+    filter: brightness(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-turn {
+    transition: none;
+  }
+}
+
+.mm-lobby {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  padding: var(--draw-pad);
+  border-radius: var(--said-round);
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.mm-lobby p,
+.mm-side p {
+  margin: 0;
+  font-size: var(--wt-says);
+}
+
+.mm-side p {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.mm-next,
+.mm-next:is(:hover, :active) {
+  align-self: center;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* upright: as tall with the next game's sign as without, the cards still */
+@media (orientation: portrait) {
+  .mm-side {
+    min-height: var(--mm-side);
+  }
+}

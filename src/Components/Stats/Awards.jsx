@@ -68,6 +68,11 @@ const WHAT = {
   sevens: "All seven tiles at once",
   jokers: "Stars laid",
   idle: "Turns without a word",
+  pairs: "Pairs found",
+  run: "Most pairs in a turn",
+  recalled: "Pairs remembered",
+  luck: "Pairs found by luck",
+  forgot: "Pairs seen and not found",
 };
 const TIMES = ["quick", "slow"];
 // only Okey's turns have a wait in them, and rounds to finish

@@ -29,7 +29,7 @@ const rolls = () => (sessionStorage.roll = "1");
 
 const sit = async (page, seat) => {
   await page
-    .locator(".wt-seat")
+    .locator(".tb-seat")
     .nth(seat)
     .getByRole("button", { name: SIT })
     .click();
@@ -51,7 +51,7 @@ async function two(browser, info, at = room("words")) {
   await ayse.getByRole("button", { name: ENGLISH }).click();
   await sit(ayse, 0);
   const bora = await enter(browser, info, at, "wordtiles", "Bora");
-  await expect(bora.locator(".wt-seat").first()).toContainText("Ayşe", NET);
+  await expect(bora.locator(".tb-seat").first()).toContainText("Ayşe", NET);
   await sit(bora, 1);
   await ayse.getByRole("button", { name: START }).click(NET);
   await expect.poll(async () => (await game(bora))?.mode, NET).toBe("en");
@@ -345,14 +345,14 @@ test("@sizes six at the table: everyone's name and score there, nothing over any
     await page.getByRole("button", { name: BOT }).last().click();
     await expect(page.getByRole("button", { name: BOT })).toHaveCount(n);
   }
-  await clear(".wt-seat", ".wt-board", ".top-row button");
+  await clear(".tb-seat", ".wt-board", ".top-row button");
   await page.getByRole("button", { name: START }).click();
   await drawn(page);
   await deal(page, Array(6).fill("cat"));
-  await expect(page.locator(".wt-seat .name")).toHaveCount(6);
-  await expect(page.locator(".wt-seat .tb-points")).toHaveCount(6);
+  await expect(page.locator(".tb-seat .name")).toHaveCount(6);
+  await expect(page.locator(".tb-seat .tb-points")).toHaveCount(6);
   await clear(
-    ".wt-seat",
+    ".tb-seat",
     ".wt-board",
     ".wt-rack button",
     ".wt-buttons button",
@@ -368,7 +368,7 @@ test("@sizes six at the table: everyone's name and score there, nothing over any
   });
   await expect(page.locator(".wt-left li")).toHaveCount(6);
   await clear(
-    ".wt-seat",
+    ".tb-seat",
     ".wt-board",
     ".wt-left li",
     ".tb-next",
@@ -508,7 +508,7 @@ test("a hand is watched by its player's leave, and touched by no one else", asyn
   await expect(ece.locator(".wt-buttons")).toHaveCount(0);
   // for everyone to see
   for (const page of [ayse, ece])
-    await expect(page.locator(".wt-seat").first().locator(".eyes")).toBeVisible(
+    await expect(page.locator(".tb-seat").first().locator(".eyes")).toBeVisible(
       NET,
     );
   // till she ends it

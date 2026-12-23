@@ -33,7 +33,6 @@ Two-player board games can sit at the shared table (`Table/`), as Backgammon, Ch
 - **Bilardo (pool) and Carrom.** Aim, then a shot's strength, the balls or pieces rolling where it sends them. To settle: whether every page runs the same physics from the shot, or the shooter's page sends where everything stopped.
 - **Puzzles solved together: Sudoku, Minesweeper.** Both players on the same board at once, not in turns.
 - **Jigsaw puzzles together.** Everyone dragging pieces onto one picture. Freely licensed pictures, or a player's own, sent to the others' pages as the game is.
-- **Memory (Hafıza).** Cards face down, two turned a turn, a pair kept and played again; most pairs wins.
 - **Kelime avı (word search) together.** Everyone finding the hidden words in one grid at once. The grid is made from Word tiles' lists (`WordTiles/words.js`).
 - **Draw and guess.** One player draws a word, the others guess it. On Tic-tac-toe's paper, with its pen. To settle: the word lists, in English and Turkish.
 - **Card games: Pişti, King.** On Batak's deck, deal, card face, trick taker and sounds (`Cards/`), at the shared table seating four (`Table/`), each hand shown only to its player. To settle: what else they share (King's tricks are Batak's).

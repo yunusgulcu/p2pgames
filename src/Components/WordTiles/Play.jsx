@@ -4,7 +4,9 @@ import { made } from "../../hooks/useStore";
 import { opened, useKey } from "../../hooks/useKey";
 import { tell, useChangedAt, useTok } from "../Table";
 import { Face } from "../Table/Face";
+import { nameAt, saysOf } from "../Table/Around";
 import NextTap from "../Table/NextTap";
+import Start from "../Table/Start";
 import TurnTime from "../Table/TurnTime";
 import { t } from "../../i18n";
 import { holdTouch, letGo } from "../holdTouch";
@@ -55,9 +57,6 @@ const ARROWS = {
   ArrowDown: [0, 1],
 };
 const COLUMNS = "ABCDEFGHIJKLMNO";
-
-export const nameAt = (table, s) =>
-  table.seats[s]?.bot ? table.seats[s].name : table.names[s];
 
 // The tiles of `hand` (their places in it) in the order this page has its
 // rack in: what it still holds of `order`'s letters first, then the rest
@@ -213,7 +212,7 @@ export default function Play({ table, late }) {
     dragged.current = false;
     if (!on || out || e.button > 0) return;
     const { clientX: x0, clientY: y0 } = e;
-    const box = e.currentTarget.closest(".wt-table");
+    const box = e.currentTarget.closest(".tb-around");
     const lift = e.pointerType === "touch" ? e.currentTarget.offsetHeight : 0;
     const under = (x, y, what) => {
       const el = document.elementFromPoint(x, y)?.closest(`[data-${what}]`);
@@ -345,9 +344,7 @@ export default function Play({ table, late }) {
 
   const over = !!game && turn === null;
   const next = over && table.deal;
-  const start = !game && table.start;
-  useKey("n", start || next);
-  const { winners } = state;
+  useKey("n", next);
   const said = (m) =>
     `${nameAt(table, m.seat)} +${m.points} ${m.words.map((w) => shown(w, mode)).join(", ")}`;
   const before = moves.at(-1);
@@ -364,13 +361,7 @@ export default function Play({ table, late }) {
         : t(
             `${nameAt(table, before.seat)} ${before.words ? "passed" : "swapped tiles"}`,
           ));
-  const says = winners
-    ? t(
-        `${winners.map((s) => nameAt(table, s)).join(" & ")} ${winners.length > 1 ? "win" : "wins"}!`,
-      )
-    : yours
-      ? t("Your turn")
-      : game && t(`Waiting for ${nameAt(table, turn)}`);
+  const says = saysOf(table);
   // a word someone else laid, seen laid, comes down a tile at a time
   const seen = useChangedAt(last.n, table.live) > 0;
   const fresh = seen && before && !mine.includes(before.seat) ? last.put : null;
@@ -383,7 +374,7 @@ export default function Play({ table, late }) {
 
   return (
     <>
-      <div className="wt-middle" data-hint="" data-felt="">
+      <div className="tb-middle" data-hint="" data-felt="">
         <div className={size > 13 ? "wt-board wt-big" : "wt-board"}>
           {board.map((tile, at) => {
             const mark = placed.find((p) => p.at === at);
@@ -451,23 +442,12 @@ export default function Play({ table, late }) {
                 </button>
               ))}
             </div>
-            {start ? (
-              <button
-                className="wt-start"
-                aria-label={t("Start")}
-                onClick={start}
-              >
-                {t("Start")}
-                <kbd>N</kbd>
-              </button>
-            ) : (
-              <p>{table.note}</p>
-            )}
+            <Start table={table} />
           </div>
         )}
       </div>
       {game && (
-        <div className="wt-side" data-felt="">
+        <div className="tb-side" data-felt="">
           <div className="wt-said" data-felt="">
             <p>
               <b>{says}</b>

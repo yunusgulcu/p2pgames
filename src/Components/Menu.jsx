@@ -402,6 +402,32 @@ export const PLAYS = [
     ),
   },
   {
+    game: "memory",
+    links: ["memory", "hafiza"],
+    name: t("Memory"),
+    // a card face down over one turned up
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#2e7d32" />
+        <rect
+          x="6"
+          y="6"
+          width="18"
+          height="18"
+          rx="3"
+          fill="#2b6399"
+          stroke="#fffdf8"
+          strokeWidth="2"
+        />
+        <rect x="16" y="16" width="19" height="19" rx="3" fill="#fffdf8" />
+        <path
+          d="M25.5 31.5c-4-3-6.5-5-6.5-7.7a3.3 3.3 0 0 1 6.5-1 3.3 3.3 0 0 1 6.5 1c0 2.7-2.5 4.7-6.5 7.7z"
+          fill="#c62828"
+        />
+      </>
+    ),
+  },
+  {
     // its language picked at the table, before Start: at first the one the
     // page of whoever opens it is in
     game: "wordtiles",

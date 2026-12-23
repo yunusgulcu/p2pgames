@@ -1,0 +1,126 @@
+/* A table of two to six players round a square board (Around.jsx), in the
+   shared table's box (.tb-wrap, a size container its cq sizes go by): the
+   players, the board, as big as fits, and what's beside it, side by side;
+   upright, one under the other */
+.tb-around {
+  --face: var(--tb-seat-face);
+
+  display: grid;
+  grid-template-columns:
+    minmax(var(--tb-side), 1fr) minmax(0, var(--tb-high))
+    minmax(var(--tb-side-end), 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--apart);
+  width: 100%;
+  height: var(--tb-high);
+}
+
+.tb-seats,
+.tb-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tb-gap);
+  min-width: 0;
+  /* under the buttons in the corners */
+  padding-top: var(--strip);
+}
+
+/* six of them on a phone's side, each a little less tall */
+.tb-seats {
+  display: grid;
+  grid-auto-rows: var(--tb-seat);
+  gap: var(--tb-seat-gap);
+}
+
+.tb-seat {
+  display: flex;
+  min-width: 0;
+}
+
+.tb-seat .tb-plate {
+  flex: 1;
+  height: 100%;
+}
+
+.tb-seat .tb-mark {
+  width: var(--tb-seat-face);
+  height: var(--tb-seat-face);
+}
+
+/* an empty seat's score, always 0, leaves its Sit and bot the room */
+.tb-seat .tb-plate:has(.tb-bot) .tb-points {
+  display: none;
+}
+
+.tb-side {
+  justify-content: center;
+}
+
+/* the board's box, its cq sizes the board's own */
+.tb-middle {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+/* upright: the players two by two, the board, what's beside it */
+@media (orientation: portrait) {
+  .tb-around {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--tb-gap);
+  }
+
+  .tb-seats {
+    grid-template-columns: 1fr 1fr;
+    padding-top: 0;
+  }
+
+  /* side by side to someone playing, the board as wide as the screen */
+  .tb-around.playing .tb-seats {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+
+  /* four or more in that one row: the name over the score, who's away dim */
+  .playing .tb-seats:has(> :nth-child(4)) .tb-plate {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding: 0 var(--tb-gap-up);
+    border-radius: var(--apart);
+    line-height: 1.2;
+  }
+
+  .playing .tb-seats:has(> :nth-child(4)) .tb-plate :is(.tb-mark, small) {
+    display: none;
+  }
+
+  .playing .tb-seats:has(> :nth-child(4)) .name {
+    max-width: 100%;
+    font-size: var(--tb-seat-name);
+  }
+
+  .playing .tb-seats:has(> :nth-child(4)) .tb-plate:has(.away) .name {
+    opacity: 0.5;
+  }
+
+  .playing .tb-seats:has(> :nth-child(4)) .tb-points {
+    margin: 0;
+  }
+
+  /* their hand watched */
+  .playing .tb-seats:has(> :nth-child(4)) .tb-plate:has(.eyes) .name::before {
+    content: "👁 ";
+  }
+
+  /* someone gone in the middle of a game: the bot to play on for them */
+  .playing .tb-seats:has(> :nth-child(4)) .name.empty {
+    display: none;
+  }
+
+  .tb-side {
+    padding-top: 0;
+  }
+}

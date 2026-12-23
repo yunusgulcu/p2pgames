@@ -69,6 +69,7 @@ const FIRST = {
   backgammon: /^(Backgammon|Tavla)$/,
   dots: /^(Dots and boxes|Kare kapmaca)$/,
   sos: /^SOS$/,
+  memory: /^(Memory|Hafıza)$/,
   chess: /^(Chess|Satranç)$/,
   go: /^Go$/,
   gomoku: /^(Five in a row|Sırada beş)$/,
