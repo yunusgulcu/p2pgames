@@ -26,6 +26,7 @@ import {
   CHECK_ENDED,
   GO_ON,
   player,
+  siteMenu,
 } from "./seats";
 
 // Tic-tac-toe at the table: two browsers, or one device playing both
@@ -365,7 +366,7 @@ test("a reload alone in the room comes back to Super tic-tac-toe", async ({
   await pick(page, SUPER);
   await expect(page.locator(".site-menu")).toHaveCount(0);
   await page.reload();
-  await page.getByRole("button", { name: /^(Menu|Menü)$/ }).click();
+  await siteMenu(page).click();
   await expect(page.locator(".site-menu .games .active")).toHaveCount(1);
   await expect(page.locator(".site-menu .games .active")).toHaveAccessibleName(
     SUPER,
@@ -802,7 +803,7 @@ test("a game kept on this device comes back to the table", async ({
 // first: overall, above each game's own)
 const STATS = /^(Your stats|İstatistiklerin)$/;
 async function stats(page) {
-  await page.getByRole("button", { name: /^(Menu|Menü)$/ }).click();
+  await siteMenu(page).click();
   await page.getByRole("button", { name: STATS }).click();
   return (label) =>
     page

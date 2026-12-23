@@ -46,10 +46,18 @@ export const NET = { timeout: 30000 };
 export const room = (game) =>
   `e2e-${game}-${Math.random().toString(36).slice(2, 10)}`;
 
+// ☰ on the table's own row, once it's there: the page's corner holds one till
+// then (SiteButtons.css), hidden as the row comes, and a click that found
+// that one waits for it for good. A game that crashed has the corner's alone.
+export const siteMenu = (page) =>
+  page
+    .locator(".top-row, #root:has(#error-page) .corner")
+    .getByRole("button", { name: /^(Menu|Menü)$/ });
+
 // a game in the site's menu (Menu.jsx), by its tile's name, picked: the
 // room goes there, everyone in it, as its table allows
 export async function pick(page, name) {
-  await page.getByRole("button", { name: /^(Menu|Menü)$/ }).click();
+  await siteMenu(page).click();
   await page.locator(".site-menu .games").getByRole("button", { name }).click();
 }
 

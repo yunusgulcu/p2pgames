@@ -12,6 +12,7 @@ import {
   enter,
   room,
   settings,
+  siteMenu,
 } from "./seats";
 
 // Batak at the table: a player in the first seat, bots in the other three,
@@ -188,7 +189,7 @@ test("a match with three bots: its length, every card legal, the sheet, the winn
   await page.keyboard.press("Escape");
   // and in the stats, under Batak; the cards' and the table's sounds
   // credited
-  await page.getByRole("button", { name: /^(Menu|Menü)$/ }).click();
+  await siteMenu(page).click();
   await expect(page.locator(".site-menu footer")).toContainText(
     "Kenney, Pixabay & Freesound",
   );

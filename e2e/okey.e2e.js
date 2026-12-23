@@ -12,6 +12,7 @@ import {
   GO_ON,
   player,
   drawn,
+  siteMenu,
 } from "./seats";
 
 // Labels in English (desktop) or Turkish (phones)
@@ -37,7 +38,6 @@ const STAND = /^(Stand|Kalk)$/;
 const LEAVE = /^(Leave the round|Elden çekil)$/;
 const SIT_IN = /^(Sit down in this round|Bu ele otur)$/;
 // the site's menu (Menu.jsx), from ☰ in the corner
-const SITE_MENU = /^(Menu|Menü)$/;
 const RENAME = /^(Change your name|Adını değiştir)$/;
 const NAME = /^(Your name|Adın)$/;
 
@@ -620,7 +620,7 @@ test("Escape closes what's open, the last first; Tab held shows the scores", asy
   await page.keyboard.up("Tab");
   await expect(scores).not.toHaveAttribute("open");
   await expect(dots).toBeFocused();
-  await page.getByRole("button", { name: SITE_MENU }).click();
+  await siteMenu(page).click();
   await page
     .getByRole("button", { name: /^(Your stats|İstatistiklerin)$/ })
     .click();
@@ -634,9 +634,7 @@ test("Escape closes what's open, the last first; Tab held shows the scores", asy
   await expect(page.locator(".site-menu")).toBeVisible();
   // it opens under its button
   const menu = await page.locator(".site-menu").boundingBox();
-  const button = await page
-    .getByRole("button", { name: SITE_MENU })
-    .boundingBox();
+  const button = await siteMenu(page).boundingBox();
   const under = menu.y - button.y - button.height;
   expect(under).toBeGreaterThan(0);
   expect(under).toBeLessThan(20);
@@ -2927,7 +2925,7 @@ test("a new browser plays at once under a picked name, dotted till it's changed"
   const page = await (await browser.newContext({ locale: "en-GB" })).newPage();
   await page.goto("/");
   await expect(page).toHaveURL(/\/[0-9a-z]{4}$/);
-  const menu = page.getByRole("button", { name: SITE_MENU });
+  const menu = siteMenu(page);
   await expect(menu).toHaveClass(/nudge/);
   await menu.click();
   const me = page.locator(".site-menu .here .me");
@@ -2973,10 +2971,10 @@ test("your name is remembered, and changed in the menu", async ({ page }) => {
   await tab.goto(`/${room}/okey`);
   await expect(tab.getByRole("button", { name: SIT })).toHaveCount(0);
   await expect(tab.locator(".foot > .playerName")).toHaveText("Ayşe");
-  await tab.getByRole("button", { name: SITE_MENU }).click();
+  await siteMenu(tab).click();
   const mine = (p) => p.locator(".site-menu .here .me");
   await expect(mine(tab)).toContainText("Ayşe");
-  await page.getByRole("button", { name: SITE_MENU }).click();
+  await siteMenu(page).click();
   const field = page.getByRole("textbox", { name: NAME });
   await page.getByRole("button", { name: RENAME }).click();
   await field.fill("Ayşe K");
@@ -3004,7 +3002,7 @@ test("your name is remembered, and changed in the menu", async ({ page }) => {
 // screen the coffee and the credits make way
 test("the menu finds a game by name and goes to it", async ({ page }) => {
   const room = await sitDown(page);
-  await page.getByRole("button", { name: SITE_MENU }).click();
+  await siteMenu(page).click();
   const games = page.locator(".site-menu .games button");
   await expect(games).toHaveCount(13);
   await expect(page.locator(".site-menu .games .active")).toHaveAccessibleName(
@@ -3022,14 +3020,14 @@ test("the menu finds a game by name and goes to it", async ({ page }) => {
   await expect(games).toHaveAccessibleName("Okey 101");
   await games.click();
   await expect(page.locator(".start-game")).toHaveText(/101/);
-  await page.getByRole("button", { name: SITE_MENU }).click();
+  await siteMenu(page).click();
   await page.getByRole("searchbox").fill("BACK");
   await expect(games).toHaveText(["Backgammon"]);
   await games.click();
   await expect(page.locator(".bg-board")).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/${room}$`));
   await expect(page.locator(".site-menu")).toHaveCount(0);
-  await page.getByRole("button", { name: SITE_MENU }).click();
+  await siteMenu(page).click();
   await page.getByRole("searchbox").fill("chess");
   await expect(games).toHaveCount(0);
   await expect(page.locator(".site-menu .none")).toBeVisible();
@@ -3053,7 +3051,7 @@ test("someone watching can't take the room to another game", async ({
       NET,
     )
     .toBe(true);
-  await other.getByRole("button", { name: SITE_MENU }).click();
+  await siteMenu(other).click();
   await other
     .locator(".site-menu .games")
     .getByRole("button", { name: /^Go$/ })
@@ -3793,7 +3791,7 @@ test("keeping the site's storage is asked for only when the player keeps somethi
   await expect.poll(steps).toBeGreaterThan(0);
   const asked = () => page.evaluate(() => window.persistAsked);
   expect(await asked()).toBe(0);
-  await page.getByRole("button", { name: /^(Menu|Menü)$/ }).click();
+  await siteMenu(page).click();
   await page
     .getByRole("button", { name: /^(Your stats|İstatistiklerin)$/ })
     .click();
