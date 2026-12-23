@@ -268,6 +268,27 @@ test("players new to each other roll for who starts, a tie again", async ({
   expect([g.turn, g.opening, g.left]).toEqual([1, [2, 5], [2, 5]]);
 });
 
+// on a phone a wider page takes the buttons on the right off the screen
+test("a die thrown in from past the edge leaves the page as wide as it was", async ({
+  browser,
+}, info) => {
+  const page = await enter(browser, info, room("bg"), "backgammon", "Ayşe");
+  const wide = () =>
+    page.evaluate(() => {
+      const die = document.createElement("div");
+      die.className = "bg-die";
+      die.style.cssText = "--x: 0; --y: 5; translate: 100vw";
+      document.querySelector(".bg-air").append(die);
+      const { scrollWidth, clientWidth } = document.documentElement;
+      return [
+        die.getBoundingClientRect().right > clientWidth,
+        scrollWidth - clientWidth,
+      ];
+    });
+  await expect(page.locator(".bg-air")).toBeAttached();
+  expect(await wide()).toEqual([true, 0]);
+});
+
 test("a bot rolls and plays its turns", async ({ browser }, info) => {
   const page = await againstBot(browser, info, room("bg"), "backgammon");
   // whoever the opening roll picks, it comes round to white

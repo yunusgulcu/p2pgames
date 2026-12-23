@@ -294,6 +294,13 @@ body:not(:has(.centered, #error-page)) {
   width: 100%;
 }
 
+/* a table fills the window: what flies past its edge (Backgammon's dice) is
+   cut off there, or a phone's page widens to hold it and the buttons on the
+   right go off the screen */
+#detail:has(.fit, .tb-fit) {
+  overflow: clip;
+}
+
 #detail.loading {
   opacity: 0.25;
   transition: opacity 200ms;
