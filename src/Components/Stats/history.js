@@ -479,6 +479,18 @@ function seabattleCounts(prev, view, add, ms, memo) {
   if (hit) add(seat, "volley", memo[seat]);
 }
 
+// Yacht: yachts and straights, places taken for nothing, those marked at the
+// first roll, and the most points at once
+function yachtCounts(prev, view, add) {
+  const { kind, seat, place, points, rolls, n } = view.last;
+  if (n !== prev.last.n + 1 || kind !== "mark") return;
+  if (points === 50) add(seat, "yachts");
+  if (points && (place === 8 || place === 9)) add(seat, "straights");
+  if (!points) add(seat, "zeros");
+  if (rolls === 1) add(seat, "firsts");
+  add(seat, "topmark", points);
+}
+
 // Memory: pairs found, how many in one turn, those with neither card seen
 // before (luck) and those whose second had been (remembered); and a first
 // card's twin seen before, not found
@@ -571,6 +583,7 @@ const COUNTS = {
   ludo: ludoCounts,
   snakes: snakesCounts,
   seabattle: seabattleCounts,
+  yacht: yachtCounts,
   ...Object.fromEntries(
     ROWS.map((kind) => [
       kind,
@@ -593,7 +606,16 @@ export const VERSION = 7;
 // the games it's given at, Okey when not given
 const EVERY = [
   ...["okey", "backgammon", "checkers", "chess", "go", "batak", "wordtiles"],
-  ...["mangala", "dots", "sos", "memory", "ludo", "snakes", "seabattle"],
+  ...[
+    "mangala",
+    "dots",
+    "sos",
+    "memory",
+    "ludo",
+    "snakes",
+    "seabattle",
+    "yacht",
+  ],
   ...ROWS,
 ];
 const pace = (p) => (p.bot || !p.turns ? null : p.turnMs / p.turns);
@@ -665,6 +687,11 @@ export const TITLES = {
   sent: { name: "The Bully", in: ["ludo"] },
   returned: { name: "Punching Bag", in: ["ludo"] },
   sixes: { name: "Six Appeal", in: ["ludo", "snakes"] },
+  yachts: { name: "The Admiral", in: ["yacht"] },
+  straights: { name: "Straight Shooter", in: ["yacht"] },
+  zeros: { name: "Sunk Cost", in: ["yacht"] },
+  firsts: { name: "First Time Lucky", in: ["yacht"] },
+  topmark: { name: "Big Fish", amount: true, in: ["yacht"] },
   struck: { name: "Sharpshooter", in: ["seabattle"] },
   splash: { name: "Making Waves", in: ["seabattle"] },
   volley: { name: "Dead Eye", amount: true, in: ["seabattle"] },
@@ -819,6 +846,7 @@ function people(kind, views) {
     "run",
     "fall",
     "volley",
+    "topmark",
   ];
   const plus = (k, a = 0, b = 0) => (most.includes(k) ? Math.max(a, b) : a + b);
   const add = (seat, key, by = 1) => {

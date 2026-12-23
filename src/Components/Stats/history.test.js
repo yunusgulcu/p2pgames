@@ -17,6 +17,7 @@ import * as memory from "../Memory/rules";
 import * as ludo from "../Ludo/rules";
 import * as snakes from "../Snakes/rules";
 import * as seabattle from "../SeaBattle/rules";
+import * as yacht from "../Yacht/rules";
 import { JOKER } from "../WordTiles/letters";
 import * as words from "../WordTiles/rules";
 import {
@@ -895,6 +896,33 @@ test("ludo: pieces sent back, by whom and whose, sixes, and rolls that moved not
   const [a, b] = [0, 1].map((seat) => players.find((p) => p.seat === seat));
   assert.deepEqual([a.sent, a.sixes, a.returned], [1, 1, undefined]);
   assert.deepEqual([b.returned, b.stuck, b.sent], [1, 1, undefined]);
+});
+
+test("yacht: yachts, straights, places for 0, first rolls, the best mark", () => {
+  const seats = [ayse, { id: "b", name: "Bora" }];
+  let s = yacht.newGame(null, ["a", "b"]);
+  const states = [s];
+  const go = (next) => states.push((s = next));
+  const turn = (dice, place) => {
+    const left = [...dice];
+    go(yacht.roll(s, s.turn, () => left.shift()));
+    go(yacht.mark(s, s.turn, place));
+  };
+  turn([4, 4, 4, 4, 4], 11);
+  turn([1, 2, 3, 4, 5], 8);
+  turn([1, 2, 2, 4, 5], 9); // no straight, 0
+  go(yacht.roll(s, 1));
+  turn([1, 1, 1, 1, 1], 0); // at the second roll
+  const { players } = summarize(
+    { id: "yt", kind: "yacht", mode: null, me: "a" },
+    record(
+      "yacht",
+      states.map((x) => ({ ...x, seats })),
+    ),
+  );
+  const [a, b] = [0, 1].map((seat) => players.find((p) => p.seat === seat));
+  assert.deepEqual([a.yachts, a.zeros, a.firsts, a.topmark], [1, 1, 2, 50]);
+  assert.deepEqual([b.straights, b.firsts, b.topmark], [1, 1, 30]);
 });
 
 test("seabattle: shots that hit, in the water, and the longest run of hits", () => {

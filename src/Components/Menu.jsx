@@ -489,6 +489,30 @@ export const PLAYS = [
     ),
   },
   {
+    game: "yacht",
+    links: ["yacht", "yat"],
+    name: t("Yacht"),
+    // a sail of a die over the water
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#4fc3f7" />
+        <path d="M0 31q5-3 10 0t10 0 10 0 10 0v9H0z" fill="#1565c0" />
+        <path d="M7 27h26l-4 6H11z" fill="#6d4c41" />
+        <rect x="10" y="5" width="20" height="20" rx="4" fill="#fffdf6" />
+        <path d="M20 25v3" stroke="#6d4c41" strokeWidth="2" />
+        {[
+          [15, 10],
+          [25, 10],
+          [20, 15],
+          [15, 20],
+          [25, 20],
+        ].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="2" fill="#222" />
+        ))}
+      </>
+    ),
+  },
+  {
     game: "memory",
     links: ["memory", "hafiza"],
     name: t("Memory"),

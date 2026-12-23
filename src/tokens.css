@@ -407,6 +407,12 @@
   --tb-says: 84px;
   /* Amiral battı's sea of your own, beside the other's (SeaBattle/) */
   --bs-own: clamp(120px, 18cqw, 300px);
+  /* Yacht's five dice, its card's words and points, its Roll (Yacht/) */
+  --yt-die: max(14cqmin, var(--tap));
+  --yt-name: clamp(12px, 3.6cqmin, 20px);
+  --yt-points: clamp(17px, 5cqmin, 30px);
+  --yt-roll: 128px;
+  --yt-roll-tall: 56px;
   /* a game's one die, its dots (Table/die.css) */
   --die: clamp(64px, 9cqw, 104px);
   --die-pad: 14%;

@@ -163,6 +163,20 @@ export const RULES = {
       ],
     },
   },
+  yacht: {
+    yacht: {
+      title: "Yacht",
+      keys: [["Enter", "Roll"], ["1 – 5", "Keep a die"], ...BOARD_KEYS],
+      lines: [
+        "2 to 6 players, twelve rounds. In your turn, roll the five dice up to three times; tap a die to keep it from the next roll.",
+        "Then tap a place on your card to take its points. Each is used once, for 0 when the dice don't fit it.",
+        "Ones to Sixes: the sum of that number. Choice: the sum of all five.",
+        "Full house, three of one and two of another: the sum of all five. Four of a kind: the sum of those four.",
+        "Little straight, 1 to 5, and big straight, 2 to 6: 30 points. Yacht, five of a kind: 50.",
+        "The card shown is that of whose turn it is, your own marks small in its corners. The most points win.",
+      ],
+    },
+  },
   memory: {
     memory: {
       title: "Memory",
@@ -441,6 +455,7 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
             "memory",
             "ludo",
             "snakes",
+            "yacht",
           ].includes(game) && <li>{t(ALONE)}</li>}
         </ul>
         {hints && (

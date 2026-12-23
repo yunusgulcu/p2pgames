@@ -73,6 +73,7 @@ const FIRST = {
   ludo: /^(Ludo|Kızma birader)$/,
   snakes: /^(Snakes and ladders|Yılan merdiven)$/,
   seabattle: /^(Sea battle|Amiral battı)$/,
+  yacht: /^(Yacht|Yat)$/,
   chess: /^(Chess|Satranç)$/,
   go: /^Go$/,
   gomoku: /^(Five in a row|Sırada beş)$/,
