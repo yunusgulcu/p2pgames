@@ -5,3 +5,14 @@
 .tb-start {
   position: relative;
 }
+
+/* over the board's own */
+.tb-lobby {
+  position: relative;
+  z-index: 3;
+}
+
+/* the next game's sign a button of its own, not along the board's edge */
+.tb-next-alone .tb-next {
+  position: static;
+}

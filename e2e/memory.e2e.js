@@ -66,9 +66,9 @@ test("memory: a card turned is seen by all, a pair is its finder's, others turn 
   await card(bora, 0).click();
   await card(bora, twin(g, 0)).click();
   for (const page of [ayse, bora])
-    await expect(page.locator(".mm-side p")).toHaveText(/Bora/, NET);
+    await expect(page.locator(".tb-says p")).toHaveText(/Bora/, NET);
   await ayse.getByRole("button", { name: NEXT }).click();
-  await expect(bora.locator(".mm-lobby")).toBeVisible(NET);
+  await expect(bora.locator(".tb-lobby")).toBeVisible(NET);
 });
 
 test("memory: played by the keys, against five bots, every card a finger's size @sizes", async ({
@@ -140,6 +140,6 @@ test("memory: a new game while two that differ are still up", async ({
   await card(page, other(g, 0)).click();
   await expect(page.locator(".mm-card.up")).toHaveCount(2);
   await page.evaluate(() => window.memory.set(null));
-  await expect(page.locator(".mm-lobby")).toBeVisible();
+  await expect(page.locator(".tb-lobby")).toBeVisible();
   await expect(page.locator(".mm-card.up")).toHaveCount(0);
 });

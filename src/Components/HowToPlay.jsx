@@ -120,6 +120,20 @@ export const RULES = {
       ],
     },
   },
+  ludo: {
+    ludo: {
+      title: "Ludo",
+      keys: [["Space", "Roll the die"], ...BOARD_KEYS],
+      lines: [
+        "2 to 4 players, four pieces each. Take all four round the board and home before the others.",
+        "In your turn, tap the die, then the piece to move by its number.",
+        "A six brings a piece out onto its start, and you roll again. With none on the track you have three tries at it.",
+        "While you have pieces waiting in the yard, a six brings one out, and the one on your start has to move on.",
+        "Land on someone else's piece and it goes back to its yard. On its own start it's safe.",
+        "Home takes the exact number, and pieces there can't be passed.",
+      ],
+    },
+  },
   memory: {
     memory: {
       title: "Memory",
@@ -390,7 +404,7 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
             )}{" "}
             {t(TALK)}
           </li>
-          {["okey", "batak", "tombala", "wordtiles", "memory"].includes(
+          {["okey", "batak", "tombala", "wordtiles", "memory", "ludo"].includes(
             game,
           ) && <li>{t(ALONE)}</li>}
         </ul>

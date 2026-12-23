@@ -402,6 +402,37 @@ export const PLAYS = [
     ),
   },
   {
+    game: "ludo",
+    links: ["ludo", "kizmabirader"],
+    name: t("Ludo"),
+    // two pieces on the cross of its board
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#f3e3bd" />
+        <path
+          d="M14 0h12v14h14v12H26v14H14V26H0V14h14z"
+          fill="#fffdf8"
+          stroke="#6b5636"
+        />
+        {[
+          ["#00897b", 12, 14],
+          ["#e65100", 27, 22],
+        ].map(([fill, x, y]) => (
+          <g
+            key={fill}
+            transform={`translate(${x} ${y})`}
+            fill={fill}
+            stroke="#fff"
+            strokeWidth="1.2"
+          >
+            <path d="M-7 11c0-6 4-7 4-11h6c0 4 4 5 4 11z" />
+            <circle cy="-3" r="5" />
+          </g>
+        ))}
+      </>
+    ),
+  },
+  {
     game: "memory",
     links: ["memory", "hafiza"],
     name: t("Memory"),

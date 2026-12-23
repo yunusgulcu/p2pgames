@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import useSound from "use-sound";
-import { useVolume, made } from "../../hooks/useStore";
+import { made } from "../../hooks/useStore";
+import { PIPS, useRattle } from "../Table/dice";
 import {
   BAR,
   OFF,
@@ -20,7 +20,6 @@ import { useHolds } from "../../hooks/useHolds";
 import { useKey } from "../../hooks/useKey";
 import { useWake } from "../../hooks/useWake";
 import { Undo, tell as told, useChangedAt, useHeard, useTok } from "../Table";
-import diceSound from "./assets/dice.mp3";
 import NextTap from "../Table/NextTap";
 import { COCKED_MS, cocked } from "./cocked";
 import "./cocked.css";
@@ -161,16 +160,6 @@ function useStops(state, live, dropped) {
     end: at + stops.length * STOP_MS + SLIDE_MS,
   };
 }
-
-// a die's pips, by row and column of three
-const PIPS = {
-  1: ["2/2"],
-  2: ["1/1", "3/3"],
-  3: ["1/1", "2/2", "3/3"],
-  4: ["1/1", "1/3", "3/1", "3/3"],
-  5: ["1/1", "1/3", "2/2", "3/1", "3/3"],
-  6: ["1/1", "2/1", "3/1", "1/3", "2/3", "3/3"],
-};
 
 // A die is a cube: its faces where they are on a real one (opposite sides
 // add up to 7), and the turn, about x and y, that shows each to the front
@@ -334,21 +323,6 @@ function Dice({ state, viewer, still, leans, onLand }) {
   return shown.map((d, i) => <Die key={i} {...d} toss={throws?.[i]} />);
 }
 
-// ten throws of two dice on a board (OpenGameArt, CC0), each from its first
-// hit: where each starts in dice.mp3, and how long it lasts, in ms
-const THROWS = {
-  0: [0, 1033],
-  1: [1500, 1062],
-  2: [3000, 732],
-  3: [4500, 967],
-  4: [6000, 1116],
-  5: [7500, 971],
-  6: [9000, 850],
-  7: [10500, 1098],
-  8: [12000, 1091],
-  9: [13500, 959],
-};
-
 // how a dragged checker follows the pointer before it counts as a drag
 const SLOP = 6;
 // two taps on a checker this close together move it
@@ -375,13 +349,7 @@ export default function Board({
   const away = (seat) => across && seat !== viewer;
   const over = (seat) => (away(seat) ? " over" : "");
   const tell = (why) => told(why, away(me));
-  // one of the throws, at this device's sound level, as the dice land
-  const { volume } = useVolume();
-  const [rattle] = useSound(diceSound, {
-    volume: 0.5 * volume,
-    sprite: THROWS,
-  });
-  const thrown = () => rattle({ id: String(Math.floor(Math.random() * 10)) });
+  const thrown = useRattle();
   const [picked, setPicked] = useState(null);
   const [drag, setDrag] = useState(null);
   const dragged = useRef(false);

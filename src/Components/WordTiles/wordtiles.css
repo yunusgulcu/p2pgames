@@ -302,14 +302,6 @@
   display: none;
 }
 
-.wt-next,
-.wt-next:is(:hover, :active) {
-  align-self: center;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
-
 .wt-rack {
   display: grid;
   grid-template-columns: repeat(auto-fill, var(--wt-tile));

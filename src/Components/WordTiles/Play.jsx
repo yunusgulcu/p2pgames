@@ -485,7 +485,11 @@ export default function Play({ table, late }) {
                 )}
               </ul>
               {next && (
-                <NextTap className="wt-next" table={table} onClick={next} />
+                <NextTap
+                  className="tb-next-alone"
+                  table={table}
+                  onClick={next}
+                />
               )}
             </>
           )}

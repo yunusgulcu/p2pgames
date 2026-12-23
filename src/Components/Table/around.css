@@ -63,6 +63,36 @@
   place-items: center;
 }
 
+/* before a game, over the board: Start, or what it waits for */
+.tb-lobby {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  padding: var(--draw-pad);
+  border-radius: var(--said-round);
+  background: rgba(0, 0, 0, 0.75);
+}
+
+/* beside it: whose turn, who won and the next game */
+.tb-lobby p,
+.tb-says p {
+  margin: 0;
+  font-size: var(--wt-says);
+}
+
+.tb-says p {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.tb-next-alone,
+.tb-next-alone:is(:hover, :active) {
+  align-self: center;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
 /* upright: the players two by two, the board, what's beside it */
 @media (orientation: portrait) {
   .tb-around {
@@ -122,5 +152,15 @@
 
   .tb-side {
     padding-top: 0;
+  }
+
+  /* as tall with the next game's sign as without, the board still */
+  .tb-says {
+    min-height: var(--tb-says);
+  }
+
+  /* where a seat's colour tells whose what is, on the plates with no face */
+  .colours.playing .tb-seats:has(> :nth-child(4)) .tb-plate {
+    border-bottom: var(--drop-line) solid var(--seat);
   }
 }

@@ -3089,7 +3089,7 @@ test("the menu finds a game by name and goes to it", async ({ page }) => {
   const room = await sitDown(page);
   await siteMenu(page).click();
   const games = page.locator(".site-menu .games button");
-  await expect(games).toHaveCount(17);
+  await expect(games).toHaveCount(18);
   await expect(page.locator(".site-menu .games .active")).toHaveAccessibleName(
     "Okey",
   );

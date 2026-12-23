@@ -90,38 +90,3 @@
     transition: none;
   }
 }
-
-.mm-lobby {
-  grid-area: 1 / 1;
-  display: grid;
-  justify-items: center;
-  padding: var(--draw-pad);
-  border-radius: var(--said-round);
-  background: rgba(0, 0, 0, 0.75);
-}
-
-.mm-lobby p,
-.mm-side p {
-  margin: 0;
-  font-size: var(--wt-says);
-}
-
-.mm-side p {
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-
-.mm-next,
-.mm-next:is(:hover, :active) {
-  align-self: center;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
-
-/* upright: as tall with the next game's sign as without, the cards still */
-@media (orientation: portrait) {
-  .mm-side {
-    min-height: var(--mm-side);
-  }
-}

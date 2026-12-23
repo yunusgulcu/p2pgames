@@ -403,7 +403,12 @@
   --mm-round: 1.6cqmin;
   --mm-ring: max(2px, 0.6cqmin);
   --mm-stripe: 1.4cqmin;
-  --mm-side: 84px;
+  /* beside a board upright: whose turn, or who won and the next game */
+  --tb-says: 84px;
+  /* Kızma birader's die (Ludo/ludo.css) */
+  --ld-die: clamp(64px, 9cqw, 104px);
+  --ld-pad: 14%;
+  --ld-pip: 62%;
 }
 
 /* Word tiles' bigger board: two more squares in the same room */

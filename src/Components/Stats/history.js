@@ -442,6 +442,20 @@ function wordCounts(prev, view, add) {
   if (jokers) add(seat, "jokers", jokers);
 }
 
+// Ludo: pieces sent home, by whom and whose, sixes thrown, and throws that
+// moved nothing
+function ludoCounts(prev, view, add) {
+  const { kind, seat, die, sent, n } = view.last;
+  if (n !== prev.last.n + 1) return;
+  if (kind === "roll") {
+    if (die === 6) add(seat, "sixes");
+    if (view.die === null) add(seat, "stuck");
+  } else if (sent) {
+    add(seat, "sent");
+    add(sent.seat, "returned");
+  }
+}
+
 // Memory: pairs found, how many in one turn, those with neither card seen
 // before (luck) and those whose second had been (remembered); and a first
 // card's twin seen before, not found
@@ -531,6 +545,7 @@ const COUNTS = {
   batak: batakCounts,
   wordtiles: wordCounts,
   memory: memoryCounts,
+  ludo: ludoCounts,
   ...Object.fromEntries(
     ROWS.map((kind) => [
       kind,
@@ -553,7 +568,7 @@ export const VERSION = 7;
 // the games it's given at, Okey when not given
 const EVERY = [
   ...["okey", "backgammon", "checkers", "chess", "go", "batak", "wordtiles"],
-  ...["mangala", "dots", "sos", "memory"],
+  ...["mangala", "dots", "sos", "memory", "ludo"],
   ...ROWS,
 ];
 const pace = (p) => (p.bot || !p.turns ? null : p.turnMs / p.turns);
@@ -622,6 +637,10 @@ export const TITLES = {
   sevens: { name: "Clean Sweep", in: ["wordtiles"] },
   jokers: { name: "Star Player", in: ["wordtiles"] },
   idle: { name: "Lost for Words", in: ["wordtiles"] },
+  sent: { name: "The Bully", in: ["ludo"] },
+  returned: { name: "Punching Bag", in: ["ludo"] },
+  sixes: { name: "Six Appeal", in: ["ludo"] },
+  stuck: { name: "Going Nowhere", in: ["ludo"] },
   pairs: { name: "The Matchmaker", in: ["memory"] },
   run: { name: "On a Roll", amount: true, in: ["memory"] },
   recalled: { name: "Elephant Memory", in: ["memory"] },

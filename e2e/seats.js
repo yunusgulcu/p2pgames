@@ -70,6 +70,7 @@ const FIRST = {
   dots: /^(Dots and boxes|Kare kapmaca)$/,
   sos: /^SOS$/,
   memory: /^(Memory|Hafıza)$/,
+  ludo: /^(Ludo|Kızma birader)$/,
   chess: /^(Chess|Satranç)$/,
   go: /^Go$/,
   gomoku: /^(Five in a row|Sırada beş)$/,

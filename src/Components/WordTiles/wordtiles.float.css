@@ -23,11 +23,6 @@
   left: 0;
 }
 
-/* the next game's sign a button of its own, not along the board's edge */
-.wt-next .tb-next {
-  position: static;
-}
-
 /* over the squares, placed for their badges */
 .wt-lobby {
   position: relative;

@@ -9,7 +9,6 @@ import Board from "./Board";
 import bot from "./bot";
 import { newGame } from "./rules";
 import "./memory.css";
-import "./memory.float.css";
 
 // The room's Memory table: two to six players, from a player's Start
 export default function Memory() {
@@ -41,22 +40,23 @@ export default function Memory() {
         <Around
           table={table}
           plate={plate}
+          colours
           playing={!!game && mine.some((s) => game.players[s])}
         >
           <div className="tb-middle" data-hint="" data-felt="">
             <Board table={table} />
             {!game && (
-              <div className="mm-lobby">
+              <div className="tb-lobby">
                 <Start table={table} />
               </div>
             )}
           </div>
-          <div className="tb-side mm-side" data-felt="">
+          <div className="tb-side tb-says" data-felt="">
             <p>
               <b>{saysOf(table)}</b>
             </p>
             {next && (
-              <NextTap className="mm-next" table={table} onClick={next} />
+              <NextTap className="tb-next-alone" table={table} onClick={next} />
             )}
           </div>
         </Around>

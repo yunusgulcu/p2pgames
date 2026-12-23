@@ -155,6 +155,14 @@ const TR = [
   [/^Kings made$/, "Çıkardığı dama"],
   [/^Checks given$/, "Çektiği şah"],
   [/^Turns won again$/, "Kazandığı ek hamle"],
+  [/^The Bully$/, "Kabadayı"],
+  [/^Punching Bag$/, "Kum Torbası"],
+  [/^Six Appeal$/, "Düşeş Kralı"],
+  [/^Going Nowhere$/, "Yerinde Sayan"],
+  [/^Pieces sent back$/, "Kırdığı piyon"],
+  [/^Own pieces sent back$/, "Kırılan piyonu"],
+  [/^Sixes rolled$/, "Attığı altı"],
+  [/^Rolls that moved nothing$/, "Boşa giden zar"],
   [/^The Matchmaker$/, "Çöpçatan"],
   [/^On a Roll$/, "Hızını Alamayan"],
   [/^Elephant Memory$/, "Fil Hafızalı"],
@@ -244,6 +252,32 @@ const TR = [
     [
       "Once a side has no stones left, whoever's side it is gets all that are left on the other. The most stones win the game and a point; 24 each is a draw. The other starts the next game.",
       "Bir tarafın taşları bitince oyun biter: taşı biten, rakibin kuyularında kalanları da alır. En çok taş oyunu ve bir puanı kazanır; 24-24 berabere. Sonraki oyunu öteki başlatır.",
+    ],
+    ["Ludo", "Kızma birader"],
+    ["Roll the die", "Zarı at"],
+    [
+      "2 to 4 players, four pieces each. Take all four round the board and home before the others.",
+      "2-4 oyuncu, dörder piyon. Dördünü de ötekilerden önce tahtanın çevresinden dolaştırıp eve sok.",
+    ],
+    [
+      "In your turn, tap the die, then the piece to move by its number.",
+      "Sıran gelince zara dokun, sonra o kadar gidecek piyona.",
+    ],
+    [
+      "A six brings a piece out onto its start, and you roll again. With none on the track you have three tries at it.",
+      "Altı atınca bir piyon başlangıcına çıkar, bir daha atarsın. Yolda piyonun yoksa üç kez denersin.",
+    ],
+    [
+      "While you have pieces waiting in the yard, a six brings one out, and the one on your start has to move on.",
+      "Kalede bekleyen piyonun varken altı bir piyon çıkarır, başlangıçtaki de ilerlemek zorundadır.",
+    ],
+    [
+      "Land on someone else's piece and it goes back to its yard. On its own start it's safe.",
+      "Başkasının piyonunun üstüne gelirsen kalesine döner. Kendi başlangıcında güvendedir.",
+    ],
+    [
+      "Home takes the exact number, and pieces there can't be passed.",
+      "Eve tam sayıyla girilir, evdeki piyonların üstünden atlanmaz.",
     ],
     ["Memory", "Hafıza"],
     [
@@ -1058,6 +1092,8 @@ const TR = [
   [/^Shuffle and play on$/, "Karıştır, devam et"],
   [/^End the round$/, "Eli bitir"],
   [/^End the game$/, "Oyunu bitir"],
+  // Ludo
+  [/^Move$/, "Oyna"],
   // Memory
   [/^Card face down$/, "Kapalı kart"],
   // Dots and boxes, SOS

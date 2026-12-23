@@ -14,6 +14,7 @@ import * as checkers from "../Checkers/rules";
 import * as chess from "../Chess/rules";
 import * as mangala from "../Mangala/rules";
 import * as memory from "../Memory/rules";
+import * as ludo from "../Ludo/rules";
 import { JOKER } from "../WordTiles/letters";
 import * as words from "../WordTiles/rules";
 import {
@@ -858,6 +859,40 @@ test("memory: pairs found, by luck or remembered, the most in a turn, and those 
     ...{ pairs: undefined, luck: undefined, recalled: undefined },
     ...{ run: undefined, forgot: 1 },
   });
+});
+
+test("ludo: pieces sent back, by whom and whose, sixes, and rolls that moved nothing", () => {
+  const seats = [ayse, { id: "b", name: "Bora" }];
+  let s = ludo.newGame(null, ["a", "b"]);
+  s = {
+    ...s,
+    pieces: [
+      [19, -1, -1, -1],
+      [5, -1, -1, -1],
+    ],
+  };
+  const states = [s];
+  const go = (next) => states.push((s = next));
+  go(ludo.roll(s, 0, 6)); // one out
+  go(ludo.move(s, 0, 1));
+  go(ludo.roll(s, 0, 4)); // the one on her start has to move
+  go(ludo.move(s, 0, 1));
+  go(ludo.roll(s, 1, 2));
+  go(ludo.move(s, 1, 0));
+  s = { ...s, pieces: s.pieces.with(0, [24, 4, -1, -1]) };
+  go(ludo.roll(s, 0, 3)); // onto his, seven from his start
+  go(ludo.move(s, 0, 0));
+  go(ludo.roll(s, 1, 2)); // nothing out, a try
+  const { players } = summarize(
+    { id: "ld", kind: "ludo", mode: null, me: "a" },
+    record(
+      "ludo",
+      states.map((x) => ({ ...x, seats })),
+    ),
+  );
+  const [a, b] = [0, 1].map((seat) => players.find((p) => p.seat === seat));
+  assert.deepEqual([a.sent, a.sixes, a.returned], [1, 1, undefined]);
+  assert.deepEqual([b.returned, b.stuck, b.sent], [1, 1, undefined]);
 });
 
 test("word tiles: points, words, letters, stars and turns without one", () => {

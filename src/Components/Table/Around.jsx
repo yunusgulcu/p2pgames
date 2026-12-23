@@ -1,4 +1,6 @@
 import { t } from "../../i18n";
+import { seatColors } from "../Okey/constants";
+import { tint } from "./Face";
 import "./around.css";
 import "./around.float.css";
 
@@ -27,15 +29,23 @@ export function saysOf(table) {
 // players' plates (`plate`), in a game those in it (its `players`) and
 // whoever's come for the next; `children`, the board (.tb-middle) and
 // what's beside it (.tb-side). `playing`: this page has a hand in it.
-export default function Around({ table, plate, playing, children }) {
+// `colours`: whose what is on the board is told by their colour.
+export default function Around({ table, plate, playing, colours, children }) {
   const { game, seats } = table;
   return (
-    <div className={`tb-around${playing ? " playing" : ""}`} data-felt="">
+    <div
+      className={`tb-around${playing ? " playing" : ""}${colours ? " colours" : ""}`}
+      data-felt=""
+    >
       <div className="tb-seats" data-felt="">
         {seats.map(
           (u, s) =>
             (!game || u || game.players[s]) && (
-              <div key={s} className="tb-seat">
+              <div
+                key={s}
+                className="tb-seat"
+                style={{ "--seat": seatColors[tint(s)] }}
+              >
                 {plate(s)}
               </div>
             ),
