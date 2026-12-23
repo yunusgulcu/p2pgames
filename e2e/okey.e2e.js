@@ -1417,6 +1417,48 @@ test("the draw pile makes way as the table fills", async ({ page }) => {
   await expect(page.locator(".middle > .left > .draw")).toHaveCount(1);
 });
 
+// on a big screen each line after the first moves it up, the melds never
+// left crowded under it; tiles picked to lay don't move it
+test("on a big screen each line of melds moves the draw pile up", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 2560, height: 1299 });
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "toMyTurn");
+  await table(page, "openKut");
+  const lie = async () => {
+    await table(page, "settled");
+    return page.evaluate(() => {
+      const box = (el) => el.getBoundingClientRect();
+      const center = box(document.querySelector(".center"));
+      const melds = [...document.querySelectorAll(".melds .meld")].map(box);
+      return {
+        over: box(document.querySelector(".center > .draw")).top - center.top,
+        under: center.bottom - Math.max(...melds.map((m) => m.bottom)),
+        lines: new Set(melds.map((m) => Math.round(m.top))).size,
+      };
+    });
+  };
+  let last = await lie();
+  expect(last.lines).toBe(1);
+  for (const [n, lines] of [
+    [4, 2],
+    [7, 3],
+  ]) {
+    await table(page, "crowd", n);
+    await expect(page.locator(".meld")).not.toHaveCount(1);
+    const now = await lie();
+    expect(now.lines).toBe(lines);
+    expect(now.over).toBeLessThan(last.over - 40);
+    expect(now.under).toBeGreaterThan(80);
+    last = now;
+  }
+  await slot(page, 3).locator(".tile").click();
+  await expect(page.locator(".melds .hint")).toBeVisible();
+  expect(Math.abs((await lie()).over - last.over)).toBeLessThan(2);
+});
+
 // a phone on its side too, clear of the free seats' buttons in the lobby,
 // till the first meld takes its place
 test("a phone's draw pile is in the middle till a meld needs the room @phone", async ({

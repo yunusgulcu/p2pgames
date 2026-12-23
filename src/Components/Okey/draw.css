@@ -46,6 +46,30 @@
   margin-bottom: calc(var(--pile-gap) * -1);
 }
 
+/* the first line of melds leaves the pile where it was; each one after it
+   moves the pile up by half its height, the space over the pile and under the
+   melds growing evenly. "Drag here" moves nothing */
+.fit:not(:has(.hands > :nth-child(5))) .center:has(> .draw + .melds)::before {
+  --one-line: calc(
+    var(--pile-gap) + var(--t) * var(--s2) + var(--t) * var(--tile-tall) +
+      var(--meld-pad) * 2
+  );
+
+  flex: 1 9999 calc(var(--one-line) - var(--start-tall) + var(--hint-room));
+  max-height: var(--pile-from);
+}
+
+.center:has(> .melds > .hint:not([hidden])) {
+  --hint-room: calc(var(--hint-line) + var(--t) * var(--meld-gap));
+}
+
+/* upright the melds have the rest of the screen, however few */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .fit:not(:has(.hands > :nth-child(5))) .center:has(> .draw + .melds)::before {
+    flex: 0 9999 calc(var(--pile-from));
+  }
+}
+
 .fit .center:has(> .draw + .start-game) {
   --pile-gap: calc(var(--t) * var(--s2));
 

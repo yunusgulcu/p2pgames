@@ -43,6 +43,9 @@
   --apart: 8px;
   /* the dark frame round a meld's tiles (rack.css) */
   --meld-pad: 4px;
+  --meld-gap: 0.16;
+  --hint-line: 1lh; /* "Drag here", over the melds */
+  --hint-room: 0px;
   /* a number up to 999 (a pip count) at its widest, digits all as wide */
   --three-digits: 3ch;
   /* the dashes round where picked tiles can be dropped (draw.css) */

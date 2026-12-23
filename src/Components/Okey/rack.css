@@ -681,7 +681,7 @@ html:has(.fit) {
   min-height: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--t) * 0.16);
+  gap: calc(var(--t) * var(--meld-gap));
   overflow-y: auto;
   /* a finger draws a box from here too (Board.jsx); the band takes it to
      scroll only while its melds overflow even at their smallest
