@@ -229,7 +229,7 @@ test("the next game waits for both players, once the room says so", async ({
   const { id } = await game(x);
   await x.getByRole("button", { name: MENU }).click();
   await x.getByRole("button", { name: NEW_GAME }).click();
-  await x.locator(".tb-menu button.armed").click();
+  await x.locator(".table-menu button.armed").click();
   await expect.poll(async () => (await game(x)).id).not.toBe(id);
   // half the players: of two, one tap deals the next game
   await settings(x);
@@ -299,7 +299,7 @@ test("a ready check holds the game till both players are back", async ({
   await expect.poll(async () => (await game(o)).turn, NET).toBe(1);
   // Bora's check, by R (its keycap on Ready alone, not on ⋯), ended
   // by Ayşe: play on
-  await expect(o.locator(".tb-menu > .dots kbd")).toHaveCount(0);
+  await expect(o.locator(".table-menu > .dots kbd")).toHaveCount(0);
   await o.keyboard.press("r");
   await expect(x.locator(".ready-plate")).toHaveCount(1, NET);
   await x.getByRole("button", { name: MENU }).click();
@@ -345,7 +345,7 @@ test("the next game goes on without a player who can't press, from ⋯", async (
   );
   await o.getByRole("button", { name: MENU }).click();
   await o.getByRole("button", { name: GO_ON }).click();
-  await o.locator(".tb-menu button.armed").click();
+  await o.locator(".table-menu button.armed").click();
   await expect.poll(async () => (await game(x)).id, NET).not.toBe(id);
 });
 
@@ -415,11 +415,11 @@ test("a knock on the felt is heard across the board; on the paper, none", async 
   await expect.poll(() => heard(o), NET).toHaveLength(2);
 });
 
-test("said from your name, or M, it shows at your seat on both pages, then goes", async ({
+test("said from the 💬 button, or M, it shows at your seat on both pages, then goes", async ({
   browser,
 }, info) => {
   const { x, o } = await twoPlayers(browser, info);
-  await x.locator('.tb-plate[data-talk="own"]').click();
+  await x.locator('[data-talk="own"]').click();
   await x.locator(".talk input").fill("Bir daha?");
   await x.keyboard.press("Enter");
   await expect(o.locator(".said")).toHaveText("Bir daha?", NET);
@@ -431,6 +431,39 @@ test("said from your name, or M, it shows at your seat on both pages, then goes"
   expect(await o.evaluate(() => window.knocks ?? [])).toEqual([]);
   await o.keyboard.press("Escape");
   await expect(o.locator(".talk")).toHaveCount(0);
+});
+
+test("someone only watching talks too, in from the screen's edge, and has nothing said to a player alone", async ({
+  browser,
+}, info) => {
+  const { x, o } = await twoPlayers(browser, info);
+  const at = new URL(x.url()).pathname.slice(1);
+  const can = await enter(browser, info, at, "tictactoe", "Can");
+  await can.locator('[data-talk="own"]').click(NET);
+  await can.locator(".talk input").fill("İyi oyunlar");
+  await can.keyboard.press("Enter");
+  const said = x.locator(".said");
+  await expect(said).toHaveText("Can İyi oyunlar", NET);
+  expect((await said.boundingBox()).x).toBeLessThan(20);
+  // Bora's name, with no one else playing: to him, not to Can
+  await x.locator('[data-talk="other"]').click();
+  await x.locator(".talk input").fill("Yeneceğim");
+  await x.keyboard.press("Enter");
+  await expect(o.locator(".said", { hasText: "Yeneceğim" })).toHaveCount(
+    1,
+    NET,
+  );
+  await x.locator('[data-talk="own"]').click();
+  await x.locator(".talk input").fill("Hoş geldin");
+  await x.keyboard.press("Enter");
+  await expect(can.locator(".said", { hasText: "Hoş geldin" })).toHaveCount(
+    1,
+    NET,
+  );
+  const his = await can.evaluate(
+    () => JSON.parse(sessionStorage.getItem("talk")).list,
+  );
+  expect(his.map((m) => m.text)).toEqual(["İyi oyunlar", "Hoş geldin"]);
 });
 
 test("a voice message, held to record, is heard first, sent or thrown away; whoever comes later has none of what was said @sizes", async ({
@@ -459,7 +492,7 @@ test("a voice message, held to record, is heard first, sent or thrown away; whoe
     await x.waitForTimeout(ms);
     await x.mouse.up();
   };
-  await x.locator('.tb-plate[data-talk="own"]').click();
+  await x.locator('[data-talk="own"]').click();
   await hold(1200);
   await expect(plate.getByRole("button", { name: listen })).toHaveCount(1);
   await plate.getByRole("button", { name: /^(Discard|Sil)$/ }).click();
@@ -488,18 +521,23 @@ test("a voice message, held to record, is heard first, sent or thrown away; whoe
   await expect(bubble.getByRole("button", { name: listen })).toHaveCount(1);
   // kept in his plate through a reload
   await o.reload();
-  // his name says something again once he has his seat back
-  await o.locator('.tb-plate[data-talk="own"]').click(NET);
+  // 💬 is back once he has his seat back
+  await o.locator('[data-talk="own"]').click(NET);
   const said = (p) => p.locator(".talk-list li");
   await expect(said(o)).toHaveCount(1, NET);
   await expect(said(o).getByRole("button", { name: listen })).toHaveCount(1);
+  // neither needs its hint any more
+  const done = (p) =>
+    p.evaluate(() => JSON.parse(localStorage.getItem("hints")).state.done);
+  expect(await done(x)).toContain("voice");
+  expect(await done(o)).toContain("said");
 
   // Can comes now: nothing of it reaches him, till something new is said
   const at = new URL(x.url()).pathname.slice(1);
   const can = await enter(browser, info, at, "tictactoe", "Can");
   await expect.poll(() => game(can), NET).toBeTruthy();
   // his page hears from when his table's up
-  const name = o.locator('.tb-plate[data-talk="own"]');
+  const name = o.locator('[data-talk="own"]');
   await expect(async () => {
     if (!(await o.locator(".talk").count())) await name.click();
     await o.locator(".talk input").fill("Hoş geldin");
@@ -744,7 +782,7 @@ test("a game kept on this device comes back to the table", async ({
   // a new game in its place, nobody's played in yet: not kept over it
   await page.getByRole("button", { name: MENU }).click();
   await page.getByRole("button", { name: NEW_GAME }).click();
-  await page.locator(".tb-menu button.armed").click();
+  await page.locator(".table-menu button.armed").click();
   await expect.poll(async () => (await game(page)).id).not.toBe(before.id);
   await expect(page.locator(".tt-ink")).toHaveCount(0);
   await page.waitForTimeout(1500);

@@ -24,3 +24,9 @@
   justify-content: center;
   min-width: 0;
 }
+
+/* a button's key inside the screen's edge */
+.top-row kbd {
+  top: max(calc(var(--t) * -0.2), calc(2px - var(--edge)));
+  right: 0;
+}

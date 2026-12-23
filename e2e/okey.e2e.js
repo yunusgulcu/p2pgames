@@ -4333,9 +4333,10 @@ test("a hint shows after a while for a move never made, goes for good once it's 
   // all but these made here already
   const never = (...ids) =>
     hints({
-      done: ["several", "turn", "pile", "talk", "alone", "knock"].filter(
-        (id) => !ids.includes(id),
-      ),
+      done: [
+        ...["several", "turn", "pile", "knock"],
+        ...["talk", "alone", "voice", "said"],
+      ].filter((id) => !ids.includes(id)),
       played: {},
       rest: 0,
     });
@@ -4374,7 +4375,7 @@ test("a hint shows after a while for a move never made, goes for good once it's 
   await page.getByLabel(/^(Hints|İpuçları)$/).setChecked(false);
   await page.keyboard.press("Escape");
   await expect(hint).toHaveCount(0);
-  expect((await hints()).done).toHaveLength(5);
+  expect((await hints()).done).toHaveLength(7);
 });
 
 // drawing (Drawing.jsx): ⋯ turns the table to paper, a line lands on the

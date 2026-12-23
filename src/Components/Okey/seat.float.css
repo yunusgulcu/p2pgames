@@ -59,6 +59,13 @@
   box-shadow: none;
 }
 
+/* six players or more, in two lines: too close together for more than their
+   own size (the plate your own name opens names everyone too) */
+.others.split .to-them {
+  width: 100%;
+  height: 100%;
+}
+
 /* the tea glass beside the avatar, standing on the name's end, across
    from the tiles left */
 .seat .glass {

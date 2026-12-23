@@ -142,7 +142,7 @@ export function Speaks({ seat, name }) {
 // trumps named from four big suit cards, shown to the bidder alone
 export function Trumps({ onPick }) {
   return (
-    <Ask what="Trumps">
+    <Ask what="Select a trump">
       <div className="bk-suits">
         {[0, 1, 2, 3].map((s) => (
           <button key={s} onClick={() => onPick(s)}>

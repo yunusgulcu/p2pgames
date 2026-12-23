@@ -1,0 +1,64 @@
+/* ⋯ and what it opens, at every table (DotsMenu.jsx) */
+.table-menu > .dots {
+  font-size: var(--dots);
+}
+
+.table-menu .menu,
+.table-menu .group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--menu-gap);
+}
+
+/* a long menu (between rounds, with seats to free) scrolls on a phone */
+.table-menu .menu {
+  max-height: var(--menu-tall);
+  padding: var(--menu-pad);
+  overflow-y: auto;
+  border-radius: var(--menu-pad);
+  background: #fff;
+  color: #222;
+  box-shadow: var(--menu-lift);
+  white-space: nowrap;
+}
+
+.table-menu .menu > * {
+  flex: none;
+}
+
+.table-menu .group:empty {
+  display: none;
+}
+
+.table-menu .group:not(:empty) ~ .group:not(:empty) {
+  padding-top: var(--menu-pad);
+  border-top: var(--hairline) solid #e0e0e0;
+}
+
+.table-menu .menu button {
+  font-size: var(--menu-text);
+}
+
+/* the moves that leave or end the round or the game */
+.table-menu .ends button:not(.armed) {
+  color: #c62828;
+}
+
+/* a newer version to reload for, in the orange of ⋯'s dot */
+.table-menu .menu button.news {
+  background: #ff9100;
+  color: #fff;
+}
+
+/* a second tap confirms (Confirm.jsx) */
+.table-menu .menu button.armed {
+  background: #e53935;
+  color: #fff;
+}
+
+/* on a touch screen each row is a finger's height */
+@media (pointer: coarse) {
+  .table-menu .menu button {
+    min-height: var(--tap);
+  }
+}

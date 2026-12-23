@@ -56,6 +56,7 @@ import ReadyCheck from "../ReadyCheck";
 import StartRoll from "../StartRoll";
 import "./next.css";
 import Hint from "../Hint";
+import { useTalkTips } from "../Talk";
 
 // The table is laid out in tile widths: --t, the width of a tile in your
 // rack, is as big as the box allows for the rack and the piles beside it
@@ -578,9 +579,6 @@ const tips = (state) => [
     ? ["pile"]
     : []),
   "talk",
-  ...(state.players.filter((p) => p.user && !p.user.bot).length > 2
-    ? ["alone"]
-    : []),
   "knock",
 ];
 
@@ -606,6 +604,12 @@ function Board() {
   useHangRise(fit);
   const [table, pileAside] = usePileAside(okeyState.deal);
   const side = useSideFit();
+  const talkTips = useTalkTips({
+    me,
+    others: okeyState.players.filter(
+      (p) => p.id !== me && p.user && !p.user.bot,
+    ),
+  });
   useMoves();
   useFullRun();
   useKeyPlay();
@@ -695,7 +699,10 @@ function Board() {
             {!check.open && <StartRoll roll={rolling} name={name} />}
             {/* till melds need the room */}
             {me && okeyState.gameState === "play" && (
-              <Hint tips={tips(okeyState)} room={!okeyState.melds.length} />
+              <Hint
+                tips={[...tips(okeyState), ...talkTips]}
+                room={!okeyState.melds.length}
+              />
             )}
           </div>
           <div className="side" ref={side}>

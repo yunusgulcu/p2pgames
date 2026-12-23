@@ -128,15 +128,18 @@
   --talk-gap: 6px;
   --talk-sign: 24px;
   --talk-dot: 12px;
-  /* on your name, as tall as its letters */
-  --talk-mark: 1em;
+  --who-light: 60%;
+  /* on your name at Okey, a button to look at: a disc round it, as tall as
+     the name's line, so never past its tab */
+  --talk-mark: 1lh;
+  --talk-mark-pad: calc(var(--talk-mark) * 0.17);
+  --talk-mark-lift: 0 1px 3px rgba(0, 0, 0, 0.45);
   /* what's been said, over it: a few lines, the rest scrolled to */
   --talk-list-tall: min(30vh, 260px);
-  /* your face among the corner's buttons, a rim of the button round it */
-  --talk-face: calc(var(--btn) - 10px);
   /* your name's tap at Okey, a finger tall however small the name: how far
      it rises over the name's own line */
   --name-rise: min(0px, 1lh - var(--tap));
+
   /* an icon in the top row (SiteButtons.jsx's), and ⋯ with its menu
      (DotsMenu.jsx), no taller than the screen under the row */
   --row-sign: 22px;
@@ -155,7 +158,6 @@
   --bk-ask-pad: 8px;
   --bk-asks: clamp(15px, 2.6cqmin, 22px);
   --bk-breath: 1.12;
-
 
   /* a hint (Hint.jsx), and the corners' buttons it keeps clear of */
   --hint-text: 13px;

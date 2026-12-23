@@ -427,6 +427,16 @@ export async function check(ignore = []) {
       const [a, b] = [els[i], els[j]];
       if (a.contains(b) || b.contains(a)) continue;
       if (inMenu(a) !== inMenu(b)) continue;
+      // the button over a seat, to message its player, covers its own name
+      if (
+        [a, b].some(
+          (e) =>
+            e.matches(".to-them") &&
+            e.parentElement.contains(a) &&
+            e.parentElement.contains(b),
+        )
+      )
+        continue;
       const [p, q] = [rect(a), rect(b)];
       const w = Math.min(p.right, q.right) - Math.max(p.left, q.left);
       const h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);

@@ -1,6 +1,9 @@
 import { initial } from "../botName";
 import { seatColors } from "../Okey/constants";
 
+// a seat's colour (seatColors): past the twelfth (Tombala's), round again
+export const tint = (seat) => (seat % 12) + 1;
+
 // A seat's round face, a plate's `mark` (Table): its player's first letter
 // in the seat's colour, as the Okey table's avatars; a seat nobody's in, a
 // dashed ring with no letter, so it doesn't read as someone there.
@@ -9,8 +12,7 @@ export function Face({ seat, name, children }) {
   return (
     <span
       className={`tb-face${name ? "" : " empty"}`}
-      // past the twelfth (Tombala's), the colours round again
-      style={{ "--seat": seatColors[(seat % 12) + 1] }}
+      style={{ "--seat": seatColors[tint(seat)] }}
     >
       {name && initial(name)}
       {children}

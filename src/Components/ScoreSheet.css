@@ -1,6 +1,5 @@
 /* A game's score sheet (ScoreSheet.jsx), at every table that keeps one:
-   where its button sits is the table's (Okey's rack.css, the others'
-   table.css); its sheet opens above it */
+   its button's in the top row (TopRow.jsx), its sheet opens under it */
 .scores {
   position: relative;
 }
@@ -26,7 +25,7 @@
 .scores .sheet {
   position: absolute;
   z-index: 30;
-  bottom: calc(100% + 6px);
+  top: calc(100% + 6px);
   right: 0;
   white-space: nowrap;
   border-radius: 8px;
@@ -36,10 +35,11 @@
 }
 
 /* a long sheet (eight players on a short phone) scrolls under its names,
-   clear of the screen's top: its button's top is 1.52 tiles up */
+   and a wide one (four players' columns on a phone) across */
 .scores .sheet {
-  max-height: calc(100dvh - var(--t) * 1.52 - 12px);
-  overflow-y: auto;
+  max-width: calc(100vw - var(--edge) * 2);
+  max-height: calc(100dvh - 72px);
+  overflow: auto;
   padding: 0 4px 4px;
   /* bigger with the table on a big screen, never under 12px */
   font-size: max(12px, var(--t) * 0.21);

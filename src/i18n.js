@@ -1066,11 +1066,19 @@ const TR = [
   [/^Discard$/, "Sil"],
   [/^The microphone is blocked$/, "Mikrofona izin yok"],
   [/^Said so far$/, "Konuşulanlar"],
+  [
+    /^Hold the microphone in the message box to send your voice$/,
+    "Sesini göndermek için mesaj kutusundaki mikrofonu basılı tut",
+  ],
+  [
+    /^Missed a message\? They're all in the box you write yours in$/,
+    "Mesajı kaçırdın mı? Hepsi, seninkini yazdığın kutuda duruyor",
+  ],
   [/^Tap your name to say something$/, "Bir şey söylemek için adına dokun"],
   [/^Tap your name to say something\.$/, "Bir şey söylemek için adına dokun."],
   [
-    /^Tap your letter in the corner to say something\.$/,
-    "Bir şey söylemek için köşedeki harfine dokun.",
+    /^Tap the speech bubble to say something\.$/,
+    "Bir şey söylemek için konuşma balonuna dokun.",
   ],
   [
     /^It goes to everyone in the room then, and no one who joins later; your browser keeps it till you close the tab\.$/,
@@ -1103,7 +1111,7 @@ const TR = [
   [/^North$/, "Kuzey"],
   [/^West$/, "Batı"],
   [/^Bid$/, "İhale"],
-  [/^Trumps$/, "Koz"],
+  [/^Select a trump$/, "Koz seç"],
   [/^Dealer$/, "Dağıtan"],
   // a match won: trophies for the first three, the tea for the last
   // (Table/Trophy.jsx)
@@ -1131,6 +1139,7 @@ const TR = [
   [/^That stone would have no liberties$/, "Orada taşın nefesi kalmaz"],
   [/^Ko: play elsewhere first$/, "Ko: önce başka yere oyna"],
   [/^Pass$/, "Pas"],
+  [/^How many tricks will you take\?$/, "Kaç el alırsın?"],
   [/^Prisoners$/, "Esirler"],
   [/^Board$/, "Tahta"],
   [/^Classic$/, "Klasik"],
@@ -1139,7 +1148,6 @@ const TR = [
   [
     /^A game is in play: finish it, or start a new one in ⋯$/,
     "Oyun sürüyor: bitirin ya da ⋯ menüsünden yenisini başlatın",
-  [/^How many tricks will you take\?$/, "Kaç el alırsın?"],
   ],
   [
     /^Only the players can change the game$/,

@@ -13,3 +13,12 @@
     translate: 0 -50%;
   }
 }
+
+/* a phone on its side, the row's buttons near the top's plate: what it bid
+   and its trumps over its hand, left of it */
+@container (max-width: 900px) and (orientation: landscape) {
+  .bk-seat.top .bk-by {
+    right: calc(100% + var(--ring) + var(--apart));
+    left: auto;
+  }
+}

@@ -10,7 +10,7 @@ import {
   useKeyHints,
   useVolume,
 } from "../../hooks/useStore";
-import { MOD, useEscape, useKey } from "../../hooks/useKey";
+import { MOD, useKey } from "../../hooks/useKey";
 import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
 import { useTurnNotice } from "../../hooks/useNotice";
 import { useRoll } from "../../hooks/useRoll";
@@ -28,9 +28,9 @@ import { useRecord } from "../Stats/store";
 import { decodeSave } from "../saveCode";
 import { t } from "../../i18n";
 import { useKnock, useKnockTaps } from "../knock";
-import Talk, { talks, TalkSign } from "../Talk";
-import { seatColors } from "../Okey/constants";
+import Talk, { TalkButton, talks, useTalkTips } from "../Talk";
 import { ScoreSheet } from "../ScoreSheet";
+import { tint } from "./Face";
 import { LENGTHS, inMatch, matchOver, toWin } from "./match";
 import tok from "./assets/tok.mp3";
 import applause from "../Okey/assets/finish.mp3";
@@ -39,7 +39,9 @@ import awww from "./assets/aww.mp3";
 import "./table.css";
 import "./plate.css";
 import { botName } from "../botName";
-import "../TableMenus.css";
+import "./top.float.css";
+import DotsMenu from "../DotsMenu";
+import TopRow from "../TopRow";
 import "./layer.float.css";
 
 // A table in the room, for a game played in turns (Backgammon, Go,
@@ -409,13 +411,15 @@ export function useTable(
     near,
     far: 1 - near,
     knock,
-    // talking (Talk.jsx), from your seat, not from both at once
+    // talking (Talk.jsx), from your seat (the first, playing both), or
+    // without one
     talk: {
       provider,
-      me: mine.length === 1 ? near : null,
+      me: seated ? near : null,
+      tint: seated ? tint(near) : 0,
       others: seats.flatMap((u, i) =>
         u && !u.bot && u.id !== currentUser.id && here.has(u.id)
-          ? [{ id: u.id, name: u.name, color: seatColors[(i % 12) + 1] }]
+          ? [{ id: u.id, name: u.name, tint: tint(i) }]
           : [],
       ),
     },
@@ -487,11 +491,10 @@ export function useTable(
 // own plate, so there's no telling whose is whose. A bot's, to someone not seated, has
 // the Sit that takes it over in place of the number. `ready`: pressed for
 // the next game, while it waits for everyone. `seat`: where what they say
-// shows; your own (`own`) is the tap to say something, another player's
-// (`reach`: you can) to say it to them (Talk.jsx).
+// shows; another player's (`reach`: there is one to reach) is the tap to say
+// it to them (Talk.jsx).
 function Plate({
   seat,
-  own,
   reach,
   mark,
   name,
@@ -507,17 +510,15 @@ function Plate({
   over,
   empty,
 }) {
-  const Tag = own || reach ? "button" : "div";
+  const Tag = reach ? "button" : "div";
   return (
     <Tag
       className={`tb-plate${turn ? " turn" : ""}${over ? " over" : ""}`}
       data-says={seat}
-      {...(own && talks(seat))}
       {...(reach && talks(seat, user))}
     >
       <span className="tb-mark">{mark}</span>
       {user && <span className="name">{name}</span>}
-      {own && <TalkSign />}
       {sit ? (
         <button className="tb-sit" onClick={sit}>
           {t("Sit")}
@@ -567,29 +568,13 @@ function Menu({
   deal,
   watching,
 }) {
-  const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
   const [settings, setSettings] = useState(false);
-  // the menu folds away once an item has done its job
-  const then = (action) => () => {
-    setOpen(false);
-    action();
-  };
-  useEscape(open && (() => setOpen(false)));
   return (
-    <div className="tb-menu">
-      <button
-        className="dots"
-        aria-label={t("Table menu")}
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        ⋯
-      </button>
-      {open && (
-        <>
-          <div className="backdrop" onClick={() => setOpen(false)} />
-          <div className="menu">
+    <>
+      <DotsMenu>
+        {(then) => (
+          <>
             <div className="group">
               <button onClick={then(() => setSettings(true))}>
                 {t("Settings")}
@@ -650,9 +635,9 @@ function Menu({
                 />
               )}
             </div>
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </DotsMenu>
       {saved && saves && (
         <SavedGames {...saves} onClose={() => setSaved(false)} />
       )}
@@ -664,25 +649,24 @@ function Menu({
           onClose={() => setSettings(false)}
         />
       )}
-    </div>
+    </>
   );
 }
 
 // The table (useTable): the players and their scores beside the board, the
-// ⋯ menu in the corner, and the board, `children`, as big as the room
+// buttons along the top (TopRow), and the board, `children`, as big as the room
 // left fits. `mark(seat)`: the side's piece; `info(seat)`: a number by
 // its name; `device`, `everyone`: the game's own settings, this device's
 // and the room's (Settings.jsx). A board that
 // seats its players round it itself (Batak) is a function, given each
 // seat's plate: `children(plate)`. A game played as a match keeps a score
-// sheet (`sheet`: its rounds' `rows`, ScoreSheet.jsx), above ⋯; its
+// sheet (`sheet`: its rounds' `rows`, ScoreSheet.jsx), beside ⋯; its
 // totals are the rows', so the score isn't reset on its own. A game with
 // no end of its own (Batak's endless match) is ended from ⋯: `end`.
 // `draws`: where lines drawn on it are (Drawing.jsx), its board's selector
 // as `area`, or with `sent` and `turn` too. `tips`: its own
 // hints (Hint.jsx). `nameless`: a board with no plates on it
-// (Tombala's), your face among the corner's buttons for what your name does
-// elsewhere.
+// (Tombala's).
 export function Table({
   table,
   mark,
@@ -699,6 +683,7 @@ export function Table({
   const { seats, game, mine, seated, both, full, near, far, across } = table;
   useApplause(game);
   const { hints } = useKeyHints();
+  const talkTips = useTalkTips(table.talk, !nameless);
   const score = game?.score ?? seats.map(() => 0);
   // a line drawn goes at the next deal
   const deal = `${game?.id}/${game?.round}`;
@@ -711,11 +696,7 @@ export function Table({
   const plate = (s) => (
     <Plate
       seat={s}
-      own={s === table.talk.me}
-      reach={
-        table.talk.me !== null &&
-        table.talk.others.some((o) => o.id === seats[s]?.id)
-      }
+      reach={table.talk.others.some((o) => o.id === seats[s]?.id)}
       mark={mark(s)}
       // a bot's plate says so; the sides name two in what's said
       name={seats[s]?.bot ? seats[s].name : table.names[s]}
@@ -744,105 +725,104 @@ export function Table({
       data-knocks=""
       onPointerDown={onKnock}
     >
+      <TopRow
+        talk={<TalkButton />}
+        end={
+          <>
+            <Menu
+              device={
+                <>
+                  {device}
+                  {/* the two on this device, the screen between them */}
+                  {both && (
+                    <label>
+                      <span>{t("Face to face")}</span>
+                      <input
+                        type="checkbox"
+                        checked={table.facing}
+                        onChange={(e) => table.setFacing(e.target.checked)}
+                      />
+                    </label>
+                  )}
+                </>
+              }
+              everyone={
+                <>
+                  {everyone}
+                  {seats.length === 2 && (
+                    <label>
+                      <span>{t("Match")}</span>
+                      <select
+                        value={table.match}
+                        disabled={!table.setMatch}
+                        onChange={(e) => table.setMatch(Number(e.target.value))}
+                      >
+                        {LENGTHS.map((n) => (
+                          <option key={n} value={n}>
+                            {t(
+                              !n
+                                ? "None"
+                                : table.points
+                                  ? `First to ${n} points`
+                                  : `Best of ${n}`,
+                            )}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </>
+              }
+              // not where there's no plate to sit down at again (Tombala's)
+              stand={seated && !nameless && table.stand}
+              // two seats only: a hand of cards isn't for passing round
+              playBoth={
+                seats.length === 2 &&
+                seated &&
+                !full &&
+                (() => table.sit(1 - mine[0]))
+              }
+              free={seats
+                .flatMap((u, i) =>
+                  u && !mine.includes(i) && !table.watching ? [i] : [],
+                )
+                .map((i) => ({
+                  seat: i,
+                  name: table.names[i],
+                  go: () => table.free(i),
+                }))}
+              watching={table.watching}
+              newGame={!table.watching && table.newGame}
+              saves={!table.watching && table.saves}
+              check={table.watching ? {} : table.check}
+              deal={!table.watching && deal}
+              force={!table.watching && table.force}
+              end={!table.watching && end}
+              resetScore={
+                !sheet &&
+                !table.watching &&
+                table.hosts &&
+                game?.score.some(Boolean) &&
+                (() => table.act({ ...game, score: score.map(() => 0) }))
+              }
+            />
+            {sheet && (
+              <ScoreSheet
+                columns={seats.map((u, i) => ({
+                  key: i,
+                  head: table.names[i],
+                }))}
+                rows={sheet.rows}
+                totals={score}
+                lead={sheet.lead}
+              />
+            )}
+          </>
+        }
+      />
       <div className="tb-head" data-felt="">
         {!around && plate(far)}
         {!around && plate(near)}
-        {nameless && table.talk.me !== null && (
-          <button className="tb-talk" data-says={near} {...talks(near)}>
-            {mark(near)}
-            <TalkSign />
-          </button>
-        )}
-        {sheet && (
-          <div className="tb-scores">
-            <ScoreSheet
-              columns={seats.map((u, i) => ({
-                key: i,
-                head: table.names[i],
-              }))}
-              rows={sheet.rows}
-              totals={score}
-              lead={sheet.lead}
-            />
-          </div>
-        )}
-        <Menu
-          device={
-            <>
-              {device}
-              {/* the two on this device, the screen between them */}
-              {both && (
-                <label>
-                  <span>{t("Face to face")}</span>
-                  <input
-                    type="checkbox"
-                    checked={table.facing}
-                    onChange={(e) => table.setFacing(e.target.checked)}
-                  />
-                </label>
-              )}
-            </>
-          }
-          everyone={
-            <>
-              {everyone}
-              {seats.length === 2 && (
-                <label>
-                  <span>{t("Match")}</span>
-                  <select
-                    value={table.match}
-                    disabled={!table.setMatch}
-                    onChange={(e) => table.setMatch(Number(e.target.value))}
-                  >
-                    {LENGTHS.map((n) => (
-                      <option key={n} value={n}>
-                        {t(
-                          !n
-                            ? "None"
-                            : table.points
-                              ? `First to ${n} points`
-                              : `Best of ${n}`,
-                        )}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-            </>
-          }
-          // not where there's no plate to sit down at again (Tombala's)
-          stand={seated && !nameless && table.stand}
-          // two seats only: a hand of cards isn't for passing round
-          playBoth={
-            seats.length === 2 &&
-            seated &&
-            !full &&
-            (() => table.sit(1 - mine[0]))
-          }
-          free={seats
-            .flatMap((u, i) =>
-              u && !mine.includes(i) && !table.watching ? [i] : [],
-            )
-            .map((i) => ({
-              seat: i,
-              name: table.names[i],
-              go: () => table.free(i),
-            }))}
-          watching={table.watching}
-          newGame={!table.watching && table.newGame}
-          saves={!table.watching && table.saves}
-          check={table.watching ? {} : table.check}
-          deal={!table.watching && deal}
-          force={!table.watching && table.force}
-          end={!table.watching && end}
-          resetScore={
-            !sheet &&
-            !table.watching &&
-            table.hosts &&
-            game?.score.some(Boolean) &&
-            (() => table.act({ ...game, score: score.map(() => 0) }))
-          }
-        />
       </div>
       <div className="tb-wrap" data-felt="">
         {around ? children(plate) : children}
@@ -857,16 +837,9 @@ export function Table({
           the middle of the screen whatever the board (layer.float.css) */}
       <div className="tb-layer" data-middle="" />
       <Drawing deal={deal} draws={draws} />
-      <Talk {...table.talk} names={nameless && table.names} />
+      <Talk {...table.talk} nameless={nameless} />
       {seated && game && !game.winner && !game.winners && (
-        <Hint
-          tips={[
-            ...tips,
-            ...(nameless ? [] : ["talk"]),
-            ...(!nameless && table.talk.others.length > 1 ? ["alone"] : []),
-            "knock",
-          ]}
-        />
+        <Hint tips={[...tips, ...talkTips, "knock"]} />
       )}
     </div>
   );

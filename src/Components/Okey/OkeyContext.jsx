@@ -9,7 +9,7 @@ import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
 import { useTurnNotice } from "../../hooks/useNotice";
 import * as okey from "./okey";
 import Drawing from "../Drawing";
-import { seatColors, useUpright } from "./constants";
+import { useUpright } from "./constants";
 
 import * as bots from "./bot";
 import { readState, replaceState, writeState } from "./sync";
@@ -1223,13 +1223,15 @@ export function OkeyProvider({ children }) {
       <Talk
         provider={provider}
         me={me}
+        seatOnly
+        tint={me}
         others={okeyState.players.flatMap(({ id, user }, i, players) =>
           user &&
           !user.bot &&
           user.id !== currentUser?.id &&
           // one playing another's hand too has two seats
           players.findIndex((p) => p.user?.id === user.id) === i
-            ? [{ id: user.id, name: user.name, color: seatColors[id] }]
+            ? [{ id: user.id, name: user.name, tint: id }]
             : [],
         )}
       />

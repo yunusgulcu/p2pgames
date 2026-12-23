@@ -9,6 +9,7 @@
    (table.css): Board.jsx's W over H */
 .tb-fit:has(.bg-scene) {
   --board-aspect: calc(16.9 / 11.8);
+  --beside: calc(var(--pair) + var(--btn) + 8px);
 }
 
 .bg-scene {

@@ -12,17 +12,19 @@ import { useDismiss, useKey } from "../hooks/useKey";
 import { computer, made, useAuthStore } from "../hooks/useStore";
 import { t } from "../i18n";
 import { direct } from "./direct";
+import { seatColors } from "./Okey/constants";
 import { canRecord, isClip, play, record, SECS } from "./voice";
 import "./talk.css";
 import "./talk.float.css";
 
-// Talking at the table, at every table: your own name tapped (`talks`), or
-// M, opens a plate at it with a few quick reactions, a line to write, a voice
+// Talking at the table, at every table: 💬 in the top row (at Okey, whose row
+// is full, your own name: `talks`), or M, opens a plate at it with a few quick reactions, a line to write, a voice
 // message to hold a button for, heard before it's sent if you like, and what's
 // been said so far. Another player's name opens it at theirs, to them alone;
 // with two of them or more, who it's for is picked on it too, everyone each
-// time your own name opens it. What's said shows as a bubble at its sayer's seat for a
-// while (`Talk`). It goes straight to the pages in the room then (direct.js),
+// time 💬 opens it. What's said shows as a bubble at its sayer's seat for a
+// while (`Talk`), or in from the screen's edge, with their name, where they
+// have none. It goes straight to the pages in the room then (direct.js),
 // never into the room's state: a page that comes later never has it, nor any
 // save or stat. Each tab keeps what it heard, through a reload, till it's
 // closed or goes to another room. One said to a player alone goes to their
@@ -36,9 +38,9 @@ const SHORT = 0.5; // s: a voice message held for less isn't one
 const lasts = ({ text, clip }) => (clip ? 20000 : 4000 + 60 * text.length);
 const GAP = 10; // px between a seat's name and its bubble, or the edge
 
-// `open`: the seat whose name the plate's at; `to`: the user it's for, { id,
-// name }, null for everyone; `list`: all said and heard, each { by, to (a name, or null),
-// name, at, text or clip }; `now`: the one at each seat; `draft`: a clip recorded, not sent; `playing`: the
+// `open`: where the plate's at, "own" (💬, or your name) or another's seat; `to`: the player it's for, one of
+// `others`, null for everyone; `list`: all said and heard, each { by (a seat, or the id of a user without one), from, to (whoIn, or
+// null), at, text or clip }; `now`: the one at each seat; `draft`: a clip recorded, not sent; `playing`: the
 // clip heard now
 const useTalk = create(() => ({
   open: null,
@@ -51,13 +53,21 @@ const useTalk = create(() => ({
 
 // the other players here (Talk's `others`)
 let around = [];
-const openAt = (seat, to = null) => {
-  // with one other, there's no one to keep it from
-  const alone = around.length > 1 ? to : null;
+const openAt = (seat, to = null) =>
   useTalk.setState((s) =>
-    s.open === seat ? { open: null } : { open: seat, to: alone },
+    s.open === seat ? { open: null } : { open: seat, to },
   );
-};
+
+// hints (Hint.jsx) for a table's `talk`, with someone to talk to; `named`:
+// whether it shows names to tap
+export function useTalkTips({ me, others }, named = true) {
+  const heard = useTalk((s) => s.list.some((m) => m.by !== me));
+  return [
+    ...(others.length && canRecord() ? ["voice"] : []),
+    ...(heard ? ["said"] : []),
+    ...(named && others.length > 1 ? ["alone"] : []),
+  ];
+}
 
 // what a name takes to open the plate: the seat, and its user where it's
 // another's than this page's
@@ -66,25 +76,47 @@ export const talks = (seat, user) => ({
   title: user ? t(`Message ${user.name}`) : t("Say something"),
   onClick: () => {
     if (user) made("alone");
-    openAt(seat, user);
+    openAt(
+      user ? seat : "own",
+      user && (around.find((o) => o.id === user.id) ?? user),
+    );
   },
 });
 
-// on your own name, to say it's one to tap
+// on your own name at Okey, to say it's one to tap; the other tables have a
+// button for it in the top row (TopRow.jsx)
 export const TalkSign = () => (
   <svg className="talk-mark" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M4 4h16v12h-9l-5 4v-4H4z" />
   </svg>
 );
 
-const nameIn = (name) => String(name ?? "").slice(0, 40);
+export const TalkButton = () => (
+  <button className="talk-toggle" aria-label={t("Say something")} {...talks()}>
+    <TalkSign />
+  </button>
+);
+
+// a player as they're named in what's said: `tint`, their seat's colour
+// (seatColors), the same as on the table; 0, grey, without one
+const GREY = "#757575";
+const whoIn = (who) => ({
+  name: String(who?.name ?? "").slice(0, 40),
+  tint: Object.hasOwn(seatColors, who?.tint) ? who.tint : 0,
+});
+const Who = ({ name, tint }) => (
+  <b className="who" style={{ "--c": seatColors[tint] ?? GREY }}>
+    {name}
+  </b>
+);
 
 // What another page says it said, or null. It's other people's writing: only
 // words, no more than fit, and a clip that is one.
 export function heardOf(said) {
-  const { by, to = null, name, text, clip } = said ?? {};
-  if (!Number.isInteger(by)) return null;
-  const who = { by, to: to === null ? null : nameIn(to), name: nameIn(name) };
+  const { by, from, to = null, text, clip } = said ?? {};
+  const someone = typeof by === "string" && by && by.length < 100;
+  if (!Number.isInteger(by) && !someone) return null;
+  const who = { by, from: whoIn(from), to: to && whoIn(to) };
   if (isClip(clip)) {
     const { type, secs, data } = clip;
     return { ...who, clip: { type, secs, data } };
@@ -184,9 +216,9 @@ function Clip({ clip }) {
   );
 }
 
-// Its place, by the name of `seat` (data-says): under one in the upper half
-// of the screen, else over it, whole on the screen
-function useBySeat(seat) {
+// Its place, by what `selector` finds, a name or a button: under one in the
+// upper half of the screen, else over it, whole on the screen
+function usePlaceBy(selector) {
   const ref = useRef(null);
   const [, look] = useReducer((n) => n + 1, 0);
   useEffect(() => {
@@ -195,10 +227,7 @@ function useBySeat(seat) {
   }, []);
   useLayoutEffect(() => {
     const el = ref.current;
-    const name = [...document.querySelectorAll("[data-says]")].find(
-      (n) => n.dataset.says === String(seat),
-    );
-    const r = name?.getBoundingClientRect();
+    const r = document.querySelector(selector)?.getBoundingClientRect();
     el.hidden = !r?.width;
     if (el.hidden) return;
     const { offsetWidth: w, offsetHeight: h } = el;
@@ -219,13 +248,17 @@ const kind = ({ text, clip }) =>
 
 const What = ({ to, text, clip }) => (
   <>
-    {to !== null && <small className="to">→ {to} </small>}
+    {to && (
+      <small>
+        → <Who {...to} />{" "}
+      </small>
+    )}
     {clip ? <Clip clip={clip} /> : text}
   </>
 );
 
 function Bubble({ said }) {
-  const ref = useBySeat(said.by);
+  const ref = usePlaceBy(`[data-says="${said.by}"]`);
   return (
     <div ref={ref} className={kind(said)}>
       <What {...said} />
@@ -235,6 +268,7 @@ function Bubble({ said }) {
 
 // all that's been said, the latest in sight
 function Said({ list }) {
+  useEffect(() => made("said"), []);
   const ref = useRef(null);
   useLayoutEffect(() => {
     ref.current.scrollTop = ref.current.scrollHeight;
@@ -244,7 +278,12 @@ function Said({ list }) {
       {list.map((m) => (
         <li key={`${m.at} ${m.by}`}>
           <small>
-            {m.name} {m.to !== null && `→ ${m.to} `}
+            <Who {...m.from} />{" "}
+            {m.to && (
+              <>
+                → <Who {...m.to} />{" "}
+              </>
+            )}
             {new Date(m.at).toLocaleTimeString([], {
               hour: "2-digit",
               minute: "2-digit",
@@ -278,7 +317,10 @@ function useMic() {
     const clip = await recording?.stop();
     // a tap, or let go of to answer the browser's asking
     if (!clip || clip.secs < SHORT) setNote("Hold it while you talk");
-    else useTalk.setState({ draft: clip });
+    else {
+      made("voice");
+      useTalk.setState({ draft: clip });
+    }
   };
   const hold = async () => {
     if (held.current) return;
@@ -318,7 +360,9 @@ function useMic() {
 
 function Plate({ others, say, close }) {
   const { open, to, list, draft } = useTalk();
-  const ref = useBySeat(open);
+  const ref = usePlaceBy(
+    open === "own" ? '[data-talk="own"]' : `[data-says="${open}"]`,
+  );
   const [text, setText] = useState("");
   const mic = useMic();
   const recording = mic.secs !== null;
@@ -356,8 +400,7 @@ function Plate({ others, say, close }) {
               aria-pressed={to?.id === o?.id}
               onClick={() => useTalk.setState({ to: o })}
             >
-              {o && <i style={{ "--c": o.color }} />}
-              {o?.name ?? t("To everyone")}
+              {o ? <Who {...o} /> : t("To everyone")}
             </button>
           ))}
         </div>
@@ -442,28 +485,38 @@ function Plate({ others, say, close }) {
 }
 
 // `provider`: the room; `me`: the seat this page talks from, null without
-// one; `others`: the other players here, bots left out, each { id (the
-// user's), name, color }; `names`: at a table that shows none (Tombala), each
-// seat's, before what they say, in a pile over the corner
-export default function Talk({ provider, me, others, names }) {
+// one: it talks all the same, but not at Okey (`seatOnly`), where it's your
+// name that opens the plate; `others`: the other players here, bots left out, each { id (the
+// user's), name, tint }, `tint` yours; `nameless`: a table that shows no names
+// (Tombala), what's said in a pile over the corner, each led by whose it is
+export default function Talk({
+  provider,
+  me,
+  tint,
+  others,
+  nameless,
+  seatOnly,
+}) {
   const { open, now } = useTalk();
   const close = () => useTalk.setState({ open: null });
-  useKey("m", me != null && (() => openAt(me)));
+  const can = me != null || !seatOnly;
+  useKey("m", can && (() => openAt("own")));
   useEffect(() => tune(provider), [provider]);
-  // gone with its table, or its seat
+  // gone with its table, or the seat it takes
   useEffect(() => {
     return () => useTalk.setState({ open: null, now: {} });
-  }, [provider, me]);
+  }, [provider, can]);
   useEffect(() => {
     around = others;
   });
   const say = (what) => {
     if (!line || (!what.clip && !what.text)) return;
     const { to } = useTalk.getState();
+    const { id, name } = useAuthStore.getState().currentUser;
     const said = {
-      by: me,
-      to: to && to.name,
-      name: useAuthStore.getState().currentUser.name,
+      by: me ?? id,
+      from: { name, tint },
+      to: to && { name: to.name, tint: to.tint },
       ...what,
     };
     if (!line.send(said, to?.id) && to) {
@@ -476,20 +529,26 @@ export default function Talk({ provider, me, others, names }) {
     add(said);
   };
   const said = Object.values(now);
+  const seated = nameless ? [] : said.filter((s) => Number.isInteger(s.by));
+  const piled = said.filter((s) => !seated.includes(s));
   return createPortal(
     <>
-      <div role="log" className={names && "said-pile"}>
-        {said.map((s) =>
-          names ? (
+      <div role="log">
+        {seated.map((s) => (
+          <Bubble key={s.by} said={s} />
+        ))}
+        <div className={`said-pile${nameless ? "" : " edge"}`}>
+          {piled.map((s) => (
             <div key={s.by} className={kind(s)}>
-              <small>{names[s.by]}</small> <What {...s} />
+              <small>
+                <Who {...s.from} />
+              </small>{" "}
+              <What {...s} />
             </div>
-          ) : (
-            <Bubble key={s.by} said={s} />
-          ),
-        )}
+          ))}
+        </div>
       </div>
-      {open !== null && me != null && (
+      {open !== null && can && (
         <Plate others={others} say={say} close={close} />
       )}
     </>,

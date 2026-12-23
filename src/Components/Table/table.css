@@ -1,5 +1,5 @@
 /* A table for two: the players and their scores in a column beside the
-   board (along the top, upright), the table's ⋯ menu in the corner, and
+   board (along the top, upright), the buttons over them, and
    the board as big as the room left fits, on the felt out to the window's
    edges (index.jsx). Names stay clear of Bootstrap 3's global classes:
    everything here starts with tb-. */
@@ -20,21 +20,16 @@ html:has(.tb-fit) {
   --t: clamp(40px, min(100dvh, 100dvw) / 7.4, 70px);
 }
 
-/* the site's buttons bottom left, the game's (? and ⋯) bottom right, as
-   at every table (index.css) */
-#root:has(.tb-fit) .corner {
-  top: auto;
-  bottom: var(--edge);
-}
-
 .tb-fit {
   /* measured by the players' column (.tb-head) for the room the board
      leaves */
   container: fit / size;
   height: 100%;
   display: grid;
-  /* the players, the board, and room for ? and ⋯ in the corner */
-  grid-template-columns: auto minmax(0, 1fr) var(--pair);
+  /* the players, the board, and room for ? and ⋯ in the corner over it;
+     💬 beside them is over bare felt, but where a board fills its corner
+     (Backgammon's), which sets --beside for the three */
+  grid-template-columns: auto minmax(0, 1fr) var(--beside, var(--pair));
   color: #fff;
   /* two quick taps on the felt knock (knock.js): never zoom */
   touch-action: manipulation;
@@ -43,7 +38,7 @@ html:has(.tb-fit) {
 }
 
 /* the players and their scores in a column left of the board, the other's
-   at the top and yours at the bottom, as they sit, above the corner
+   at the top and yours at the bottom, as they sit, under the corner's
    buttons */
 .tb-head {
   display: flex;
@@ -56,12 +51,13 @@ html:has(.tb-fit) {
      beside the corner buttons; 260px, or a quarter of the screen, if
      that's more */
   width: max-content;
-  min-width: 190px;
+  min-width: max(190px, var(--edge) + var(--btn) * 3 + 16px);
   max-width: max(
     min(260px, 26vw),
-    100cqw - (100cqh - 16px) * var(--board-aspect, 2) - var(--pair) - 24px
+    100cqw - (100cqh - 16px) * var(--board-aspect, 2) -
+      var(--beside, var(--pair)) - 24px
   );
-  padding: 8px 0 var(--strip) 8px;
+  padding: var(--strip) 0 8px 8px;
   font-size: 16px;
 }
 
@@ -167,73 +163,9 @@ html:has(.tb-fit) {
   text-align: center;
 }
 
-/* the table's menu, bottom right, opening upwards in groups as at the
-   Okey table (TableMenu.jsx) */
-.tb-menu {
-  position: fixed;
-  right: var(--edge);
-  bottom: var(--edge);
-  z-index: 40;
-}
-
-.tb-menu .backdrop {
-  position: fixed;
-  inset: 0;
-}
-
-.tb-menu .menu {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: calc(100dvh - 72px);
-  overflow-y: auto;
-  padding: 8px;
-  border-radius: 8px;
-  background: #fff;
-  color: #222;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
-  white-space: nowrap;
-}
-
-.tb-menu .group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.tb-menu .group:empty {
-  display: none;
-}
-
-.tb-menu .group:not(:empty) ~ .group:not(:empty) {
-  padding-top: 8px;
-  border-top: 1px solid #e0e0e0;
-}
-
-/* the moves that end or replace the game */
-.tb-menu .ends button:not(.armed) {
-  color: #c62828;
-}
-
-.tb-menu .menu button {
-  font-size: 15px;
-}
-
-/* a second tap confirms (Confirm.jsx) */
-.tb-menu .menu button.armed {
-  background-color: #e53935;
-  color: #fff;
-}
-
-/* a board that seats its players round it itself (Batak's): no column
-   of plates, the board between the corner buttons, bottom left and right,
-   so a hand along its bottom clears them; upright, above their row */
-/* the board the whole window, the corner buttons over its bottom
-   corners, which a board round its seats keeps clear (Batak's hand,
-   batak.css) */
+/* a board that seats its players round it itself (Batak's): no column of
+   plates, the board the whole window, the buttons over its top corners,
+   which it keeps clear; upright, under their row */
 .tb-fit.around {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -248,8 +180,7 @@ html:has(.tb-fit) {
 
 @media (orientation: portrait) {
   .tb-fit.around {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) var(--strip);
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .tb-fit.around .tb-wrap {
@@ -272,12 +203,12 @@ html:has(.tb-fit) {
   rotate: 180deg;
 }
 
-/* upright: the players and their scores along the top, and a row at the
-   bottom for the corner buttons */
+/* upright: the buttons' row, the players and their scores, the board */
 @media (orientation: portrait) {
   .tb-fit {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) var(--strip);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-top: var(--strip);
   }
 
   .tb-head {
@@ -287,7 +218,7 @@ html:has(.tb-fit) {
     width: auto;
     min-width: 0;
     max-width: none;
-    padding: 8px 8px 0;
+    padding: 0 8px;
   }
 }
 
@@ -320,7 +251,7 @@ html:has(.tb-fit) {
 /* a phone on its side: a narrower column */
 @media (orientation: landscape) and (max-height: 500px) {
   .tb-head {
-    min-width: 150px;
+    min-width: calc(var(--edge) + var(--btn) * 3 + 16px);
     font-size: 14px;
   }
 
@@ -397,35 +328,6 @@ html:has(.tb-fit) {
   from {
     opacity: 0.35;
   }
-}
-
-/* a match's score sheet (ScoreSheet.jsx): its button a circle in the row
-   of ? and ⋯, left of them, its sheet opening above it */
-.tb-scores {
-  position: fixed;
-  right: calc(var(--edge) + (var(--btn) + 8px) * 2);
-  bottom: var(--edge);
-  z-index: 40;
-}
-
-.tb-scores .scores > summary {
-  width: var(--btn);
-  height: var(--btn);
-  padding: 0;
-}
-
-/* its sheet over the screen's right side, not its button's: the button is
-   mid-row now, and a sheet right of it would run off the left of a phone */
-.tb-scores .scores .sheet {
-  position: fixed;
-  right: var(--edge);
-  bottom: var(--strip);
-  max-width: calc(100vw - var(--edge) * 2);
-}
-
-/* its keycap inside the screen's edge */
-.tb-fit .tb-scores kbd {
-  right: 0;
 }
 
 /* a seat's round face (Face.jsx), --face across (a table's own, 64px if

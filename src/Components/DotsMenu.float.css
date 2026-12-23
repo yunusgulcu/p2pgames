@@ -1,0 +1,29 @@
+/* ⋯'s menu, opening down from it over the table (DotsMenu.jsx) */
+.table-menu {
+  position: relative;
+  z-index: 40;
+}
+
+.table-menu .backdrop {
+  position: fixed;
+  inset: 0;
+}
+
+.table-menu .menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + var(--menu-gap));
+  right: 0;
+}
+
+/* a newer version to reload for (in the menu) */
+.table-menu > .dots.news::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--news-dot);
+  height: var(--news-dot);
+  border-radius: 50%;
+  background: #ff9100;
+}

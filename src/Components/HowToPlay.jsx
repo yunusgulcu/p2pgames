@@ -283,9 +283,11 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
             <li key={line}>{t(line)}</li>
           ))}
           <li>
-            {game === "tombala"
-              ? t("Tap your letter in the corner to say something.")
-              : t("Tap your name to say something.")}{" "}
+            {t(
+              game === "okey"
+                ? "Tap your name to say something."
+                : "Tap the speech bubble to say something.",
+            )}{" "}
             {t(TALK)}
           </li>
           {["okey", "batak", "tombala"].includes(game) && <li>{t(ALONE)}</li>}

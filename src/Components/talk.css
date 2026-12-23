@@ -34,10 +34,32 @@
   font: inherit;
 }
 
-/* whose it is, at a table with no names on it */
 .said small {
-  color: #1b5e20;
   font-size: var(--plate-text);
+}
+
+/* a player's name in their seat's colour; on the plate's dark green, a spot
+   of it before a name light enough to read */
+.who {
+  color: var(--c);
+}
+
+.talk .who {
+  color: color-mix(in srgb, var(--c), #fff var(--who-light));
+}
+
+.talk .who::before {
+  content: "";
+  display: inline-block;
+  width: var(--talk-dot);
+  height: var(--talk-dot);
+  margin-right: var(--talk-gap);
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.talk [aria-pressed="true"] .who {
+  color: var(--c);
 }
 
 /* its name in from the edge, where the bubble's all button */
@@ -87,13 +109,6 @@
   color: #1b5e20;
 }
 
-.talk .whom i {
-  width: var(--talk-dot);
-  height: var(--talk-dot);
-  border-radius: 50%;
-  background: var(--c);
-}
-
 .talk .reactions,
 .talk .line {
   display: flex;
@@ -113,7 +128,7 @@
   margin: auto;
 }
 
-/* on your name: there's something to say from it */
+/* the sign for talking */
 .talk-mark {
   flex: none;
   width: var(--talk-mark);
@@ -199,19 +214,12 @@
   font-size: var(--talk-write);
 }
 
-/* your own name, the tap that opens it: as it looked, a button now */
-button.tb-talk {
-  display: grid;
-  place-items: center;
-  width: var(--btn);
-  height: var(--btn);
-  padding: 0;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff;
-  --face: var(--talk-face);
+/* 💬, as big as the icons beside it (SiteButtons.jsx) */
+.talk-toggle {
+  --talk-mark: var(--row-sign);
 }
 
+/* another player's name, the tap to message them: as it looked, a button */
 button.tb-plate {
   color: inherit;
   font: inherit;
@@ -235,6 +243,17 @@ button.tb-plate {
   color: inherit;
   font: inherit;
   text-shadow: inherit;
+}
+
+/* white with green, as every Sit */
+.board .foot .talks > .talk-mark {
+  box-sizing: border-box;
+  margin-left: var(--talk-gap);
+  padding: var(--talk-mark-pad);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--talk-mark-lift);
+  color: #1b5e20;
 }
 
 .board .foot > .playerName > button.talks.through {

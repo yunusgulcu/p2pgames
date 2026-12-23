@@ -75,7 +75,7 @@ test("a card is its player's till they call; a call, wrong then right, is checke
   await pick(ayse, 3).click();
   await expect(pick(bora, 3)).toBeDisabled(NET);
   await ayse.getByRole("button", { name: MENU }).click();
-  await expect(ayse.locator(".tb-menu")).toBeVisible();
+  await expect(ayse.locator(".table-menu")).toBeVisible();
   await expect(ayse.getByRole("button", { name: STAND })).toHaveCount(0);
   await ayse.keyboard.press("Escape");
   // told to pick one, with her at the table already, till he has

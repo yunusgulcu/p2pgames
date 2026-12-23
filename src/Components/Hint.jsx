@@ -24,6 +24,8 @@ const HINTS = {
   peek: "Drag a disc aside to see the number under it",
   talk: "Tap your name to say something",
   alone: "Tap another player's name to message them alone",
+  voice: "Hold the microphone in the message box to send your voice",
+  said: "Missed a message? They're all in the box you write yours in",
   knock: "Tap the bare table twice to knock",
 };
 // off in the e2e, their screenshots without it, unless a test asks, with how

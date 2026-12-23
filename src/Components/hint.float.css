@@ -15,8 +15,8 @@
   pointer-events: auto;
 }
 
-/* the shared tables': the foot of the screen, right of the site's buttons,
-   clear of Go's bowl on the other side */
+/* the shared tables': the foot of the screen, clear of Go's bowl on the
+   right */
 .tb-fit > .table-hint {
   position: fixed;
   z-index: 22;
@@ -25,18 +25,16 @@
   max-width: calc(100% - var(--hint-corners));
 }
 
-/* on a phone the board reaches the foot: on its side, the room right of it;
-   upright, over the corners' buttons */
+/* on a phone the board reaches the foot: on its side, the room right of it */
 @media (pointer: coarse) and (orientation: landscape) {
   .tb-fit:not(:has(.tm-cage)) > .table-hint {
-    inset: var(--layer-edge) var(--layer-edge) auto auto;
+    inset: auto var(--layer-edge) var(--layer-edge) auto;
     max-width: var(--hint-aside);
   }
 }
 
 @media (orientation: portrait) {
   .tb-fit > .table-hint {
-    bottom: calc(var(--tap) + 2 * var(--layer-edge));
     left: var(--layer-edge);
     max-width: 62%;
   }
@@ -45,7 +43,7 @@
 /* Tombala's card is there upright: over the cage */
 @media (orientation: portrait) {
   .tb-fit:has(.tm-cage) > .table-hint {
-    top: var(--layer-edge);
+    top: var(--strip);
     bottom: auto;
   }
 }

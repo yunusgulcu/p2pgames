@@ -1,0 +1,14 @@
+/* the buttons along the top (TopRow), over the felt beside the board: what's
+   under the row between them still takes a touch */
+.tb-fit > .top-row {
+  position: fixed;
+  z-index: 40;
+  inset: var(--edge) var(--edge) auto;
+  /* nothing between the two ends: two buttons and four on a 320px phone */
+  column-gap: 0;
+  pointer-events: none;
+}
+
+.tb-fit > .top-row > div > * {
+  pointer-events: auto;
+}

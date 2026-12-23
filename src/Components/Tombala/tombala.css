@@ -19,10 +19,9 @@
   gap: var(--tm-gap);
   width: 100%;
   height: var(--tm-high);
-  /* as far from the screen's edges as the corner buttons, and clear of
-     them, bottom left and right */
+  /* as far from the screen's edges as the buttons, and under them */
   padding: var(--tm-inset);
-  padding-bottom: var(--strip);
+  padding-top: var(--strip);
 }
 
 /* upright: between games the cards have the most of it, in one the cage */
@@ -35,7 +34,7 @@
       );
     grid-template-areas: "bag" "prizes" "now" "main";
     /* the table keeps a row for them upright (table.css) */
-    padding-bottom: var(--tm-inset);
+    padding-top: var(--tm-inset);
   }
 
   .tm-table.playing {

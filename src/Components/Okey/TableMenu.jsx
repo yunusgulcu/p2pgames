@@ -1,5 +1,5 @@
 import { DrawItems } from "../Drawing";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { sum, uniqBy } from "lodash";
 import { toast } from "react-hot-toast";
@@ -11,8 +11,7 @@ import { t } from "../../i18n";
 import { Confirm, Pick } from "../Confirm";
 import { Dialog, SavedGames, useAutoSave } from "../Saves";
 import Settings from "../Settings";
-import { useDismiss } from "../../hooks/useKey";
-import "../TableMenus.css";
+import DotsMenu from "../DotsMenu";
 
 export { Confirm, Dialog };
 
@@ -234,8 +233,7 @@ async function report(okeyState, tags) {
   }
 }
 
-// ⋯ in a corner of the table: the moves that end or replace the game live
-// here, a tap away instead of in reach of a stray finger
+// ⋯ (DotsMenu.jsx): the moves that end or replace the game live here, a tap away instead of in reach of a stray finger
 export default function TableMenu() {
   const {
     okeyState,
@@ -258,7 +256,6 @@ export default function TableMenu() {
     watchSeat,
   } = useContext(OkeyContext);
   const { roomId } = useParams();
-  const [open, setOpen] = useState(false);
   const [dialog, setDialog] = useState(null);
   // a game in the lobby has nothing to keep yet
   useAutoSave(
@@ -277,233 +274,219 @@ export default function TableMenu() {
   // watching, while a player's here: this device's settings, a seat, a
   // report; nothing that changes the game or who's in it
   const watching = !me && playersHere;
-  const show = (name) => {
-    setOpen(false);
-    setDialog(name);
-  };
-  // the menu folds away once an item has done its job
-  const then = (action) => () => {
-    setOpen(false);
-    action();
-  };
-  const menu = useRef();
-  useDismiss(menu, open && (() => setOpen(false)));
   return (
-    <div className="table-menu" ref={menu}>
-      {/* a newer version out (OkeyContext): a dot on ⋯, easy to leave be */}
-      <button
-        className={newVersion ? "dots news" : "dots"}
-        aria-label={t("Table menu")}
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        ⋯
-      </button>
-      {open && (
-        // in groups, a line between them (an empty one takes none): the
-        // settings, your seat, the others', the game's tools, and the moves
-        // that leave or end the round or the game at the bottom, in red; a
-        // long menu scrolls on a phone
-        <div className="menu">
-          <div className="group">
-            {newVersion && (
-              <button className="news" onClick={() => location.reload()}>
-                {t("Update to the new version")}
+    <>
+      {/* a newer version out (OkeyContext) */}
+      <DotsMenu news={newVersion}>
+        {(then) => (
+          <>
+            <div className="group">
+              {newVersion && (
+                <button className="news" onClick={() => location.reload()}>
+                  {t("Update to the new version")}
+                </button>
+              )}
+              <button onClick={then(() => setDialog("settings"))}>
+                {t("Settings")}
               </button>
-            )}
-            <button onClick={() => show("settings")}>{t("Settings")}</button>
-          </div>
-          {/* standing leaves your hand to whoever sits down, you again too:
+            </div>
+            {/* standing leaves your hand to whoever sits down, you again too:
               nothing lost, so one tap */}
-          <div className="group">
-            {me && (
-              <button onClick={then(() => stand(me))}>{t("Stand")}</button>
-            )}
-            {/* mid-round a seat joins the round only from here, dealt a hand
+            <div className="group">
+              {me && (
+                <button onClick={then(() => stand(me))}>{t("Stand")}</button>
+              )}
+              {/* mid-round a seat joins the round only from here, dealt a hand
                 from the middle pile (okey.sit); between rounds, Sit */}
-            {!me && okeyState.gameState === "play" && free.length > 0 && (
-              <Confirm
-                label={t("Sit down in this round")}
-                onConfirm={then(() => sit(free[0]))}
-              />
-            )}
-          </div>
-          {/* watching a hand, by its player's leave (useWatch): asked
+              {!me && okeyState.gameState === "play" && free.length > 0 && (
+                <Confirm
+                  label={t("Sit down in this round")}
+                  onConfirm={then(() => sit(free[0]))}
+                />
+              )}
+            </div>
+            {/* watching a hand, by its player's leave (useWatch): asked
               here, then a tap to go from one who's let you to another;
               and a player's own watchers, each sent off */}
-          <div className="group">
-            {!me &&
-              okeyState.players
-                .filter((p) => p.user && !p.user.bot)
-                .map((p) =>
-                  watch.sees === p.user.id ? (
-                    <button key={p.id} onClick={then(watch.stop)}>
-                      {t(`Stop watching: ${p.user.name}`)}
-                    </button>
-                  ) : watch.allowed.includes(p.user.id) ? (
-                    <button
-                      key={p.id}
-                      onClick={then(() => watch.see(p.user.id))}
-                    >
-                      {t(`Watch: ${p.user.name}`)}
-                    </button>
-                  ) : (
-                    <button
-                      key={p.id}
-                      disabled={watch.asked.includes(p.user.id)}
-                      onClick={then(() => watchSeat(p.user))}
-                    >
-                      {t(
-                        watch.asked.includes(p.user.id)
-                          ? `Asked: ${p.user.name}`
-                          : `Ask to watch: ${p.user.name}`,
-                      )}
-                    </button>
-                  ),
-                )}
-            {/* your seat, played by one of them while you're away
+            <div className="group">
+              {!me &&
+                okeyState.players
+                  .filter((p) => p.user && !p.user.bot)
+                  .map((p) =>
+                    watch.sees === p.user.id ? (
+                      <button key={p.id} onClick={then(watch.stop)}>
+                        {t(`Stop watching: ${p.user.name}`)}
+                      </button>
+                    ) : watch.allowed.includes(p.user.id) ? (
+                      <button
+                        key={p.id}
+                        onClick={then(() => watch.see(p.user.id))}
+                      >
+                        {t(`Watch: ${p.user.name}`)}
+                      </button>
+                    ) : (
+                      <button
+                        key={p.id}
+                        disabled={watch.asked.includes(p.user.id)}
+                        onClick={then(() => watchSeat(p.user))}
+                      >
+                        {t(
+                          watch.asked.includes(p.user.id)
+                            ? `Asked: ${p.user.name}`
+                            : `Ask to watch: ${p.user.name}`,
+                        )}
+                      </button>
+                    ),
+                  )}
+              {/* your seat, played by one of them while you're away
                 (okey.handOver), and yours again at a tap */}
-            {me &&
-              okeyState.gameState !== "start" &&
-              watch.letting
-                // (one who's sat down since has a hand of their own)
-                .filter(
-                  ({ id }) => !okeyState.players.some((p) => p.user?.id === id),
-                )
-                .map(({ id, name }) => (
-                  <Confirm
-                    key={`play-${id}`}
-                    label={t(`Let ${name} play`)}
-                    onConfirm={then(() => handOver(id))}
-                  />
-                ))}
-            {lent && (
-              <button onClick={then(() => sit(lent))}>{t("I'm back")}</button>
-            )}
-            {okey.standIn(okeyState.players.find((p) => p.id === me)) && (
-              <button onClick={then(() => act(okey.handBack, me))}>
-                {t("Give the seat back")}
-              </button>
-            )}
-            {me &&
-              watch.letting.map(({ id, name }) => (
-                <button key={id} onClick={then(() => watch.end(id))}>
-                  {t(`No more watching for: ${name}`)}
+              {me &&
+                okeyState.gameState !== "start" &&
+                watch.letting
+                  // (one who's sat down since has a hand of their own)
+                  .filter(
+                    ({ id }) =>
+                      !okeyState.players.some((p) => p.user?.id === id),
+                  )
+                  .map(({ id, name }) => (
+                    <Confirm
+                      key={`play-${id}`}
+                      label={t(`Let ${name} play`)}
+                      onConfirm={then(() => handOver(id))}
+                    />
+                  ))}
+              {lent && (
+                <button onClick={then(() => sit(lent))}>{t("I'm back")}</button>
+              )}
+              {okey.standIn(okeyState.players.find((p) => p.id === me)) && (
+                <button onClick={then(() => act(okey.handBack, me))}>
+                  {t("Give the seat back")}
                 </button>
-              ))}
-          </div>
-          {/* anyone's, gone or still here: mid-round every seat is in the
-              round, stood up from or not, and leaves it (okey.freeSeat) */}
-          <div className="group">
-            {!watching && (
-              <Pick
-                label="Free seat"
-                choices={okeyState.players
-                  .filter((p) => (p.user || p.away || playing) && p.id !== me)
-                  .map((p) => ({
-                    value: p.id,
-                    name: okey.nameOf(p) ?? t(`Player ${p.id}`),
-                  }))}
-                onConfirm={(id) => then(() => freeSeat(id))()}
-              />
-            )}
-            {!watching && (
-              <Pick
-                label="Add a bot"
-                choices={free.map(seatChoice)}
-                onConfirm={(id) => then(() => seatBot(id))()}
-              />
-            )}
-            {/* the table a seat bigger or smaller, where the rules let it */}
-            {typeof okey.openSeat(okeyState, me) === "object" && (
-              <Confirm
-                label={t("Open a seat")}
-                onConfirm={then(() => act(okey.openSeat, me))}
-              />
-            )}
-            <Pick
-              label="Close seat"
-              choices={okey.closable(okeyState, me).map(seatChoice)}
-              onConfirm={(id) => then(() => act(okey.closeSeat, me, id))()}
-            />
-          </div>
-          <div className="group">
-            {/* back from a break: no move till everyone's pressed Ready */}
-            {!watching && check.start && (
-              <button onClick={then(check.start)}>{t("Ready check")}</button>
-            )}
-            {!watching && check.cancel && (
-              <button onClick={then(check.cancel)}>
-                {t("End the ready check")}
-              </button>
-            )}
-            {!watching && <DrawItems deal={okeyState.deal} then={then} />}
-            {/* a player who can't press Next Round: on without them */}
-            {!watching && together.force && (
-              <Confirm
-                label={t("Go on without waiting")}
-                onConfirm={then(together.force)}
-              />
-            )}
-            {!watching && (
-              <button onClick={() => show("load")}>{t("Saved games")}</button>
-            )}
-            {!watching && (
-              <button onClick={() => show("setup")}>
-                {t("Set up a game")}
-              </button>
-            )}
-            {/* the next game's rules, or those this one reads as it's played */}
-            {!watching && (
-              <button onClick={() => show(lobby ? "lobby" : "rules")}>
-                {t("Rules")}
-              </button>
-            )}
-            {window.Sentry && (
-              <button
-                onClick={then(() =>
-                  report(okeyState, {
-                    room: roomId,
-                    player: okeyState.players.find((p) => p.id === me)?.user
-                      ?.name,
-                  }),
-                )}
-              >
-                {t("Report a problem")}
-              </button>
-            )}
-          </div>
-          {!watching && (
-            <div className="group ends">
-              {/* leaving takes your hand out of the round */}
-              {me && playing && (
-                <Confirm
-                  label={t("Leave the round")}
-                  onConfirm={then(() => freeSeat(me))}
-                />
               )}
-              {/* the pile ran out (reshuffle), and whoever's turn it is calls it */}
-              {okey.pileOut(okeyState, me) && (
-                <Confirm
-                  label={t("End the round")}
-                  onConfirm={then(() => act(okey.endPile, me))}
-                />
-              )}
-              {/* someone stands or sits mid-round: back to before the deal */}
-              {playing && (
-                <Confirm
-                  label={t("Deal this round again")}
-                  onConfirm={then(redealRound)}
-                />
-              )}
-              {okeyState.gameState !== "start" && (
-                <Confirm label={t("New Game")} onConfirm={then(newGame)} />
-              )}
-              <Confirm label={t("Reset Game")} onConfirm={then(resetGame)} />
+              {me &&
+                watch.letting.map(({ id, name }) => (
+                  <button key={id} onClick={then(() => watch.end(id))}>
+                    {t(`No more watching for: ${name}`)}
+                  </button>
+                ))}
             </div>
-          )}
-        </div>
-      )}
+            {/* anyone's, gone or still here: mid-round every seat is in the
+              round, stood up from or not, and leaves it (okey.freeSeat) */}
+            <div className="group">
+              {!watching && (
+                <Pick
+                  label="Free seat"
+                  choices={okeyState.players
+                    .filter((p) => (p.user || p.away || playing) && p.id !== me)
+                    .map((p) => ({
+                      value: p.id,
+                      name: okey.nameOf(p) ?? t(`Player ${p.id}`),
+                    }))}
+                  onConfirm={(id) => then(() => freeSeat(id))()}
+                />
+              )}
+              {!watching && (
+                <Pick
+                  label="Add a bot"
+                  choices={free.map(seatChoice)}
+                  onConfirm={(id) => then(() => seatBot(id))()}
+                />
+              )}
+              {/* the table a seat bigger or smaller, where the rules let it */}
+              {typeof okey.openSeat(okeyState, me) === "object" && (
+                <Confirm
+                  label={t("Open a seat")}
+                  onConfirm={then(() => act(okey.openSeat, me))}
+                />
+              )}
+              <Pick
+                label="Close seat"
+                choices={okey.closable(okeyState, me).map(seatChoice)}
+                onConfirm={(id) => then(() => act(okey.closeSeat, me, id))()}
+              />
+            </div>
+            <div className="group">
+              {/* back from a break: no move till everyone's pressed Ready */}
+              {!watching && check.start && (
+                <button onClick={then(check.start)}>{t("Ready check")}</button>
+              )}
+              {!watching && check.cancel && (
+                <button onClick={then(check.cancel)}>
+                  {t("End the ready check")}
+                </button>
+              )}
+              {!watching && <DrawItems deal={okeyState.deal} then={then} />}
+              {/* a player who can't press Next Round: on without them */}
+              {!watching && together.force && (
+                <Confirm
+                  label={t("Go on without waiting")}
+                  onConfirm={then(together.force)}
+                />
+              )}
+              {!watching && (
+                <button onClick={then(() => setDialog("load"))}>
+                  {t("Saved games")}
+                </button>
+              )}
+              {!watching && (
+                <button onClick={then(() => setDialog("setup"))}>
+                  {t("Set up a game")}
+                </button>
+              )}
+              {/* the next game's rules, or those this one reads as it's played */}
+              {!watching && (
+                <button
+                  onClick={then(() => setDialog(lobby ? "lobby" : "rules"))}
+                >
+                  {t("Rules")}
+                </button>
+              )}
+              {window.Sentry && (
+                <button
+                  onClick={then(() =>
+                    report(okeyState, {
+                      room: roomId,
+                      player: okeyState.players.find((p) => p.id === me)?.user
+                        ?.name,
+                    }),
+                  )}
+                >
+                  {t("Report a problem")}
+                </button>
+              )}
+            </div>
+            {!watching && (
+              <div className="group ends">
+                {/* leaving takes your hand out of the round */}
+                {me && playing && (
+                  <Confirm
+                    label={t("Leave the round")}
+                    onConfirm={then(() => freeSeat(me))}
+                  />
+                )}
+                {/* the pile ran out (reshuffle), and whoever's turn it is calls it */}
+                {okey.pileOut(okeyState, me) && (
+                  <Confirm
+                    label={t("End the round")}
+                    onConfirm={then(() => act(okey.endPile, me))}
+                  />
+                )}
+                {/* someone stands or sits mid-round: back to before the deal */}
+                {playing && (
+                  <Confirm
+                    label={t("Deal this round again")}
+                    onConfirm={then(redealRound)}
+                  />
+                )}
+                {okeyState.gameState !== "start" && (
+                  <Confirm label={t("New Game")} onConfirm={then(newGame)} />
+                )}
+                <Confirm label={t("Reset Game")} onConfirm={then(resetGame)} />
+              </div>
+            )}
+          </>
+        )}
+      </DotsMenu>
       {dialog === "load" && <LoadDialog onClose={() => setDialog(null)} />}
       {dialog === "setup" && <SetUpDialog onClose={() => setDialog(null)} />}
       {dialog === "rules" && <TableSettings onClose={() => setDialog(null)} />}
@@ -513,6 +496,6 @@ export default function TableMenu() {
       {dialog === "settings" && (
         <Settings watching={watching} onClose={() => setDialog(null)} />
       )}
-    </div>
+    </>
   );
 }

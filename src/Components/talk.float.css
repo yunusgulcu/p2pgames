@@ -39,28 +39,19 @@
   border-bottom: var(--said-tail) solid #fff;
 }
 
-/* Tombala's: over your face, left of ? and ⋯, where the others have their
-   score sheet's button (table.css) */
-/* under a layer (Table/layer.float.css), as the buttons beside it */
-.tb-talk {
-  position: fixed;
-  z-index: 22;
-  right: calc(var(--edge) + (var(--btn) + var(--apart)) * 2);
-  bottom: var(--edge);
-}
-
-/* on the face's edge, no name there for it to be beside */
-.tb-talk .talk-mark {
+/* a player's plate at Batak, lower than a finger: its reach either side */
+.bk-at > button.tb-plate::after {
+  content: "";
   position: absolute;
-  right: 0;
-  bottom: 0;
+  inset: calc((100% - var(--tap)) / 2) 0;
 }
 
+/* Tombala's, in the bottom right corner */
 .said-pile {
   position: fixed;
   z-index: 51;
   right: var(--edge);
-  bottom: calc(var(--edge) + var(--btn) + var(--apart));
+  bottom: var(--edge);
   pointer-events: none;
 }
 
@@ -70,4 +61,29 @@
 
 .said-pile .said::after {
   content: none;
+}
+
+/* what someone without a seat says, at every other table: in from the
+   screen's left edge, its tail to it, lower than the middle, where a table's
+   plates are */
+.said-pile.edge {
+  top: 60%;
+  right: auto;
+  bottom: auto;
+  left: var(--said-tail);
+}
+
+.said-pile.edge .said {
+  position: relative;
+}
+
+.said-pile.edge .said::after {
+  content: "";
+  top: 50%;
+  right: 100%;
+  left: auto;
+  border: var(--said-tail) solid transparent;
+  border-right-color: #fff;
+  border-left: none;
+  translate: 0 -50%;
 }

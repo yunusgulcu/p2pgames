@@ -117,9 +117,8 @@ form[action$="destroy"] button {
   width: 100%;
 }
 
-/* the menu and fullscreen buttons, top left where no table's top row holds
-   them (TopRow.jsx, Okey's so far): the other tables keep them at the
-   bottom left (table.css), sized like their own buttons (--t) */
+/* the menu and fullscreen buttons, top left while there's no table, whose
+   top row holds them (TopRow.jsx) */
 .corner {
   position: fixed;
   z-index: 201;
@@ -154,21 +153,8 @@ form[action$="destroy"] button {
   font-size: calc(var(--btn) * 0.5);
 }
 
-/* At every table but Okey, which has them along the top (TopRow.jsx): the
-   site's buttons in the bottom left corner, the game's in the bottom right,
-   ? beside its ⋯, both corners kept free (table.css). The table's
-   buttons are dark see-through pills, those in the corners circles, a
-   little smaller: two side by side fit beside Okey's rack on a phone */
-#root:has(.fit, .tb-fit) .corner {
-  gap: 8px;
-}
-
-#root:has(.tb-fit) .corner .help-toggle {
-  position: fixed;
-  right: calc(var(--edge) + var(--btn) + 8px);
-  bottom: var(--edge);
-}
-
+/* the table's buttons are dark see-through pills, those in the top row
+   circles, a little smaller */
 /* (not a bot's avatar as Sit: it stays an avatar) */
 .board
   button:not(
@@ -176,9 +162,8 @@ form[action$="destroy"] button {
     :where(.avatar)
   ),
 .scores > summary,
-#root:has(.fit, .tb-fit) .corner button,
 .top-row > div > button,
-.tb-menu > .dots {
+.table-menu > .dots {
   border: none;
   border-radius: 999px;
   font-size: calc(var(--t) * 0.3);
@@ -192,9 +177,7 @@ form[action$="destroy"] button {
   backdrop-filter: blur(4px);
 }
 
-#root:has(.fit, .tb-fit) .corner button,
 .top-row > div > button,
-.tb-menu > .dots,
 .top-row .top-end :is(summary, .dots) {
   width: var(--btn);
   height: var(--btn);
