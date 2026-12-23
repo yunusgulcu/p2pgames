@@ -18,13 +18,13 @@ export const TURN_TIME = /^(Time a turn|Tur süresi)/;
 export const HINTS = /^(Key hints|Tuş ipuçları)$/;
 // a ready check after a break (⋯, hooks/useRoom.js): its item, its end, each
 // player's Ready, a move tried meanwhile, and how it ends
-export const CHECK = /^(Ready check|Hazır mısınız\?)$/;
-export const END_CHECK = /^(End the ready check|Beklemeyi bitir)$/;
+export const CHECK = /^(Start a ready check|Hazır kontrolü başlat)$/;
+export const END_CHECK = /^(End the ready check|Hazır kontrolünü bitir)$/;
 export const BACK = /^(Ready|Hazırım)$/;
 export const WAITING =
   /^(Waiting for everyone to be ready|Herkesin hazır olması bekleniyor)$/;
 export const ALL_BACK = /^(Everyone's ready|Herkes hazır)$/;
-export const CHECK_ENDED = /^(Ready check ended|Bekleme bitti)$/;
+export const CHECK_ENDED = /^(Ready check ended|Hazır kontrolü bitti)$/;
 // on to the next round or game without the rest's press (⋯)
 export const GO_ON = /^(Go on without waiting|Beklemeden devam et)$/;
 export const SOUND = /^(Sound|Ses)$/;
@@ -76,8 +76,8 @@ const FIRST = {
   yacht: /^(Yacht|Yat)$/,
   chess: /^(Chess|Satranç)$/,
   go: /^Go$/,
-  gomoku: /^(Five in a row|Sırada beş)$/,
-  fourinarow: /^(Four in a row|Sırada dört)$/,
+  gomoku: /^(Five in a row|Beşi bir sırada)$/,
+  fourinarow: /^(Four in a row|Dördü bir sırada)$/,
   batak: /^Batak$/,
   mangala: /^Mangala$/,
   tombala: /^Tombala$/,

@@ -100,7 +100,7 @@ test("messages with names and numbers translate both ways", () => {
   );
   assert.equal(
     t("You opened with pairs: 2 tiles a turn", true),
-    "Çift açtın: elde en fazla 2 taş işlersin",
+    "Çift açtın: bir turda en fazla 2 taş işlersin",
   );
   assert.equal(t("Ali & Can win with 38", true), "Ali & Can kazandı: 38");
   assert.equal(t("Elden", false), "from hand");

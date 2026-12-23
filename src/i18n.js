@@ -45,10 +45,10 @@ const TR = [
   [/^Drawn$/, "Berabere"],
   [/^Win rate$/, "Kazanma oranı"],
   [/^Best streak$/, "En uzun seri"],
-  [/^Current streak$/, "Şimdiki seri"],
-  [/^Time played$/, "Oyun süresi"],
+  [/^Current streak$/, "Güncel seri"],
+  [/^Time played$/, "Toplam oyun süresi"],
   [/^Favourite game$/, "En çok oynanan"],
-  [/^Usually at$/, "Genelde saat"],
+  [/^Usually at$/, "En sık oynanan saat"],
   [/^Playing since$/, "İlk oyun"],
   [/^Most played with$/, "En çok birlikte oynanan"],
   [/^Nemesis$/, "Baş belası"],
@@ -56,7 +56,7 @@ const TR = [
   [/^Against bots$/, "Botlara karşı"],
   [/^At the Okey table$/, "Okey masasında"],
   [/^Takes the discard most$/, "En çok yandan alan"],
-  [/^Feeds the table most$/, "En çok yediren"],
+  [/^Feeds the table most$/, "En çok taş kaptıran"],
   [/^Claims the most discards$/, "En çok taş kapan"],
   [/^Catches the most tiles$/, "En çok yakalayan"],
   [/^Gets caught most$/, "En çok yakalanan"],
@@ -67,7 +67,7 @@ const TR = [
   [/^Rounds finished$/, "Bitirilen el"],
   [/^Titles won$/, "Kazanılan unvanlar"],
   [/^Doubles$/, "Çift zar"],
-  [/^Hits$/, "Kırılan taş"],
+  [/^Hits$/, "Kırılan pul"],
   [/^Mars wins$/, "Mars"],
   [/^Stones taken$/, "Alınan taş"],
   [/^Export$/, "Dışa aktar"],
@@ -90,7 +90,7 @@ const TR = [
   [/^(\d+) min$/, "$1 dk"],
   // the titles won at a game of Okey (Stats/history.js)
   [/^The Scavenger$/, "Taş Akbabası"],
-  [/^Lucky Roller$/, "Zarı Şanslı"],
+  [/^Lucky Roller$/, "Şansı Yaver"],
   [/^The Bouncer$/, "Kapı Görevlisi"],
   [/^Straight Back In$/, "Kapıdan Bacadan"],
   [/^The Hunter$/, "Avcı"],
@@ -177,7 +177,7 @@ const TR = [
   [/^Most hits in a row$/, "Üst üste en çok isabet"],
   [/^The Admiral$/, "Amiral"],
   [/^Straight Shooter$/, "Kentli"],
-  [/^Sunk Cost$/, "Batık Yatırım"],
+  [/^Sunk Cost$/, "Batık Maliyet"],
   [/^First Time Lucky$/, "İlk Atışta"],
   [/^Big Fish$/, "Büyük Balık"],
   [/^Yachts rolled$/, "Attığı yat"],
@@ -212,7 +212,7 @@ const TR = [
   [/^Letters in the longest word$/, "En uzun kelimesinin harfi"],
   [/^All seven tiles at once$/, "Yedi taşı birden koyması"],
   [/^Turns without a word$/, "Kelimesiz geçen turu"],
-  [/^Discards others took$/, "Attığından alınan"],
+  [/^Discards others took$/, "Kaptırdığı taş"],
   [/^Claimed out of turn$/, "Sırası değilken aldığı"],
   [/^Tiles caught$/, "Yakaladığı işlek"],
   [/^Own tiles caught$/, "Yakalanan taşı"],
@@ -273,13 +273,13 @@ const TR = [
     ],
     [
       "Once a side has no stones left, whoever's side it is gets all that are left on the other. The most stones win the game and a point; 24 each is a draw. The other starts the next game.",
-      "Bir tarafın taşları bitince oyun biter: taşı biten, rakibin kuyularında kalanları da alır. En çok taş oyunu ve bir puanı kazanır; 24-24 berabere. Sonraki oyunu öteki başlatır.",
+      "Bir tarafın taşları bitince oyun biter: taşı biten, rakibin kuyularında kalanları da alır. En çok taş oyunu ve bir puanı kazanır; 24-24 berabere. Sonraki oyuna diğeri başlar.",
     ],
     ["Ludo", "Kızma birader"],
     ["Roll the die", "Zarı at"],
     [
       "2 to 4 players, four pieces each. Take all four round the board and home before the others.",
-      "2-4 oyuncu, dörder piyon. Dördünü de ötekilerden önce tahtanın çevresinden dolaştırıp eve sok.",
+      "2-4 oyuncu, dörder piyon. Dördünü de diğerlerinden önce tahtanın çevresinden dolaştırıp eve sok.",
     ],
     [
       "In your turn, tap the die, then the piece to move by its number.",
@@ -322,11 +322,11 @@ const TR = [
     ],
     [
       "Lay your five ships where the other can't see: drag one to move it, tap it to turn it, or shuffle them all. Then press Ready.",
-      "Beş gemini ötekine göstermeden yerleştir: taşımak için sürükle, çevirmek için dokun ya da hepsini karıştır. Sonra Hazırım'a bas.",
+      "Beş gemini rakibine göstermeden yerleştir: taşımak için sürükle, çevirmek için dokun ya da hepsini karıştır. Sonra Hazırım'a bas.",
     ],
     [
       "Take turns shooting at a square of the other's sea: red is a hit, white a miss. A finger's first tap aims, the second fires.",
-      "Sırayla ötekinin denizinde bir kareye ateş edin: kırmızı isabet, beyaz ıska. Parmakla ilk dokunuş nişan alır, ikincisi ateş eder.",
+      "Sırayla rakibin denizinde bir kareye ateş edin: kırmızı isabet, beyaz ıska. Parmakla ilk dokunuş nişan alır, ikincisi ateş eder.",
     ],
     [
       "A ship is sunk once every square of it's hit, and then it shows. Sink all five to win the game and a point.",
@@ -334,7 +334,7 @@ const TR = [
     ],
     [
       "The other shoots first in the next game.",
-      "Sonraki oyunda ilk atışı öteki yapar.",
+      "Sonraki oyunda ilk atışı diğeri yapar.",
     ],
     ["Yacht", "Yat"],
     ["Keep a die", "Zarı tut"],
@@ -390,7 +390,7 @@ const TR = [
     ["Dots and boxes", "Kare kapmaca"],
     [
       "Take turns drawing a line between two dots, side by side or one over the other: tap between them. The other starts the next game.",
-      "Sırayla yan yana ya da alt alta iki nokta arasına çizgi çekin: aralarına dokun. Sonraki oyunu öteki başlatır.",
+      "Sırayla yan yana ya da alt alta iki nokta arasına çizgi çekin: aralarına dokun. Sonraki oyuna diğeri başlar.",
     ],
     [
       "Draw a box's fourth side and it's yours, and you draw again.",
@@ -402,11 +402,11 @@ const TR = [
     ],
     [
       "Too far behind to win? Call it a game in ⋯, and it goes to the other.",
-      "Artık kazanamaz mısın? ⋯ menüsünden oyunu bitir, oyun ötekinin olur.",
+      "Kazanma şansın kalmadı mı? ⋯ menüsünden oyunu bitir, oyunu rakibin kazanır.",
     ],
     [
       "Take turns writing an S or an O: pick the letter below the squares, then tap an empty one. The other starts the next game.",
-      "Sırayla S ya da O yazın: karelerin altından harfi seç, sonra boş bir kareye dokun. Sonraki oyunu öteki başlatır.",
+      "Sırayla S ya da O yazın: karelerin altından harfi seç, sonra boş bir kareye dokun. Sonraki oyuna diğeri başlar.",
     ],
     [
       "Make S-O-S in a line, across, down or diagonally, with any letters there, and it's yours, and you write again.",
@@ -425,7 +425,7 @@ const TR = [
     ],
     [
       "Attack the other's king so that it can't get away, checkmate, to win the game and a point. A king in check has to be made safe at once.",
-      "Ötekinin şahına kaçamayacağı bir saldırı yap: şah mat, oyunu ve bir puanı kazanır. Şah çekilince önce şahını kurtarman gerekir.",
+      "Rakibin şahını kaçamayacağı şekilde tehdit et: şah mat, oyunu ve bir puanı kazandırır. Şah çekilince önce şahını kurtarman gerekir.",
     ],
     [
       "Castle by moving the king two squares towards a rook, with nothing between them and neither moved yet, unless the king is in check or crosses one.",
@@ -441,7 +441,7 @@ const TR = [
     ],
     [
       "Lost already? Resign in ⋯. Agreed on a draw? Start a new game there.",
-      "Oyun gitti mi? ⋯ menüsünden terk et. Berabereye mi anlaştınız? Oradan yeni oyun başlatın.",
+      "Oyun gitti mi? ⋯ menüsünden terk et. Beraberlikte mi anlaştınız? Oradan yeni oyun başlatın.",
     ],
     // Tombala
     [
@@ -468,7 +468,7 @@ const TR = [
     ],
     [
       "Your card is yours alone till you call: any call, right or wrong, shows it to everyone, checked together.",
-      "Kartını çağırana kadar yalnız sen görürsün: doğru ya da yanlış her çağrıda kartın herkese gösterilir, birlikte kontrol edilir.",
+      "Kartını, çinko ya da tombala diyene kadar yalnız sen görürsün; dediğin doğru da olsa yanlış da, kartın herkese gösterilir, birlikte kontrol edilir.",
     ],
     [
       "Call when a whole row is covered: the first to call takes the first line; then two rows take the second line, and the whole card Tombala, which ends the game.",
@@ -476,7 +476,7 @@ const TR = [
     ],
     [
       "A call made on the same draw as the first shares the prize. A wrong call costs nothing but a laugh.",
-      "İlkiyle aynı çekilişte yapılan çağrı ödülü paylaşır. Yanlış çağrının bedeli yok, birkaç kahkaha dışında.",
+      "Aynı sayıda ilk diyenle birlikte diyen, ödülü onunla paylaşır. Yanlış demenin cezası yok, olsa olsa gülerler.",
     ],
     [
       "In ⋯ → Settings, the table can write down what each line and Tombala win.",
@@ -484,7 +484,7 @@ const TR = [
     ],
     [
       "🤖 seats a bot, as many as you like: it covers and calls, a little slower than you could, and leaves the drawing to you.",
-      "🤖 masaya bir bot oturtur, istediğin kadar: kartını kapatır ve çağırır, senden biraz yavaş; sayıları çekmek sana kalır.",
+      "🤖 masaya bir bot oturtur, istediğin kadar: kartını kendi kapatır, çinko der, ama senden biraz yavaştır; sayıları çekmek sana kalır.",
     ],
     [
       "When the game ends, everyone's card shows as they left it, the closest first.",
@@ -492,7 +492,7 @@ const TR = [
     ],
     [
       "Open the room on a TV without sitting down: it shows the numbers drawn and every call. In ⋯ → Settings it can read them aloud.",
-      "Odayı oturmadan bir televizyonda aç: çekilen sayıları ve her çağrıyı gösterir. ⋯ → Ayarlar'dan bunları sesli de okuyabilir.",
+      "Odayı oturmadan bir televizyonda aç: çekilen sayıları ve her çinkoyu gösterir. ⋯ → Ayarlar'dan bunları sesli de okuyabilir.",
     ],
     [
       "Type a number on your card to cover it, or uncover it",
@@ -537,7 +537,7 @@ const TR = [
     ],
     [
       "Try a word while the others play, and drag your tiles along the rack to arrange them: only you see it.",
-      "Ötekiler oynarken kelimeni dene, taşlarını ıstakada sürükleyerek diz: yalnız sen görürsün.",
+      "Diğerleri oynarken kelimeni dene, taşlarını ıstakada sürükleyerek diz: yalnız sen görürsün.",
     ],
     [
       "A bot plays about as well as you do.",
@@ -553,13 +553,13 @@ const TR = [
     ],
     [
       "It ends when someone's out of tiles and the bag's empty: they gain what the others hold, and the others lose it. Or after two turns each with no word. The highest score wins.",
-      "Torba boşken birinin taşı bitince oyun biter: ötekilerin elindekiler ona eklenir, onlardan düşülür. Herkes üst üste iki tur kelime yazmazsa da biter. En yüksek puan kazanır.",
+      "Torba boşken birinin taşı bitince oyun biter: diğerlerinin elinde kalanlar ona eklenir, onlardan düşülür. Herkes üst üste iki tur kelime yazmazsa da biter. En yüksek puan kazanır.",
     ],
-    ["Five in a row", "Sırada beş"],
-    ["Four in a row", "Sırada dört"],
+    ["Five in a row", "Beşi bir sırada"],
+    ["Four in a row", "Dördü bir sırada"],
     [
       "Take turns dropping a disc down a column, where it rests on the ones under it. Black starts; the other starts the next game.",
-      "Sırayla bir sütuna pul bırakın; pul alttakilerin üstüne oturur. Siyah başlar; sonraki oyunu öteki başlatır.",
+      "Sırayla bir sütuna pul bırakın; pul alttakilerin üstüne oturur. Siyah başlar; sonraki oyuna diğeri başlar.",
     ],
     [
       "Four or more of yours in a line, across, down or diagonally, wins the game and a point.",
@@ -567,11 +567,11 @@ const TR = [
     ],
     [
       "A full rack with no line is a draw.",
-      "Sıra olmadan dolan çerçeve berabere.",
+      "Kimse dördü bir sıraya getiremeden çerçeve dolarsa oyun berabere biter.",
     ],
     [
       "Take turns putting a stone on an empty point of the 15×15 board. Black starts; the other starts the next game.",
-      "15×15 tahtada sırayla boş bir noktaya taş koyun. Siyah başlar; sonraki oyunu öteki başlatır.",
+      "15×15 tahtada sırayla boş bir noktaya taş koyun. Siyah başlar; sonraki oyuna diğeri başlar.",
     ],
     [
       "Five or more of yours in a line, across, down or diagonally, wins the game and a point.",
@@ -579,7 +579,7 @@ const TR = [
     ],
     [
       "A full board with no line is a draw.",
-      "Sıra olmadan dolan tahta berabere.",
+      "Kimse beşi bir sıraya getiremeden tahta dolarsa oyun berabere biter.",
     ],
     [
       "Four players, each on their own, 13 cards each, the ace high.",
@@ -587,11 +587,11 @@ const TR = [
     ],
     [
       "Bid in turn the tricks you'll take, at least 5 and more than the last bid, or pass, out for the deal. The last one in names trumps and leads; if everyone passes, the first to bid takes it at 4.",
-      "Sırayla alacağın el sayısını söyle: en az 5 ve son ihaleden fazla; ya da pas de, o elde ihaleden çıkarsın. Son kalan kozu seçer ve ilk kartı atar; herkes pas derse ihale 4'le ilk söyleyene kalır.",
+      "Sırayla alacağın el sayısını söyle: en az 5 ve son ihaleden fazla; ya da pas de, o dağıtımda ihaleden çıkarsın. Son kalan kozu seçer ve ilk kartı atar; herkes pas derse ihale 4'le ilk söyleyene kalır.",
     ],
     [
       "Follow the suit led, higher than the highest of it on the table if you can. With none of it, trump, higher than a trump on the table if you can; with neither, play anything.",
-      "Yerdeki rengi takip et, elinde varsa yerdekinden büyüğünü at. O renk yoksa koz çak, yerde koz varsa elinde varsa daha büyüğüyle; ikisi de yoksa istediğini at.",
+      "Yerdeki renkten oyna, elinde varsa yerdekinden büyüğünü at. O renk yoksa koz çak; yerde koz varsa mümkünse daha büyüğünü at. İkisi de yoksa istediğini at.",
     ],
     [
       "No trump is led till one's been played. The highest trump takes the trick, or with none, the highest of the suit led; whoever takes it leads the next.",
@@ -603,7 +603,7 @@ const TR = [
     ],
     [
       "Each trick is a point. A bidder short of their bid, or anyone else who takes none, goes down: they lose the bid instead.",
-      "Her el bir puan. İhaleyi alan söylediği kadar, ya da başka biri hiç el alamazsa batar: ihale kadar puan kaybeder.",
+      "Her el bir puan. İhaleyi alan, söylediği kadar el alamazsa batar; diğerleri de hiç el alamazsa batar. Batan, ihale kadar puan kaybeder.",
     ],
     [
       "Round each face a ring fills a trick at a time, the bidder's cut into their bid; anyone else still on none once tricks are being taken is ringed red. Trumps' cards have a gold edge.",
@@ -618,7 +618,7 @@ const TR = [
     ["A jump has to be taken", "Taş yemek zorunlu"],
     [
       "Take turns marking a square, X first; the other starts the next game.",
-      "Sırayla bir kareye işaret koyun, önce X; sonraki oyuna öteki başlar.",
+      "Sırayla bir kareye işaret koyun, önce X; sonraki oyuna diğeri başlar.",
     ],
     [
       "Three of yours in a row, across, down or diagonally, wins the game and a point.",
@@ -626,7 +626,7 @@ const TR = [
     ],
     [
       "Nine small boards in one. Where you mark in a small board sends the other to that board of the nine.",
-      "Dokuz küçük tahta bir arada. Küçük tahtada nereye işaret koyarsan öteki, dokuzun o yerdeki tahtasına oynar.",
+      "Dokuz küçük tahta bir arada. Küçük tahtada nereye işaret koyarsan rakibin dokuz tahtadan o yerdekine oynar.",
     ],
     [
       "Three in a row takes a small board; three boards in a row win the game and a point. Sent to a board that's decided, play anywhere.",
@@ -642,19 +642,19 @@ const TR = [
     ],
     [
       "Two or more of the other's checkers close a point. A lone one is a blot: land on it to hit it, and it goes to the bar.",
-      "Ötekinin iki ya da daha çok pulu haneyi kapatır. Tek pul açıktır: üstüne gelirsen vurursun, pul bara gider.",
+      "Rakibin iki ya da daha çok pulu olan hane kapıdır, girilmez. Tek pul açıktır: üstüne gelirsen kırarsın, pul bara gider.",
     ],
     [
       "A checker on the bar comes back in on the other's home board before anything else moves.",
-      "Bardaki pul, başka bir pul oynamadan önce ötekinin evinden içeri girer.",
+      "Bardaki pul, başka bir pul oynamadan önce rakibin evinden içeri girer.",
     ],
     [
       "A win is a point; a mars, the other having borne none off, is two. A die each decides who starts the first game; its winner starts the next.",
-      "Kazanmak bir puan; mars, öteki hiç pul toplamamışken, iki puan. İlk oyuna kimin başlayacağını birer zar belirler; sonrakine kazanan başlar.",
+      "Kazanan bir puan alır; rakip hiç pul toplayamadıysa mars olur, iki puan. İlk oyuna kimin başlayacağını birer zar belirler; sonrakine kazanan başlar.",
     ],
     [
       "Too far behind to win once you've passed each other? Call it a game in ⋯, and it goes to the other.",
-      "Pullar birbirini geçti ve yetişemeyecek kadar geride misin? ⋯ menüsünden oyunu bitir, oyun ötekinin olur.",
+      "Pullar birbirini geçti ve yetişemeyecek kadar geride misin? ⋯ menüsünden oyunu bitir, oyunu rakibin kazanır.",
     ],
     [
       "Men step diagonally forward on the dark squares; black moves first, and you swap colours each game.",
@@ -670,7 +670,7 @@ const TR = [
     ],
     [
       "Take or block all the other's pieces to win. 40 moves each with no jump and no man going forward is a draw.",
-      "Ötekinin bütün taşlarını ye ya da kıpırdayamaz bırak. Kimse taş yemeden ve ileri taş sürmeden geçen kişi başı 40 hamle berabere biter.",
+      "Rakibin bütün taşlarını ye ya da hareketsiz bırak. Kişi başı 40 hamle boyunca kimse taş yemez ve ileri taş sürmezse oyun berabere biter.",
     ],
     [
       "Men step straight forward or sideways, never back; white moves first, and you swap colours each game.",
@@ -686,7 +686,7 @@ const TR = [
     ],
     [
       "Take or block all the other's pieces to win. A king against a lone man is a draw, as are 40 moves each with no jump and no man going forward.",
-      "Ötekinin bütün taşlarını ye ya da kıpırdayamaz bırak. Tek taşa karşı dama berabere biter; kimse taş yemeden ve ileri taş sürmeden geçen kişi başı 40 hamle de öyle.",
+      "Rakibin bütün taşlarını ye ya da hareketsiz bırak. Tek taşa karşı tek dama berabere biter; kişi başı 40 hamle boyunca kimse taş yemez ve ileri taş sürmezse de öyle.",
     ],
     [
       "Take turns putting a stone on an empty point, black first; you swap colours each game. Tap your bowl to pass.",
@@ -706,7 +706,7 @@ const TR = [
     ],
     [
       "Every stone left counts, so capture the other's dead stones before you pass. After a pass the board shows whose each empty point would be.",
-      "Kalan her taş sayılır; pas geçmeden ötekinin ölü taşlarını esir al. Bir pastan sonra tahta, her boş noktanın kime sayılacağını gösterir.",
+      "Kalan her taş sayılır; pas geçmeden rakibin ölü taşlarını esir al. Bir pastan sonra tahta, her boş noktanın kime sayılacağını gösterir.",
     ],
     [
       "The higher count wins the game and a point.",
@@ -745,7 +745,7 @@ const TR = [
     ["Pick up, then put down", "Kaldır, sonra bırak"],
     ["Move over the board", "Tahtada gez"],
     ["Tap where you are", "Bulunduğun yere dokun"],
-    ["Cancel, then unselect", "Vazgeç, sonra seçimi bırak"],
+    ["Cancel, then unselect", "Vazgeç, sonra seçimi kaldır"],
     ["Lay what's selected", "Seçilenleri aç"],
     ["Throw the tile", "Taşı at"],
     ["Finish with it", "Onunla bitir"],
@@ -755,7 +755,7 @@ const TR = [
     ["Call it", "İşlek de"],
     [
       "Spread the discards, while it's held, where they can be looked through",
-      "Bakılabilen elde atılan taşları yayar, basılı tutarken",
+      "Basılı tutarken atılan taşları yayar (taşlara bakılabilen ellerde)",
     ],
     ["Space", "Boşluk"],
     [
@@ -768,7 +768,7 @@ const TR = [
     ],
     [
       "13 hands, each opened with the melds it names; the last is finished from the hand in one go, nothing laid before.",
-      "13 el; her el söylediği perlerle açılır, sonuncusu önceden hiçbir şey açmadan tek seferde elden bitirilir.",
+      "13 el. Her el, o elde istenen perlerle açılır; son elde önceden hiçbir şey açılmaz, tek seferde elden bitilir.",
     ],
     [
       "Once open, lay more melds and add to anyone's; finish by throwing your last tile.",
@@ -776,7 +776,7 @@ const TR = [
     ],
     [
       "A discard can be claimed out of turn, with a tile from the middle as a penalty; a tile thrown that fits a meld on the table can be called (Call!), and its thrower pays 20. A wrong call costs nothing, and everyone sees it.",
-      "Atılan taş sırası gelmeden istenebilir, ceza olarak ortadan bir taşla; yerdeki bir pere işleyen atılan taşa işlek denebilir (İşlek!), atan 20 öder. Yanlış işlek bir şeye mal olmaz, ama herkes görür.",
+      "Atılan taşı sıran gelmeden isteyebilirsin, ceza olarak ortadan bir taş daha alırsın. Yerdeki bir pere işleyen taş atılırsa İşlek! de, atan 20 öder. Yanlış işleğin cezası yok, ama herkes görür.",
     ],
     [
       "Finishing scores −20, not opening 100, the rest their tiles (an okey 25); the okey thrown last doubles them. The lowest total after 13 hands wins.",
@@ -807,7 +807,7 @@ const TR = [
   [/^Keep a tile to discard$/, "Atmak için bir taş bırak"],
   [
     /^No laying down this round: finish from your hand$/,
-    "Elden elinde yere açılmaz",
+    "Bu elde per açılmaz: elden bitir",
   ],
   [/^Open your hand first$/, "Önce elini aç"],
   [/^Pick the pairs to open with$/, "Açacağın çiftleri seç"],
@@ -818,7 +818,7 @@ const TR = [
   ],
   [
     /^No opening this round: finish from your hand$/,
-    "Elden elinde açma yok: elinden bitir",
+    "Bu elde açma yok: elden bitir",
   ],
   [/^You've already opened$/, "Zaten açtın"],
   [
@@ -833,7 +833,7 @@ const TR = [
   [/^Open with (\d+)\+ or (\d+) pairs$/, "$1+ sayıyla ya da $2 çiftle aç"],
   [
     /^Use the tile you took from the discard, or put it back$/,
-    "Yerden aldığın taşı işle ya da geri koy",
+    "Yandan aldığın taşı kullan ya da geri koy",
   ],
   [
     /^You opened with pairs: lay pairs, or add to sets and runs$/,
@@ -846,7 +846,7 @@ const TR = [
     /^Only a tile you laid this turn comes back$/,
     "Yalnızca bu tur açtığın ya da işlediğin taş geri alınır",
   ],
-  [/^Take back the tile past it first$/, "Önce ötesindeki taşı geri al"],
+  [/^Take back the tile past it first$/, "Önce onun ucundaki taşı geri al"],
   [
     /^No okey there that tile can replace$/,
     "Bu taşın yerine geçeceği okey yok",
@@ -868,7 +868,7 @@ const TR = [
   [/^You already drew this turn$/, "Bu tur zaten çektin"],
   [/^That's your own tile$/, "Bu senin taşın"],
   [/^That's your partner's tile$/, "Bu eşinin taşı"],
-  [/^Too late to catch it$/, "Yakalamak için geç: ortadan çekildi"],
+  [/^Too late to catch it$/, "Geç kaldın: ortadan taş çekildi"],
   [/^Partners take four players$/, "Eşli oyun dört kişiyle oynanır"],
   [/^A round takes two players$/, "Bir el en az iki kişiyle oynanır"],
   [
@@ -877,21 +877,21 @@ const TR = [
   ],
   // the next game's settings (rulesets.js, GameSettings.jsx)
   [/^Give the rules a name$/, "Kurallara bir ad ver"],
-  [/^2 to 8 players$/, "2 ile 8 arası oyuncu"],
-  [/^1 to 4 sets of tiles$/, "1 ile 4 arası taş takımı"],
+  [/^2 to 8 players$/, "Oyuncu sayısı 2 ile 8 arasında olmalı"],
+  [/^1 to 4 sets of tiles$/, "Taş takımı 1 ile 4 arasında olmalı"],
   [/^Not enough tiles for those hands$/, "Bu eller için taş yetmez"],
   [
     /^Not enough tiles left to deal you in$/,
     "Sana dağıtacak kadar taş kalmadı",
   ],
-  [/^Fill in every number$/, "Her sayıyı doldur"],
+  [/^Fill in every number$/, "Bütün sayıları doldur"],
   [/^Too many tiles for the rack$/, "Istakaya bu kadar taş sığmaz"],
-  [/^1 to 50 rounds$/, "1 ile 50 arası el"],
+  [/^1 to 50 rounds$/, "El sayısı 1 ile 50 arasında olmalı"],
   [
     /^Round (\d+) asks for more than a hand holds$/,
-    "$1. el, elin tutabileceğinden fazlasını istiyor",
+    "$1. el, bir ele sığandan fazla taş istiyor",
   ],
-  [/^That name is taken$/, "Bu ad alınmış"],
+  [/^That name is taken$/, "Bu ad kullanılıyor"],
   [/^Saved on this device$/, "Bu cihaza kaydedildi"],
   // what each setting does (GameSettings.jsx)
   [
@@ -956,7 +956,7 @@ const TR = [
   ],
   [
     /^Laying all but one tile at once and finishing opens below the points too$/,
-    "Tek taş hariç hepsini bir seferde açıp bitirmek, açış sayısının altında da açar",
+    "Tek taş hariç hepsini bir seferde açıp bitirmek, açılış sayısının altında da açar",
   ],
   [
     /^A round that ends this way is scored as usual; off: it's dealt again, and only the okeys held score$/,
@@ -1035,12 +1035,12 @@ const TR = [
   [/^changed$/, "değişti"],
   [
     /^Never played this way: it may break mid-game$/,
-    "Böyle hiç oynanmadı: oyun ortasında bozulabilir",
+    "Bu ayarlarla hiç oynanmadı: oyun ortasında bozulabilir",
   ],
   [/^(.+) put the tile back: \+(\d+)$/, "$1 taşı geri bıraktı: +$2"],
   [
     /^You opened with pairs: (\d+) tiles a turn$/,
-    "Çift açtın: elde en fazla $1 taş işlersin",
+    "Çift açtın: bir turda en fazla $1 taş işlersin",
   ],
   [/^You can take (\d+) a round$/, "Bir elde en fazla $1 taş alabilirsin"],
   [/^No tiles left for the extra draw$/, "Ekstra çekmek için taş kalmadı"],
@@ -1098,20 +1098,21 @@ const TR = [
   [/^(.+): next round doesn't wait$/, "$1: sonraki el beklemez"],
   [/^Someone$/, "Biri"],
   [/^ready$/, "hazır"],
-  [/^Waiting to start$/, "Başlatılmayı bekliyor"],
+  [/^Waiting to start$/, "Başlaması bekleniyor"],
   // a ready check after a break (⋯, hooks/useRoom.js)
-  [/^Ready check$/, "Hazır mısınız?"],
-  [/^(.+): ready check$/, "$1: hazır mısınız?"],
+  [/^Start a ready check$/, "Hazır kontrolü başlat"],
+  [/^Ready check$/, "Hazır kontrolü"],
+  [/^(.+) started a ready check$/, "$1 hazır kontrolü başlattı"],
   [/^Ready$/, "Hazırım"],
   [/^Press when you're ready$/, "Hazır olunca bas"],
   [/^Waiting for the others$/, "Diğerleri bekleniyor"],
   // the tab's title, while it waits on a page that's hidden
   [/^Ready\?$/, "Hazır mısın?"],
-  [/^End the ready check$/, "Beklemeyi bitir"],
+  [/^End the ready check$/, "Hazır kontrolünü bitir"],
   [/^End$/, "Bitir"],
   [/^Waiting for everyone to be ready$/, "Herkesin hazır olması bekleniyor"],
   [/^Everyone's ready$/, "Herkes hazır"],
-  [/^Ready check ended$/, "Bekleme bitti"],
+  [/^Ready check ended$/, "Hazır kontrolü bitti"],
   [/^Go on without waiting$/, "Beklemeden devam et"],
   // a browser with WebRTC off (constants.js)
   [
@@ -1135,8 +1136,8 @@ const TR = [
     /^not enough players to start the game$/,
     "Başlamak için yeterli oyuncu yok",
   ],
-  [/^That hand doesn't finish$/, "Bu el bitmiyor"],
-  [/^Duplicate tile detected$/, "Aynı taştan fazla var"],
+  [/^That hand doesn't finish$/, "Bu elle bitilmez"],
+  [/^Duplicate tile detected$/, "Aynı taş birden fazla yerde"],
   [
     /^(.+) wants? (red|black|blue|yellow|green|purple) (\d+)$/,
     (_, who, color, rank) =>
@@ -1145,21 +1146,21 @@ const TR = [
   [/^(.+) wants? fake okey$/, (_, who) => `${both(who)} sahte okeyi istiyor`],
   // labels
   [/^Start$/, "Başlat"],
-  [/^Opening$/, "Açış"],
+  [/^Opening$/, "Açılış"],
   [/^From the hand$/, "Elden bitir"],
   [/^Melds$/, "Perler"],
   [/^Points or pairs$/, "Sayı ya da çift"],
   [/^The table$/, "Masa"],
-  [/^Opening and laying down$/, "Açmak ve işlemek"],
+  [/^Opening and laying down$/, "Açma ve işleme"],
   [/^The discards$/, "Atılan taşlar"],
   [/^When the pile runs out$/, "Deste bitince"],
   [/^Bots$/, "Botlar"],
-  [/^Opening points$/, "Açış sayısı"],
-  [/^Opening pairs$/, "Açış çifti"],
+  [/^Opening points$/, "Açılış sayısı"],
+  [/^Opening pairs$/, "Açılış çifti"],
   [/^Rounds$/, "Eller"],
   [/^Pair$/, "Çift"],
   [/^Add a meld$/, "Per ekle"],
-  [/^Remove the round$/, "Eli kaldır"],
+  [/^Remove the round$/, "Bu eli sil"],
   [/^Add a round$/, "El ekle"],
   [/^or$/, "ya da"],
   [/^pairs$/, "çift"],
@@ -1225,7 +1226,7 @@ const TR = [
   // Chess
   [/^Resign$/, "Terk et"],
   [/^Check!$/, "Şah!"],
-  [/^The pawn becomes$/, "Piyon şuna dönüşür"],
+  [/^The pawn becomes$/, "Piyon neye dönüşsün?"],
   [/^Queen$/, "Vezir"],
   [/^Rook$/, "Kale"],
   [/^Bishop$/, "Fil"],
@@ -1242,7 +1243,7 @@ const TR = [
     "Aynı konum üç kez geldi: berabere",
   ],
   [/^50 moves with nothing taken: a draw$/, "Taş alınmadan 50 hamle: berabere"],
-  [/^It's a game: (.+) wins$/, "Oyun belli: $1 kazanır"],
+  [/^It's a game: (.+) wins$/, "Sonuç belli: $1 kazanır"],
   [/^The game ends after this deal$/, "Oyun bu dağıtımdan sonra bitiyor"],
   [/^Scores$/, "Puanlar"],
   [/^Total$/, "Toplam"],
@@ -1267,9 +1268,10 @@ const TR = [
   [/^Free the seat first$/, "Önce yeri boşalt"],
   [/^(.+) opened a seat$/, "$1 yer açtı"],
   [/^(.+) closed a seat$/, "$1 yer kapattı"],
-  [/^Ask to watch: (.+)$/, "İzlemek için sor: $1"],
-  [/^Asked: (.+)$/, "Soruldu: $1"],
+  [/^Ask to watch: (.+)$/, "İzleme isteği gönder: $1"],
+  [/^Asked: (.+)$/, "İstek gönderildi: $1"],
   [/^Watch: (.+)$/, "İzle: $1"],
+  [/^Watch$/, "İzle"],
   [/^Stop watching: (.+)$/, "İzlemeyi bırak: $1"],
   [/^Twists$/, "Değişik kurallar"],
   [/^Start Game$/, "Oyunu başlat"],
@@ -1287,27 +1289,27 @@ const TR = [
     exact(
       "Seconds a turn may take; then it plays itself: a tile drawn, and the one a bot would throw thrown",
     ),
-    "Bir sıranın kaç saniye süreceği; süre dolunca kendi oynanır: bir taş çekilir, bir botun atacağı taş atılır",
+    "Bir turun kaç saniye süreceği; dolunca kendiliğinden oynanır: taş çekilir, botun atacağı taş atılır",
   ],
   [/^More colours$/, "Daha çok renk"],
   [
     exact("How many colours the tiles come in, 4 to 6"),
-    "Taşlar kaç renk, 4'ten 6'ya",
+    "Taşların kaç renk olacağı, 4 ile 6 arası",
   ],
   [/^Higher numbers$/, "Daha büyük sayılar"],
   [
     exact("How high the tiles go, 13 to 20"),
-    "Taşlar kaça kadar gider, 13'ten 20'ye",
+    "Taşların kaça kadar gideceği, 13 ile 20 arası",
   ],
-  [/^4 to 6 colours$/, "4 ila 6 renk"],
+  [/^4 to 6 colours$/, "Renk sayısı 4 ile 6 arasında olmalı"],
   [
     exact("Tiles go up to 13 at least, 20 at most"),
-    "Taşlar en az 13'e, en çok 20'ye kadar",
+    "En büyük sayı 13 ile 20 arasında olmalı",
   ],
   [/^First (.+) gives a tile$/, "Önce $1 bir taş verecek"],
   [/^Tap a tile to give: (.+)$/, "Vereceğin taşa dokun: $1"],
   [/^(.+) gives a tile: (.+)$/, "$1 taş verecek: $2"],
-  [/^Ask to watch from ⋯$/, "İzlemek için ⋯ menüsünden sor"],
+  [/^Ask to watch from ⋯$/, "İzlemek için ⋯ menüsünden istek gönder"],
   [/^(.+) wants to watch your hand$/, "$1 elini izlemek istiyor"],
   [/^No more watching for: (.+)$/, "Artık izlemesin: $1"],
   [/^Accept$/, "Kabul et"],
@@ -1320,7 +1322,7 @@ const TR = [
   [/^Table menu$/, "Masa menüsü"],
   [/^Sure\? Tap again$/, "Emin misin? Tekrar dokun"],
   [/^Saved games$/, "Kayıtlı oyunlar"],
-  [/^Set up a game$/, "Oyun ayarla"],
+  [/^Set up a game$/, "Oyun kur"],
   [/^Rules$/, "Kurallar"],
   [/^On this device$/, "Bu cihazda"],
   [
@@ -1350,7 +1352,7 @@ const TR = [
   [/^Hints$/, "İpuçları"],
   [
     /^Draw a box round tiles to pick up several$/,
-    "Birkaç taşı almak için çevrelerine kutu çiz",
+    "Birkaç taşı birden almak için etraflarına kutu çiz",
   ],
   [
     /^Right-click your tile to turn it over$/,
@@ -1361,12 +1363,16 @@ const TR = [
     "Taşını çevirmek için basılı tutup bırak",
   ],
   [
+    /^Drag a tile you've just thrown back within a second to keep it$/,
+    "Attığın taşı bir saniye içinde geri sürüklersen elinde kalır",
+  ],
+  [
     /^Tap a pile of discards to look through it$/,
     "Atılan taşlara bakmak için desteye dokun",
   ],
   [
     /^Tap a checker twice to have it moved$/,
-    "Pula iki kez dokun, kendi oynasın",
+    "Pula iki kez dokun, kendiliğinden oynansın",
   ],
   [
     /^Tap a card early to play it on your turn$/,
@@ -1396,6 +1402,17 @@ const TR = [
   // the site's menu (Menu.jsx)
   [/^Find a game$/, "Oyun bul"],
   [/^No game by that name$/, "Bu adda oyun yok"],
+  [/^Play with anyone$/, "Herkese açık masalar"],
+  [
+    /^Public table: anyone can join, and sees your name$/,
+    "Herkese açık masa: isteyen oturabilir, adını herkes görür",
+  ],
+  [/^This table's full$/, "Bu masa dolu"],
+  [/^Next table$/, "Sıradaki masa"],
+  [
+    /^Can't reach other players now, only bots$/,
+    "Şu an başka oyunculara ulaşılamıyor, yalnız botlar var",
+  ],
   [/^you$/, "sen"],
   [/^Change your name$/, "Adını değiştir"],
   // a new player's name, till they change it (useStore.js)
@@ -1457,10 +1474,10 @@ const TR = [
   ],
   [
     /^Try your word on the board while the others play$/,
-    "Ötekiler oynarken kelimeni tahtada dene",
+    "Diğerleri oynarken kelimeni tahtada dene",
   ],
   [/^(.+) swapped tiles$/, "$1 taş değiştirdi"],
-  [/^The word list is still on its way$/, "Kelime listesi daha yükleniyor"],
+  [/^The word list is still on its way$/, "Kelime listesi hâlâ yükleniyor"],
   [/^Lay your tiles in one line$/, "Taşlarını tek bir sıraya diz"],
   [/^Leave no gap between your tiles$/, "Taşlarının arasında boşluk bırakma"],
   [/^The first word goes over the middle$/, "İlk kelime ortadan geçmeli"],
@@ -1475,11 +1492,11 @@ const TR = [
   [/^First line$/, "Birinci çinko"],
   [/^Second line$/, "İkinci çinko"],
   [/^Line!$/, "Çinko!"],
-  [/^Not yet!$/, "Daha değil!"],
+  [/^Not yet!$/, "Henüz değil!"],
   [/^Read the numbers aloud$/, "Sayıları sesli oku"],
   [/^Numbers drawn$/, "Çekilen sayılar"],
   [/^(\d+) isn't on your card$/, "$1 kartında yok"],
-  [/^(\d+) hasn't been drawn$/, "$1 daha çekilmedi"],
+  [/^(\d+) hasn't been drawn$/, "$1 henüz çekilmedi"],
   [/^The cage is empty$/, "Çark boş"],
   [/^Not a full row yet$/, "Henüz dolu bir sıran yok"],
   [/^Not two full rows yet$/, "Henüz iki dolu sıran yok"],
@@ -1492,9 +1509,14 @@ const TR = [
   [/^Knock on the table$/, "Masaya vur"],
   [/^Say something$/, "Bir şey söyle"],
   [/^Emotes$/, "Emote'lar"],
+  [/^Find an emote$/, "Emote ara"],
+  [
+    /^As you write: finish an emote's name, then on to the next match$/,
+    "Yazarken: emote adını tamamla, tekrar basınca sıradakine geç",
+  ],
   [/^To$/, "Kime"],
   [/^To everyone$/, "Herkese"],
-  [/^Message (.+)$/, "$1: mesaj yaz"],
+  [/^Message (.+)$/, "$1 için mesaj yaz"],
   [
     /^It didn't reach them, and went to no one else$/,
     "Ona ulaşmadı, başkasına da gitmedi",
@@ -1566,7 +1588,7 @@ const TR = [
   [/^Deals$/, "Dağıtım sayısı"],
   [/^Deal$/, "Dağıt"],
   [/^No trumps till one's been played$/, "Koz çıkmadan koz açılmaz"],
-  [/^Follow the suit led$/, "Yerdeki rengi takip et"],
+  [/^Follow the suit led$/, "Yerdeki renkten oynamalısın"],
   [/^Trump it: you have none of the suit led$/, "Koz çak: yerdeki renkten yok"],
   [
     /^Play higher: you have one that beats it$/,
@@ -1576,7 +1598,7 @@ const TR = [
   [/^(.+) starts$/, "$1 başlıyor"],
   [/^(.+): no moves$/, "$1: oynayacak hamle yok"],
   [/^Mars! 2 points$/, "Mars! 2 puan"],
-  [/^Cocked dice!$/, "Zar kırık!"],
+  [/^Cocked dice!$/, "Kırık zar!"],
   // TicTacToe, Go
   [/^Draw$/, "Berabere"],
   [/^That square is taken$/, "Bu kare dolu"],
@@ -1603,19 +1625,19 @@ const TR = [
     "Oyuncuları burada değil: yerlerini ⋯ menüsünden boşaltın",
   ],
   [/^That board is decided$/, "O tahta bitti"],
-  [/^Play in the lit board$/, "Işıklı tahtaya oyna"],
+  [/^Play in the lit board$/, "Parlayan tahtaya oyna"],
   [/^(.+) passed$/, "$1 pas geçti"],
   [/^(.+) wins by (.+)$/, "$1 $2 farkla kazandı"],
   [/^New match$/, "Yeni maç"],
   [/^Match$/, "Maç"],
   [/^First to (\d+) points$/, "$1 puanda biter"],
   [/^Best of (\d+)$/, "$1 oyun üzerinden"],
-  [/^The match is won at (\d+)$/, "Maçı $1 olan alır"],
+  [/^The match is won at (\d+)$/, "Maçı ilk $1 yapan kazanır"],
   [/^Next game$/, "Sonraki oyun"],
-  [/^Play your checker on the bar first$/, "Önce kırık taşını oyna"],
+  [/^Play your checker on the bar first$/, "Önce kırılan pulunu oyna"],
   [
     /^Bring every checker home before bearing off$/,
-    "Taş toplamadan önce bütün taşlarını eve getir",
+    "Pul toplamadan önce bütün pullarını evine getir",
   ],
   [
     /^Only one die can be played: it has to be the higher one$/,

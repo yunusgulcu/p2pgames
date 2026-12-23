@@ -493,7 +493,9 @@ test("a hand is watched by its player's leave, and touched by no one else", asyn
   await expect(tiles).toHaveCount(0);
   await ece.getByRole("button", { name: DOTS }).click();
   await ece
-    .getByRole("button", { name: /^(Ask to watch|İzlemek için sor): Ayşe$/ })
+    .getByRole("button", {
+      name: /^(Ask to watch|İzleme isteği gönder): Ayşe$/,
+    })
     .click();
   await expect(where).toHaveCount(0);
   await ayse

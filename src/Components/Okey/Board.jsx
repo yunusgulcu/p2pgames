@@ -574,6 +574,7 @@ function useTablePick() {
 // hints (Hint.jsx); a pile's only while one can be looked through
 const tips = (state) => [
   "several",
+  "unthrow",
   "turn",
   ...(okey.canPeek(state) && state.players.some((p) => p.discardPile.length > 1)
     ? ["pile"]

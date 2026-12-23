@@ -25,7 +25,7 @@ const game = (page) => page.evaluate(() => window.batak?.get());
 const PASS = /^(Pass|Pas)$/;
 const NEW_GAME = /^(New Game|Yeni oyun)$/;
 const STAND = /^(Stand|Kalk)$/;
-const ASK = /^(Ask to watch|İzlemek için sor): Ayşe$/;
+const ASK = /^(Ask to watch|İzleme isteği gönder): Ayşe$/;
 const ACCEPT = /^(Accept|Kabul et)$/;
 const LET = /^(Let Ece play|Ece oynasın)$/;
 const SURE = /^(Sure\? Tap again|Emin misin\? Tekrar dokun)$/;
@@ -711,7 +711,7 @@ test("a card picked before your turn is played once it comes, if it may be", asy
   await expect(at("QH")).toHaveAttribute("aria-pressed", "true");
   // her turn: a heart may not go on the clubs led; said, and it goes back
   await expect(page.getByRole("status")).toHaveText(
-    /^(Follow the suit led|Yerdeki rengi takip et)$/,
+    /^(Follow the suit led|Yerdeki renkten oynamalısın)$/,
     { timeout: 10000 },
   );
   const s = await game(page);

@@ -1,6 +1,6 @@
 // first, for the site's own CSS to go over it
 import "./vendor/bootstrap.css";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import {
   createRoutesFromElements,
@@ -20,15 +20,18 @@ import { PLAYS } from "./Components/Menu";
 import { peerOpts, webrtc } from "./constants";
 import { t } from "./i18n";
 import { useAuthStore } from "./hooks/useStore";
+import { publicRoom } from "./publicRooms";
 
 // a TURN relay login, for players whose networks block a direct connection.
 // y-webrtc reads peerOpts as it connects to someone, after the login page.
-fetch("/api/turn")
+// Whether there's one:
+const relay = fetch("/api/turn")
   .then((r) => r.json())
-  .then(
-    ({ iceServers }) => iceServers && (peerOpts.config.iceServers = iceServers),
-  )
-  .catch(() => {}); // the dev server has no /api: STUN only
+  .then(({ iceServers }) => {
+    if (iceServers) peerOpts.config.iceServers = iceServers;
+    return !!iceServers;
+  })
+  .catch(() => false); // the dev server has no /api: STUN only
 
 // a browser that can't reach anyone (constants.js) says so, till tapped
 if (!webrtc) {
@@ -98,10 +101,35 @@ function ToRoom() {
   return <Navigate to={`/${roomId}`} replace />;
 }
 
-// a game's own address (/tombala, PLAYS' `links`): a new room at it, never
-// one there is already; any other's a room's
+// A public room (publicRooms.js), its players reached through the relay
+// alone, so none learns another's address: not before there's a login for
+// it, and with none, nobody's reached. The dev server has no relay, and no
+// strangers.
+function PublicRoom() {
+  const [ready, setReady] = useState(import.meta.env.DEV);
+  useEffect(() => {
+    if (import.meta.env.DEV) return;
+    peerOpts.config.iceTransportPolicy = "relay";
+    relay.then((there) => {
+      if (!there) toast(t("Can't reach other players now, only bots"));
+      setReady(true);
+    });
+  }, []);
+  return ready ? <Root /> : null;
+}
+
+// a public room's name; a game's own address (/tombala, PLAYS' `links`): a
+// new room at it, never one there is already; any other's a room's
 function Room() {
-  const link = useParams().roomId.toLowerCase();
+  const { roomId } = useParams();
+  const open = publicRoom(roomId);
+  if (open)
+    return open.id === roomId ? (
+      <PublicRoom />
+    ) : (
+      <Navigate to={`/${open.id}`} replace />
+    );
+  const link = roomId.toLowerCase();
   const play = PLAYS.find((p) => p.links.includes(link));
   return play ? <NewRoom play={play} /> : <Root />;
 }

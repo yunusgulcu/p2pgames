@@ -653,7 +653,7 @@ html:has(.fit) {
     gap: calc(var(--t) * 0.15);
   }
 
-  .moves .said {
+  .moves .move-made {
     display: none;
   }
 
@@ -1474,7 +1474,7 @@ html:has(.fit) {
     gap: calc(var(--t) * 0.15);
   }
 
-  .moves .said {
+  .moves .move-made {
     display: none;
   }
 

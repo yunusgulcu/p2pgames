@@ -5,6 +5,7 @@ import { OkeyContext } from "./OkeyContext";
 // playOnMeld here is the rule, tried out for the ghost
 import {
   laidThisTurn,
+  okeyPlaces,
   addPick as pickOn,
   canLay,
   claimants,
@@ -184,12 +185,13 @@ function Meld({ meld, index }) {
     return ghostOf(okeyState, me, ids, index, atEnd);
   }, [held, okeyState, me, index, atEnd, selected, myHand]);
   // a full küt (every colour, no okey left to swap out) is one tile,
-  // once none of it can be taken back
+  // once none of it can be taken back, nor an okey put back in it
   const ind = okeyState.okeyTile;
+  const places = okeyPlaces(okeyState, me);
   const full =
     meld.type === "kut" &&
     meld.tiles.length === coloursOf(ind) &&
-    !meld.tiles.some((x) => isOkey(x, ind) || back(x));
+    !meld.tiles.some((x) => isOkey(x, ind) || back(x) || places.has(x.id));
   const moves = lastTurn(okeyState);
   const marks = meld.tiles.map((x) => markOf(moves, x.id)).filter(Boolean);
   const mark = marks.length ? Math.min(...marks) : null;
@@ -251,7 +253,9 @@ function Meld({ meld, index }) {
               key={x.id}
               tile={x}
               disabled={!back(x)}
-              className={isNew(x) ? "new" : undefined}
+              className={
+                places.has(x.id) ? "okey-place" : isNew(x) ? "new" : undefined
+              }
               // tiles side by side from one move show its number once, on
               // the last of them
               numbered={
@@ -414,7 +418,7 @@ export function LastTurn() {
       {moves.map((m, i) => (
         <li key={i}>
           <b>{i + 1}</b>
-          <span className="said">
+          <span className="move-made">
             {t(
               m.move === "took" && m.from !== undefined
                 ? `${name(m.by)} took ${name(m.from)}'s discard`

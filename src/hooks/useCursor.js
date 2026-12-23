@@ -55,6 +55,22 @@ function back(s) {
   useCursor.setState({ at: s.lifted.from });
 }
 
+// what's carried is no longer there to carry (another player has it now): the
+// cursor on the nearest stop, along the places it was lifted from
+export function lower() {
+  const { at, lifted } = useCursor.getState();
+  if (!lifted) return;
+  useCursor.setState({ lifted: null });
+  const flat = lines(places.get(lifted.from)?.current.group).flat();
+  const index = (id) => flat.findIndex((e) => e.id === id);
+  const i = index(at) < 0 ? index(lifted.from) : index(at);
+  const near = flat
+    .map((e, j) => ({ id: e.id, p: e.p, far: Math.abs(j - i) }))
+    .filter((e) => e.p.stop?.(null) ?? true)
+    .reduce((m, e) => (!m || e.far < m.far ? e : m), null);
+  if (near) show(near.id);
+}
+
 // the place under the cursor while it shows, its spec
 export function here() {
   const { on, at } = useCursor.getState();

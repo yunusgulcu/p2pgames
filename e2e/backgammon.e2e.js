@@ -483,7 +483,7 @@ test("a cocked die is thrown again before anything's played", async ({
     await expect(page.locator(".bg-die")).toHaveCount(2);
     await expect(page.locator(".bg-checker.movable")).toHaveCount(0);
     await expect(page.locator(".bg-status")).toHaveText(
-      /^(Cocked dice!|Zar kırık!)$/,
+      /^(Cocked dice!|Kırık zar!)$/,
     );
   }
   for (const page of [white, black]) {
@@ -504,7 +504,7 @@ test("it's a game: the one too far behind calls it in ⋯ @sizes", async ({
   const { white, black } = await twoPlayers(browser, info);
   const call = (page) =>
     page.getByRole("button", {
-      name: /^(It's a game: Ayşe wins|Oyun belli: Ayşe kazanır)$/,
+      name: /^(It's a game: Ayşe wins|Sonuç belli: Ayşe kazanır)$/,
     });
   const menu = (page) => page.getByRole("button", { name: MENU }).click();
   await menu(black);

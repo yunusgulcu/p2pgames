@@ -51,6 +51,8 @@ export { useChangedAt } from "../../hooks/useChangedAt";
 import "./top.float.css";
 import { useMedia } from "../Okey/constants";
 import DotsMenu from "../DotsMenu";
+import { useGone } from "../../hooks/useGone";
+import { PUBLIC_SECONDS, inPublic } from "../../publicRooms";
 import ReportItem from "../ReportItem";
 import TurnTime from "./TurnTime";
 import { useWatch } from "../../hooks/useWatch";
@@ -289,13 +291,25 @@ export function useTable(
   const empties = [...seats.keys()].filter((i) => !seats[i]);
   const nextSeat =
     empties.find((i) => running && game.players[i]) ?? empties[0];
+  // in a public room (publicRooms.js) a bot plays only till someone comes:
+  // the seat they had, or a bot's in the game, or the next, or any bot's
+  const open = !!inPublic();
+  const botAt = (is = () => true) =>
+    [...seats.keys()].find((i) => seats[i]?.bot && is(game?.players[i]));
+  const freeSeat = open
+    ? ((running
+        ? (botAt((id) => id === currentUser.id) ?? botAt(Boolean))
+        : undefined) ??
+      nextSeat ??
+      botAt())
+    : nextSeat;
   useAutoSit({
     seat: mine[0] ?? null,
     table: game?.id ?? null,
     // where a seat's taken some other way (Tombala's cards), not by itself
     ready: turns && (map.size > 0 || heard),
     kept: (i) => !!seats[i],
-    pick: () => (lent < 0 ? nextSeat : null),
+    pick: () => (lent < 0 ? freeSeat : null),
     sit,
   });
   const dealer =
@@ -379,6 +393,25 @@ export function useTable(
   const join = (i, id) =>
     running && !game.players[i] ? joinSeat?.(game, i, id) : undefined;
   const joined = mine.length === 1 && join(mine[0], ids[mine[0]]);
+  // where strangers play, by themselves
+  useEffect(() => {
+    if (open && joined && !check.open && !rolling) act(joined);
+  });
+  useGone({
+    provider,
+    states,
+    localID,
+    gone: seats.flatMap((u, i) =>
+      (u ? !u.bot && !here.has(u.id) : running && game.players[i]) ? [i] : [],
+    ),
+    replace: (gone) =>
+      map.doc.transact(() => {
+        for (const i of gone) {
+          if (running && game.players[i]) addBot(i);
+          else map.set(`seat-${i}`, null);
+        }
+      }),
+  });
   const moreBots = () => {
     const next = join(botSeat, `bot-${botSeat}`);
     if (next && check.open) return tell(WAIT_READY);
@@ -432,7 +465,8 @@ export function useTable(
     Math.min(
       ...[...states].filter(([, s]) => s?.user?.id === u.id).map(([id]) => id),
     );
-  const turnSeconds = (timeOut && map.get("turnSeconds")) || 0;
+  const turnSeconds =
+    (timeOut && (open ? PUBLIC_SECONDS : map.get("turnSeconds"))) || 0;
   const timed = turnSeconds && up && !up.bot && !hand?.over(game);
   const page = timed ? pageOf(up) : null;
   const turnTime = useTurnTimer({
@@ -575,7 +609,11 @@ export function useTable(
       : seated
         ? "A game is in play: finish it, or start a new one in ⋯"
         : "Only the players can change the game";
-  useEffect(() => usePlaying.setState({ mode: playing, why }), [playing, why]);
+  const noSeat = !seated && lent < 0 && freeSeat === undefined;
+  useEffect(
+    () => usePlaying.setState({ mode: playing, why, full: noSeat }),
+    [playing, why, noSeat],
+  );
   // a mode picked in the menu for this table: its players' between games,
   // or anyone's while nobody sits; a game of players gone stays theirs
   const pick = usePlaying((s) => s.pick);
@@ -678,7 +716,7 @@ export function useTable(
     free: (i) => map.set(`seat-${i}`, null),
     // ⋯ → New Game, for the hosts of a full table, at once (to waiting,
     // at a table that waits to start); Start there, one player's tap
-    newGame: hosts && full && (!lobby || game) ? again : null,
+    newGame: hosts && full && (!lobby || game) && !open ? again : null,
     start:
       lobby && hosts && full && !game && !check.open && !rolling
         ? () => dealFirst()
@@ -698,7 +736,7 @@ export function useTable(
     check,
     turnTime,
     turnSeconds,
-    setTurnSeconds: timeOut ? (n) => map.set("turnSeconds", n) : null,
+    setTurnSeconds: timeOut && !open ? (n) => map.set("turnSeconds", n) : null,
     // `seat`: the one whose hand is shown, not this page's own, null for
     // none; `players`: those there are to watch
     watch: {
@@ -727,7 +765,9 @@ export function useTable(
     match: canMatch ? length : (game?.match ?? 0),
     setMatch: canMatch ? setMatch : null,
     points: points(game ? (game.mode ?? first) : mode),
-    saves: hosts || empty ? saves : null,
+    saves: (hosts || empty) && !open ? saves : null,
+    // a public room, where no one ends the game or frees another's seat
+    open,
   };
 }
 
@@ -893,7 +933,9 @@ function Menu({
             </div>
             <div className="group">
               {check.start && (
-                <button onClick={then(check.start)}>{t("Ready check")}</button>
+                <button onClick={then(check.start)}>
+                  {t("Start a ready check")}
+                </button>
               )}
               {check.cancel && (
                 <button onClick={then(check.cancel)}>
@@ -1129,7 +1171,9 @@ export function Table({
               closeSeat={table.closeSeat}
               free={seats
                 .flatMap((u, i) =>
-                  u && !mine.includes(i) && !table.watching ? [i] : [],
+                  u && !mine.includes(i) && !table.watching && !table.open
+                    ? [i]
+                    : [],
                 )
                 .map((i) => ({
                   seat: i,
@@ -1152,11 +1196,12 @@ export function Table({
               check={table.watching ? {} : table.check}
               deal={!table.watching && deal}
               force={!table.watching && table.force}
-              end={!table.watching && end}
+              end={!table.watching && !table.open && end}
               ending={ending}
               resetScore={
                 !sheet &&
                 !table.watching &&
+                !table.open &&
                 table.hosts &&
                 game?.score.some(Boolean) &&
                 (() => table.act({ ...game, score: score.map(() => 0) }))

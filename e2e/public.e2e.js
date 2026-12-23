@@ -1,0 +1,161 @@
+import { expect, test } from "./test";
+import { BOT, MENU, NET, START, drawn, join, siteMenu } from "./seats";
+
+// The public rooms (src/publicRooms.js): everyone who opens /yacht or /okey
+// is at one table. Each test has a table of its own number, others running
+// at the same time.
+const yacht = (page) => page.evaluate(() => window.yacht?.get());
+const okey = (page) => page.evaluate(() => window.okey?.get());
+const plate = (page, s) => page.locator(".tb-seat").nth(s);
+// as a tab closed: its page says it's going, which a closed context doesn't
+const leave = (page) => page.goto("about:blank");
+// a goodbye can be lost: the page is gone then once it's been silent for 30 s
+const GONE = { timeout: 45000 };
+test.beforeEach(() => test.setTimeout(90000));
+const URL_AT = (code) => new RegExp(`/${code}$`);
+
+test("whoever opens a game's name takes a bot's seat there, and a bot theirs once they're gone", async ({
+  browser,
+}, info) => {
+  const ayse = await join(browser, info, "yat-31", "Ayşe");
+  await expect(ayse).toHaveURL(URL_AT("yacht-31"));
+  await expect(plate(ayse, 0)).toContainText("Ayşe", NET);
+  await plate(ayse, 1).getByRole("button", { name: BOT }).click();
+  await drawn(ayse);
+  await ayse.getByRole("button", { name: START }).click();
+  await expect.poll(() => yacht(ayse), NET).toBeTruthy();
+  const { id } = await yacht(ayse);
+
+  const bora = await join(browser, info, "yat-31", "Bora");
+  await expect.poll(async () => (await yacht(bora))?.id, NET).toBe(id);
+  // two in it still, the bot's column his
+  const heads = (page) =>
+    page.locator(".yt-sheet").first().locator(".tb-face").allInnerTexts();
+  const two = async (page) => (await heads(page)).slice(0, 2).map((l) => l[0]);
+  await expect.poll(() => two(ayse), NET).toEqual(["A", "B"]);
+  expect((await yacht(ayse)).cards.filter(Boolean)).toHaveLength(2);
+  // she can send him a reaction, but writes and says nothing
+  await ayse.locator('[data-talk="own"]').click();
+  await expect(ayse.locator(".talk .reactions button")).toHaveCount(6);
+  // its line only finds an emote: what's written is never said
+  await expect(ayse.locator(".talk input")).toHaveAttribute(
+    "placeholder",
+    /Emote ara|Find an emote/,
+  );
+  await ayse.locator(".talk input").fill("merhaba");
+  await ayse.locator(".talk input").press("Enter");
+  await expect(ayse.locator(".talk")).toBeVisible();
+  await ayse.locator(".talk input").fill("kek");
+  await expect(
+    ayse.locator(".talk .emotes button img").first(),
+  ).toHaveAttribute("alt", "KEKW");
+  await expect(ayse.locator(".talk .mic")).toBeHidden();
+  await ayse.keyboard.press("Escape");
+  // again till he hears one: it goes to the pages there then, and his may
+  // still be opening the channel it comes by
+  await expect(async () => {
+    await ayse.locator('[data-talk="own"]').click();
+    await ayse.locator(".talk .reactions button").first().click();
+    await expect(bora.locator(".said.reaction")).toHaveText("👍", {
+      timeout: 1500,
+    });
+  }).toPass(NET);
+  // nothing in ⋯ to end the game with, or free his seat, or draw
+  await ayse.getByRole("button", { name: MENU }).click();
+  const items = ayse.locator(".table-menu .menu button");
+  await expect(items.first()).toBeVisible();
+  for (const name of [
+    /^(New Game|Yeni oyun)/i,
+    /^(Free seat|Yeri boşalt)/i,
+    /^(Draw on the table|Masaya çiz)/i,
+    /^(Start a ready check|Hazır kontrolü)/i,
+    /^(Saved games|Kayıtlı oyunlar)/i,
+  ])
+    await expect(items.filter({ hasText: name })).toHaveCount(0);
+  await ayse.keyboard.press("Escape");
+
+  // a bot plays on for him, till someone else comes
+  await leave(bora);
+  await expect.poll(async () => (await two(ayse))[1], GONE).not.toBe("B");
+  const can = await join(browser, info, "yat-31", "Can");
+  await expect.poll(() => two(ayse), NET).toEqual(["A", "C"]);
+  await expect.poll(async () => (await yacht(can))?.id, NET).toBe(id);
+  const now = await yacht(can);
+  expect(now.cards.filter(Boolean)).toHaveLength(2);
+});
+
+test("a full public table says so, and where the next one is", async ({
+  browser,
+}, info) => {
+  const ayse = await join(browser, info, "okey-41", "Ayşe");
+  await expect
+    .poll(async () => (await okey(ayse))?.players[0]?.user?.name, NET)
+    .toBe("Ayşe");
+  await ayse.evaluate(async () => {
+    const { AMERICANO } = await import("/src/Components/Okey/rulesets.js");
+    const setup = { ...AMERICANO, seats: 2 };
+    window.okey.set({ ...window.okey.get(), setup });
+  });
+  const bora = await join(browser, info, "okey-41", "Bora");
+  await expect
+    .poll(
+      async () =>
+        (await okey(ayse)).players.map((p) => p.user?.name).filter(Boolean),
+      NET,
+    )
+    .toEqual(["Ayşe", "Bora"]);
+  const can = await join(browser, info, "okey-41", "Can");
+  await can
+    .getByRole("button", { name: /^(Next table|Sıradaki masa)$/ })
+    .click(NET);
+  await expect(can).toHaveURL(URL_AT("okey-42"));
+  await expect
+    .poll(async () => (await okey(can))?.players[0]?.user?.name, NET)
+    .toBe("Can");
+  // and another game's in the menu leaves for a room at it, Ayşe's as it was
+  await siteMenu(can).click();
+  await can
+    .locator(".site-menu .games")
+    .getByRole("button", { name: "Mangala" })
+    .click();
+  await expect(can).toHaveURL(/\/[0-9a-z]{4}$/, NET);
+  expect((await okey(bora)).players[0].user.name).toBe("Ayşe");
+});
+
+test("at a public Okey table whoever comes plays a bot's hand on", async ({
+  browser,
+}, info) => {
+  const ayse = await join(browser, info, "okey-51", "Ayşe");
+  await expect
+    .poll(async () => (await okey(ayse))?.players[0]?.user?.name, NET)
+    .toBe("Ayşe");
+  await ayse.evaluate(async () => {
+    const okey = await import("/src/Components/Okey/okey.js");
+    const { seatBot } = await import("/src/Components/Okey/bot.js");
+    const { AMERICANO } = await import("/src/Components/Okey/rulesets.js");
+    sessionStorage.setItem("botPace", "9999999");
+    let s = window.okey.get();
+    const { userKey } = s.players[0];
+    for (const seat of [2, 3, 4]) s = seatBot(s, seat, userKey);
+    window.okey.set(okey.startGame(s, undefined, AMERICANO));
+  });
+  await expect.poll(async () => (await okey(ayse)).gameState).toBe("play");
+  const names = async (page) =>
+    ((await okey(page))?.players ?? []).map((p) =>
+      p.user?.bot ? "bot" : p.user?.name,
+    );
+  const bora = await join(browser, info, "okey-51", "Bora");
+  await expect.poll(() => names(ayse), NET).toContain("Bora");
+  await expect.poll(() => names(bora), NET).toContain("Bora");
+  const { gameState, players } = await okey(bora);
+  expect(gameState).toBe("play");
+  const seat = players.findIndex((p) => p.user?.name === "Bora");
+  const { hand } = players[seat];
+  expect(hand.filter(Boolean).length).toBeGreaterThan(0);
+  // gone, a bot has it, the hand as it was
+  await leave(bora);
+  await expect
+    .poll(async () => (await okey(ayse)).players[seat].user?.bot, GONE)
+    .toBeTruthy();
+  expect((await okey(ayse)).players[seat].hand).toEqual(hand);
+});

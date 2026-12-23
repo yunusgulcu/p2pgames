@@ -22,6 +22,9 @@ import { useRoomSync } from "../hooks/useRoom";
 import { useKey } from "../hooks/useKey";
 import { lastRoom, useCutOff } from "../hooks/lastRoom";
 import { useLanguage, useSiteButtons } from "../hooks/useStore";
+import { inPublic, tableCode } from "../publicRooms";
+import { t } from "../i18n";
+import { toast } from "react-hot-toast";
 
 // the games a room plays, by the room's `game` (Menu.jsx's useRoomGame),
 // Okey till another's picked; the rest loaded once one's played
@@ -228,6 +231,33 @@ function RoomSync() {
   return null;
 }
 
+// a public room says it is one, and with no seat left, where the next table is
+function PublicSays({ game, n }) {
+  const full = usePlaying((s) => s.full);
+  useEffect(() => {
+    toast(t("Public table: anyone can join, and sees your name"), {
+      id: "public",
+      duration: 5000,
+    });
+  }, []);
+  useEffect(() => {
+    if (!full) return;
+    toast.dismiss("public");
+    toast(
+      <span className="watch-ask">
+        <span>{t("This table's full")}</span>
+        <button onClick={() => location.assign(`/${tableCode(game, n + 1)}`)}>
+          {t("Next table")}
+        </button>
+        <button onClick={() => toast.dismiss("full")}>{t("Watch")}</button>
+      </span>,
+      { id: "full", duration: Infinity, className: "watch-plate" },
+    );
+    return () => toast.dismiss("full");
+  }, [full, game, n]);
+  return null;
+}
+
 // the game the room was at, under the plate that says it's reconnecting
 function LastTable(props) {
   const [game] = useRoomGame();
@@ -302,6 +332,7 @@ export default function Root() {
       {/* you to the others */}
       <Awareness />
       <RoomSync />
+      {inPublic() && <PublicSays {...inPublic()} />}
       {menuOpen && <Menu onClose={closeMenu} />}
       {/* the site's buttons and ?, where each table keeps them: hidden
           while a table's top row holds them (SiteButtons.css) */}

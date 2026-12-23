@@ -17,6 +17,7 @@ const HINTS = {
   turn: computer
     ? "Right-click your tile to turn it over"
     : "Hold your tile, then let go, to turn it over",
+  unthrow: "Drag a tile you've just thrown back within a second to keep it",
   pile: "Tap a pile of discards to look through it",
   best: "Tap a checker twice to have it moved",
   ahead: "Tap a card early to play it on your turn",

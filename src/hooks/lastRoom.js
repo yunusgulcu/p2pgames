@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import * as Y from "yjs";
+import { publicRoom } from "../publicRooms";
 
 // The room this device was last in with someone else, for a page that loses
 // it (a reload, a tab the phone dropped, no network): its whole shared state
-// as it was, and when. Its own storage, the latest room only.
+// as it was, and when. Its own storage, the latest room only, never a public
+// one, which starts afresh.
 const KEY = "last-room";
 export const WINDOW_MS = 10 * 60 * 1000; // how long a room's waited for
 const KEEP_MS = 3000; // kept at most this often
 const JUST_MS = 60 * 1000; // others here this lately were cut off, not gone
 
 export function keepRoom(room, at, doc) {
+  if (publicRoom(room)) return;
   const bytes = Y.encodeStateAsUpdate(doc);
   const state = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(""));
   try {

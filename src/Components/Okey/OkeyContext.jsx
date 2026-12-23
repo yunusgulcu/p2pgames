@@ -19,6 +19,8 @@ import finished from "./assets/finish.mp3";
 import won from "./assets/won.mp3";
 import { signalingServers, peerOpts } from "../../constants";
 import { RoomHeard, useAutoSit } from "../../hooks/useAutoSit";
+import { useGone } from "../../hooks/useGone";
+import { inPublic } from "../../publicRooms";
 import { useNewVersion } from "../../version";
 import { useKnock } from "../knock";
 import Talk from "../Talk";
@@ -48,6 +50,10 @@ const DRAWS = {
     [".avatar", "data-of"],
   ],
 };
+
+// how long a discard can still be taken back, before it's thrown for the
+// others
+const TAKE_BACK_MS = 1000;
 
 export const OkeyContext = createContext({});
 const NONE_SPUN = {};
@@ -275,7 +281,10 @@ export function OkeyProvider({ children }) {
   // the game, never a bot, someone away holding it up; the next deal, and a
   // check's end, written by the first player's page.
   const need = okeyState.players
-    .filter((p) => (p.user && !p.user.bot) || p.away)
+    // (in a public room a bot's there for good)
+    .filter((p) =>
+      inPublic() && p.user ? !p.user.bot : (p.user && !p.user.bot) || p.away,
+    )
     .map((p) => ({ key: p.id, here: !!p.user }));
   const startsHere =
     okeyState.players.find((p) => p.user && !p.user.bot)?.userKey === localID;
@@ -378,12 +387,16 @@ export function OkeyProvider({ children }) {
   // A move made while the rules say wait (okey.waitBefore: the
   // others' time to take or catch the discard), local only, not shared: a
   // draw waits as a ghost in the slot it was dropped on, a discard on my
-  // pile, out of my rack, and is made when the wait is up. Dragging a held
+  // pile, out of my rack, and is made when the wait is up, a discard's never
+  // under TAKE_BACK_MS (`until`), nor while it's dragged. Dragging a held
   // discard back, or a held draw's ghost off my rack, cancels it.
-  const [hold, setHold] = React.useState(null); // { tile, toIndex, flies }
+  const [hold, setHold] = React.useState(null); // { tile, toIndex, flies, until }
   const held = hold?.tile.source === `hand-${me}` ? hold.tile.id : null;
   const heldDraw = hold && !held ? hold : null;
   const unhold = useCallback(() => setHold(null), []);
+  // whether a tile, by its id, is being dragged now (Rack.jsx, in the drag's
+  // own context)
+  const dragging = React.useRef(() => false);
   // The tile waiting on my rack, not in my hand yet: my claim on the
   // discard on offer (till the current player discards), or my draw held
   // above. The rack shows it in its slot, turned as I turned it, and the
@@ -510,7 +523,10 @@ export function OkeyProvider({ children }) {
   const moveTile = useCallback(
     (player, tile, toIndex, gather) => {
       dragged.current = tile.id;
-      if (tile.id === held) setHold(null);
+      if (tile.id === held) {
+        setHold(null);
+        made("unthrow");
+      }
       const ids = gather ? sorted(movedWith(tile)) : movedWith(tile);
       const ok = act(
         okey.moveTiles,
@@ -551,14 +567,12 @@ export function OkeyProvider({ children }) {
     (player, tile) => {
       if (paused) return act(okey.discardTile, player, tile);
       dragged.current = tile.id;
-      if (player !== me || !okey.waitBefore(okeyState, player, tile)) {
-        return act(okey.discardTile, player, tile);
-      }
+      if (player !== me) return act(okey.discardTile, player, tile);
       // anything else that would stop it is said now, not when it's thrown
       const next = okey.discardTile(okeyState, player, tile, Infinity);
       if (typeof next === "string") toast(t(next));
       if (!next || typeof next === "string") return false;
-      setHold({ tile });
+      setHold({ tile, until: Date.now() + TAKE_BACK_MS });
       setSelected((ids) => ids.filter((id) => id !== tile.id));
       return true;
     },
@@ -571,7 +585,7 @@ export function OkeyProvider({ children }) {
   React.useEffect(() => setHold(null), [okeyState.deal]);
   React.useEffect(() => {
     if (!hold) return;
-    const { tile, toIndex, flies } = hold;
+    const { tile, toIndex, flies, until = 0 } = hold;
     const discard = tile.source === `hand-${me}`;
     const still = discard
       ? myHand(me).some((t) => t?.id === tile.id)
@@ -586,9 +600,13 @@ export function OkeyProvider({ children }) {
     const move = () => {
       const now = Date.now();
       const at = turnStart.current;
-      const wait = okey.waitBefore(okeyState, me, tile, now, at);
-      if (wait) {
-        timer = setTimeout(move, wait * 1000);
+      const wait = Math.max(
+        okey.waitBefore(okeyState, me, tile, now, at) * 1000,
+        until - now,
+        discard && dragging.current(tile.id) ? 100 : 0,
+      );
+      if (wait > 0) {
+        timer = setTimeout(move, wait);
         return;
       }
       setHold(null);
@@ -842,7 +860,8 @@ export function OkeyProvider({ children }) {
       const seat = okeyState.players.find((p) => p.id === id);
       return !!seat?.user || seat?.away === currentUser?.id;
     },
-    pick: () => okey.seatToJoin(okeyState, currentUser),
+    pick: () =>
+      (inPublic() ? okey.seatToTake : okey.seatToJoin)(okeyState, currentUser),
     sit,
   });
 
@@ -907,6 +926,34 @@ export function OkeyProvider({ children }) {
       ),
     [okeyState, localID, states, write],
   );
+  // in a public room a seat left, its hand in the round, isn't waited for
+  useGone({
+    provider,
+    states,
+    localID,
+    gone: okeyState.players
+      .filter((p) =>
+        p.user
+          ? !p.user.bot && !states.has(p.userKey)
+          : p.away || okeyState.gameState === "play",
+      )
+      .map((p) => p.id),
+    replace: (ids) => {
+      const names = [...states.values()].map((s) => s?.user?.name);
+      const lobby = okeyState.gameState === "start";
+      const freed =
+        okey.markGone(okeyState, states, localID, currentUser?.id, true) ??
+        okeyState;
+      write(
+        ids.reduce((s, id) => {
+          const next = lobby
+            ? okey.standUp(s, id)
+            : bots.seatBot(s, id, localID, names);
+          return typeof next === "object" ? next : s;
+        }, freed),
+      );
+    },
+  });
   // A bot's moves at a pace the table can follow, a little slower where the
   // others' time to take the discard is kept (outOfTurnTakes, Americano's),
   // the turn as long anyway; sessionStorage botPace in ms. `think`: what it
@@ -1012,6 +1059,7 @@ export function OkeyProvider({ children }) {
     okeyState,
     me,
     paused,
+    discard: held && hold.tile,
     setOkeyState,
   });
 
@@ -1053,6 +1101,7 @@ export function OkeyProvider({ children }) {
       unselectAll,
       select,
       held,
+      dragging,
       heldDraw,
       unhold,
       waiting,

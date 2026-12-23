@@ -1,6 +1,7 @@
 import { useTurnTimer } from "../../hooks/useTurnTimer";
-import { awaited } from "./okey";
+import { awaited, discardTile } from "./okey";
 import * as bots from "./bot";
+import { PUBLIC_SECONDS, inPublic } from "../../publicRooms";
 
 const waitedFor = (s) => {
   const id = s.gameState === "play" ? awaited(s) : null;
@@ -8,16 +9,18 @@ const waitedFor = (s) => {
 };
 
 // Okey's turn timer (the ruleset's `turnSeconds`), out of time played as a
-// bot would (bots.timeOut)
+// bot would (bots.timeOut), or with `discard`, the tile they'd just thrown
 export function useOkeyTimer({
   awareness,
   states,
   okeyState,
   me,
   paused,
+  discard,
   setOkeyState,
 }) {
-  const total = okeyState.rules?.turnSeconds ?? 0;
+  const total =
+    okeyState.rules?.turnSeconds || (inPublic() ? PUBLIC_SECONDS : 0);
   const seat = waitedFor(okeyState);
   const key =
     total && seat && !seat.user?.bot
@@ -35,7 +38,11 @@ export function useOkeyTimer({
       okeyState.players.some((p) => p.user && !p.user.bot && p.id !== me),
     paused,
     move: () => {
-      const next = bots.timeOut(okeyState, me);
+      const thrown = discard && discardTile(okeyState, me, discard);
+      const next =
+        thrown && typeof thrown === "object"
+          ? thrown
+          : bots.timeOut(okeyState, me);
       if (next) setOkeyState(next);
     },
   });

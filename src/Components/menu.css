@@ -126,6 +126,31 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
+/* the public rooms, a tap each */
+.site-menu .open-rooms {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.site-menu .open-rooms span {
+  flex: 1;
+  color: #666;
+}
+
+.site-menu .open-rooms a {
+  display: grid;
+  place-items: center;
+  min-width: 64px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: #e8f5e9;
+  color: #1b5e20;
+  font-weight: 700;
+}
+
 .site-menu .none {
   margin: 4px 0;
   color: #888;

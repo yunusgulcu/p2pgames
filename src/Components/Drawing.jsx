@@ -5,6 +5,7 @@ import { useDoc, useMap } from "../vendor/y-react";
 import { useAuthStore } from "../hooks/useStore";
 import { useEscape } from "../hooks/useKey";
 import { t } from "../i18n";
+import { inPublic } from "../publicRooms";
 import "./drawing.css";
 import "./drawing.float.css";
 
@@ -46,6 +47,7 @@ function useLines(deal) {
 export function DrawItems({ deal, then }) {
   const { lines, clear } = useLines(deal);
   const { on } = useDrawing();
+  if (inPublic()) return null;
   return (
     <>
       <button onClick={then(() => useDrawing.setState({ on: !on }))}>
@@ -274,7 +276,8 @@ export default function Drawing({ deal, draws }) {
     };
   }, [any]);
 
-  if (!on && !any) return null;
+  // nor is one drawn by a page that doesn't keep to it shown
+  if ((!on && !any) || inPublic()) return null;
   return createPortal(
     <>
       <svg className="drawing" aria-hidden="true">

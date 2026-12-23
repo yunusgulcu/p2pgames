@@ -274,6 +274,26 @@ for (const [width, height] of [
     await table(page, "playToEnd");
     await table(page, "longLastTurn");
     await expect(page.getByRole("button", { name: NEXT })).toBeVisible();
+    // each step whole in the column, its words beside its number and tile
+    const steps = await page.evaluate(() => {
+      const side = document.querySelector(".side").getBoundingClientRect();
+      return [...document.querySelectorAll(".moves li")]
+        .filter((li) => li.getClientRects().length)
+        .map((li) => {
+          const boxes = [...li.children]
+            .map((e) => e.getBoundingClientRect())
+            .filter((r) => r.width);
+          return (
+            boxes.every(
+              (r, i) =>
+                r.right <= side.right + 1 &&
+                !(r.left < boxes[i - 1]?.right - 1),
+            ) && boxes.length >= 2
+          );
+        });
+    });
+    expect(steps.length).toBeGreaterThan(2);
+    expect(steps).not.toContain(false);
     expect(await table(page, "sideClear")).toBeGreaterThanOrEqual(0);
     expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
   });
@@ -1609,6 +1629,18 @@ test("a table okey is taken back by keys before opening", async ({ page }) => {
     .poll(async () => (await state(page)).melds[0].tiles.map((t) => t.id))
     .toContain(real);
   expect((await state(page)).players[0].hand.map((t) => t?.id)).toContain(wild);
+  // where it goes back is marked, till it's there again
+  const place = page.locator(".meld .tile.okey-place");
+  await expect(place).toHaveAttribute("data-tile-id", real);
+  // both flown to where they lie, hidden on the way
+  const taken = page.locator(`.rack [data-tile-id="${wild}"]`);
+  await expect(taken).toBeVisible();
+  await expect(place).toBeVisible();
+  await drag(page, taken, place);
+  await expect
+    .poll(async () => (await state(page)).melds[0].tiles.map((t) => t.id))
+    .toContain(wild);
+  await expect(place).toHaveCount(0);
 });
 
 // several tiles carried to a meld show where each would go, as one does:
@@ -1878,7 +1910,7 @@ test("four sets of tiles picked in the settings make a pile of 212", async ({
   await page.waitForTimeout(1500);
   expect(
     await page
-      .getByText(/Duplicate tile detected|Aynı taştan fazla var/)
+      .getByText(/Duplicate tile detected|Aynı taş birden fazla yerde/)
       .count(),
   ).toBe(0);
 });
@@ -1918,7 +1950,7 @@ test("the rules can be changed mid-game, for the whole table", async ({
   await penalty.fill("");
   await page.locator(".settings .start").click();
   await expect(
-    page.getByText(/^(Fill in every number|Her sayıyı doldur)$/),
+    page.getByText(/^(Fill in every number|Bütün sayıları doldur)$/),
   ).toBeVisible();
   await penalty.fill("50");
   await page.locator(".settings .start").click();
@@ -1949,12 +1981,12 @@ test("a game set up in the settings starts that way, and is kept", async ({
   await finishing.fill("");
   await page.locator(".settings .start").click();
   await expect(
-    page.getByText(/^(Fill in every number|Her sayıyı doldur)$/),
+    page.getByText(/^(Fill in every number|Bütün sayıları doldur)$/),
   ).toBeVisible();
   await expect.poll(async () => (await state(page)).gameState).toBe("start");
   await finishing.fill("-20");
   await page
-    .getByRole("button", { name: /^(Remove the round|Eli kaldır)$/ })
+    .getByRole("button", { name: /^(Remove the round|Bu eli sil)$/ })
     .first()
     .click();
   await page.getByLabel(/^(Name|Ad)$/).fill("Short Americano");
@@ -2110,7 +2142,7 @@ test("your name says something to everyone, another's to them alone @sizes", asy
 
   // Efe's name: to him alone
   await page
-    .getByRole("button", { name: /^(Message Efe|Efe: mesaj yaz)$/ })
+    .getByRole("button", { name: /^(Message Efe|Efe için mesaj yaz)$/ })
     .click();
   await expect(
     page.locator(".talk .whom").getByRole("button", { name: "Efe" }),
@@ -2269,7 +2301,7 @@ test("the last tile is thrown to the middle to finish", async ({ page }) => {
   // pile with the tile drawn, then opening and finishing, each marked on
   // the tiles it put there (the tile drawn was the one thrown to finish);
   // the hands left on the rack (mine is empty)
-  await expect(page.locator(".moves li .said")).toHaveText([
+  await expect(page.locator(".moves li .move-made")).toHaveText([
     /^(Ayşe drew from the pile|Ayşe ortadan çekti)$/,
     /^(Ayşe opened|Ayşe açtı)$/,
     /^(Ayşe finished|Ayşe bitirdi)$/,
@@ -2318,7 +2350,7 @@ test("the round's end says whose discard was taken", async ({ page }) => {
     page.locator(".draw .stack"),
   );
   await expect.poll(async () => (await state(page)).gameState).toBe("roundEnd");
-  await expect(page.locator(".moves li .said").first()).toHaveText(
+  await expect(page.locator(".moves li .move-made").first()).toHaveText(
     /^(Ayşe took Deniz's discard|Ayşe yandan aldı: Deniz)$/,
   );
 });
@@ -3028,7 +3060,7 @@ test("a link to a game opens a new room at it", async ({ browser }) => {
     ["Dama", ".ck-board"],
     ["tavla", ".bg-board"],
     ["superxox", ".tt-sheet.super"],
-    ["okey", ".board"],
+    ["go", ".go-board, .tb-wrap"],
   ]) {
     await page.goto(`/${link}`);
     await expect(page).toHaveURL(/\/[0-9a-z]{4}$/);
@@ -3417,6 +3449,47 @@ test("a claim's blank stays while a tile is held, and moves as any", async ({
   await expect(blank).toHaveCount(0);
 });
 
+// carried by keys, a claimed tile someone before me takes is put down: the
+// cursor's on my tiles again, and the next one lifts
+test("a claimed tile taken while it's lifted by keys leaves the cursor working", async ({
+  page,
+}) => {
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "play", 2); // me, then Bora: Bora's discard on offer
+  await page.keyboard.press("t");
+  await expect(page.locator(".rack .ghost .tile")).toHaveCount(2);
+  await page.keyboard.press("Space");
+  await expect(page.locator(".tile.lifted")).toHaveCount(1);
+  await page.keyboard.press("ArrowRight");
+  await table(page, "takeOffer");
+  await expect(page.locator(".rack .ghost")).toHaveCount(0);
+  await expect(page.locator(".rack.holding")).toHaveCount(0);
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator(".rack .slot.cursor .tile")).toHaveCount(1);
+  await page.keyboard.press("Space");
+  await expect(page.locator(".rack .tile.lifted")).toHaveCount(1);
+});
+
+test("a claimed tile won while it's lifted by keys is carried on", async ({
+  page,
+}) => {
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "play", 2);
+  const offered = (await state(page)).players[1].discardPile.at(-1).id;
+  await page.keyboard.press("t");
+  await expect(page.locator(".rack .ghost .tile")).toHaveCount(2);
+  await page.keyboard.press("Space");
+  await expect(page.locator(".tile.lifted")).toHaveCount(1);
+  await table(page, "play", 1);
+  await expect(page.locator(".rack .ghost")).toHaveCount(0);
+  await expect(page.locator(".rack .tile.lifted")).toHaveAttribute(
+    "data-tile-id",
+    offered,
+  );
+});
+
 // a claim into the rack's last free slot: its ghost, and no blank, as its
 // penalty tile has nowhere to wait
 test("a claim into the last free slot waits with no blank", async ({
@@ -3521,6 +3594,44 @@ test("your takes out of turn are counted beside the round", async ({
   );
   await expect(page.locator(".round .takes")).toHaveCount(1);
   expect(await table(page, "check")).toEqual({ overlaps: [], offscreen: [] });
+});
+
+test("a tile thrown can be taken back for a second, and as long as it's dragged", async ({
+  page,
+}) => {
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "toMyTurn");
+  const id = (await handIds(page))[5];
+  const pile = page.locator('[data-pile="1"]');
+  const ghost = pile.locator(`.ghost [data-tile-id="${id}"]`);
+  const throwIt = () =>
+    drag(page, slot(page, 5).locator(".tile"), pile.locator(".slot"));
+  const mid = async (l) => {
+    const b = await l.boundingBox();
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  };
+  await throwIt();
+  await expect(ghost).toBeVisible();
+  expect((await state(page)).currentPlayer).toBe(1);
+  // picked up in time, it's held past the second, and lands back
+  const [from, to] = [await mid(ghost), await mid(slot(page, 5))];
+  await page.mouse.move(...from);
+  await page.mouse.down();
+  await page.mouse.move(...to, { steps: 4 });
+  await page.waitForTimeout(1300);
+  expect((await state(page)).currentPlayer).toBe(1);
+  await page.mouse.up();
+  await expect(slot(page, 5).locator(`[data-tile-id="${id}"]`)).toBeVisible();
+  await expect(pile.locator(".ghost")).toHaveCount(0);
+  await page.waitForTimeout(1300);
+  expect((await state(page)).currentPlayer).toBe(1);
+  // left there, it's thrown
+  await throwIt();
+  await expect
+    .poll(async () => (await state(page)).players[0].discardPile.at(-1)?.id)
+    .toBe(id);
+  expect((await state(page)).currentPlayer).toBe(2);
 });
 
 test("a discard during the others' wait is held, then thrown", async ({
@@ -3686,7 +3797,7 @@ test("a ready check holds every move, a bot's too, till each player is back", as
   await page.getByRole("button", { name: MENU }).click();
   await page.getByRole("button", { name: CHECK }).click();
   await expect(
-    guest.getByText(/^Ayşe: (ready check|hazır mısınız\?)$/),
+    guest.getByText(/^Ayşe (started a ready check|hazır kontrolü başlattı)$/),
   ).toBeVisible(NET);
   // her discard waits, once the deal's tiles have landed
   await page.waitForFunction(() => !document.querySelector(".flights > *"));
@@ -4245,7 +4356,7 @@ test("a watcher plays a hand for its player, who takes it back", async ({
     p.locator(".table-menu .menu button").filter({ hasText: name });
   const LET = /^(Let Ece play|Ece oynasın)$/;
   await guest.getByRole("button", { name: MENU }).click();
-  await item(guest, /^(Ask to watch|İzlemek için sor): Ayşe$/).click();
+  await item(guest, /^(Ask to watch|İzleme isteği gönder): Ayşe$/).click();
   // only someone let watch is offered the seat
   await page.getByRole("button", { name: MENU }).click();
   await expect(item(page, LET)).toHaveCount(0);
@@ -4319,7 +4430,7 @@ test("a hand is watched by its player's leave, and touched by no one else @look"
   // her rack says where to ask, till she's asked
   const where = guest.locator(".rack > .ask");
   await expect(where).toBeVisible();
-  await item(guest, /^(Ask to watch|İzlemek için sor): Ayşe$/).click();
+  await item(guest, /^(Ask to watch|İzleme isteği gönder): Ayşe$/).click();
   await expect(where).toHaveCount(0);
   // nothing shown till she's said yes
   await expect(
@@ -4362,9 +4473,12 @@ test("a hand is watched by its player's leave, and touched by no one else @look"
     await expect(holds).toHaveCount(0);
   }
   // the table as the watcher has it: fits, and fits
-  await expect(guest.getByText(/^(Asked|Soruldu): Ayşe$/)).toHaveCount(0, {
-    timeout: 8000,
-  });
+  await expect(guest.getByText(/^(Asked|İstek gönderildi): Ayşe$/)).toHaveCount(
+    0,
+    {
+      timeout: 8000,
+    },
+  );
   expect(await table(guest, "check")).toEqual({ overlaps: [], offscreen: [] });
   await expect.soft(guest).toHaveScreenshot("watching.png");
   // a drag, a tap and a key on it change nothing
@@ -4489,7 +4603,7 @@ test("a hint shows after a while for a move never made, goes for good once it's 
   const never = (...ids) =>
     hints({
       done: [
-        ...["several", "turn", "pile", "knock"],
+        ...["several", "turn", "unthrow", "pile", "knock"],
         ...["talk", "alone", "voice", "said"],
       ].filter((id) => !ids.includes(id)),
       played: {},
@@ -4530,7 +4644,7 @@ test("a hint shows after a while for a move never made, goes for good once it's 
   await page.getByLabel(/^(Hints|İpuçları)$/).setChecked(false);
   await page.keyboard.press("Escape");
   await expect(hint).toHaveCount(0);
-  expect((await hints()).done).toHaveLength(7);
+  expect((await hints()).done).toHaveLength(8);
 });
 
 // drawing (Drawing.jsx): ⋯ turns the table to paper, a line lands on the
@@ -4611,13 +4725,17 @@ test("watching goes from one player to another by a tap on their seat @sizes", a
   await expect(guest.getByRole("button", bot)).toHaveCount(0);
   // Bora, by his seat
   await guest
-    .getByRole("button", { name: /^(Ask to watch|İzlemek için sor): Bora$/ })
+    .getByRole("button", {
+      name: /^(Ask to watch|İzleme isteği gönder): Bora$/,
+    })
     .click();
   await bora.getByRole("button", accept).click();
   await expect(mine).toHaveText("Bora", NET);
   // Ayşe, now a seat round the table
   await guest
-    .getByRole("button", { name: /^(Ask to watch|İzlemek için sor): Ayşe$/ })
+    .getByRole("button", {
+      name: /^(Ask to watch|İzleme isteği gönder): Ayşe$/,
+    })
     .click();
   await expect(mine).toHaveText("Bora");
   await page.getByRole("button", accept).click();

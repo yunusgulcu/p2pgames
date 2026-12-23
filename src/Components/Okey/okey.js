@@ -241,12 +241,13 @@ export function sit(state, player, user, key) {
 // page is the one offline: a phone waking up drops everyone it hasn't heard
 // from in 30s, and must not unseat them, nor play their bots; alone at a
 // table of bots (a reload), it does.
-export function markGone(state, present, localID, userId) {
+// `open`: a public room, where one left alone doesn't wait for the rest
+export function markGone(state, present, localID, userId, open = false) {
   const gone = state.players.filter(
     (p) => p.userKey && p.userKey !== localID && !present.has(p.userKey),
   );
   if (!gone.length) return;
-  const alone = present.size <= 1;
+  const alone = !open && present.size <= 1;
   const others = state.players.some(
     (p) => p.user && !p.user.bot && p.user.id !== userId,
   );
@@ -420,6 +421,17 @@ export function closeSeat(state, player, id) {
 export function seatToJoin(state, user) {
   if (state.players.some((p) => p.away === user.id)) return;
   return game.tableSeats(state).find(game.isFree)?.id;
+}
+
+// The same in a public room, where a bot plays only till someone comes: its
+// seat after the empty ones, and mid-round one dealt in, last
+export function seatToTake(state, user) {
+  if (state.players.some((p) => p.away === user.id)) return;
+  return (
+    seatToJoin(state, user) ??
+    state.players.find((p) => p.user?.bot)?.id ??
+    (state.gameState === "play" ? freeSeats(state)[0] : undefined)
+  );
 }
 
 // A new name goes on the player's seat, and nothing else changes
@@ -1063,6 +1075,13 @@ export function swapOkey(state, player, tileId, meldIndex) {
   game.logMove(s, player, "swapped", [tile]);
   return s;
 }
+
+// the tiles standing where okeys were taken from this turn, while the player
+// hasn't opened: where each goes back if they can't (putOkeyBack)
+export const okeyPlaces = (state, player) =>
+  state.gameState === "play" && player && !state.opened[player]
+    ? putDown(state, player, ["swapped"])
+    : new Set();
 
 // an okey taken before opening goes back where it came from, the real tile
 // back to the hand, if you can't open with it after all: every one taken

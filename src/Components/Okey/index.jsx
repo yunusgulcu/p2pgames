@@ -11,6 +11,7 @@ import Board from "./Board";
 import { OkeyContext, OkeyProvider } from "./OkeyContext";
 import { PRESETS } from "./rulesets";
 import Tile, { SLOP } from "./Tile";
+import * as okey from "./okey";
 import Watched from "./Watched";
 import "./rack.css";
 
@@ -21,7 +22,7 @@ import "./rack.css";
 // return). A tab reloaded alone in its room sets the lobby up with the
 // preset it was at (root.jsx).
 function MenuPicks() {
-  const { okeyState, setSetup, me } = useContext(OkeyContext);
+  const { okeyState, setSetup, me, currentUser } = useContext(OkeyContext);
   const { gameState, players } = okeyState;
   const mode = okeyKind(
     gameState === "start" ? okeyState.setup : okeyState.rules,
@@ -34,7 +35,11 @@ function MenuPicks() {
       : me
         ? "A game is in play: finish it, or start a new one in ⋯"
         : "Only the players can change the game";
-  useEffect(() => usePlaying.setState({ mode, why }), [mode, why]);
+  const full =
+    !me &&
+    !players.some((p) => p.away === currentUser?.id) &&
+    okey.seatToTake(okeyState, currentUser) === undefined;
+  useEffect(() => usePlaying.setState({ mode, why, full }), [mode, why, full]);
   const pick = usePlaying((s) => s.pick);
   useEffect(() => {
     if (pick?.game !== "okey") return;

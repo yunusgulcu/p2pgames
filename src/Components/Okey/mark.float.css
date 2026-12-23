@@ -4,3 +4,8 @@
 .tile.marked:not(.thrown) {
   z-index: 1;
 }
+
+/* nor over the ring where a taken okey goes back (fresh.css) */
+.meld .tile.okey-place {
+  z-index: 1;
+}

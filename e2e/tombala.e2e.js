@@ -13,7 +13,7 @@ const rolls = () => (sessionStorage.roll = "1");
 const LINE = /^(Line!|Çinko!)$/;
 const DRAW = /^(Draw a number|Sayı çek)$/;
 const STAND = /^(Stand|Kalk)$/;
-const NOT_YET = /^(Not yet!|Daha değil!)$/;
+const NOT_YET = /^(Not yet!|Henüz değil!)$/;
 // a card picked from the spread: a seat taken, no plates to sit at
 const pick = (page, k) => page.locator(".tm-pick").nth(k);
 const cell = (page, n) =>
@@ -122,7 +122,7 @@ test("a card is its player's till they call; a call, wrong then right, is checke
   // too soon: why to her alone, her card checked on both pages
   await ayse.getByRole("button", { name: LINE }).click();
   await expect(ayse.locator("[role=status]")).toHaveText(
-    `${row[4]} ${info.project.use.locale === "tr-TR" ? "daha çekilmedi" : "hasn't been drawn"}`,
+    `${row[4]} ${info.project.use.locale === "tr-TR" ? "henüz çekilmedi" : "hasn't been drawn"}`,
   );
   for (const page of [ayse, bora]) {
     const check = page.locator(".tm-check");

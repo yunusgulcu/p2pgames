@@ -12,6 +12,7 @@ import { Dialog, SavedGames, useAutoSave } from "../Saves";
 import Settings from "../Settings";
 import { LendItems, WatchItems, WatcherItems } from "../Watching";
 import DotsMenu from "../DotsMenu";
+import { inPublic } from "../../publicRooms";
 import ReportItem from "../ReportItem";
 
 export { Confirm, Dialog };
@@ -193,6 +194,9 @@ export default function TableMenu() {
   // watching, while a player's here: this device's settings, a seat, a
   // report; nothing that changes the game or who's in it
   const watching = !me && playersHere;
+  // nor does anyone in a public room end or replace the game, or free
+  // another's seat
+  const ours = !watching && !inPublic();
   return (
     <>
       {/* a newer version out (OkeyContext) */}
@@ -263,7 +267,7 @@ export default function TableMenu() {
             {/* anyone's, gone or still here: emptied, its hand left for
               whoever sits down (Close seat takes it out of the round) */}
             <div className="group">
-              {!watching && (
+              {ours && (
                 <Pick
                   label="Free seat"
                   choices={okeyState.players
@@ -295,7 +299,9 @@ export default function TableMenu() {
             <div className="group">
               {/* back from a break: no move till everyone's pressed Ready */}
               {!watching && check.start && (
-                <button onClick={then(check.start)}>{t("Ready check")}</button>
+                <button onClick={then(check.start)}>
+                  {t("Start a ready check")}
+                </button>
               )}
               {!watching && check.cancel && (
                 <button onClick={then(check.cancel)}>
@@ -310,18 +316,18 @@ export default function TableMenu() {
                   onConfirm={then(together.force)}
                 />
               )}
-              {!watching && (
+              {ours && (
                 <button onClick={then(() => setDialog("load"))}>
                   {t("Saved games")}
                 </button>
               )}
-              {!watching && (
+              {ours && (
                 <button onClick={then(() => setDialog("setup"))}>
                   {t("Set up a game")}
                 </button>
               )}
               {/* the next game's rules, or those this one reads as it's played */}
-              {!watching && (
+              {(ours || (!watching && lobby)) && (
                 <button
                   onClick={then(() => setDialog(lobby ? "lobby" : "rules"))}
                 >
@@ -359,16 +365,21 @@ export default function TableMenu() {
                   />
                 )}
                 {/* someone stands or sits mid-round: back to before the deal */}
-                {playing && (
+                {ours && playing && (
                   <Confirm
                     label={t("Deal this round again")}
                     onConfirm={then(redealRound)}
                   />
                 )}
-                {okeyState.gameState !== "start" && (
+                {ours && okeyState.gameState !== "start" && (
                   <Confirm label={t("New Game")} onConfirm={then(newGame)} />
                 )}
-                <Confirm label={t("Reset Game")} onConfirm={then(resetGame)} />
+                {ours && (
+                  <Confirm
+                    label={t("Reset Game")}
+                    onConfirm={then(resetGame)}
+                  />
+                )}
               </div>
             )}
           </>

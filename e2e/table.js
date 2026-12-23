@@ -96,6 +96,15 @@ export function claim(id) {
   window.okey.set(ok(okey.claimDiscard(s, id, slot)));
 }
 
+// the player whose turn it is takes the discard on offer
+export function takeOffer() {
+  const s = window.okey.get();
+  const { discardPile } = seat(s, okey.upForClaim(s).from);
+  const id = s.currentPlayer;
+  const slot = seat(s, id).hand.indexOf(null);
+  window.okey.set(ok(okey.drawTile(s, id, discardPile.at(-1), slot, Infinity)));
+}
+
 // my discard claimed by seat 3 and paid from my hand (thrownPays), a tile
 // still to be given; from the start of a round
 export function owe() {

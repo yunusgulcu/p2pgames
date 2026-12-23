@@ -674,9 +674,15 @@ export function DiscardPile({ player, small }) {
     held,
     heldDraw,
     unhold,
+    dragging,
     myHand,
     drawTile,
   } = useContext(OkeyContext);
+  const monitor = useDragDropManager().getMonitor();
+  useEffect(() => {
+    dragging.current = (id) =>
+      monitor.isDragging() && monitor.getItem().tile.id === id;
+  }, [dragging, monitor]);
   function onDiscard(tile, index) {
     const took = okeyState.tookDiscard;
     if (took?.tileId === tile.id && took.from === player)
@@ -732,7 +738,8 @@ export function DiscardPile({ player, small }) {
     return () => removeEventListener("pointerdown", away);
   }, [peek]);
   const caught = isCaught(okeyState, top?.id);
-  // my discard, waiting for the others' time to take the last one to end
+  // my discard, there to take back a moment, or till the others' time to
+  // take the last one ends
   const ghost = held && player === me && myHand(me).find((t) => t?.id === held);
   // Call! for the latest discard, whoever threw it, always over the pile
   // left of your rack, beside Take: two answers to the same tile, a thumb

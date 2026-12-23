@@ -77,3 +77,9 @@
     inset: 0;
   }
 }
+
+/* your discard, there to take back: over the slot's reach round it
+   (::before, rack.css), which would take the finger meant for it */
+.foot > .rack ~ .discardPile > .ghost > .tile {
+  position: relative;
+}

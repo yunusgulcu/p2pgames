@@ -12,6 +12,7 @@ import { usePlaying } from "./HowToPlay";
 import coffee from "../assets/coffee.svg";
 import king from "./Chess/assets/kl.svg";
 import { t, turkish } from "../i18n";
+import { PUBLIC, inPublic } from "../publicRooms";
 import "./menu.css";
 import "./nudge.float.css";
 
@@ -241,7 +242,7 @@ export const PLAYS = [
   {
     // its rules picked in its lobby (⋯ → Rules), Americano's till then
     game: "okey",
-    links: ["okey"],
+    links: PUBLIC.okey,
     name: "Okey",
     kinds: { americano: t("Americano"), classic: t("Classic"), 101: "101" },
     icon: tile,
@@ -490,7 +491,7 @@ export const PLAYS = [
   },
   {
     game: "yacht",
-    links: ["yacht", "yat"],
+    links: PUBLIC.yacht,
     name: t("Yacht"),
     // a sail of a die over the water
     icon: (
@@ -607,6 +608,9 @@ export const pickMode = (p) => {
 export const useRoomGame = () => {
   useMap("room"); // re-render on every change
   const room = useDoc().getMap("room");
+  // a public room's is its name's
+  const open = inPublic();
+  if (open) return [open.game, () => {}];
   const game = room.get("game") ?? room.get("seed")?.game;
   return [
     PLAYS.some((p) => p.game === game) ? game : "okey",
@@ -727,6 +731,8 @@ export default function Menu({ onClose }) {
   const pick = (p) => {
     onClose();
     if (at(p)) return;
+    // a public room stays at its game: another's is somewhere else
+    if (inPublic()) return location.assign(`/${p.links[0]}`);
     if (p.game !== game) {
       const { why } = usePlaying.getState();
       if (why) return toast(t(why), { id: "why" });
@@ -814,6 +820,15 @@ export default function Menu({ onClose }) {
           ))}
         </nav>
         {!plays.length && <p className="none">{t("No game by that name")}</p>}
+        {/* the public rooms (publicRooms.js) */}
+        <nav className="open-rooms" aria-label={t("Play with anyone")}>
+          <span>{t("Play with anyone")}</span>
+          {Object.keys(PUBLIC).map((g) => (
+            <a key={g} href={`/${g}`}>
+              {PLAYS.find((p) => p.game === g).name}
+            </a>
+          ))}
+        </nav>
         <aside>
           <Here />
           <footer ref={foot}>

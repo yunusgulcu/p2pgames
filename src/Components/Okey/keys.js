@@ -1,10 +1,11 @@
 import { useContext, useEffect, useRef } from "react";
 import { OkeyContext } from "./OkeyContext";
-import { canFlip, claimDiscard, flipTile } from "./okey";
+import { canFlip, claimDiscard, flipTile, seatAt } from "./okey";
 import { opened, useKey } from "../../hooks/useKey";
 import {
   findNext,
   here,
+  lower,
   show,
   useCursor,
   useCursorKeys,
@@ -121,6 +122,26 @@ export function useKeyPlay() {
         : hand.findIndex((t) => t && !before.has(t.id));
     if (i >= 0) show(`slot-${i}`);
   }, [okeyState, waiting, plays, myHand, me]);
+
+  // carried by keys, and gone meanwhile: a claim lost, a tile thrown by the
+  // turn's timer, one from the melds once the turn's over
+  useEffect(() => {
+    const { lifted } = useCursor.getState();
+    if (!lifted) return;
+    // (won, it's in the inbox a moment before it's in my hand)
+    const inbox = seatAt(okeyState, me).inbox ?? [];
+    const mine = [
+      ...myHand(me),
+      ...inbox,
+      waiting?.tile,
+      waiting?.penalty?.tile,
+    ];
+    const still =
+      lifted.tile.source === "table"
+        ? okeyState.currentPlayer === me
+        : lifted.ids.every((id) => mine.some((t) => t?.id === id));
+    if (!still) lower();
+  }, [okeyState, waiting, myHand, me]);
 
   // a menu or dialog has the keys (opened)
   const on = useCursor((s) => s.on) && plays;

@@ -394,6 +394,35 @@ test("picked tiles dropped on a meld are all added to it, or laid down", () => {
   assertAllTiles(laid);
 });
 
+test("in a public room whoever comes takes a bot's seat, mid-round too", () => {
+  const [ali, ece] = [
+    { id: "u1", name: "Ali" },
+    { id: "u9", name: "Ece" },
+  ];
+  let s = okey.sit(okey.initialState, 1, ali, 1);
+  for (const id of [2, 3, 4]) s = bots.seatBot(s, id, 1);
+  assert.equal(okey.seatToTake(s, ece), 2);
+  s = okey.startGame(s, undefined, AMERICANO);
+  assert.isUndefined(okey.seatToJoin(s, ece));
+  assert.equal(okey.seatToTake(s, ece), 2);
+  const { hand } = player(s, 2);
+  s = okey.sit(s, 2, ece, 9);
+  assert.deepEqual(player(s, 2).hand, hand);
+  assert.equal(player(s, 2).user.id, "u9");
+  // hers to come back to, not another's to take her for
+  const here = new Map([
+    [1, {}],
+    [3, {}],
+  ]);
+  assert.isUndefined(okey.seatToTake(okey.markGone(s, here, 1, "u1"), ece));
+  // the last one there isn't held up for her, as in a room of their own
+  const alone = new Map([[1, {}]]);
+  assert.isUndefined(okey.markGone(s, alone, 1, "u1"));
+  const freed = okey.markGone(s, alone, 1, "u1", true);
+  assert.isNull(player(freed, 2).user);
+  assert.isTrue(player(bots.seatBot(freed, 2, 1), 2).user.bot);
+});
+
 test("five play with a fifth seat; the presets refuse one", () => {
   // the fifth seat shows when the lobby's settings seat five
   const five = (n) => ({ ...seated(n), setup: { ...AMERICANO, seats: 5 } });
@@ -1580,6 +1609,10 @@ test("okeys taken before opening mean opening that turn, or putting both back", 
   };
   s = okey.playOnMeld(s, 2, "yellow3-0", 0);
   s = okey.playOnMeld(s, 2, "yellow5-0", 1);
+  // where each goes back, for them alone, till they open
+  assert.deepEqual([...okey.okeyPlaces(s, 2)], ["yellow3-0", "yellow5-0"]);
+  assert.equal(okey.okeyPlaces(s, 1).size, 0);
+  assert.equal(okey.okeyPlaces({ ...s, opened: { 2: true } }, 2).size, 0);
   assert.isOk(tileIn(s, 2, "blue1-0"));
   assert.isOk(tileIn(s, 2, "blue1-1"));
   // one back isn't enough

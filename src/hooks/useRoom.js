@@ -3,6 +3,7 @@ import { toast } from "react-hot-toast";
 import { useDoc, useMap } from "../vendor/y-react";
 import { useAuthStore, useWaitAllSeen } from "./useStore";
 import { t } from "../i18n";
+import { inPublic } from "../publicRooms";
 import { useBell } from "./useBell";
 import { notify } from "./useNotice";
 import { useKey } from "./useKey";
@@ -41,6 +42,8 @@ export function useWaitAll() {
       at: stamp(Date.now(), room.get("waitAll")),
       by: me && { id: me.id, name: me.name },
     });
+  // a public room's players don't wait for each one, nor pick
+  if (inPublic()) return ["half", null];
   return [room.get("waitAll")?.wait ?? WAITS, set];
 }
 
@@ -54,11 +57,12 @@ export function useRoomSync() {
   const seen = useWaitAllSeen();
   const me = useAuthStore((s) => s.currentUser?.id);
   useEffect(() => {
+    if (inPublic()) return;
     const way = agree(seen, shared);
     if (way === "room") room.set("waitAll", seen);
     if (way === "device") useWaitAllSeen.setState(shared);
   }, [shared?.at, seen.at]); // eslint-disable-line react-hooks/exhaustive-deps
-  const wait = shared?.wait ?? WAITS;
+  const wait = inPublic() ? "half" : (shared?.wait ?? WAITS);
   const was = useRef(null);
   useEffect(() => {
     if (was.current !== null && was.current !== wait && shared?.by?.id !== me) {
@@ -201,7 +205,9 @@ export function useReadyCheck({ map, need, mine, starts }) {
     const id = check?.id ?? null;
     if (was.current !== undefined && was.current !== id) {
       if (id && check.by?.id !== me?.id) {
-        const says = t(`${check.by?.name ?? t("Someone")}: ready check`);
+        const says = t(
+          `${check.by?.name ?? t("Someone")} started a ready check`,
+        );
         toast(says, { id: "check" });
         ring();
         // development: the bells rung
@@ -228,7 +234,8 @@ export function useReadyCheck({ map, need, mine, starts }) {
     [map, me?.id, me?.name], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const open = !!check;
-  const canStart = !open && player && need.length > 1;
+  // a public room's game is held by no one
+  const canStart = !open && player && need.length > 1 && !inPublic();
   const waiting = need
     .filter((p) => !together.ready.includes(p.key) && !mine.includes(p.key))
     .map((p) => p.key)
