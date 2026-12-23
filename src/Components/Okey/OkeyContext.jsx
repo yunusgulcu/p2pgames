@@ -24,6 +24,7 @@ import Talk from "../Talk";
 import { useBell } from "../../hooks/useBell";
 import { useTestGame } from "../../hooks/useTestGame";
 import { useRoll } from "../../hooks/useRoll";
+import { useSample } from "../../hooks/useSample";
 import { useWatch } from "../../hooks/useWatch";
 import { useTurnTimer } from "./turnTimer";
 import "./watch.css";
@@ -79,13 +80,7 @@ export function OkeyProvider({ children }) {
   const [playTile1Sound] = useSound(tile1, { volume: 0.5 * volume });
   const [playFinished] = useSound(finished, { volume: 0.5 * volume });
   const [playWon] = useSound(won, { volume: 0.5 * volume });
-  // a new level clicks at itself, to be heard as it's set (not on load)
-  const level = React.useRef(volume);
-  React.useEffect(() => {
-    if (level.current === volume) return;
-    level.current = volume;
-    playTile1Sound();
-  }, [volume, playTile1Sound]);
+  useSample(playTile1Sound);
   useMap("okey-state"); // re-render on every change
   const map = useDoc().getMap("okey-state");
   const shared = readState(map);

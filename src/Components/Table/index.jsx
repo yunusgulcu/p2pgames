@@ -14,6 +14,7 @@ import { MOD, useKey } from "../../hooks/useKey";
 import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
 import { useTurnNotice } from "../../hooks/useNotice";
 import { useRoll } from "../../hooks/useRoll";
+import { useSample } from "../../hooks/useSample";
 import ReadyCheck from "../ReadyCheck";
 import StartRoll from "../StartRoll";
 import Hint from "../Hint";
@@ -860,9 +861,8 @@ export function useChangedAt(value, live) {
 
 // Each play seen, `last` ({ n, kind… }), heard: `hear(last)`, not the one
 // the page first sees, whether it opened on it or it came over the network
-// after. A new sound level is heard as it's set: `sample()`.
+// after. A new sound level is heard once it's set: `sample()`.
 export function useHeard(last, hear, sample) {
-  const { volume } = useVolume();
   const heard = useRef(last?.n);
   const ear = useRef(hear);
   ear.current = hear;
@@ -872,14 +872,7 @@ export function useHeard(last, hear, sample) {
     heard.current = last.n;
     if (!first) ear.current(last);
   }, [last]);
-  const level = useRef(volume);
-  const tryIt = useRef(sample);
-  tryIt.current = sample;
-  useEffect(() => {
-    if (level.current === volume) return;
-    level.current = volume;
-    tryIt.current();
-  }, [volume]);
+  useSample(sample);
 }
 
 // A game won, seen being played: the table clapping, as at the Okey table

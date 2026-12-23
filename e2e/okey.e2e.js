@@ -2851,7 +2851,29 @@ test("your turn is notified while you're away from the page", async ({
 test("the sound level is set in the settings and kept", async ({ page }) => {
   await sitDown(page);
   await settings(page);
-  await page.getByLabel(SOUND).fill("0.3");
+  // dragged there, it's heard once, not at each step on its way
+  const heard = await page.evaluate(async () => {
+    const slider = document.querySelector(".dialog .volume input");
+    const { start } = AudioBufferSourceNode.prototype;
+    const { set } = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    );
+    let n = 0;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      n++;
+      return start.apply(this, args);
+    };
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    for (const level of [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3]) {
+      set.call(slider, level);
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+      await wait(30);
+    }
+    await wait(600);
+    return n;
+  });
+  expect(heard).toBe(1);
   // one level for every game on this device (useStore.js)
   const kept = () => JSON.parse(localStorage.getItem("volume")).state.volume;
   expect(await page.evaluate(kept)).toBe(0.3);
