@@ -7,6 +7,7 @@ import { Face } from "../Table/Face";
 import NextTap from "../Table/NextTap";
 import TurnTime from "../Table/TurnTime";
 import { t } from "../../i18n";
+import { holdTouch, letGo } from "../holdTouch";
 import { JOKER, shown, typed } from "./letters";
 import {
   EMPTY,
@@ -246,6 +247,7 @@ export default function Play({ table, late }) {
       removeEventListener("pointermove", onMove);
       removeEventListener("pointerup", onUp);
       removeEventListener("pointercancel", onUp);
+      letGo();
       setDrag(null);
       if (!dragged.current) return;
       // past the click, if any, that this pointerup sends
@@ -261,6 +263,7 @@ export default function Play({ table, late }) {
     addEventListener("pointermove", onMove);
     addEventListener("pointerup", onUp);
     addEventListener("pointercancel", onUp);
+    holdTouch();
   };
   const click = (go) => () => !dragged.current && go();
 

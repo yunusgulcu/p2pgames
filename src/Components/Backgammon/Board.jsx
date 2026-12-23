@@ -14,6 +14,7 @@ import {
   whyNot,
 } from "./rules";
 import { t } from "../../i18n";
+import { holdTouch, letGo } from "../holdTouch";
 import Spot, { useBoardKeys } from "../Table/Spot";
 import { useHolds } from "../../hooks/useHolds";
 import { useKey } from "../../hooks/useKey";
@@ -470,6 +471,7 @@ export default function Board({
       removeEventListener("pointermove", moveTo);
       removeEventListener("pointerup", up);
       removeEventListener("pointercancel", up);
+      letGo();
       setDrag(null);
       if (!dragged.current) return;
       // past the click, if any, that this pointerup sends
@@ -492,6 +494,7 @@ export default function Board({
     addEventListener("pointermove", moveTo);
     addEventListener("pointerup", up);
     addEventListener("pointercancel", up);
+    holdTouch();
   };
   // a drag that ends on its own point sends a click: not a tap
   const click = (pos) => !dragged.current && tap(pos);

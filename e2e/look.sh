@@ -12,6 +12,9 @@ git worktree add --quiet --detach "$before/p2pgames" "${1:-HEAD}"
 # a clone where the disk can (a Mac's), at no cost
 cp -cR node_modules "$before/p2pgames/" 2>/dev/null ||
   cp -R node_modules "$before/p2pgames/"
+# its own packages, where they've changed since
+cmp -s bun.lock "$before/p2pgames/bun.lock" ||
+  (cd "$before/p2pgames" && bun install --frozen-lockfile)
 rm -rf test-results-look
 (cd "$before/p2pgames" &&
   npx playwright test -c playwright.look.config.js --update-snapshots --reporter=line)
