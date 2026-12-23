@@ -46,6 +46,7 @@ demo: <https://p2p.yunusgulcu.com/>
   - 🤖 on an empty seat puts a bot in it
 - play Tombala, as many at the table as come: anyone seated turns the cage's crank for the next number (and anyone, for fun, when there's none to draw), every screen watching it turn live, the balls tumbling inside in 3D (three.js); each covers their own card by hand (a tap, or the number typed) and calls a line, two lines or Tombala
   - a card picked from the spread of the room's box is a seat taken, by its colour or a number one likes; the spread starts as one strip of six that share no number and grows a card for each taken, so a shared prize is rarer
+  - 🤖 seats a bot, as many as wanted: it covers and calls by itself, and never draws
   - each card is its player's alone till they call: any call shows it to everyone, checked together, a prize clapped (Tombala cheered under confetti), a wrong one "awww"ed
   - a call on the same draw as the first shares the prize; what each prize wins can be written down in ⋯ → Settings
   - at the end, everyone's card as they left it, the closest first; the next game starts with picking cards again

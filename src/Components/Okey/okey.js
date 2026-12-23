@@ -151,11 +151,11 @@ export function standUp(state, player) {
   return s;
 }
 
-// A seat freed from the menu, or its player leaving the round: stood up
-// from, and mid-round out of the round too, its hand, discards and inbox
+// A player leaving the round, or their empty seat closed (closeSeat): stood
+// up from, and mid-round out of the round too, its hand, discards and inbox
 // shuffled back into the middle pile (its melds stay on the table) and the
 // turn passing on if it was theirs, so nobody waits on it.
-export function freeSeat(state, player) {
+export function leaveRound(state, player) {
   const s = standUp(state, player);
   if (!s || state.gameState !== "play") return s;
   if (state.rules.partners) return "Partners take four players";
@@ -347,7 +347,10 @@ export function handBack(state, player) {
 // next game keeps the table as it is. Not with partners, who are four.
 const table = (state) =>
   state.gameState === "start" ? setupOf(state) : state.rules;
-const taken = (p) => !!(p.user || p.away || p.hand.length);
+// mid-round an empty seat's hand waits for whoever sits down, and goes back
+// into the pile if it's closed
+const taken = (state, p) =>
+  !!(p.user || p.away || (state.gameState !== "play" && p.hand.length));
 
 // the seats showing, the empty ones too (between rounds' and a round's)
 const showing = (state) =>
@@ -356,12 +359,16 @@ const showing = (state) =>
     players: game.allSeats(state.players, table(state).seats),
   });
 
-// the seats that can be closed: the empty ones showing, while two stay
+// the seats that can be closed: the empty ones showing, while two stay, in
+// the round too
 export function closable(state, player) {
   if (!seat(state, player)?.user || table(state).partners) return [];
   const shown = showing(state);
   if (shown.length <= 2) return [];
-  return shown.filter((p) => !taken(p)).map((p) => p.id);
+  const two = state.gameState === "play" && state.players.length <= 2;
+  return shown
+    .filter((p) => !taken(state, p) && !(two && seat(state, p.id)))
+    .map((p) => p.id);
 }
 
 function reseat(state, player, rules, said) {
@@ -390,14 +397,20 @@ export function openSeat(state, player) {
 export function closeSeat(state, player, id) {
   const rules = table(state);
   if (!closable(state, player).includes(id)) {
-    return taken(seat(state, id) ?? { hand: [] }) && "Free the seat first";
+    return (
+      taken(state, seat(state, id) ?? { hand: [] }) && "Free the seat first"
+    );
   }
+  const left =
+    state.gameState === "play" && seat(state, id)
+      ? leaveRound(state, id)
+      : state;
   // left out by its number; the table ends at its last seat not closed
   let closed = [...(rules.closed ?? []), id];
   let { seats } = rules;
   while (closed.includes(seats)) seats--;
   closed = closed.filter((x) => x < seats);
-  return reseat(state, player, { ...rules, seats, closed }, "closed a seat");
+  return reseat(left, player, { ...rules, seats, closed }, "closed a seat");
 }
 
 // The seat a page joining the table sits down in by itself: the first empty

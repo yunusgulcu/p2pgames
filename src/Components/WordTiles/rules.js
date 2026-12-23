@@ -1,4 +1,5 @@
 import { shuffle } from "lodash-es";
+import { lastOf, seatIn, seatOut } from "../Table/midgame";
 import { JOKER, allTiles, lettersOf, shown } from "./letters";
 
 // Word tiles, a crossword game: letter tiles laid in turn on a board, each
@@ -33,7 +34,9 @@ import { JOKER, allTiles, lettersOf, shown } from "./letters";
 // - still: how many turns in a row had no word
 // - winners: the seats that won, `winner` { seat } when it's one alone
 // - last: { n, kind, cells, put }, what happened last: a word on `cells`,
-//   the tiles laid for it on `put`, a swap, a pass
+//   the tiles laid for it on `put`, a swap, a pass, a seat closed
+//   or joined
+// - level: the points each who joined in the middle came in with
 
 const SMALL = 13;
 const BIG = 15;
@@ -270,4 +273,27 @@ export function swap(state, seat, tiles) {
     },
     seat,
   );
+}
+
+// a seat closed: its tiles back in the bag, its words left on the board
+export const closeSeat = (state, seat) => ({
+  ...seatOut(state, seat),
+  bag: shuffle([...state.bag, ...state.hands[seat]]),
+  hands: state.hands.with(seat, null),
+  score: state.score.with(seat, 0),
+});
+
+// one more in it, dealt a hand, with the points of whoever's last (`level`);
+// none once the bag hasn't a hand
+export function joinSeat(state, seat, id) {
+  const { bag, hands, score, level } = state;
+  if (bag.length < RACK) return;
+  const points = score[lastOf(state)];
+  return {
+    ...seatIn(state, seat, id),
+    bag: bag.slice(0, -RACK),
+    hands: hands.with(seat, bag.slice(-RACK)),
+    score: score.with(seat, points),
+    level: { ...level, [seat]: points },
+  };
 }

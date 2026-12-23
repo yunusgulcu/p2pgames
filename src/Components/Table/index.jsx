@@ -21,10 +21,11 @@ import StartRoll from "../StartRoll";
 import Hint from "../Hint";
 import Drawing, { DrawItems } from "../Drawing";
 import { signalingServers, peerOpts } from "../../constants";
-import { Confirm } from "../Confirm";
+import { Confirm, Pick } from "../Confirm";
 import { usePlaying } from "../HowToPlay";
 import { PLAYS } from "../Menu";
 import { SavedGames, useAutoSave } from "../Saves";
+import { seatSaved } from "../seatSaved";
 import Settings from "../Settings";
 import { useTitles } from "../Stats/Awards";
 import { gameOf } from "../Stats/history";
@@ -45,6 +46,7 @@ import awww from "./assets/aww.mp3";
 import "./table.css";
 import "./plate.css";
 import { botName } from "../botName";
+import { botPace } from "../../utils/botPace";
 import "./top.float.css";
 import { useMedia } from "../Okey/constants";
 import DotsMenu from "../DotsMenu";
@@ -95,7 +97,11 @@ const TURN_SECONDS = [0, 30, 60, 90, 120, 180];
 // `timeOut(game, seat)`: the move made for a turn out of its time (⋯ →
 // Settings, none at first), the game's bot's when not given. `holds(game, seat)`: where
 // hands are hidden, whether a seat has one in this game, which someone who
-// hasn't may ask to watch (Watching.jsx).
+// hasn't may ask to watch (Watching.jsx). `aside`: what each seat's own page
+// writes beside the game, `<aside>-<seat>` in the map (Tombala's marks), kept
+// with a saved one. `closeSeat(game, seat)`: the game without a seat closed
+// in it (⋯), where more than two play, and `joinSeat(game, seat, id)`, with
+// one more in it, level with whoever's last, or nothing where it can't be.
 export function useTable(
   name,
   newGame,
@@ -111,6 +117,9 @@ export function useTable(
     timeOut = turns ? bot.play : null,
     holds,
     swaps,
+    aside,
+    closeSeat,
+    joinSeat,
   } = {},
 ) {
   const { roomId } = useParams();
@@ -273,16 +282,19 @@ export function useTable(
     return () => clearTimeout(timer);
   }, [deserted]); // eslint-disable-line react-hooks/exhaustive-deps
   const heard = useContext(RoomHeard);
+  // the seat for whoever comes next: one in the game nobody plays, else the
+  // first empty
+  const running = !!game && game.turn !== null;
+  const empties = [...seats.keys()].filter((i) => !seats[i]);
+  const nextSeat =
+    empties.find((i) => running && game.players[i]) ?? empties[0];
   useAutoSit({
     seat: mine[0] ?? null,
     table: game?.id ?? null,
     // where a seat's taken some other way (Tombala's cards), not by itself
     ready: turns && (map.size > 0 || heard),
     kept: (i) => !!seats[i],
-    pick: () => {
-      const free = seats.indexOf(null);
-      return lent < 0 && free >= 0 ? free : null;
-    },
+    pick: () => (lent < 0 ? nextSeat : null),
     sit,
   });
   const dealer =
@@ -326,6 +338,12 @@ export function useTable(
     go: ({ dice }, starter) =>
       deal(mode, { starter, dice: sides.map((_, i) => dice[i]?.at(-1)) }),
   });
+  // a player's move (a bot's is written by the bot's driver, below), not
+  // while a ready check holds the table
+  const act = (next) =>
+    check.open
+      ? tell(WAIT_READY)
+      : next && !rolling && put({ ...next, touched: true });
   const together = useTogether({
     map,
     round: game && full ? `${game.id}/${game.last?.n}` : null,
@@ -343,8 +361,7 @@ export function useTable(
   // A bot sits in an empty seat, either or both, and plays its turns
   // through the same rules, played by the page that seated it (`runner`),
   // or while that one's gone, the room's first page; anyone not seated can
-  // take its seat. sessionStorage botPace: ms before each move.
-  // named by a letter no one in the room has (botName.js)
+  // take its seat; named by a letter no one in the room has (botName.js)
   const addBot = (i) =>
     map.set(`seat-${i}`, {
       id: `bot-${i}`,
@@ -355,6 +372,25 @@ export function useTable(
       bot: true,
       runner: localID,
     });
+  // the seat the next bot takes, where the players can be more or fewer
+  const botSeat = bot && min < sides.length ? nextSeat : undefined;
+  // into the game in play, one who isn't in it (`joinSeat`), or nothing
+  const join = (i, id) =>
+    running && !game.players[i] ? joinSeat?.(game, i, id) : undefined;
+  const joined = mine.length === 1 && join(mine[0], ids[mine[0]]);
+  const moreBots = () => {
+    const next = join(botSeat, `bot-${botSeat}`);
+    if (next && check.open) return tell(WAIT_READY);
+    map.doc.transact(() => {
+      addBot(botSeat);
+      if (next) act(next);
+    });
+  };
+  // the seats that can be closed: the empty ones in the game, while two stay
+  const closable =
+    closeSeat && running && game.players.filter(Boolean).length > 2
+      ? empties.filter((i) => game.players[i])
+      : [];
   const up = game && !game.winner && game.turn !== null && seats[game.turn];
   useTurnNotice(!!up && mine.includes(game.turn));
   // and the bell, as at Okey, heard for a turn that comes, not between two
@@ -370,12 +406,6 @@ export function useTable(
   const plays = runs(up);
   useEffect(() => {
     if (!plays || check.open || rolling) return;
-    let pace = null;
-    try {
-      pace = sessionStorage.getItem("botPace");
-    } catch {
-      // blocked: its own pace
-    }
     let off = false;
     const timer = setTimeout(
       async () => {
@@ -388,7 +418,7 @@ export function useTable(
           if (next && !off && map.get("game") === now) put(next);
         }
       },
-      Number(pace ?? bot.wait?.(game) ?? 900),
+      Number(botPace() ?? bot.wait?.(game) ?? 900),
     );
     return () => {
       off = true;
@@ -432,12 +462,32 @@ export function useTable(
   // the game kept on this device once a move's been made in it, so a deal
   // nobody's played yet doesn't push out the last one kept; a kept one
   // played again at today's table (⋯ → Saved games, by its hosts, or
-  // anyone's while nobody sits), each seat going to whoever sits in it now
-  // and the table's mode to its (the game's own, Go's the table's)
+  // anyone's while nobody sits), its bots and players back in their seats
+  // (seatSaved.js) and the table's mode to its (the game's own, Go's the
+  // table's)
+  const asides = seats.map((_, i) => (aside && map.get(`${aside}-${i}`)) ?? 0);
   const kept = useMemo(
-    () => game && { table: name, game, seats, mode: game.mode ?? mode },
-    [game, ...seats, mode], // eslint-disable-line react-hooks/exhaustive-deps
+    () =>
+      game && {
+        table: name,
+        game,
+        seats,
+        mode: game.mode ?? mode,
+        ...(aside && { asides }),
+      },
+    [game, ...seats, mode, ...asides], // eslint-disable-line react-hooks/exhaustive-deps
   );
+  const back = (s) =>
+    seatSaved(
+      s.seats.map((u, i) => {
+        if (!u) return s.game.players[i] ? { id: null, seat: null } : null;
+        // one played for its player meanwhile, theirs again
+        const { away, awayName } = u;
+        const seat = away ? { id: away, name: awayName } : u;
+        return { id: seat.id, bot: u.bot, seat };
+      }),
+      seats.map((u, i) => u && { id: ids[i], bot: u.bot, seat: u }),
+    );
   useAutoSave(name, game?.last.kind !== "new" && kept, game?.id);
   // every game played here recorded on the device, for the stats, with
   // who sits in each seat as it goes
@@ -487,17 +537,27 @@ export function useTable(
       ]
         .filter(Boolean)
         .join(" · "),
-    seats: (s) =>
-      sides.flatMap((_, i) =>
-        s.seats[i] || seats[i]
-          ? [[t(sides[i]), s.seats[i]?.name, seats[i]?.name]]
+    seats: (s) => {
+      const to = back(s);
+      const who = (u) => u?.awayName ?? u?.name;
+      return sides.flatMap((_, i) =>
+        s.seats[i] || to[i]?.seat
+          ? [[t(sides[i]), who(s.seats[i]), who(to[i]?.seat)]]
           : [],
-      ),
+      );
+    },
     load: (s) =>
       map.doc.transact(() => {
+        const to = back(s);
+        to.forEach((u, i) => {
+          if (u?.seat || seats[i]) map.set(`seat-${i}`, u?.seat ?? null);
+        });
+        s.asides?.forEach((a, i) => a && map.set(`${aside}-${i}`, a));
         map.delete("roll");
         map.set("mode", s.mode);
-        map.set("game", { ...s.game, players: ids });
+        // those in the game stay in it, whoever plays them now
+        const players = s.game.players.map((p, i) => p && (to[i]?.id ?? p));
+        map.set("game", { ...s.game, players });
       }),
   };
 
@@ -601,15 +661,18 @@ export function useTable(
                 : "Waiting for a second player",
             )
           : t("Sit down to play"),
-    // a player's move (a bot's is written by the bot's driver, above), not
-    // while a ready check holds the table
-    act: (next) =>
-      check.open
-        ? tell(WAIT_READY)
-        : next && !rolling && put({ ...next, touched: true }),
+    act,
     sit,
     // a bot for an empty seat
     addBot: (i) => bot && !seats[i] && (() => addBot(i)),
+    // one more, where the players can be more or fewer (⋯)
+    moreBots: botSeat === undefined ? null : moreBots,
+    // into the game in play, for one sat down since it began (⋯)
+    join: joined ? () => act(joined) : null,
+    // an empty seat out of the game in play (⋯)
+    closable,
+    closeSeat: (i) => act(closeSeat(game, i)),
+    runs,
     stand: () => mine.forEach(leave),
     free: (i) => map.set(`seat-${i}`, null),
     // ⋯ → New Game, for the hosts of a full table, at once (to waiting,
@@ -753,9 +816,13 @@ function Plate({
 function Menu({
   device,
   everyone,
+  join,
   stand,
   playBoth,
   free,
+  addBot,
+  closable,
+  closeSeat,
   newGame,
   end,
   ending,
@@ -792,6 +859,9 @@ function Menu({
               {playBoth && (
                 <button onClick={then(playBoth)}>{t("Play both sides")}</button>
               )}
+              {join && (
+                <Confirm label={t("Join this game")} onConfirm={then(join)} />
+              )}
               {stand && <button onClick={then(stand)}>{t("Stand")}</button>}
             </div>
             <div className="group">
@@ -809,6 +879,16 @@ function Menu({
                   onConfirm={then(go)}
                 />
               ))}
+              {addBot && (
+                <Confirm label={t("Add a bot")} onConfirm={then(addBot)} />
+              )}
+              {closable && (
+                <Pick
+                  label="Close seat"
+                  choices={closable}
+                  onConfirm={(i) => then(() => closeSeat(i))()}
+                />
+              )}
             </div>
             <div className="group">
               {check.start && (
@@ -1026,6 +1106,7 @@ export function Table({
               }
               // not where there's no plate to sit down at again (Tombala's)
               stand={seated && !nameless && table.stand}
+              join={table.join}
               // two seats only, neither with a thing to hide (`secret`): a
               // hand of cards isn't for passing round
               playBoth={
@@ -1035,6 +1116,15 @@ export function Table({
                 !full &&
                 (() => table.sit(1 - mine[0]))
               }
+              addBot={!table.watching && table.moreBots}
+              closable={
+                !table.watching &&
+                table.closable.map((i) => ({
+                  value: i,
+                  name: t(table.sides[i]),
+                }))
+              }
+              closeSeat={table.closeSeat}
               free={seats
                 .flatMap((u, i) =>
                   u && !mine.includes(i) && !table.watching ? [i] : [],

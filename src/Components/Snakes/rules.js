@@ -1,3 +1,5 @@
+import { lastOf, seatIn, seatOut } from "../Table/midgame";
+
 // Yılan merdiven (https://en.wikipedia.org/wiki/Snakes_and_ladders), two to
 // six players, a hundred squares back and forth from the bottom up, all
 // starting on the first: the die says how many to go; from a ladder's foot
@@ -7,8 +9,9 @@
 // The state, the same in every page (Table: `turn`, `winner`, `winners`,
 // `score`, each seat's square, null for nobody):
 // - thrown: the last throw, { seat, n, at }, `at` its last.n
-// - last: { n, kind: "move" | "new", seat, die, from, hit, to }, `hit` the
-//   square the die led to, `to` where a snake or a ladder there took it
+// - last: { n, kind: "move" | "new" | "close" | "join", seat, die, from, hit, to },
+//   `hit` the square the die led to, `to` where a snake or a ladder there
+//   took it
 export const END = 100;
 export const LADDERS = {
   ...{ 4: 25, 13: 46, 33: 49, 42: 63, 50: 69, 62: 81, 74: 92 },
@@ -49,3 +52,15 @@ export function roll(state, seat, die = d6()) {
     last: { n, kind: "move", seat, die, from, hit, to },
   };
 }
+
+// a seat closed: its piece off the board
+export const closeSeat = (state, seat) => ({
+  ...seatOut(state, seat),
+  score: state.score.with(seat, null),
+});
+
+// one more in it, on the square of whoever's last
+export const joinSeat = (state, seat, id) => ({
+  ...seatIn(state, seat, id),
+  score: state.score.with(seat, state.score[lastOf(state)]),
+});

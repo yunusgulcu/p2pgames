@@ -160,6 +160,36 @@ test("a loaded game seats whoever sits there now", () => {
   assert.deepEqual(player(s, 1).hand, player(saved, 1).hand);
 });
 
+test("a loaded game has its bots and players back in their seats", () => {
+  const saved = game.startGame(seated(3));
+  const [me, friend] = [
+    { id: "a", name: "Ayşe" },
+    { id: "b", name: "Bora" },
+  ];
+  const bot = { id: "bot-3", name: "🤖 Abi", bot: true };
+  [me, friend, bot].forEach((user, i) =>
+    Object.assign(saved.players[i], { user, userKey: i + 1 }),
+  );
+  // back on a new page, in another seat
+  const tonight = {
+    ...game.initialState,
+    players: game.initialState.players.map((p) =>
+      p.id === 2 ? { ...p, user: me, userKey: 9 } : p,
+    ),
+  };
+  const s = game.restore(saved, tonight);
+  assert.deepEqual([player(s, 1).user, player(s, 1).userKey], [me, 9]);
+  assert.deepEqual(player(s, 3).user, bot);
+  // the friend's waits for them
+  assert.isNull(player(s, 2).user);
+  assert.equal(player(s, 2).away, "b");
+  assert.equal(player(s, 2).awayName, "Bora");
+  assert.deepEqual(
+    s.players.map((p) => p.hand),
+    saved.players.map((p) => p.hand),
+  );
+});
+
 test("a save code hides the state and loads it back", async () => {
   const s = okey.startGame(seated(4));
   const code = await game.encodeSave(s);

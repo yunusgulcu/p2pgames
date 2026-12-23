@@ -5,7 +5,7 @@ import Around, { SIX, nameAt } from "../Table/Around";
 import Play from "./Play";
 import bot from "./bot";
 import { shown } from "./letters";
-import { newGame } from "./rules";
+import { closeSeat, joinSeat, newGame } from "./rules";
 import "./wordtiles.css";
 import "./wordtiles.float.css";
 
@@ -15,8 +15,9 @@ import "./wordtiles.float.css";
 // hand is in the room's state, shown only to its player, as at the Okey
 // table.
 // The score sheet: a row a round, each seat's word (the one along the tiles
-// laid) and all it scored, and at the end the tiles left in hand
-function sheetOf({ hands, moves, ends, score, mode }) {
+// laid) and all it scored, over them what one who joined in the middle came
+// in with, and at the end the tiles left in hand
+function sheetOf({ hands, moves, level, ends, score, mode }) {
   const seats = hands.flatMap((h, s) => (h ? [s] : []));
   const own = seats.map((s) => moves.filter((m) => m.seat === s));
   const cell = (m) => {
@@ -33,6 +34,12 @@ function sheetOf({ hands, moves, ends, score, mode }) {
     { length: Math.max(...own.map((m) => m.length)) },
     (_, i) => ({ key: i, label: i + 1, cells: own.map((m) => cell(m[i])) }),
   );
+  if (level)
+    rows.unshift({
+      key: "level",
+      label: "+",
+      cells: seats.map((s) => level[s] ?? ""),
+    });
   if (ends)
     rows.push({ key: "ends", label: "±", cells: seats.map((s) => ends[s]) });
   const totals = seats.map((s) => score[s]);
@@ -46,6 +53,8 @@ export default function WordTiles() {
   const table = useTable("wordtiles", newGame, SIX, "tr", bot, {
     lobby: true,
     min: 2,
+    closeSeat,
+    joinSeat,
     timeOut: (game, seat) => late.current(game, seat),
     holds: (game, seat) => !!game.hands[seat],
   });

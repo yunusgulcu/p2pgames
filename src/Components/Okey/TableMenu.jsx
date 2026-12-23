@@ -33,7 +33,11 @@ function summary(s) {
     .join(" · ");
 }
 
-// the games kept (Saves.jsx), each seat going to whoever sits in it now
+// whose a seat is, here or away
+const whoAt = (p) => okey.nameOf(p) ?? p.awayName;
+
+// the games kept (Saves.jsx), each seat with who had it and who will
+// (okey.restore)
 function LoadDialog({ onClose }) {
   const { okeyState, loadGame } = useContext(OkeyContext);
   return (
@@ -43,11 +47,13 @@ function LoadDialog({ onClose }) {
       decode={okey.decodeSave}
       summary={summary}
       seats={(saved) =>
-        saved.players.map((p) => [
-          t(`Player ${p.id}`),
-          p.user?.name,
-          okeyState.players.find((x) => x.id === p.id)?.user?.name,
-        ])
+        okey
+          .restore(saved, okeyState)
+          .players.map((p, i) => [
+            t(`Player ${p.id}`),
+            whoAt(saved.players[i]),
+            whoAt(p),
+          ])
       }
       load={(saved) => loadGame(okey.restore(saved, okeyState))}
       onClose={onClose}
@@ -154,7 +160,8 @@ export default function TableMenu() {
     stand,
     sit,
     seatBot,
-    freeSeat,
+    leaveRound,
+    closeSeat,
     handOver,
     lent,
     resetGame,
@@ -253,19 +260,16 @@ export default function TableMenu() {
               />
               {me && <WatcherItems watch={watch} then={then} />}
             </div>
-            {/* anyone's, gone or still here: mid-round every seat is in the
-              round, stood up from or not, and leaves it (okey.freeSeat) */}
+            {/* anyone's, gone or still here: emptied, its hand left for
+              whoever sits down (Close seat takes it out of the round) */}
             <div className="group">
               {!watching && (
                 <Pick
                   label="Free seat"
                   choices={okeyState.players
-                    .filter((p) => (p.user || p.away || playing) && p.id !== me)
-                    .map((p) => ({
-                      value: p.id,
-                      name: okey.nameOf(p) ?? t(`Player ${p.id}`),
-                    }))}
-                  onConfirm={(id) => then(() => freeSeat(id))()}
+                    .filter((p) => (p.user || p.away) && p.id !== me)
+                    .map((p) => ({ value: p.id, name: whoAt(p) }))}
+                  onConfirm={(id) => then(() => stand(id))()}
                 />
               )}
               {!watching && (
@@ -285,7 +289,7 @@ export default function TableMenu() {
               <Pick
                 label="Close seat"
                 choices={okey.closable(okeyState, me).map(seatChoice)}
-                onConfirm={(id) => then(() => act(okey.closeSeat, me, id))()}
+                onConfirm={(id) => then(() => closeSeat(id))()}
               />
             </div>
             <div className="group">
@@ -344,7 +348,7 @@ export default function TableMenu() {
                 {me && playing && (
                   <Confirm
                     label={t("Leave the round")}
-                    onConfirm={then(() => freeSeat(me))}
+                    onConfirm={then(() => leaveRound(me))}
                   />
                 )}
                 {/* the pile ran out (reshuffle), and whoever's turn it is calls it */}

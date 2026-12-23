@@ -199,6 +199,19 @@ export function owners(picks) {
   return own;
 }
 
+// the picks with the bots' too (`bots`: whether each seat's is one): the
+// first cards nobody has picked, the same on every page
+export function botPicks(picks, bots) {
+  const own = owners(picks.map((p, s) => (bots[s] ? null : p)));
+  let k = -1;
+  return picks.map((p, s) => {
+    if (!bots[s]) return p;
+    do k++;
+    while (own.has(k));
+    return { k, at: 0 };
+  });
+}
+
 // `ids`: the seated players' ids, null for an empty seat; `spread`, the
 // box, `picks`, each seat's pick from it. A seat's score carries over
 // while the same player sits in it; the bag goes to the next seated after

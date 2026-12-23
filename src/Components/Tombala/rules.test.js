@@ -1,11 +1,13 @@
 import { assert, test } from "vitest";
 import {
   ALL,
+  botPicks,
   call,
   draw,
   newGame,
   newSpread,
   newStrip,
+  owners,
   seeded,
   shownOf,
   whyNotCall,
@@ -184,4 +186,18 @@ test("a whole card at once takes all three; tombala ends it and is shared", () =
   // nothing made, after the end: nothing
   assert.isUndefined(call(won, 2, []));
   assert.equal(whyNotCall(won, 2, []), "Not a full card yet");
+});
+
+test("bots take the first cards nobody picked, never a player's", () => {
+  const picks = [{ k: 1, at: 5 }, null, null, { k: 0, at: 9 }, null];
+  const all = botPicks(picks, [false, true, true, false, false]);
+  assert.deepEqual(
+    [...owners(all)].sort(([a], [b]) => a - b),
+    [
+      [0, 3],
+      [1, 0],
+      [2, 1],
+      [3, 2],
+    ],
+  );
 });

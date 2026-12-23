@@ -1,5 +1,14 @@
 import { assert, test } from "vitest";
-import { PLACES, hold, mark, newGame, roll, worth } from "./rules";
+import {
+  PLACES,
+  closeSeat,
+  hold,
+  joinSeat,
+  mark,
+  newGame,
+  roll,
+  worth,
+} from "./rules";
 import bot from "./bot";
 
 const at = (name) => PLACES.findIndex(([n]) => n === name);
@@ -59,4 +68,43 @@ test("bots fill every card, and do well at it; the most points win", () => {
     total += s.score[0] + s.score[2];
   }
   assert.isAbove(total / 8, 120);
+});
+
+test("a seat closed: the next plays on, or the game's over if it was the last to", () => {
+  const s = roll(start(["a", "b", "c"]), 0);
+  const left = closeSeat(s, 0);
+  assert.deepEqual([left.turn, left.rolls, left.cards[0]], [1, 0, null]);
+  // not theirs: the turn goes on as it was
+  assert.deepEqual([closeSeat(s, 1).turn, closeSeat(s, 1).rolls], [0, 1]);
+  const full = Array(PLACES.length).fill(1);
+  const end = closeSeat(
+    {
+      ...s,
+      turn: 2,
+      cards: [full, full, full.with(0, null)],
+      score: [12, 9, 99],
+    },
+    2,
+  );
+  assert.deepEqual([end.turn, end.winners], [null, [0]]);
+});
+
+test("one who joins has the card of whoever's last, unless it's full", () => {
+  let s = start(["a", null, "b"]);
+  s = mark(
+    roll(s, 0, () => 6),
+    0,
+    at("Sixes"),
+  );
+  s = mark(
+    roll(s, 2, () => 1),
+    2,
+    at("Ones"),
+  );
+  const next = joinSeat(s, 1, "c");
+  assert.deepEqual([next.cards[1], next.score[1]], [s.cards[2], 5]);
+  const full = Array(PLACES.length).fill(0);
+  assert.isUndefined(
+    joinSeat({ ...s, score: [30, 0, 0], cards: s.cards.with(2, full) }, 1, "c"),
+  );
 });

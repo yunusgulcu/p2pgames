@@ -27,6 +27,7 @@ import {
   GO_ON,
   player,
   siteMenu,
+  SAVED,
 } from "./seats";
 
 // Tic-tac-toe at the table: two browsers, or one device playing both
@@ -39,7 +40,6 @@ const CLASSIC = /^(Tic-tac-toe Classic|XOX Klasik)$/;
 const NEW_GAME = /^(New Game|Yeni oyun)$/;
 const UPDATE = /^(Update to the new version|Yeni sürüme geç)$/;
 const REPORT = /^(Report a problem|Sorun bildir)$/;
-const SAVED = /^(Saved games|Kayıtlı oyunlar)$/;
 
 async function twoPlayers(browser, info) {
   const at = room("ttt");

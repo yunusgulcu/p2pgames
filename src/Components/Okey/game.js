@@ -3,12 +3,15 @@ import {
   cloneDeep,
   groupBy,
   minBy,
+  omit,
+  pick,
   sample,
   sampleSize,
   shuffle,
   sortBy,
 } from "lodash-es";
 import { decodeSave as decode } from "../saveCode";
+import { seatSaved } from "../seatSaved";
 import { colorMap, colors } from "./constants";
 import { colorOf, isOkey, rankOf } from "./melds";
 import { checkFinished } from "./checkFinish";
@@ -594,19 +597,33 @@ export function drawTile(state, player, tile, toIndex) {
   return newState;
 }
 
-// A saved game loaded at today's table: each seat goes to whoever sits in
-// it now (logins differ from night to night).
+// A saved game loaded at today's table, its bots and players back in their
+// seats (seatSaved.js), one who isn't here away, theirs to come back to; a bot
+// playing for someone away still does
+const SEAT = ["user", "userKey", "away", "awayName"];
 export function restore(saved, now) {
+  const seats = initialState.players.map((p) => p.id);
+  const then = seats.map((id) => {
+    const p = seat(saved, id);
+    if (!p) return null;
+    const { user, away = user?.id, awayName = user?.name } = p;
+    if (user?.bot) return { id: away, bot: !p.away, seat: pick(p, SEAT) };
+    const gone = away && { away, awayName };
+    return { id: away ?? null, seat: { user: null, userKey: null, ...gone } };
+  });
+  const here = seats.map((id) => {
+    const p = seat(now, id);
+    if (!p?.user) return null;
+    const { user, away = user.id } = p;
+    return { id: away, bot: user.bot, seat: pick(p, SEAT) };
+  });
+  const to = seatSaved(then, here);
   return {
     ...saved,
-    players: saved.players.map((p) => {
-      const sitting = now.players.find((x) => x.id === p.id);
-      return {
-        ...p,
-        user: sitting?.user ?? null,
-        userKey: sitting?.userKey ?? null,
-      };
-    }),
+    players: saved.players.map((p) => ({
+      ...omit(p, SEAT),
+      ...to[seats.indexOf(p.id)].seat,
+    })),
   };
 }
 

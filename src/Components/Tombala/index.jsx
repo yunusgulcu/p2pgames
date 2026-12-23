@@ -15,6 +15,7 @@ import NextTap from "../Table/NextTap";
 import Layer from "../Layer";
 import { useDismiss, useKey } from "../../hooks/useKey";
 import { useWake } from "../../hooks/useWake";
+import { botPace } from "../../utils/botPace";
 import {
   useAuthStore,
   useReadAloud,
@@ -31,6 +32,7 @@ import {
   PRIZES,
   aim,
   anyLeft,
+  botPicks,
   call,
   draw,
   newGame,
@@ -116,6 +118,8 @@ const GL = (() => {
 })();
 // a prize called is on everyone's screen this long at least
 const CHEER_MS = 5000;
+// a bot calls this long after it could, the players first
+const CALLS_MS = 4000;
 // a crank being turned, its angle sent to the others this often at most
 const CRANK_MS = 50;
 // let go it runs on, slowing: after this long, in ms, e times slower, and
@@ -417,15 +421,19 @@ export default function Tombala() {
       newGame(prev, ids, mode, Math.random, box.current, picked.current),
     SIDES,
     null,
-    null,
-    { lobby: true, min: 2, turns: false },
+    // a bot has no turn to play: it only calls (below)
+    { play: () => null },
+    { lobby: true, min: 2, turns: false, aside: "marks" },
   );
   const { map, game, seats, mine } = table;
   const me = mine[0];
-  const picks = seats.map((u, s) => {
-    const p = map.get(`pick-${s}`);
-    return u && p?.user === u.id ? p : null;
-  });
+  const picks = botPicks(
+    seats.map((u, s) => {
+      const p = map.get(`pick-${s}`);
+      return u && p?.user === u.id ? p : null;
+    }),
+    seats.map((u) => !!u?.bot),
+  );
   picked.current = picks;
   const own = owners(picks);
   // the box as big as the cards out, those picked and the seats need
@@ -494,8 +502,12 @@ export default function Tombala() {
   useWake(rolling ? outAt : null);
   const shown = rolling ? drawn.slice(0, -1) : drawn;
 
-  // your covers, yours to change: on and off, a number drawn or not
-  const records = seats.map((_, s) => recordOf(map, game, s));
+  // your covers, yours to change: on and off, a number drawn or not; a
+  // bot's, every number that's out
+  const records = seats.map((u, s) => {
+    const rec = recordOf(map, game, s);
+    return u?.bot ? { ...rec, n: shown } : rec;
+  });
   const coverIt = (n) => {
     const rec = records[me];
     map.set(`marks-${me}`, {
@@ -510,17 +522,31 @@ export default function Tombala() {
   // shortcut: a call and a draw written at the same moment keep only one
   // (the game is one key) and the caller calls again; the prize through
   // the caller's own record too, once players report losing one
-  const shout = () => {
+  const callFrom = (s) => {
     if (table.check.open) return table.act(game);
-    const rec = records[me];
-    const next = call(game, me, rec.n);
-    map.set(`marks-${me}`, {
+    const rec = records[s];
+    const next = call(game, s, rec.n);
+    map.set(`marks-${s}`, {
       ...rec,
       id: game.id,
       call: { k: (rec.call?.k ?? 0) + 1, prize: next ? next.last.prize : null },
     });
     if (next) table.act(next);
   };
+  const shout = () => callFrom(me);
+  // a bot this page plays with something to call
+  const caller =
+    game && !table.check.open
+      ? seats.findIndex((u, s) => table.runs(u) && call(game, s, shown))
+      : -1;
+  const callIt = useRef(null);
+  callIt.current = () => callFrom(caller);
+  useEffect(() => {
+    if (caller < 0) return;
+    const wait = Number(botPace() ?? CALLS_MS);
+    const timer = setTimeout(() => callIt.current(), wait);
+    return () => clearTimeout(timer);
+  }, [caller, game?.id, game?.prizes.length]);
 
   // each call seen made, checked on every page: the caller's card shown,
   // a prize clapped, tombala cheered under confetti, a wrong call "awww"ed,
@@ -547,10 +573,11 @@ export default function Tombala() {
   const heard = useRef(null);
   useEffect(() => {
     const was = heard.current;
-    heard.current = calls;
-    if (!was || !game) return;
+    heard.current = { id: game?.id, calls };
+    // not those that came with the game, a saved one's
+    if (!game || was?.id !== game.id) return;
     calls.forEach((k, s) => {
-      if (k <= was[s]) return;
+      if (k <= was.calls[s]) return;
       const { prize } = records[s].call;
       const next = { seat: s, prize, id: game.id, at: game.drawn.length };
       setChecks((list) => (cheered ? [...list, next] : [next]));
@@ -558,7 +585,7 @@ export default function Tombala() {
       else roundEnd(prize !== null);
       if (aloud) say(`${nameAt(table, s)}: ${verdict(prize)}`, volume);
     });
-  }, [calls.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [calls.join(), game?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const checking =
     check?.id === game?.id && (cheered || check?.at === drawn.length)
       ? check
@@ -925,6 +952,16 @@ export default function Tombala() {
               !start &&
               seats.some(Boolean) &&
               table.note && <p className="tm-said">{table.note}</p>
+            )}
+            {!game && !table.watching && table.moreBots && (
+              <button
+                className="tb-bot"
+                aria-label={t("Add a bot")}
+                title={t("Add a bot")}
+                onClick={table.moreBots}
+              >
+                🤖
+              </button>
             )}
             {start && (
               <button

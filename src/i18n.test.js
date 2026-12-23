@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { assert, test } from "vitest";
 import { t } from "./i18n";
-import { ALONE, RULES, TALK } from "./Components/HowToPlay";
+import { ALONE, JOIN, RULES, TALK } from "./Components/HowToPlay";
 import { ANIMALS, MOODS } from "./Components/botName";
 
 test("every message the rules return has a Turkish version", () => {
@@ -109,7 +109,7 @@ test("messages with names and numbers translate both ways", () => {
 
 test("every game's How to play reads in Turkish, and in English as written", () => {
   for (const { title, lines } of Object.values(RULES).flatMap(Object.values)) {
-    for (const line of [title, ...lines, TALK, ALONE]) {
+    for (const line of [title, ...lines, TALK, ALONE, JOIN]) {
       // names the same in Turkish
       if (
         ![

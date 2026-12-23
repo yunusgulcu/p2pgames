@@ -443,7 +443,7 @@ test("between rounds seats can be freed and taken", () => {
     p.id === 3 ? { ...p, user: null, userKey: null, away: "u3" } : p,
   );
   s = sit(s, 4, "Deniz");
-  s = okey.freeSeat(s, 2);
+  s = okey.leaveRound(s, 2);
   assert.equal(s.message, "P2 left");
 
   s = okey.nextRound(s);
@@ -465,7 +465,7 @@ test("between rounds seats can be freed and taken", () => {
   assert.equal(s.scores[3].length, 3);
   // a seat whose player is gone (away) is freed for good: nobody sits back
   // down in it by themselves
-  assert.notProperty(player(okey.freeSeat(s, 3), 3), "away");
+  assert.notProperty(player(okey.leaveRound(s, 3), 3), "away");
   // and P2's seat, back empty between rounds, stays out of the next deal
   s = okey.nextRound(s);
   assert.deepEqual(
@@ -474,10 +474,10 @@ test("between rounds seats can be freed and taken", () => {
   );
 });
 
-test("mid-round a freed seat leaves the round, the turn passing on", () => {
+test("mid-round a player leaves the round, the turn passing on", () => {
   let s = okey.startGame(seated(4));
   // P1 starts: freed on their turn, P2 plays on as if P1 had discarded
-  s = okey.freeSeat(s, 1);
+  s = okey.leaveRound(s, 1);
   assert.deepEqual(
     s.players.map((p) => p.id),
     [2, 3, 4],
@@ -500,7 +500,7 @@ test("mid-round a freed seat leaves the round, the turn passing on", () => {
       p.id === 4 ? { ...p, caught: [thrown] } : p,
     ),
   };
-  s = okey.freeSeat(s, 3);
+  s = okey.leaveRound(s, 3);
   assertAllTiles(s);
   assert.isTrue(s.drawPile.some((t) => t.id === thrown && t.hidden));
   assert.isFalse(okey.isCaught(s, thrown));
@@ -510,7 +510,7 @@ test("mid-round a freed seat leaves the round, the turn passing on", () => {
   s = game.drawTile(s, 2, s.drawPile.at(-1), 25);
   s = okey.discardTile(s, 2, player(s, 2).hand.find(Boolean));
   assert.equal(s.currentPlayer, 4);
-  assert.equal(okey.freeSeat(s, 4), "A round takes two players");
+  assert.equal(okey.leaveRound(s, 4), "A round takes two players");
   // played out by the two, scored for them alone
   s = playOut(s);
   assert.equal(s.gameState, "roundEnd");
@@ -526,7 +526,7 @@ test("mid-round a freed seat leaves the round, the turn passing on", () => {
     ...AMERICANO,
     partners: true,
   });
-  assert.equal(okey.freeSeat(pairs, 2), "Partners take four players");
+  assert.equal(okey.leaveRound(pairs, 2), "Partners take four players");
 });
 
 test("a player hands their seat to a watcher, and has it back", () => {
@@ -583,6 +583,17 @@ test("a seat is opened while the tiles hold it, and an empty one closed, whereve
   const taken = okey.sit(s, 5, { id: "u5", name: "Ece" }, 5);
   assert.equal(player(taken, 5).hand.filter(Boolean).length, 14);
   assert.equal(okey.closeSeat(taken, 1, 5), "Free the seat first");
+  // emptied, it's closed with its hand, back in the pile, the turn passing
+  // on; not while only two are in the round
+  const empty = { ...okey.standUp(taken, 5), currentPlayer: 5 };
+  assert.deepEqual(okey.closable(empty, 1), [5]);
+  const shut = okey.closeSeat(empty, 1, 5);
+  assert.deepEqual([shut.rules.seats, shut.currentPlayer], [4, 1]);
+  assert.lengthOf(shut.players, 4);
+  assert.equal(shut.message, "P1 closed a seat");
+  assertAllTiles(shut);
+  const pair = okey.standUp(okey.startGame(seated(2)), 2);
+  assert.deepEqual(okey.closable(pair, 1), [3, 4]);
   // two sets of tiles hold seven hands of 14, not eight
   let full = s;
   for (let i = 0; i < 2; i++) full = okey.openSeat(full, 1);
@@ -596,7 +607,7 @@ test("a seat is opened while the tiles hold it, and an empty one closed, whereve
   assert.equal(s.message, "P1 closed a seat");
   assert.deepEqual(okey.freeSeats(s), []);
   // one in the middle, stood up from: left out by its number, nobody moves
-  s = okey.freeSeat(okey.openSeat(s, 1), 3);
+  s = okey.leaveRound(okey.openSeat(s, 1), 3);
   assert.deepEqual(okey.closable(s, 1), [3, 5]);
   s = okey.closeSeat(okey.closeSeat(s, 1, 5), 1, 3);
   assert.deepEqual([s.rules.seats, s.rules.closed], [4, [3]]);
@@ -626,7 +637,7 @@ test("a seat is opened while the tiles hold it, and an empty one closed, whereve
   assert.deepEqual([s.rules.seats, s.rules.closed], [4, []]);
   assert.deepEqual(okey.freeSeats(s), [3]);
   // two seats stay; someone at the table's to change; partners stay four
-  const two = okey.closeSeat(okey.freeSeat(s, 4), 1, 4);
+  const two = okey.closeSeat(okey.leaveRound(s, 4), 1, 4);
   assert.deepEqual(okey.closable(okey.closeSeat(two, 1, 3), 1), []);
   assert.isUndefined(okey.openSeat(s, 6));
   const pairs = { ...s, rules: { ...s.rules, partners: true } };
@@ -654,7 +665,7 @@ test("mid-round an empty seat is sat down in, dealt from the middle pile", () =>
   assert.equal(game.next(s.players, 3).id, 4);
   // later in the game: level with whoever's losing
   s = {
-    ...okey.freeSeat(s, 4),
+    ...okey.leaveRound(s, 4),
     round: 3,
     scores: { 1: [10, 20], 2: [40, 30], 3: [0, 5] },
   };
@@ -662,7 +673,7 @@ test("mid-round an empty seat is sat down in, dealt from the middle pile", () =>
   assert.deepEqual(s.scores[4], [null, 70]);
   // no hand left in the pile for them, or partners: none dealt in
   const short = {
-    ...okey.freeSeat(s, 4),
+    ...okey.leaveRound(s, 4),
     drawPile: s.drawPile.slice(0, 13),
   };
   assert.equal(
@@ -808,7 +819,7 @@ test("a round dealt again: seats change in between, scores stay, its penalties g
 });
 
 test("a round isn't dealt to a table of one", () => {
-  const s = okey.freeSeat(
+  const s = okey.leaveRound(
     {
       ...okey.startGame(seated(2)),
       gameState: "roundEnd",
@@ -1142,8 +1153,8 @@ test("thrownPays: a seat freed settles it, and an only tile is never given", () 
   s = okey.claimDiscard(s, 3, 29);
   const last = player(s, 2).hand.find(Boolean);
   const owed = okey.discardTile(s, 2, last, afterWait(s));
-  assert.isNull(okey.freeSeat(owed, 1).owes);
-  assert.isNull(okey.freeSeat(owed, 3).owes);
+  assert.isNull(okey.leaveRound(owed, 1).owes);
+  assert.isNull(okey.leaveRound(owed, 3).owes);
 
   const one = {
     ...s,

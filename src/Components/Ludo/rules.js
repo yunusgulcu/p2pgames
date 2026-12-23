@@ -1,3 +1,6 @@
+import { sum } from "lodash-es";
+import { lastOf, seatIn, seatOut } from "../Table/midgame";
+
 // Kızma birader (https://tr.wikipedia.org/wiki/K%C4%B1zma_birader), by the
 // board and rules of the game it comes from
 // (https://en.wikipedia.org/wiki/Mensch_%C3%A4rgere_Dich_nicht), for two to
@@ -15,8 +18,8 @@
 // - die: thrown and not moved yet, or null; thrown: the last one, { seat, n, at },
 //   `at` its last.n
 // - tries: throws without a six so far, with none on the track
-// - last: { n, kind: "roll" | "move" | "new", seat, die, piece, from, to,
-//   sent: { seat, piece, from } | null }
+// - last: { n, kind: "roll" | "move" | "new" | "close" | "join", seat, die, piece,
+//   from, to, sent: { seat, piece, from } | null }
 export const YARD = -1;
 export const TRACK = 40;
 export const HOME = TRACK + 4;
@@ -137,4 +140,34 @@ export function move(state, seat, piece) {
       ...{ seat, die, piece, from, to, sent },
     },
   };
+}
+
+// a seat closed: its pieces off the board, and a throw of theirs undone
+export function closeSeat(state, seat) {
+  return {
+    ...seatOut(state, seat),
+    quarter: state.quarter.with(seat, null),
+    pieces: state.pieces.with(seat, null),
+    score: state.score.with(seat, 0),
+    ...(state.turn === seat && { die: null, tries: 0 }),
+  };
+}
+
+// one more in it, in a quarter nobody has, as far as whoever's last: a piece
+// that would be on someone's waits in the yard
+export function joinSeat(state, seat, id) {
+  const { quarter, pieces, score } = state;
+  const free = [seat, 0, 1, 2, 3].find((q) => !quarter.includes(q));
+  const last = lastOf(state, (s) => sum(pieces[s]));
+  const next = {
+    ...seatIn(state, seat, id),
+    quarter: quarter.with(seat, free),
+    score: score.with(seat, score[last]),
+  };
+  const own = pieces[last].map((far) =>
+    far >= 0 && far < TRACK && on(state, squareOf(next, seat, far))
+      ? YARD
+      : far,
+  );
+  return { ...next, pieces: pieces.with(seat, own) };
 }

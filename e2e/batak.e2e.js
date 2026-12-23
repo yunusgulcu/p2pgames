@@ -16,6 +16,7 @@ import {
   room,
   settings,
   siteMenu,
+  SAVED,
 } from "./seats";
 
 // Batak at the table: a player in the first seat, bots in the other three,
@@ -33,7 +34,6 @@ const DEAL = /^(Deal|Dağıt)$/;
 const END_GAME = /^(End the game|Oyunu bitir)$/;
 const ENDING =
   /^(The game ends after this deal|Oyun bu dağıtımdan sonra bitiyor)$/;
-const SAVED = /^(Saved games|Kayıtlı oyunlar)$/;
 const DEALS = { name: /^(Deals|Dağıtım sayısı)/ };
 const STATS = /^(Your stats|İstatistiklerin)$/;
 const ROWS = /^(Hand in two rows|Eldeki kartlar iki sırada)$/;

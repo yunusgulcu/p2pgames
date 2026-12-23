@@ -8,7 +8,15 @@ import Start from "../Table/Start";
 import { useRattle } from "../Table/dice";
 import Card from "./Card";
 import bot from "./bot";
-import { PLACES, ROLLS, canRoll, newGame, roll } from "./rules";
+import {
+  PLACES,
+  ROLLS,
+  canRoll,
+  closeSeat,
+  joinSeat,
+  newGame,
+  roll,
+} from "./rules";
 import "./yacht.css";
 import "./yacht.float.css";
 
@@ -24,6 +32,8 @@ export default function Yacht() {
   const table = useTable("yacht", newGame, SIX, null, bot, {
     lobby: true,
     min: 2,
+    closeSeat,
+    joinSeat,
   });
   const { game, seats, mine, act } = table;
   const rattle = useRattle();

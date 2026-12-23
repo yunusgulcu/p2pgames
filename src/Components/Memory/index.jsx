@@ -7,7 +7,7 @@ import Start from "../Table/Start";
 import { useCardSounds } from "../Cards/sounds";
 import Board from "./Board";
 import bot from "./bot";
-import { newGame } from "./rules";
+import { closeSeat, joinSeat, newGame } from "./rules";
 import "./memory.css";
 
 // The room's Memory table: two to six players, from a player's Start
@@ -15,6 +15,8 @@ export default function Memory() {
   const table = useTable("memory", newGame, SIX, null, bot, {
     lobby: true,
     min: 2,
+    closeSeat,
+    joinSeat,
   });
   const { game, seats, mine } = table;
   const sound = useCardSounds();

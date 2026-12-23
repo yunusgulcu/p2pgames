@@ -383,6 +383,10 @@ const TR = [
       "A bot remembers only the last few cards turned.",
       "Bot yalnızca son açılan birkaç kartı hatırlar.",
     ],
+    [
+      "Come in the middle of a game? Join it from ⋯, level with whoever's last.",
+      "Oyunun ortasında mı geldin? ⋯ menüsünden katıl, sonuncuyla eşit başlarsın.",
+    ],
     ["Dots and boxes", "Kare kapmaca"],
     [
       "Take turns drawing a line between two dots, side by side or one over the other: tap between them. The other starts the next game.",
@@ -477,6 +481,10 @@ const TR = [
     [
       "In ⋯ → Settings, the table can write down what each line and Tombala win.",
       "⋯ → Ayarlar'da masa her çinkonun ve tombalanın ödülünü yazabilir.",
+    ],
+    [
+      "🤖 seats a bot, as many as you like: it covers and calls, a little slower than you could, and leaves the drawing to you.",
+      "🤖 masaya bir bot oturtur, istediğin kadar: kartını kapatır ve çağırır, senden biraz yavaş; sayıları çekmek sana kalır.",
     ],
     [
       "When the game ends, everyone's card shows as they left it, the closest first.",
@@ -1243,6 +1251,7 @@ const TR = [
   [/^Add a bot$/, "Bot ekle"],
   [/^Add a bot: (.+)$/, "Bot ekle: $1"],
   [/^Sit down in this round$/, "Bu ele otur"],
+  [/^Join this game$/, "Bu oyuna katıl"],
   [/^away$/, "yok"],
   [/^Free seat: (.+)$/, "Yeri boşalt: $1"],
   [/^Free seat$/, "Yeri boşalt"],

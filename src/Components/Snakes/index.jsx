@@ -8,7 +8,7 @@ import Start from "../Table/Start";
 import { useRattle } from "../Table/dice";
 import { useCardSounds } from "../Cards/sounds";
 import Board from "./Board";
-import { newGame, roll } from "./rules";
+import { closeSeat, joinSeat, newGame, roll } from "./rules";
 import { STEP_MS, showMs } from "./show";
 import "./snakes.css";
 
@@ -27,6 +27,8 @@ export default function Snakes() {
   const table = useTable("snakes", newGame, SIX, null, bot, {
     lobby: true,
     min: 2,
+    closeSeat,
+    joinSeat,
   });
   const { game, seats, mine } = table;
   const tok = useTok();

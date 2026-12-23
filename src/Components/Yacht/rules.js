@@ -1,4 +1,5 @@
 import { countBy, sum } from "lodash-es";
+import { lastOf, seatIn, seatOut } from "../Table/midgame";
 
 // Yacht (https://en.wikipedia.org/wiki/Yacht_(dice_game)), two to six
 // players: five dice rolled up to three times a turn, any of them kept
@@ -12,8 +13,8 @@ import { countBy, sum } from "lodash-es";
 // - keep: which of them stay at the next roll
 // - rolls: how many this turn
 // - cards: each seat's marks by PLACES, null not used yet
-// - last: { n, kind: "new" | "roll" | "keep" | "mark", seat, place, points,
-//   rolls }
+// - last: { n, kind: "new" | "roll" | "keep" | "mark" | "close" | "join", seat, place,
+//   points, rolls }
 export const ROLLS = 3;
 const DICE = 5;
 
@@ -78,23 +79,13 @@ export function hold(state, seat, keep) {
   };
 }
 
-export function mark(state, seat, place) {
-  const card = state.cards[seat];
-  if (state.turn !== seat || !state.rolls || card[place] !== null) return;
-  const points = worth(place, state.dice);
-  const cards = state.cards.with(seat, card.with(place, points));
-  const score = cards.map((c) => sum(c ?? []));
+// the next turn, of those with a place left after `seat`, or the game over
+function onward(state, seat) {
+  const { cards, score } = state;
   const next = {
     ...state,
-    cards,
-    score,
     keep: state.keep.map(() => false),
     rolls: 0,
-    last: {
-      n: state.last.n + 1,
-      kind: "mark",
-      ...{ seat, place, points, rolls: state.rolls },
-    },
   };
   const left = cards.flatMap((c, s) => (c?.includes(null) ? [s] : []));
   if (left.length)
@@ -106,5 +97,42 @@ export function mark(state, seat, place) {
     turn: null,
     winners,
     winner: winners.length === 1 ? { seat: winners[0] } : null,
+  };
+}
+
+export function mark(state, seat, place) {
+  const card = state.cards[seat];
+  if (state.turn !== seat || !state.rolls || card[place] !== null) return;
+  const points = worth(place, state.dice);
+  const cards = state.cards.with(seat, card.with(place, points));
+  const last = {
+    n: state.last.n + 1,
+    kind: "mark",
+    ...{ seat, place, points, rolls: state.rolls },
+  };
+  const score = cards.map((c) => sum(c ?? []));
+  return onward({ ...state, cards, score, last }, seat);
+}
+
+// a seat closed: its card gone, the last to play perhaps
+export function closeSeat(state, seat) {
+  const next = {
+    ...seatOut(state, seat),
+    cards: state.cards.with(seat, null),
+    score: state.score.with(seat, 0),
+  };
+  return state.turn === seat ? onward(next, seat) : next;
+}
+
+// one more in it, their card a copy of whoever's last; none once that one's
+// full
+export function joinSeat(state, seat, id) {
+  const { cards, score } = state;
+  const last = lastOf(state);
+  if (!cards[last].includes(null)) return;
+  return {
+    ...seatIn(state, seat, id),
+    cards: cards.with(seat, cards[last]),
+    score: score.with(seat, score[last]),
   };
 }

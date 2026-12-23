@@ -106,6 +106,30 @@ export async function enter(browser, info, room, game, name, init) {
   return page;
 }
 
+// The site closed, the room's state gone with its only page, and opened
+// again on the same device, in a new room at `game` (Okey's needs no pick);
+// its last game kept (Saves.jsx) played on from ⋯
+export const SAVED = /^(Saved games|Kayıtlı oyunlar)$/;
+export async function reopen(page, game, name) {
+  // kept a second after the last move
+  await page.waitForTimeout(1500);
+  const context = page.context();
+  await page.close();
+  const at = room(game);
+  made.add(at);
+  const next = await context.newPage();
+  await player(next, name, at);
+  await next.goto(`/${at}`);
+  if (FIRST[game]) await pick(next, FIRST[game]);
+  await next.evaluate(() => sessionStorage.setItem("botPace", "100"));
+  await next.getByRole("button", { name: MENU }).click();
+  await next.getByRole("button", { name: SAVED }).click();
+  await next.locator(".saves button").first().click();
+  await next.locator(".dialog button.armed").click();
+  await drawn(next);
+  return next;
+}
+
 // a page in `room`, named, that sits down by itself, the room's first or not
 export async function join(browser, info, room, name) {
   const { viewport, hasTouch, locale } = info.project.use;

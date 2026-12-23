@@ -1,5 +1,5 @@
 import { expect, test } from "./test";
-import { MENU, NET, START, enter, room } from "./seats";
+import { BOT, MENU, NET, START, enter, reopen, room } from "./seats";
 
 // Tombala at the table: players who cover their own cards and call, and a
 // page that only watches, as a TV would. Its state through the
@@ -217,4 +217,65 @@ test("a page that doesn't sit is the room's TV: the board of ninety, the cage tu
   await expect
     .poll(async () => Math.abs((await turned()) - was), NET)
     .toBeGreaterThan(20);
+});
+
+test("bots take cards, cover and call by themselves, and a game with them goes on after the site's closed @sizes", async ({
+  browser,
+}, info) => {
+  const page = await enter(
+    browser,
+    info,
+    room("tombala"),
+    "tombala",
+    "Ayşe",
+    rolls,
+  );
+  await pick(page, 1).click();
+  const bot = page.getByRole("button", { name: BOT });
+  const { width, height } = page.viewportSize();
+  for (const n of [2, 3]) {
+    await bot.click();
+    await expect(page.locator(".tm-pick .tb-face")).toHaveCount(n);
+  }
+  // each a card nobody else has, none of it off the screen
+  await expect(pick(page, 1)).toHaveAttribute("aria-pressed", "true");
+  for (const button of [bot, page.getByRole("button", { name: START })]) {
+    const box = await button.boundingBox();
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(43.9);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+  }
+  await page.getByRole("button", { name: START }).click();
+  await expect.poll(() => game(page), NET).toBeTruthy();
+  const { cards } = await game(page);
+  const row = (s, r) => cards[s].rows[r].filter((n) => n !== null);
+
+  // the first bot's row out: it calls the first line, in its own time
+  await page.evaluate(() => sessionStorage.setItem("botPace", "100"));
+  await drawn(page, row(1, 0));
+  await expect
+    .poll(async () => (await game(page)).prizes.map((p) => p.seats), NET)
+    .toEqual([[1]]);
+  await expect(page.locator(".tm-check .tm-caller")).toContainText("🤖");
+  // a prize's check goes at Escape, once it's been cheered
+  await expect(async () => {
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".tm-check")).toHaveCount(0, { timeout: 200 });
+  }).toPass(NET);
+  const own = row(0, 0)[0];
+  await cell(page, own).click();
+  await expect(page.locator(".tm-card.mine .tm-num.on")).toHaveCount(1);
+
+  // back with the bots, her cover, and no call shown again
+  const back = await reopen(page, "tombala", "Ayşe");
+  await expect(back.locator(".tm-card.mine .tm-num.on")).toHaveText([
+    String(own),
+  ]);
+  await back.waitForTimeout(500);
+  await expect(back.locator(".tm-check")).toHaveCount(0);
+  await drawn(
+    back,
+    cards[2].rows.flat().filter((n) => n !== null),
+  );
+  await expect.poll(async () => (await game(back)).winners, NET).toEqual([2]);
 });

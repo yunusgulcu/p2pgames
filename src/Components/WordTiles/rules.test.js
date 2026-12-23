@@ -1,7 +1,16 @@
 import { readFileSync } from "node:fs";
 import { assert, test } from "vitest";
 import { JOKER, allTiles, alphabet, shown, typed } from "./letters";
-import { bonusOf, laid, newGame, play, swap, whyNot } from "./rules";
+import {
+  bonusOf,
+  closeSeat,
+  joinSeat,
+  laid,
+  newGame,
+  play,
+  swap,
+  whyNot,
+} from "./rules";
 import { dictionary } from "./words";
 import { aim, moves } from "./bot";
 
@@ -235,4 +244,21 @@ test("the bot plays whole games, each word it finds one that counts", () => {
     }
     assert.equal(g.turn, null);
   }
+});
+
+test("a seat closed puts its tiles back in the bag", () => {
+  const g = newGame(null, ["a", "b", "c"], "en");
+  const left = closeSeat({ ...g, turn: 2 }, 2);
+  assert.deepEqual([left.turn, left.hands[2]], [0, null]);
+  assert.equal(count(left), count(g));
+  assert.lengthOf(left.bag, g.bag.length + 7);
+});
+
+test("one who joins is dealt a hand, level with whoever's last", () => {
+  const g = { ...newGame(null, ["a", null, "b"], "en"), score: [40, 0, 25] };
+  const next = joinSeat(g, 1, "c");
+  assert.deepEqual([next.score[1], next.level], [25, { 1: 25 }]);
+  assert.lengthOf(next.hands[1], 7);
+  assert.equal(count(next), count(g));
+  assert.isUndefined(joinSeat({ ...g, bag: g.bag.slice(0, 6) }, 1, "c"));
 });

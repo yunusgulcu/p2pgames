@@ -864,6 +864,45 @@ test("memory: pairs found, by luck or remembered, the most in a turn, and those 
   });
 });
 
+test("memory: a seat closed at its turn hands on neither its run nor its wait, and one who joined is counted", () => {
+  const who = (id) => ({ id, name: id });
+  const [a, b, c, ...rest] = memory.PICTURES.slice(0, 18);
+  const cards = [a, a, b, b, c, c, ...rest, ...rest];
+  let s = { ...memory.newGame(null, ["a", "b", null]), cards };
+  const states = [{ ...s, seats: [who("a"), who("b"), null] }];
+  const add = (next, seats) => states.push({ ...(s = next), seats });
+  const all = [who("a"), who("b"), who("c")];
+  add(memory.joinSeat(s, 2, "c"), all);
+  for (const at of [0, 1]) add(memory.turn(s, 0, at), all);
+  add(memory.closeSeat(s, 0), [null, ...all.slice(1)]);
+  for (const at of [2, 3, 6, 7]) {
+    add(memory.turn(s, 1, at), [null, ...all.slice(1)]);
+  }
+  for (const at of [4, 5, 8, 9]) {
+    add(memory.turn(s, 2, at), [null, ...all.slice(1)]);
+  }
+  const { players } = summarize(
+    { id: "mm", kind: "memory", mode: null, me: "b" },
+    record("memory", states),
+  );
+  const of = (id) => players.find((p) => p.id === id || p.ids.includes(id));
+  assert.deepEqual([of("b").run, of("c").run], [1, 1]);
+  assert.isUndefined(of("a").turns);
+  assert.equal(of("b").turns, 1);
+  // at the table and not in the game: neither won nor lost
+  const over = { ...s, turn: null, winners: [1], winner: { seat: 1 } };
+  const end = summarize(
+    { id: "mm", kind: "memory", mode: null, me: "b" },
+    record("memory", [...states, { ...over, seats: all }]),
+  );
+  const results = end.players.map((p) => [p.id, p.result]);
+  assert.deepEqual(results, [
+    ["a", null],
+    ["b", "won"],
+    ["c", "lost"],
+  ]);
+});
+
 test("ludo: pieces sent back, by whom and whose, sixes, and rolls that moved nothing", () => {
   const seats = [ayse, { id: "b", name: "Bora" }];
   let s = ludo.newGame(null, ["a", "b"]);

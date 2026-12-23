@@ -25,6 +25,7 @@ import Talk from "../Talk";
 import { useBell } from "../../hooks/useBell";
 import { useTestGame } from "../../hooks/useTestGame";
 import { useRoll } from "../../hooks/useRoll";
+import { botPace } from "../../utils/botPace";
 import { useSample } from "../../hooks/useSample";
 import { useWatch } from "../../hooks/useWatch";
 import { useOkeyTimer } from "./turnTimer";
@@ -51,14 +52,6 @@ const DRAWS = {
 export const OkeyContext = createContext({});
 const NONE_SPUN = {};
 
-// this tab's own notes (sessionStorage), which a blocked storage just loses
-const stored = (key) => {
-  try {
-    return sessionStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
 export function OkeyProvider({ children }) {
   const { roomId } = useParams();
   const provider = useWebRtc(roomId, {
@@ -876,12 +869,16 @@ export function OkeyProvider({ children }) {
     },
     [okeyState, setOkeyState],
   );
-  // the seat out of the game (okey.freeSeat); mid-round the whole table
-  // changes, as at a deal, so a move racing it can't pass the turn to the
-  // seat that's gone
-  const freeSeat = useCallback(
-    (player) => write(okey.freeSeat(okeyState, player)),
+  // the seat out of the round (okey.leaveRound, or closed: okey.closeSeat);
+  // mid-round the whole table changes, as at a deal, so a move racing it
+  // can't pass the turn to the seat that's gone
+  const leaveRound = useCallback(
+    (player) => write(okey.leaveRound(okeyState, player)),
     [okeyState, write],
+  );
+  const closeSeat = useCallback(
+    (id) => write(paused ? WAIT_READY : okey.closeSeat(okeyState, me, id)),
+    [okeyState, me, paused, write],
   );
 
   // a seated player's page is in the room: what a page with no seat may
@@ -917,9 +914,9 @@ export function OkeyProvider({ children }) {
   // turn's first move, so a person gets to answer first and nothing jumps
   // the moment a tile lands; its later moves keep the pace.
   const pace = Number(
-    stored("botPace") ?? (okeyState.rules?.outOfTurnTakes ? 1200 : 900),
+    botPace() ?? (okeyState.rules?.outOfTurnTakes ? 1200 : 900),
   );
-  const think = stored("botPace") === null ? 2000 : pace;
+  const think = botPace() === null ? 2000 : pace;
   // when this page saw the latest discard (one key a discard)
   const thrown = React.useRef({});
   // the bots this page plays, out of turn: a claim on the discard up for
@@ -1039,7 +1036,8 @@ export function OkeyProvider({ children }) {
       setRules,
       sit,
       stand,
-      freeSeat,
+      leaveRound,
+      closeSeat,
       seatBot,
       resetGame,
       newGame,
@@ -1098,7 +1096,8 @@ export function OkeyProvider({ children }) {
       setRules,
       sit,
       stand,
-      freeSeat,
+      leaveRound,
+      closeSeat,
       seatBot,
       resetGame,
       newGame,

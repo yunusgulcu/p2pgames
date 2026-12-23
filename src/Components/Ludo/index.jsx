@@ -8,7 +8,7 @@ import Die from "../Table/Die";
 import { useRattle } from "../Table/dice";
 import Board from "./Board";
 import bot from "./bot";
-import { movable, move, newGame, roll } from "./rules";
+import { closeSeat, joinSeat, movable, move, newGame, roll } from "./rules";
 import { STEP_MS, showMs } from "./show";
 import "./ludo.css";
 
@@ -21,6 +21,8 @@ export default function Ludo() {
   const table = useTable("ludo", newGame, FOUR, null, bot, {
     lobby: true,
     min: 2,
+    closeSeat,
+    joinSeat,
   });
   const { game, seats, mine } = table;
   const state = game ?? EMPTY;

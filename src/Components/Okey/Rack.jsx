@@ -143,7 +143,7 @@ function Name({ player, avatarSits, children }) {
   } = useContext(OkeyContext);
   const seat = seatAt(okeyState, player);
   // upright, more than five seats have no room for every empty one's 🤖
-  // under its name: only an away player's seat has it (the others' in ⋯)
+  // under its name: only one in the round has it (the others' in ⋯)
   const crowded = useUpright() && tableSeats(okeyState).length > 5;
   // who's watching this hand, for everyone to see
   const eyes = seat.user ? watch.watchers(seat.user.id) : [];
@@ -162,11 +162,15 @@ function Name({ player, avatarSits, children }) {
           {seat.away && <span className="badge away">{t("away")}</span>}
           {sitHere}
           {/* not a watcher's to add, while a player's here (TableMenu) */}
-          {(!crowded || seat.away) && (me || !playersHere) && (
-            <button aria-label={t("Add a bot")} onClick={() => seatBot(player)}>
-              🤖
-            </button>
-          )}
+          {(!crowded || seat.away || seat.hand.length > 0) &&
+            (me || !playersHere) && (
+              <button
+                aria-label={t("Add a bot")}
+                onClick={() => seatBot(player)}
+              >
+                🤖
+              </button>
+            )}
         </span>
       </h1>
     );

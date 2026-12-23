@@ -13,7 +13,11 @@ import {
   inSeat1,
   player,
   drawn,
+  enter,
+  reopen,
+  room,
   siteMenu,
+  SAVED,
 } from "./seats";
 
 // Labels in English (desktop) or Turkish (phones)
@@ -23,7 +27,6 @@ const MENU = /^(Table menu|Masa menüsü)$/;
 const RULES = /^(Rules|Kurallar)$/;
 const START = /^(Start (Americano|Okey|101).*|(Americano|Okey|101).* başlat)$/;
 const RESET = /^(Reset Game|Oyunu sıfırla)$/;
-const SAVED = /^(Saved games|Kayıtlı oyunlar)$/;
 const CLOSE = /^(Close|Kapat)$/;
 const PASTE = /Paste a save code|Kayıt kodunu yapıştır/;
 const LOAD = /^(Load this game|Bu oyunu yükle)$/;
@@ -3722,12 +3725,21 @@ test("mid-round, the round is dealt again once the seats are right", async ({
   expect((await state(page)).round).toBe(round);
 });
 
-test("mid-round a seat is freed and the round plays on", async ({ page }) => {
+test("mid-round a seat is freed, its hand waiting, then closed and the round plays on", async ({
+  page,
+}) => {
   await sitDown(page);
   await table(page, "start", 4);
   await table(page, "toMyTurn");
   const { round, deal } = await state(page);
+  const { hand } = (await state(page)).players[1];
   await confirm(page, FREE("Bora"));
+  await expect.poll(async () => (await state(page)).players[1].user).toBeNull();
+  expect((await state(page)).players[1].hand).toEqual(hand);
+  await expect(
+    page.locator('[data-seat="2"]').getByRole("button", { name: BOT }),
+  ).toBeVisible();
+  await confirm(page, /^(Close seat|Yeri kapat)(: .* 2)?$/);
   await expect
     .poll(async () => (await state(page)).players.map((p) => p.user?.name))
     .toEqual(["Ayşe", "Can", "Deniz"]);
@@ -4043,7 +4055,7 @@ test("a seat's glass, name and badges cover none of each other, nor a pile @size
 });
 
 // ⋯ → Open a seat, mid-game: a fifth place, a bot's or anyone's to take
-// from the menu and be dealt in, as a seat freed mid-round is; closed again
+// from the menu and be dealt in; closed again
 // once it's empty
 test("a seat opened during a game takes a bot, and closes once it's free", async ({
   page,
@@ -4061,14 +4073,15 @@ test("a seat opened during a game takes a bot, and closes once it's free", async
   await expect(page.getByRole("button", { name: CLOSE })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await confirm(page, /^(Free seat|Yeri boşalt): 🤖/);
-  await expect.poll(async () => (await state(page)).players.length).toBe(4);
+  await expect.poll(async () => (await state(page)).players[4].user).toBeNull();
   await confirm(page, CLOSE);
   await expect.poll(async () => (await state(page)).rules.seats).toBe(4);
+  expect((await state(page)).players).toHaveLength(4);
   // a seat in the middle, once it's free: gone, and nobody else moves
   await confirm(page, /^(Free seat|Yeri boşalt): Can$/);
-  await expect(page.locator(".others .seat")).toHaveCount(2);
   await confirm(page, /^(Close seat|Yeri kapat): .* 3$/);
   await expect.poll(async () => (await state(page)).rules.closed).toEqual([3]);
+  await expect(page.locator(".others .seat")).toHaveCount(2);
   await page.getByRole("button", { name: MENU }).click();
   await expect(
     page.getByRole("button", { name: /^(Add a bot|Bot ekle): / }),
@@ -4645,6 +4658,37 @@ test("this device keeps the last two games", async ({ page }) => {
   await page.getByRole("button", { name: MENU }).click();
   await page.getByRole("button", { name: SAVED }).click();
   await expect(page.locator(".saves > li")).toHaveCount(2);
+});
+
+test("a game against bots goes on after the site's closed, the bots in their seats", async ({
+  browser,
+}, info) => {
+  const page = await enter(browser, info, room("okey"), "okey", "Ayşe");
+  await page.evaluate(() => sessionStorage.setItem("botPace", "60000"));
+  await sitInSeat1(page);
+  const seatBot = page.getByRole("button", { name: BOT });
+  await seatBot.first().click();
+  await expect
+    .poll(async () => (await state(page)).players.filter((p) => p.user).length)
+    .toBe(2);
+  await page.getByRole("button", { name: START }).click();
+  await expect.poll(async () => (await state(page)).gameState).toBe("play");
+  const seats = async (p) =>
+    (await state(p)).players.map((x) => [x.id, x.user?.name, x.hand.length]);
+  const before = await seats(page);
+  const hand = await handIds(page);
+
+  const back = await reopen(page, "okey", "Ayşe");
+  await expect.poll(() => seats(back)).toEqual(before);
+  expect(await handIds(back)).toEqual(hand);
+  // the turn goes round the bot, played by this page now
+  await table(back, "play", 1);
+  await expect
+    .poll(async () => {
+      const { currentPlayer, discards } = await state(back);
+      return currentPlayer === 1 && discards >= 2;
+    }, NET)
+    .toBe(true);
 });
 
 test("a save code brings the game back, and can't be read", async ({

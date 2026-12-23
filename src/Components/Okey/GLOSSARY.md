@@ -106,7 +106,10 @@ A seat whose player dropped out (a reload, a phone that slept); theirs to come b
 Leaving a seat, its hand left for someone else to sit down to; out of the next deal unless someone does.
 
 **Free a seat**:
-Taking a seat out of the game; mid-round its tiles go back into the middle pile.
+Standing someone else up: the seat empty, its hand left as when they stand up themselves.
+
+**Close a seat**:
+Taking an empty seat away from the table; mid-round its tiles go back into the middle pile and the turn passes on. Opening a seat brings it back.
 
 **Sit down mid-round**:
 Taking an empty seat during a hand, dealt a rack from the middle pile.

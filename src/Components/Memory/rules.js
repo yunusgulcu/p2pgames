@@ -1,4 +1,5 @@
 import { sampleSize, shuffle } from "lodash-es";
+import { lastOf, seatIn, seatOut } from "../Table/midgame";
 
 // Memory (https://en.wikipedia.org/wiki/Concentration_(card_game)), two to
 // six players, eighteen pairs of pictures face down: two turned over in a
@@ -14,7 +15,7 @@ import { sampleSize, shuffle } from "lodash-es";
 //   which every page shows a moment longer (Board.jsx)
 // - seen: the cards turned so far, the latest last, for the bot's memory
 //   and the titles
-// - last: { n, kind: "turn" | "pair" | "miss" | "new", at: [cards] }
+// - last: { n, kind: "turn" | "pair" | "miss" | "new" | "close" | "join", at: [cards] }
 
 export const SIDE = 6;
 export const CARDS = SIDE * SIDE;
@@ -79,3 +80,19 @@ export function turn(state, seat, at) {
     winner: winners.length === 1 ? { seat: winners[0] } : null,
   };
 }
+
+// a seat closed: the pairs they found stay found and count for nobody, a
+// card they turned is turned back
+export function closeSeat(state, seat) {
+  return {
+    ...seatOut(state, seat),
+    score: state.score.with(seat, 0),
+    ...(state.turn === seat && { up: null }),
+  };
+}
+
+// one more in it, with as many pairs as whoever's last
+export const joinSeat = (state, seat, id) => ({
+  ...seatIn(state, seat, id),
+  score: state.score.with(seat, state.score[lastOf(state)]),
+});

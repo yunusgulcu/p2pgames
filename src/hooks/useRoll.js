@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo } from "react";
+import { botPace } from "../utils/botPace";
 
 // The roll for who starts, before the first deal: everyone in turn, round
 // the table, throws a die, the highest starts, a tie at the top thrown again
@@ -60,8 +61,7 @@ export function useRoll({ map, who, mine, bots, starts, hold, go }) {
   const botUp = !!roll && !hold && bots.includes(up);
   useEffect(() => {
     if (!botUp) return;
-    const pace = globalThis.sessionStorage?.botPace;
-    const timer = setTimeout(press, Number(pace ?? BOT_MS));
+    const timer = setTimeout(press, Number(botPace() ?? BOT_MS));
     return () => clearTimeout(timer);
   }, [botUp, press]);
 

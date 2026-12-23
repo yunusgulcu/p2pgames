@@ -1,5 +1,13 @@
 import { assert, test } from "vitest";
-import { CARDS, PICTURES, newGame, turn, twinOf } from "./rules";
+import {
+  CARDS,
+  PICTURES,
+  closeSeat,
+  joinSeat,
+  newGame,
+  turn,
+  twinOf,
+} from "./rules";
 import bot from "./bot";
 
 const start = (ids = ["a", null, "b", "c"]) => newGame(null, ids);
@@ -57,4 +65,21 @@ test("the bot plays a game out, taking the pairs it remembers", () => {
   for (let k = 0; k < 1000 && s.turn !== null; k++) s = bot.play(s, s.turn);
   assert.isNull(s.turn);
   assert.equal(s.score[0] + s.score[1], CARDS / 2);
+});
+
+test("a seat closed: its pairs gone from the count, its card turned back", () => {
+  let s = start();
+  const at = s.taken.indexOf(null);
+  s = turn(turn(s, 0, at), 0, twinOf(s, at));
+  s = closeSeat(turn(s, 0, s.taken.indexOf(null)), 0);
+  assert.deepEqual([s.up, s.turn, s.score[0]], [null, 2, 0]);
+  assert.equal(s.taken.filter((by) => by !== null).length, 2);
+  for (let k = 0; k < 1000 && s.turn !== null; k++) s = bot.play(s, s.turn);
+  assert.isNull(s.turn);
+  assert.notInclude(s.winners, 0);
+});
+
+test("one who joins has as many pairs as whoever's last", () => {
+  const s = joinSeat({ ...start(), score: [3, 0, 2, 4] }, 1, "d");
+  assert.deepEqual([s.score, s.turn], [[3, 2, 2, 4], 0]);
 });

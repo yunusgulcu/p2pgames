@@ -1,5 +1,13 @@
 import { assert, test } from "vitest";
-import { END, LADDERS, SNAKES, newGame, roll } from "./rules";
+import {
+  END,
+  LADDERS,
+  SNAKES,
+  closeSeat,
+  joinSeat,
+  newGame,
+  roll,
+} from "./rules";
 import { SIDE, showMs, shownAt, spotOf } from "./show";
 
 const start = (score) => ({
@@ -36,4 +44,18 @@ test("the squares go back and forth, a ladder up and a snake down", () => {
   assert.equal(new Set(ends.map(Number)).size, ends.length, "one a square");
   for (const [a, b] of Object.entries(LADDERS)) assert.isBelow(Number(a), b);
   for (const [a, b] of Object.entries(SNAKES)) assert.isAbove(Number(a), b);
+});
+
+test("a seat closed is off the board, its turn the next one's", () => {
+  const s = newGame(null, ["a", "b", "c"]);
+  const left = closeSeat({ ...s, turn: 1 }, 1);
+  assert.deepEqual([left.score, left.turn], [[1, null, 1], 2]);
+  assert.equal(roll(left, 2, 2).turn, 0);
+  assert.equal(closeSeat(s, 1).turn, 0);
+});
+
+test("one who joins starts on the square of whoever's last", () => {
+  const s = joinSeat(start([40, null, 12]), 1, "c");
+  assert.deepEqual([s.score, s.turn], [[40, 12, 12], 0]);
+  assert.equal(roll(s, 0, 1).turn, 1);
 });

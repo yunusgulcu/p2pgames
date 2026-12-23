@@ -1,5 +1,15 @@
 import { assert, test } from "vitest";
-import { HOME, TRACK, YARD, movable, move, newGame, roll } from "./rules";
+import {
+  HOME,
+  TRACK,
+  YARD,
+  closeSeat,
+  joinSeat,
+  movable,
+  move,
+  newGame,
+  roll,
+} from "./rules";
 import { spotOf } from "./show";
 import bot from "./bot";
 
@@ -76,4 +86,30 @@ test("bots play four to the end, no two pieces on a square", () => {
   }
   assert.isNull(s.turn);
   assert.equal(s.score[s.winner.seat], 4);
+});
+
+test("a seat closed takes its pieces, and its throw, with it", () => {
+  const s = { ...start(["a", "b", "c", null]), turn: 1, die: 6, tries: 1 };
+  const left = closeSeat(s, 1);
+  assert.deepEqual([left.turn, left.die, left.tries], [2, null, 0]);
+  assert.isNull(left.pieces[1]);
+  // the others where they were, the turn passing between them
+  assert.deepEqual(left.quarter, [0, null, 2, null]);
+  assert.equal(move({ ...left, die: 6 }, 2, 0).pieces[2][0], 0);
+  assert.equal(closeSeat({ ...s, turn: 0 }, 1).die, 6);
+});
+
+test("one who joins is as far as whoever's last, in a quarter of their own", () => {
+  const s = set([
+    [30, 41, 42, 43],
+    [40, 5, 10, YARD],
+  ]);
+  const next = joinSeat(s, 2, "c");
+  assert.deepEqual(next.quarter, [0, 2, 1, null]);
+  assert.deepEqual(next.pieces[2], [40, 5, 10, YARD]);
+  assert.equal(next.score[2], next.score[1]);
+  // a piece that would be on another's waits in the yard
+  const taken = s.pieces.with(0, [15, 41, 42, 43]);
+  const on = joinSeat({ ...s, pieces: taken }, 2, "c");
+  assert.deepEqual(on.pieces[2], [40, YARD, 10, YARD]);
 });

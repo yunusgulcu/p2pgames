@@ -83,6 +83,9 @@ export const TALK =
   "It goes to everyone in the room then, and no one who joins later; your browser keeps it till you close the tab.";
 export const ALONE =
   "With three or more, pick who it's for, or tap their name: it goes to their device alone.";
+// at a table for more or fewer players
+export const JOIN =
+  "Come in the middle of a game? Join it from ⋯, level with whoever's last.";
 // where the card sits at the side, the table in view (how.float.css)
 const ASIDE = "(hover: hover) and (pointer: fine) and (orientation: landscape)";
 
@@ -321,6 +324,7 @@ export const RULES = {
         "Call when a whole row is covered: the first to call takes the first line; then two rows take the second line, and the whole card Tombala, which ends the game.",
         "A call made on the same draw as the first shares the prize. A wrong call costs nothing but a laugh.",
         "In ⋯ → Settings, the table can write down what each line and Tombala win.",
+        "🤖 seats a bot, as many as you like: it covers and calls, a little slower than you could, and leaves the drawing to you.",
         "When the game ends, everyone's card shows as they left it, the closest first.",
         "Open the room on a TV without sitting down: it shows the numbers drawn and every call. In ⋯ → Settings it can read them aloud.",
       ],
@@ -457,6 +461,9 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
             "snakes",
             "yacht",
           ].includes(game) && <li>{t(ALONE)}</li>}
+          {["wordtiles", "memory", "ludo", "snakes", "yacht"].includes(
+            game,
+          ) && <li>{t(JOIN)}</li>}
         </ul>
         {hints && (
           <>

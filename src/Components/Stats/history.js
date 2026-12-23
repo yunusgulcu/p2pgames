@@ -491,13 +491,19 @@ function yachtCounts(prev, view, add) {
   add(seat, "topmark", points);
 }
 
+// an empty seat closed at its own turn (Table/midgame.js), the wait before
+// it for nobody
+const closedAt = (turn, { last }) =>
+  last?.kind === "close" && last.seat === turn;
+
 // Memory: pairs found, how many in one turn, those with neither card seen
 // before (luck) and those whose second had been (remembered); and a first
 // card's twin seen before, not found
 function memoryCounts(prev, view, add, ms, memo) {
   const { kind, at, n } = view.last;
-  if (n !== prev.last.n + 1 || !["pair", "miss"].includes(kind)) return;
   const by = prev.turn;
+  if (closedAt(by, view)) memo.run = 0;
+  if (n !== prev.last.n + 1 || !["pair", "miss"].includes(kind)) return;
   const [first, second] = at;
   const knew = (i) => prev.seen.includes(i);
   if (kind === "miss") {
@@ -527,7 +533,7 @@ function turnCounts(kind, prev, view, add, ms, memo) {
     return;
   }
   memo.turn = (memo.turn ?? 0) + ms;
-  if (view.last?.kind === "undo") memo.partly = true;
+  if (view.last?.kind === "undo" || closedAt(player, view)) memo.partly = true;
   const passed =
     view.turn !== player ||
     !!view.winner ||
@@ -598,7 +604,7 @@ export const gameOf = (kind, mode) =>
 
 // the stats a game's summary has, worked out again for every game recorded
 // whenever this changes
-export const VERSION = 7;
+export const VERSION = 8;
 
 // The titles, in the order the full table shows them (Awards.jsx), each
 // for whoever did the most of it at that game's table: `of`, a player's
@@ -809,8 +815,12 @@ const seatsIn = (kind, view) =>
 // how it went for whoever had seat `seat` at the end
 function resultOf(kind, view, seat) {
   if (kind === "okey") return outcome(view, seat);
-  // several winners: Batak's, the bidder or the three against them
-  if (view.winners) return view.winners.includes(seat) ? "won" : "lost";
+  // several winners: Batak's, the bidder or the three against them; none for
+  // one at the table and not in the game
+  if (view.winners) {
+    if (view.players && !view.players[seat]) return null;
+    return view.winners.includes(seat) ? "won" : "lost";
+  }
   if (!view.winner) return "drawn";
   return view.winner.seat === seat ? "won" : "lost";
 }
