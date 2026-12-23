@@ -1326,8 +1326,9 @@ test("Start rolls for who starts, the bots by themselves", async ({ page }) => {
   // till it's settled, a tie thrown again
   await expect(async () => {
     if (await roll.count()) await roll.click({ timeout: 500 });
+    // someone by name: "The highest starts" is Ayşe's to throw, a tie too
     await expect(page.locator(".roll-plate .ready-says")).toHaveText(
-      /(starts|başlıyor)$/,
+      /^(Ayşe|🤖 .+) (starts|başlıyor)$/,
       { timeout: 500 },
     );
   }).toPass();
