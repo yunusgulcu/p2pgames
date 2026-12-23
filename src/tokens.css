@@ -173,26 +173,60 @@
   /* a layer's whole width, to what it holds (Layer.css's container) */
   --layer-wide: 100cqw;
 
-  /* Tombala's (Tombala/tombala.css), by the table's box (cq…): a number
-     on your card, a finger's size at least where nine to a row fit, as
-     big as fits where not (a phone upright: its gaps and edges); the board of all ninety, small
-     beside your card, big on a screen that only watches (a TV); the number
-     drawn last, bigger there too, the ones before it, and the cage the
-     numbers come out of, bigger there too */
-  --tm-num: min(clamp(44px, 6cqmin, 60px), (100cqw - 28px) / 9.6);
-  /* on its side beside the cage: what its column, the gaps and edges leave,
-     its squares still 44px from one to the next */
-  --tm-num-beside: min(
-    var(--tm-num),
-    (100cqw - var(--tm-side) - var(--tm-gap) - 28px) / 9.6
+  /* Tombala's (Tombala/tombala.css), by the table's box (cq…). A number on
+     your card, a finger's size at least from one to the next where nine to a
+     row fit: upright, as big as fits across (its gaps and edges off); on its
+     side, as big as leaves the cage over half the width, a third at least */
+  --tm-num: min(clamp(42px, 6cqmin, 60px), (100cqw - 36px) / 9.6);
+  --tm-num-wide: min(
+    clamp(42px, min((44cqw - 28px) / 9.6, 7cqh), 90px),
+    (66cqw - 28px) / 9.6
   );
-  --tm-pano: clamp(16px, 3.2cqmin, 30px);
-  --tm-pano-big: clamp(20px, 5cqh, 72px);
-  --tm-ball: clamp(56px, 12cqmin, 180px);
-  --tm-ball-big: clamp(56px, 16cqh, 240px);
-  --tm-recent: clamp(28px, 4.6cqmin, 64px);
-  --tm-cage: clamp(72px, 18cqmin, 240px);
-  --tm-cage-big: clamp(72px, 20cqh, 280px);
+  /* what's beside the cage, as wide as your card */
+  --tm-side: calc(var(--tm-num-wide) * 9.6 + 28px);
+  /* the number drawn last, those before it */
+  --tm-ball: clamp(44px, 12cqmin, 130px);
+  --tm-recent: clamp(28px, 5.5cqmin, 72px);
+  /* the board of all ninety, as big as fits under your card, or, on a
+     screen that only watches (a TV), in its place */
+  --tm-pano: clamp(
+    16px,
+    min(
+      (var(--tm-side) - 42px) / 10,
+      (
+          100cqh - var(--strip) - var(--tm-ball) - var(--tm-num-wide) * 3.6 -
+            var(--tm-prize-text) * 1.5 - 104px
+        ) /
+        9
+    ),
+    72px
+  );
+  --tm-pano-big: clamp(
+    16px,
+    min(
+      (var(--tm-side) - 42px) / 10,
+      (
+          100cqh - var(--strip) - var(--tm-ball) - var(--tm-prize-text) * 1.5 -
+            84px
+        ) /
+        9
+    ),
+    72px
+  );
+  /* on a phone on its side, six rows of fifteen */
+  --tm-pano-short: min(
+    (var(--tm-side) - 46px) / 15,
+    (
+        100cqh - var(--strip) - var(--tm-ball) - var(--tm-prize-text) * 1.5 -
+          60px
+      ) /
+      6
+  );
+  --tm-pano-upright: min((100cqw - 50px) / 10, 4cqh);
+  /* the flat cage in its box, a size container; upright, that box between
+     games */
+  --tm-cage: 100cqmin;
+  --tm-cage-upright: 30cqh;
   /* the table's whole height (Table's .tb-wrap, a size container): a
      percentage of its row grows with what's in it */
   --tm-high: 100cqh;
@@ -203,22 +237,6 @@
   --tm-line: 3px;
   --tm-box-text: 0.34;
   --tm-spread-text: 0.5;
-  /* before the first game, on its side: the cage as tall as the table
-     less what's under it (Start, or two lines of words), two fifths
-     of its width at most */
-  --tm-cage-lobby: min(
-    42cqw,
-    100cqh - var(--strip) - max(var(--next-tall), var(--tm-prize-text) * 3) -
-      var(--tm-sign-gap) - var(--tm-gap) - var(--tm-inset)
-  );
-  /* upright: over the spread */
-  --tm-cage-upright: min(60cqw, 30cqh);
-  /* a game on: the flat cage as big as its box (a size container, cq…)
-     lets it be; the board beside your card upright */
-  --tm-cage-fill: 100cqmin;
-  --tm-pano-beside: 2.8cqmin;
-  /* a player's plate in the list, its least */
-  --tm-plate: 170px;
   /* the check (the table's layer box, a size container: cq…): a number on
      the caller's card, the verdict */
   /* the board over the table: ten across and nine down its layer, with
@@ -245,7 +263,9 @@
   --tm-gap: 12px;
   /* from the box's edge, itself 8px in from the screen's (table.css) */
   --tm-inset: 4px;
-  /* Start's glow (ready-pulse) clear of the cage over it */
+  /* on a phone on its side */
+  --tm-gap-short: 8px;
+  /* round the check's card */
   --tm-sign-gap: 20px;
   /* the crank's keycap, by its handle as it hangs, from its box's middle:
      the flat cage's (the 3D one says where, Cage3D.jsx) */
@@ -256,13 +276,6 @@
   --tm-radius: 6px;
   /* the prizes' lines, bigger on a TV */
   --tm-prize-text: clamp(14px, 2cqmin, 28px);
-  /* the column of the cage and the board: as wide as the board */
-  --tm-side: calc(
-    var(--tm-pano) * 10 + var(--tm-cell-gap) * 9 + var(--tm-gap) * 2
-  );
-  --tm-side-big: calc(
-    var(--tm-pano-big) * 10 + var(--tm-cell-gap) * 9 + var(--tm-gap) * 2
-  );
 }
 
 /* Tombala's spread, set where its rows are (index.jsx's rowsOf). A card is

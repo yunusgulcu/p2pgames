@@ -1,21 +1,22 @@
 /* Tombala's table (index.jsx), in the shared table's box (Table: .tb-wrap,
-   a size container its cq sizes go by). Wide: the cage, the prizes and the
-   board of all ninety down the left, the spread between games in the
-   middle, your card on the right; upright, one above the other, your card
-   at the bottom. A page that doesn't sit (a TV) has no card of its own and
-   a big board. */
+   a size container its cq sizes go by). One layout at every stage and on
+   every screen: the cage, always, on the left, on top upright, with all the
+   room the rest leaves; beside it, or under it, as wide as a card, the
+   prizes, then the numbers drawn last and at their right the one button there
+   is (Start, Line!, the next game), then the cards: the spread before a
+   game, yours in one, everyone's after it. The board of all ninety's under
+   yours where there's room, else a tap on the last number. */
 .tm-table {
   --face: var(--tm-face);
 
   display: grid;
-  grid-template-columns: var(--tm-side) minmax(0, 1fr) auto;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--tm-side);
+  grid-template-rows: auto var(--tm-ball) minmax(0, 1fr);
   grid-template-areas:
-    "call spread mine"
-    "prizes spread mine"
-    "pano spread mine";
+    "bag prizes"
+    "bag now"
+    "bag main";
   gap: var(--tm-gap);
-  align-items: start;
   width: 100%;
   height: var(--tm-high);
   /* as far from the screen's edges as the corner buttons, and clear of
@@ -24,201 +25,33 @@
   padding-bottom: var(--strip);
 }
 
-.tm-table:not(.seated) {
-  --ball: var(--tm-ball-big);
-  --cage: var(--tm-cage-big);
-
-  grid-template-columns: var(--tm-side-big) minmax(0, 1fr);
-  grid-template-areas:
-    "call spread"
-    "prizes spread"
-    "pano spread";
-}
-
+/* upright: between games the cards have the most of it, in one the cage */
 @media (orientation: portrait) {
-  .tm-table,
-  .tm-table:not(.seated) {
+  .tm-table {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-    grid-template-areas: "call" "prizes" "pano" "spread" "mine";
+    grid-template-rows: var(--tm-cage-upright) auto var(--tm-ball) minmax(
+        0,
+        1fr
+      );
+    grid-template-areas: "bag" "prizes" "now" "main";
     /* the table keeps a row for them upright (table.css) */
     padding-bottom: var(--tm-inset);
   }
-}
 
-/* before the first game, on its side: the cage all of the left, Start
-   and the words under it, the spread the rest */
-@media (orientation: landscape) {
-  .tm-table.lobby,
-  .tm-table.lobby:not(.seated) {
-    --cage: var(--tm-cage-lobby);
-
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-areas: "call spread";
-    align-items: center;
+  .tm-table.playing {
+    grid-template-rows: minmax(0, 1fr) auto var(--tm-ball) auto;
   }
-
-  .tm-table.lobby .tm-call,
-  .tm-table.lobby .tm-bag {
-    flex-direction: column;
-    flex-wrap: nowrap;
-  }
-
-  .tm-table.lobby .tm-call {
-    text-align: center;
-  }
-
-  .tm-table.lobby .tm-bag {
-    gap: var(--tm-sign-gap);
-  }
-
-  .tm-table.lobby .tm-said {
-    max-width: var(--cage);
-    font-size: var(--tm-prize-text);
-  }
-}
-
-/* and upright: the cage over the spread, as big as leaves the spread five
-   rows, Start or the words beside it, theirs on lines of their own where
-   they're long */
-@media (orientation: portrait) {
-  .tm-table.lobby,
-  .tm-table.lobby:not(.seated) {
-    --cage: var(--tm-cage-upright);
-
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas: "call" "spread";
-  }
-
-  .tm-table.lobby .tm-call {
-    flex-wrap: nowrap;
-  }
-
-  .tm-table.lobby .tm-said {
-    min-width: 0;
-  }
-}
-
-/* A game on: the cage has all of the table but what's beside it (under it,
-   upright), a size container it fills: the prizes, the last number and the
-   ones before it with Line!, the board, your card. The number's row as tall
-   before there's one, so the cage never changes size. */
-.tm-table.playing {
-  grid-template-columns:
-    minmax(0, 1fr) minmax(var(--ball), auto) minmax(var(--ball), auto)
-    auto;
-  grid-template-rows: auto var(--ball) minmax(0, 1fr) auto;
-  grid-template-areas:
-    "bag prizes prizes prizes"
-    "bag ball recent shout"
-    "bag pano pano pano"
-    "bag card card card";
-  align-items: center;
-}
-
-.tm-table.playing.seated {
-  --ball: var(--tm-ball);
-}
-
-.tm-table.playing .tm-call,
-.tm-table.playing .tm-mine {
-  display: contents;
-}
-
-.tm-table.playing .tm-bag {
-  container-type: size;
-  grid-area: bag;
-  align-self: stretch;
-  justify-self: stretch;
-  justify-content: center;
-}
-
-.tm-table.playing .tm-cage {
-  --cage: var(--tm-cage-fill);
-}
-
-.tm-table.playing canvas.tm-cage {
-  width: 100%;
-  height: 100%;
-}
-
-.tm-table.playing .tm-prizes {
-  align-self: start;
-}
-
-.tm-table.playing .tm-ball {
-  grid-area: ball;
-}
-
-.tm-table.playing .tm-recent {
-  grid-area: recent;
-}
-
-.tm-table.playing .tm-said {
-  grid-row: ball;
-  grid-column: ball / recent;
-}
-
-.tm-table.playing .tm-shout {
-  grid-area: shout;
-  justify-self: end;
-  /* its keycap clear of the screen's edge */
-  margin-inline-end: var(--tm-gap);
-}
-
-.tm-table.playing .tm-card {
-  grid-area: card;
-  justify-self: end;
-}
-
-/* no card: the four before it two by two, as big together as it is */
-.tm-table.playing:not(.seated) .tm-recent {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  justify-self: start;
-}
-
-.tm-table.playing:not(.seated) .tm-recent li {
-  width: calc((var(--ball) - var(--seat-gap)) / 2);
-  height: calc((var(--ball) - var(--seat-gap)) / 2);
-  font-size: calc((var(--ball) - var(--seat-gap)) / 2 * var(--tm-text));
-}
-
-@media (orientation: portrait) {
-  .tm-table.playing,
-  .tm-table.playing:not(.seated) {
-    grid-template-columns: auto auto minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto var(--ball) auto auto;
-    grid-template-areas:
-      "bag bag bag"
-      "prizes prizes prizes"
-      "ball recent shout"
-      "pano pano pano"
-      "card card card";
-  }
-
-  .tm-table.playing .tm-card {
-    justify-self: center;
-  }
-}
-
-/* the cage, the number drawn last, the ones before it */
-.tm-call {
-  grid-area: call;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--tm-gap);
 }
 
 .tm-bag,
 .tm-bag:hover {
   /* its crank turned by a finger, never scrolling the page */
   touch-action: none;
+  container-type: size;
+  grid-area: bag;
   display: flex;
   align-items: center;
-  gap: var(--tm-gap);
+  justify-content: center;
   padding: 0;
   border: none;
   background: none;
@@ -226,13 +59,66 @@
   color: inherit;
 }
 
+/* the last number and those before it, or what's said there, and the button
+   at the right */
+.tm-now {
+  grid-area: now;
+  display: flex;
+  align-items: center;
+  gap: var(--tm-gap);
+  min-width: 0;
+}
+
+.tm-start,
+.tm-next,
+.tm-shout {
+  flex: none;
+  margin-inline: auto var(--tm-gap);
+}
+
+.tm-next,
+.tm-next:hover {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+/* how many have pressed it, beside it, the row no taller */
+.tm-next .tb-next {
+  flex-direction: row-reverse;
+}
+
+.tm-main {
+  --cell: var(--tm-num-wide);
+
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tm-gap);
+  min-width: 0;
+}
+
+@media (orientation: portrait) {
+  .tm-main {
+    --cell: var(--tm-num);
+  }
+}
+
 /* the cage (Cage.jsx): its drum turns on its axle by the crank, the balls tossed about inside */
 .tm-cage {
   flex: none;
-  width: var(--cage, var(--tm-cage));
-  height: var(--cage, var(--tm-cage));
+  /* as big as its box: the 3D one fits itself in it (Cage3D.jsx) */
+  width: var(--tm-cage);
+  height: var(--tm-cage);
   overflow: visible;
   filter: drop-shadow(var(--tm-lift));
+}
+
+canvas.tm-cage {
+  width: 100%;
+  height: 100%;
 }
 
 .tm-drum {
@@ -256,15 +142,6 @@
 
 .tm-cage.tumble .tm-balls circle {
   animation: tm-tumble 0.6s var(--d) ease-in-out infinite alternate;
-}
-
-/* the sign under the cage where the two don't fit side by side */
-.tm-bag.sign {
-  flex-wrap: wrap;
-  gap: var(--tm-sign-gap);
-  min-width: 0;
-  /* its glow clear of the screen's edge */
-  padding: 0 var(--tm-gap);
 }
 
 .tm-bag[aria-disabled="true"],
@@ -323,9 +200,10 @@
    cursor and keycap saying so */
 .tm-ball {
   cursor: var(--tm-ball-tap, default);
-  width: var(--ball, var(--tm-ball));
-  height: var(--ball, var(--tm-ball));
-  font-size: calc(var(--ball, var(--tm-ball)) * var(--tm-text));
+  flex: none;
+  width: var(--tm-ball);
+  height: var(--tm-ball);
+  font-size: calc(var(--tm-ball) * var(--tm-text));
 }
 
 .tm-ball kbd {
@@ -362,13 +240,15 @@
   margin: 0;
   font-size: var(--plate-says-big);
   font-weight: 700;
+  /* two lines of it fit the row */
+  line-height: 1.1;
 }
 
-/* the three prizes, who took each, the next one lit */
+/* the three prizes in a line, the face of who took each, the next one lit */
 .tm-prizes {
   grid-area: prizes;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--seat-gap);
   margin: 0;
   padding: 0;
@@ -377,13 +257,16 @@
 }
 
 .tm-prizes li {
-  padding: 0 var(--tm-gap);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--seat-gap);
+  /* a face's height, so the row's no taller once one's taken */
+  min-height: calc(var(--face) + var(--next-edge) * 2);
   border: var(--next-edge) solid transparent;
   border-radius: var(--pill);
   background: rgba(0, 0, 0, 0.3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .tm-prizes .next {
@@ -404,23 +287,10 @@
   font-size: var(--tm-prize-text);
 }
 
-/* upright, side by side, a long one on a line of its own */
-@media (orientation: portrait) {
-  .tm-prizes {
-    flex-flow: row wrap;
-  }
-
-  .tm-prizes li {
-    flex: 1 1 auto;
-  }
-}
-
 /* the caller's board: ninety, ten to a row, each drawn lit, the last gold */
 .tm-pano {
   --cell: var(--tm-pano);
 
-  grid-area: pano;
-  justify-self: center;
   background: rgba(0, 0, 0, 0.25);
 }
 
@@ -450,6 +320,12 @@
   --cell: var(--tm-pano-big);
 }
 
+@media (orientation: portrait) {
+  .tm-table:not(.seated) .tm-pano {
+    --cell: var(--tm-pano-upright);
+  }
+}
+
 .tm-pano li,
 .tm-board li {
   display: grid;
@@ -474,20 +350,7 @@
   font-weight: 800;
 }
 
-/* your card, and the call, at hand */
-.tm-mine {
-  grid-area: mine;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  align-self: end;
-  gap: var(--tm-gap);
-
-  --cell: var(--tm-num);
-}
-
 .tm-shout {
-  flex: none;
   min-height: var(--tap);
   padding: 0 var(--next-pad);
   border: none;
@@ -622,20 +485,11 @@
    yours pressed. Its box a container its cards' sizes go by. */
 .tm-spread-box {
   container-type: size;
-  grid-area: spread;
+  grid-area: main;
   align-self: stretch;
   align-content: safe center;
   min-height: 0;
   overflow-y: auto;
-}
-
-/* what a player's to do first, over the cards */
-.tm-ask {
-  margin: 0;
-  padding-top: var(--tm-gap);
-  font-size: var(--plate-says-big);
-  font-weight: 700;
-  text-align: center;
 }
 
 .tm-spread {
@@ -672,102 +526,46 @@
   outline: none;
 }
 
-/* upright with room for both: the board beside your card */
-@container (orientation: portrait) and (min-width: 740px) {
-  .tm-table.playing.seated {
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    grid-template-rows: minmax(0, 1fr) auto var(--ball) auto;
-    grid-template-areas:
-      "bag bag bag bag"
-      "prizes prizes prizes prizes"
-      "ball recent shout pano"
-      "card card card pano";
-  }
-
-  .tm-table.playing.seated .tm-pano {
-    --cell: var(--tm-pano-beside);
-  }
-}
-
-/* a phone on its side: the prizes in a line */
-@container (orientation: landscape) and (max-height: 500px) and (min-width: 780.02px) {
-  .tm-table.playing.seated .tm-prizes {
-    flex-direction: row;
-    /* no wider than your card */
-    contain: inline-size;
-  }
-
-  .tm-table.playing.seated .tm-prizes li {
-    flex: 1 1 0;
-  }
-}
-
-/* a phone: the board left off (your card shows what counts, and the
-   last numbers drawn) */
-@container (max-width: 600px) or (max-height: 500px) {
-  .tm-pano {
+/* no room for the board under your card: a tap on the last number has it */
+@media (orientation: portrait) {
+  .tm-table.seated .tm-pano {
     display: none;
   }
 
-  .tm-table {
+  .tm-table.seated {
     --tm-ball-tap: pointer;
     --tm-ball-key: visible;
   }
+}
 
-  /* the game over: the next game's sign, who won and the prizes have the
-     cage's room */
-  .tm-table:not(.playing, .lobby) .tm-cage {
+@container (orientation: landscape) and (max-height: 500px) {
+  .tm-table.seated .tm-pano {
     display: none;
   }
 
-  .tm-table:not(.playing, .lobby) .tm-bag {
-    padding: var(--tm-gap);
+  /* only watching: fifteen to a row, as big as fits so low */
+  .tm-table:not(.seated) .tm-pano {
+    --cell: var(--tm-pano-short);
+
+    grid-template-columns: repeat(15, var(--cell));
   }
 
-  /* cards that scroll fade out at the bottom, the last one clear of it */
+  .tm-table {
+    --tm-gap: var(--tm-gap-short);
+    --tm-ball-tap: pointer;
+    --tm-ball-key: visible;
+  }
+}
+
+/* cards that scroll, on a phone, fade out at the bottom, the last one clear
+   of it */
+@container (max-width: 600px) or (max-height: 500px) {
   .tm-spread-box {
     mask-image: linear-gradient(#000 calc(100% - var(--tm-fade)), transparent);
   }
 
   .tm-spread {
     padding-bottom: var(--tm-fade);
-  }
-}
-
-/* on its side, too narrow for the board beside your card: the cage over
-   the prizes beside it, the board left off, the spread between games
-   under them */
-@container (orientation: landscape) and (max-width: 780px) {
-  .tm-table.dealt .tm-mine {
-    --cell: var(--tm-num-beside);
-  }
-
-  .tm-table.dealt {
-    grid-template-columns: var(--tm-side) minmax(0, 1fr);
-    grid-template-areas:
-      "call mine"
-      "prizes mine"
-      "spread mine";
-  }
-
-  .tm-table.dealt.playing {
-    --ball: var(--tap);
-
-    grid-template-columns: minmax(0, 1fr) auto auto auto;
-    grid-template-rows: var(--ball) minmax(0, 1fr) auto;
-    grid-template-areas:
-      "bag ball recent shout"
-      "bag card card card"
-      "prizes card card card";
-  }
-
-  .tm-table.dealt .tm-pano {
-    display: none;
-  }
-
-  .tm-table.dealt {
-    --tm-ball-tap: pointer;
-    --tm-ball-key: visible;
   }
 }
 

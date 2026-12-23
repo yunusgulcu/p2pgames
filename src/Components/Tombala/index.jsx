@@ -288,10 +288,6 @@ function Spread({ spread, own, me, free, onPick, table }) {
   const n = spread.filter((_, k) => k < out || own.has(k)).length;
   return (
     <div className="tm-spread-box">
-      {/* till you have one, or no seat's left */}
-      {me === undefined && free && (
-        <p className="tm-ask">{t("Pick a card to play")}</p>
-      )}
       <div
         className="tm-spread"
         aria-label={t("Pick a card")}
@@ -619,14 +615,14 @@ export default function Tombala() {
     };
   }, []);
 
-  // the cage: Start, a number drawn (a tap, or its crank turned till a ball
-  // drops in the holder and is brought to the top), the next game. Its crank
+  // the cage: a number drawn (a tap, or its crank turned till a ball
+  // drops in the holder and is brought to the top). Its crank
   // turns for fun as well, live everywhere, drawing nothing, when there's
   // nothing to draw; not while the cage turns by itself
   const start = !game && table.start;
   const next = over && table.deal;
   const canDraw = me !== undefined && game && !over && !rolling;
-  const bagPress = start || next || (canDraw ? () => drawIt() : null);
+  const playing = game && !over;
   useKey("n", start || next);
   useKey("d", canDraw ? () => drawIt() : null);
   // the crank turned here, sent through the room's awareness: { deg, pick },
@@ -789,7 +785,7 @@ export default function Tombala() {
   };
   const press = () => {
     if (turn.current?.cranked) turn.current = null;
-    else bagPress?.();
+    else if (canDraw) drawIt();
   };
   const canCall = !!card;
   const shoutWord = t(
@@ -851,45 +847,54 @@ export default function Tombala() {
     >
       {() => (
         <div
-          className={`tm-table${me !== undefined ? " seated" : ""}${card && !over ? " dealt" : ""}${game ? (over ? "" : " playing") : " lobby"}`}
+          className={`tm-table${me !== undefined ? " seated" : ""}${game && !over ? " playing" : ""}`}
           data-felt=""
         >
-          <div className="tm-call" data-felt="">
-            <button
-              className={`tm-bag${start || next ? " sign" : ""}`}
-              aria-label={t(
-                start ? "Start" : next ? "Next game" : "Draw a number",
-              )}
-              aria-pressed={next && table.waits ? table.pressed : undefined}
-              // a crank to turn even with nothing to press
-              aria-disabled={!bagPress}
-              onClick={press}
-              onPointerDown={grab}
-              onPointerMove={wind}
-              onPointerUp={release}
-              onPointerCancel={release}
-            >
-              {GL ? (
-                <Suspense fallback={cage}>
-                  <Cage3D
-                    out={shown}
-                    crank={crank}
-                    still={STILL}
-                    volume={volume}
-                  />
-                </Suspense>
-              ) : (
-                cage
-              )}
-              {start && (
-                <b className="tm-start">
-                  {t("Start")}
-                  <kbd>N</kbd>
-                </b>
-              )}
-              {next && <NextSign table={table} />}
-              {bagPress && !start && !next && <kbd>D</kbd>}
-            </button>
+          <button
+            className="tm-bag"
+            aria-label={t("Draw a number")}
+            // a crank to turn even with nothing to draw
+            aria-disabled={!canDraw}
+            onClick={press}
+            onPointerDown={grab}
+            onPointerMove={wind}
+            onPointerUp={release}
+            onPointerCancel={release}
+          >
+            {GL ? (
+              <Suspense fallback={cage}>
+                <Cage3D
+                  out={shown}
+                  crank={crank}
+                  still={STILL}
+                  volume={volume}
+                />
+              </Suspense>
+            ) : (
+              cage
+            )}
+            {canDraw && <kbd>D</kbd>}
+          </button>
+          <ol className="tm-prizes" data-felt="">
+            {PRIZES.map((name, i) => {
+              const p = game?.prizes[i];
+              return (
+                <li
+                  key={name}
+                  title={p?.seats.map((s) => nameAt(table, s)).join(", ")}
+                  className={
+                    p ? "taken" : playing && i === aim(game) ? "next" : ""
+                  }
+                >
+                  <b>{t(name)}</b> <Reward text={rewards[i]} />
+                  {p?.seats.map((s) => (
+                    <Face key={s} seat={s} name={nameAt(table, s)} />
+                  ))}
+                </li>
+              );
+            })}
+          </ol>
+          <div className="tm-now" data-felt="">
             {winners ? (
               <p className="tm-said">
                 {t(
@@ -917,30 +922,45 @@ export default function Tombala() {
                     ))}
                 </ol>
               </>
+            ) : !game && me === undefined && free >= 0 ? (
+              // till you have one, or no seat's left
+              <p className="tm-said tm-ask">{t("Pick a card to play")}</p>
             ) : (
               !start &&
               seats.some(Boolean) &&
               table.note && <p className="tm-said">{table.note}</p>
             )}
+            {start && (
+              <button
+                className="tm-start"
+                aria-label={t("Start")}
+                onClick={start}
+              >
+                {t("Start")}
+                <kbd>N</kbd>
+              </button>
+            )}
+            {next && (
+              <button
+                className="tm-next"
+                aria-label={t("Next game")}
+                aria-pressed={table.waits ? table.pressed : undefined}
+                onClick={next}
+              >
+                <NextSign table={table} />
+              </button>
+            )}
+            {card && !over && (
+              <button
+                className="tm-shout"
+                aria-label={shoutWord}
+                onClick={shout}
+              >
+                {shoutWord}
+                <kbd>↵</kbd>
+              </button>
+            )}
           </div>
-          {game && (
-            <ol className="tm-prizes" data-felt="">
-              {PRIZES.map((name, i) => {
-                const p = game.prizes[i];
-                return (
-                  <li
-                    key={name}
-                    className={p ? "taken" : i === aim(game) ? "next" : ""}
-                  >
-                    <b>{t(name)}</b> <Reward text={rewards[i]} />{" "}
-                    {p ? p.seats.map((s) => nameAt(table, s)).join(", ") : "—"}
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-          {game && <Pano shown={shown} last={last} ref={pano} />}
-          {over && <Cards game={game} records={records} table={table} />}
           {!game && (
             <Spread
               spread={spread}
@@ -951,19 +971,17 @@ export default function Tombala() {
               table={table}
             />
           )}
-          {card && !over && (
-            <div className="tm-mine" data-felt="" data-private="">
-              <button
-                className="tm-shout"
-                aria-label={shoutWord}
-                onClick={shout}
-              >
-                {shoutWord}
-                <kbd>↵</kbd>
-              </button>
-              <Card card={card} marks={records[me].n} onCover={coverIt} />
+          {playing && (
+            <div className="tm-main" data-felt="">
+              {card && (
+                <div data-private="">
+                  <Card card={card} marks={records[me].n} onCover={coverIt} />
+                </div>
+              )}
+              <Pano shown={shown} last={last} ref={pano} />
             </div>
           )}
+          {over && <Cards game={game} records={records} table={table} />}
           {board && last && (
             <Board shown={shown} last={last} onClose={closeBoard} />
           )}

@@ -140,7 +140,10 @@ test("a card is its player's till they call; a call, wrong then right, is checke
     await expect
       .poll(async () => (await game(page)).prizes[0]?.seats, NET)
       .toEqual([0]);
-    await expect(page.locator(".tm-prizes .taken")).toHaveText(/Ayşe/);
+    await expect(page.locator(".tm-prizes .taken")).toHaveAttribute(
+      "title",
+      "Ayşe",
+    );
     const check = page.locator(".tm-check");
     await expect(check.locator(".tm-verdict")).toHaveText(
       /^(First line!|Birinci çinko!)$/,
