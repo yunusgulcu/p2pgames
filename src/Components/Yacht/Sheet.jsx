@@ -7,16 +7,36 @@ import Spot from "../Table/Spot";
 import { PIPS } from "../Table/dice";
 import { BONUS, GOAL, PLACES, mark, upper, worth } from "./rules";
 
-// each place's sign, in dots three by three: Ones to Sixes a die's face
+// each place's sign: Ones to Sixes a die's face, the rest drawn in squares,
+// five by five, each one path so no gap shows between two side by side: a
+// house, four of one, four in a line, five in a line, any, a boat
+const drawn = (...rows) =>
+  rows
+    .flatMap((row, y) =>
+      [...row].map((c, x) => (c === "#" ? `M${x} ${y}h1v1h-1z` : "")),
+    )
+    .join("");
+const FACES = Object.values(PIPS);
 const SIGNS = [
-  ...Object.values(PIPS),
-  ["1/2", "2/1", "2/3", "3/1", "3/2", "3/3"],
-  ["1/1", "1/3", "3/1", "3/3"],
-  ["1/1", "2/2", "3/3"],
-  ["1/1", "1/3", "2/1", "2/3", "3/2"],
-  ["1/1", "1/3", "2/2", "3/1", "3/3"],
-  ["1/2", "2/1", "2/3", "3/1", "3/3"],
+  drawn("..#..", ".###.", "#####", "##.##", "##.##"),
+  drawn("##.##", "##.##", ".....", "##.##", "##.##"),
+  drawn("#....", ".#...", "..#..", "...#.", "....."),
+  drawn("#....", ".#...", "..#..", "...#.", "....#"),
+  drawn("#...#", ".#.#.", "..#..", ".#.#.", "#...#"),
+  drawn("..#..", "..##.", "..#..", "#####", ".###."),
 ];
+const Sign = ({ place }) =>
+  place < 6 ? (
+    <span className="yt-sign face" aria-hidden="true">
+      {FACES[place].map((at) => (
+        <i key={at} style={{ gridArea: at }} />
+      ))}
+    </span>
+  ) : (
+    <svg className="yt-sign" viewBox="0 0 5 5" aria-hidden="true">
+      <path d={SIGNS[place - 6]} />
+    </svg>
+  );
 const HALVES = [
   [0, 1, 2, 3, 4, 5],
   [6, 7, 8, 9, 10, 11],
@@ -62,14 +82,7 @@ export default function Sheet({ state, table, plate }) {
         onClick={() => could && take(place)}
       >
         <span className="yt-name">
-          <span
-            className={place < 6 ? "yt-sign face" : "yt-sign"}
-            aria-hidden="true"
-          >
-            {SIGNS[place].map((at) => (
-              <i key={at} style={{ gridArea: at }} />
-            ))}
-          </span>
+          <Sign place={place} />
           {name}
         </span>
         {seats.map((s) => {

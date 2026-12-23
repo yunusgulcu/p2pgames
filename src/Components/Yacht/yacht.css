@@ -78,27 +78,24 @@
   background: #fbfaee;
 }
 
-/* its sign: a die's face, or dots */
+/* its sign: a die's face, or drawn in squares */
 .yt-sign {
   flex: none;
-  display: grid;
-  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
   width: var(--yt-sign);
   height: var(--yt-sign);
   padding: var(--hairline);
-}
-
-.yt-sign i {
-  margin: var(--yt-dot);
-  background: #2b2b2b;
+  fill: #2b2b2b;
 }
 
 .yt-sign.face {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
   border-radius: var(--tb-gap-up);
   background: #2b2b2b;
 }
 
-.yt-sign.face i {
+.yt-sign i {
+  margin: var(--yt-dot);
   border-radius: 50%;
   background: #fff;
 }
