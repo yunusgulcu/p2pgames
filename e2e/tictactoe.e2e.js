@@ -436,6 +436,50 @@ test("said from the 💬 button, or M, it shows at your seat on both pages, then
   await expect(o.locator(".talk")).toHaveCount(0);
 });
 
+// the site's list of emotes (functions/api/emotes.js), which the dev server
+// has none of
+const emotes = () => {
+  const real = window.fetch;
+  const src =
+    "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+  window.fetch = (url, ...rest) =>
+    url === "/api/emotes"
+      ? Promise.resolve(
+          Response.json(
+            ["EZ", "peepoSad", "peepoHappy"].map((name) => ({ name, src })),
+          ),
+        )
+      : real(url, ...rest);
+};
+
+test("an emote picked is said at once, or put in the line being written", async ({
+  browser,
+}, info) => {
+  const at = room("ttt");
+  const x = await sitDown(browser, info, at, "tictactoe", "Ayşe", 0, emotes);
+  const o = await sitDown(browser, info, at, "tictactoe", "Bora", 1, emotes);
+  await expect(x.locator('[data-talk="other"]')).toHaveCount(1, NET);
+  const picks = x.locator(".talk .emotes button");
+  await x.locator('[data-talk="own"]').click();
+  await expect(picks).toHaveCount(3);
+  await picks.first().click();
+  await expect(o.locator(".said.reaction img")).toHaveAttribute(
+    "alt",
+    "EZ",
+    NET,
+  );
+  // the last word finds one, and it takes that word's place
+  await x.locator('[data-talk="own"]').click();
+  await x.locator(".talk input").fill("Kaybettim peepos");
+  await expect(picks).toHaveCount(1);
+  await picks.click();
+  await expect(x.locator(".talk input")).toHaveValue("Kaybettim peepoSad ");
+  await x.keyboard.press("Enter");
+  const said = o.locator(".said", { hasText: "Kaybettim" });
+  await expect(said.locator("img")).toHaveAttribute("alt", "peepoSad", NET);
+  await expect(said).not.toHaveClass(/reaction/);
+});
+
 test("someone only watching talks too, in from the screen's edge, and has nothing said to a player alone", async ({
   browser,
 }, info) => {

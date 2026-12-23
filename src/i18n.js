@@ -1491,6 +1491,7 @@ const TR = [
   [/^Clear drawings$/, "Çizimleri sil"],
   [/^Knock on the table$/, "Masaya vur"],
   [/^Say something$/, "Bir şey söyle"],
+  [/^Emotes$/, "Emote'lar"],
   [/^To$/, "Kime"],
   [/^To everyone$/, "Herkese"],
   [/^Message (.+)$/, "$1: mesaj yaz"],

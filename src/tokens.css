@@ -180,7 +180,11 @@
   --talk-mark-pad: calc(var(--talk-mark) * 0.17);
   --talk-mark-lift: 0 1px 3px rgba(0, 0, 0, 0.45);
   /* what's been said, over it: a few lines, the rest scrolled to */
-  --talk-list-tall: min(30vh, 260px);
+  /* with the emotes, the plate whole on a phone on its side */
+  --talk-list-tall: min(30vh, 260px, max(60px, 100vh - 260px));
+  --emote: 1.6em;
+  --emote-alone: 56px;
+  --emotes-tall: clamp(58px, 50vh - 118px, 120px);
   /* your name's tap at Okey, a finger tall however small the name: how far
      it rises over the name's own line */
   --name-rise: min(0px, 1lh - var(--tap));

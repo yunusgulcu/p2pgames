@@ -167,8 +167,8 @@ export const player = (page, name, alone) =>
   );
 
 // a page at `game` in `room`, named, its seat taken (0 or 1)
-export async function sitDown(browser, info, room, game, name, seat) {
-  const page = await enter(browser, info, room, game, name);
+export async function sitDown(browser, info, room, game, name, seat, init) {
+  const page = await enter(browser, info, room, game, name, init);
   const sit = page.locator(".tb-plate").getByRole("button", { name: SIT });
   // the board lists the far seat first, the first seat's for a page that
   // hasn't sat

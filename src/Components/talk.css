@@ -19,6 +19,18 @@
   line-height: 1;
 }
 
+/* an emote (emotes.js), as tall as a line's words, or a reaction */
+.emote {
+  height: var(--emote);
+  max-width: 100%;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.reaction .emote {
+  height: var(--emote-alone);
+}
+
 /* a voice message, a tap to hear it */
 .said.voice {
   padding: 0;
@@ -107,6 +119,23 @@
 .talk .whom button[aria-pressed="true"] {
   background: #fff;
   color: #1b5e20;
+}
+
+/* as wide as the reactions, two rows and a bit of the next, the rest a
+   scroll away; fewer on a short screen */
+.talk .emotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tap), 1fr));
+  gap: var(--talk-gap);
+  width: 0;
+  min-width: 100%;
+  max-height: var(--emotes-tall);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.talk .emotes button {
+  width: auto;
 }
 
 .talk .reactions,

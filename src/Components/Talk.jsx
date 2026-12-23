@@ -12,13 +12,14 @@ import { useDismiss, useKey } from "../hooks/useKey";
 import { computer, made, useAuthStore } from "../hooks/useStore";
 import { t } from "../i18n";
 import { direct } from "./direct";
+import { loadEmotes, offered, wordsOf, useEmotes, withEmote } from "./emotes";
 import { seatColors } from "./Okey/constants";
 import { canRecord, isClip, play, record, SECS } from "./voice";
 import "./talk.css";
 import "./talk.float.css";
 
 // Talking at the table, at every table: 💬 in the top row (at Okey, whose row
-// is full, your own name: `talks`), or M, opens a plate at it with a few quick reactions, a line to write, a voice
+// is full, your own name: `talks`), or M, opens a plate at it with a few quick reactions, BTTV's and 7TV's emotes (emotes.js), a line to write, a voice
 // message to hold a button for, heard before it's sent if you like, and what's
 // been said so far. Another player's name opens it at theirs, to them alone;
 // with two of them or more, who it's for is picked on it too, everyone each
@@ -243,8 +244,19 @@ function usePlaceBy(selector) {
   return ref;
 }
 
-const kind = ({ text, clip }) =>
-  `said${REACTIONS.includes(text) ? " reaction" : ""}${clip ? " voice" : ""}`;
+const kind = ({ text, clip }, emotes) =>
+  `said${REACTIONS.includes(text) || emotes.has(text) ? " reaction" : ""}${clip ? " voice" : ""}`;
+
+const Emote = ({ name, src }) => (
+  <img className="emote" src={src} alt={name} title={name} loading="lazy" />
+);
+
+function Words({ text }) {
+  const emotes = useEmotes();
+  return wordsOf(text, emotes).map(({ word, src }, i) =>
+    src ? <Emote key={i} name={word} src={src} /> : word,
+  );
+}
 
 const What = ({ to, text, clip }) => (
   <>
@@ -253,14 +265,15 @@ const What = ({ to, text, clip }) => (
         → <Who {...to} />{" "}
       </small>
     )}
-    {clip ? <Clip clip={clip} /> : text}
+    {clip ? <Clip clip={clip} /> : <Words text={text} />}
   </>
 );
 
 function Bubble({ said }) {
   const ref = usePlaceBy(`[data-says="${said.by}"]`);
+  const emotes = useEmotes();
   return (
-    <div ref={ref} className={kind(said)}>
+    <div ref={ref} className={kind(said, emotes)}>
       <What {...said} />
     </div>
   );
@@ -364,6 +377,8 @@ function Plate({ others, say, close }) {
     open === "own" ? '[data-talk="own"]' : `[data-says="${open}"]`,
   );
   const [text, setText] = useState("");
+  const emotes = useEmotes();
+  const input = useRef(null);
   const mic = useMic();
   const recording = mic.secs !== null;
   // the name that opened it closes it by its own tap
@@ -412,6 +427,27 @@ function Plate({ others, say, close }) {
           </button>
         ))}
       </div>
+      {/* sent by itself, as a reaction is, or put in the line being written,
+          whose last word finds them */}
+      {emotes.size > 0 && !recording && !draft && (
+        <div className="emotes" role="group" aria-label={t("Emotes")}>
+          {offered(text, emotes).map((name) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => {
+                if (!text.trim()) return say({ text: name });
+                const next = withEmote(text, name);
+                if (next.trimEnd().length > MOST) return;
+                setText(next.slice(0, MOST));
+                input.current.focus();
+              }}
+            >
+              <Emote name={name} src={emotes.get(name)} />
+            </button>
+          ))}
+        </div>
+      )}
       <div className="line">
         {draft && (
           <>
@@ -433,6 +469,7 @@ function Plate({ others, say, close }) {
         )}
         {/* what's written waits while there's a clip to send */}
         <input
+          ref={input}
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -498,6 +535,12 @@ export default function Talk({
   seatOnly,
 }) {
   const { open, now } = useTalk();
+  const emotes = useEmotes();
+  // someone to say them to
+  const company = others.length > 0;
+  useEffect(() => {
+    if (company) loadEmotes();
+  }, [company]);
   const close = () => useTalk.setState({ open: null });
   const can = me != null || !seatOnly;
   useKey("m", can && (() => openAt("own")));
@@ -539,7 +582,7 @@ export default function Talk({
         ))}
         <div className={`said-pile${nameless ? "" : " edge"}`}>
           {piled.map((s) => (
-            <div key={s.by} className={kind(s)}>
+            <div key={s.by} className={kind(s, emotes)}>
               <small>
                 <Who {...s.from} />
               </small>{" "}
