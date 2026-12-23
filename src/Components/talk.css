@@ -61,6 +61,39 @@
   box-shadow: var(--tm-lift);
 }
 
+/* who it's for: names as long as they are, the rest a swipe away */
+.talk .whom {
+  display: flex;
+  gap: var(--talk-gap);
+  width: 0;
+  min-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.talk .whom button {
+  display: flex;
+  align-items: center;
+  gap: var(--talk-gap);
+  width: auto;
+  min-width: var(--tap);
+  padding: var(--said-pad);
+  font-size: var(--said-text);
+  white-space: nowrap;
+}
+
+.talk .whom button[aria-pressed="true"] {
+  background: #fff;
+  color: #1b5e20;
+}
+
+.talk .whom i {
+  width: var(--talk-dot);
+  height: var(--talk-dot);
+  border-radius: 50%;
+  background: var(--c);
+}
+
 .talk .reactions,
 .talk .line {
   display: flex;
@@ -73,15 +106,22 @@
   font-size: var(--said-text);
 }
 
-.talk button:disabled {
-  opacity: 0.4;
-}
-
 .talk .line svg {
   display: block;
   width: var(--talk-sign);
   height: var(--talk-sign);
   margin: auto;
+}
+
+/* on your name: there's something to say from it */
+.talk-mark {
+  flex: none;
+  width: var(--talk-mark);
+  height: var(--talk-mark);
+}
+
+.talk .line svg,
+.talk-mark {
   fill: none;
   stroke: currentcolor;
   stroke-width: 2;

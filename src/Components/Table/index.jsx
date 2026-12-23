@@ -28,7 +28,8 @@ import { useRecord } from "../Stats/store";
 import { decodeSave } from "../saveCode";
 import { t } from "../../i18n";
 import { useKnock, useKnockTaps } from "../knock";
-import Talk, { talks } from "../Talk";
+import Talk, { talks, TalkSign } from "../Talk";
+import { seatColors } from "../Okey/constants";
 import { ScoreSheet } from "../ScoreSheet";
 import { LENGTHS, inMatch, matchOver, toWin } from "./match";
 import tok from "./assets/tok.mp3";
@@ -412,6 +413,11 @@ export function useTable(
     talk: {
       provider,
       me: mine.length === 1 ? near : null,
+      others: seats.flatMap((u, i) =>
+        u && !u.bot && u.id !== currentUser.id && here.has(u.id)
+          ? [{ id: u.id, name: u.name, color: seatColors[(i % 12) + 1] }]
+          : [],
+      ),
     },
     // the two on this device sit face to face (Table's ⋯ menu): what's
     // one's to read is turned to them (`.over`)
@@ -481,10 +487,12 @@ export function useTable(
 // own plate, so there's no telling whose is whose. A bot's, to someone not seated, has
 // the Sit that takes it over in place of the number. `ready`: pressed for
 // the next game, while it waits for everyone. `seat`: where what they say
-// shows; your own (`own`) is the tap to say something (Talk.jsx).
+// shows; your own (`own`) is the tap to say something, another player's
+// (`reach`: you can) to say it to them (Talk.jsx).
 function Plate({
   seat,
   own,
+  reach,
   mark,
   name,
   user,
@@ -499,15 +507,17 @@ function Plate({
   over,
   empty,
 }) {
-  const Tag = own ? "button" : "div";
+  const Tag = own || reach ? "button" : "div";
   return (
     <Tag
       className={`tb-plate${turn ? " turn" : ""}${over ? " over" : ""}`}
       data-says={seat}
-      {...(own && talks())}
+      {...(own && talks(seat))}
+      {...(reach && talks(seat, user))}
     >
       <span className="tb-mark">{mark}</span>
       {user && <span className="name">{name}</span>}
+      {own && <TalkSign />}
       {sit ? (
         <button className="tb-sit" onClick={sit}>
           {t("Sit")}
@@ -702,6 +712,10 @@ export function Table({
     <Plate
       seat={s}
       own={s === table.talk.me}
+      reach={
+        table.talk.me !== null &&
+        table.talk.others.some((o) => o.id === seats[s]?.id)
+      }
       mark={mark(s)}
       // a bot's plate says so; the sides name two in what's said
       name={seats[s]?.bot ? seats[s].name : table.names[s]}
@@ -734,8 +748,9 @@ export function Table({
         {!around && plate(far)}
         {!around && plate(near)}
         {nameless && table.talk.me !== null && (
-          <button className="tb-talk" data-says={near} {...talks()}>
+          <button className="tb-talk" data-says={near} {...talks(near)}>
             {mark(near)}
+            <TalkSign />
           </button>
         )}
         {sheet && (
@@ -844,7 +859,14 @@ export function Table({
       <Drawing deal={deal} draws={draws} />
       <Talk {...table.talk} names={nameless && table.names} />
       {seated && game && !game.winner && !game.winners && (
-        <Hint tips={[...tips, ...(nameless ? [] : ["talk"]), "knock"]} />
+        <Hint
+          tips={[
+            ...tips,
+            ...(nameless ? [] : ["talk"]),
+            ...(!nameless && table.talk.others.length > 1 ? ["alone"] : []),
+            "knock",
+          ]}
+        />
       )}
     </div>
   );

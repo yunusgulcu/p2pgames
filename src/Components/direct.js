@@ -3,7 +3,9 @@
 // whole, in one message that has to stay under 256 KB. It goes down a data
 // channel of its own (Chrome's and Safari's limit a message too, so in
 // pieces) on each connection y-webrtc has made, and to this browser's other
-// tabs, which have none.
+// tabs, which have none. What's for one player alone goes only to their own
+// pages, each page's `peer` in its presence beside whose it is, and through
+// no one else's.
 const CHANNEL = 100; // the same on both ends, so neither has to offer it
 const PIECE = 16000;
 const MOST = 400000; // letters: a longer one is dropped
@@ -44,20 +46,28 @@ export function direct(provider, hear) {
   const lines = new Map(); // y-webrtc's connection → its channel
   const heard = new Set();
   const tabs = new BroadcastChannel(`talk-${provider.roomName}`);
-  const pass = ({ id, reached, said }) => {
+  const pagesOf = (user) =>
+    [...provider.awareness.getStates().values()]
+      .filter((s) => s?.user?.id === user)
+      .map((s) => s.peer);
+  // whether it went to anyone; `to`, a user's id: to them alone
+  const pass = ({ id, reached, said, to = null }) => {
     const { room } = provider;
-    if (!room) return;
+    if (!room) return false;
+    const theirs = to === null ? null : pagesOf(to);
+    const left = (peer) =>
+      !reached.includes(peer) && (!theirs || theirs.includes(peer));
     const on = [...room.webrtcConns].filter(
-      ([peer, conn]) =>
-        !reached.includes(peer) && lines.get(conn)?.readyState === "open",
+      ([peer, conn]) => left(peer) && lines.get(conn)?.readyState === "open",
     );
-    const beside = [...room.bcConns].filter((peer) => !reached.includes(peer));
+    const beside = [...room.bcConns].filter(left);
     const all = [...reached, room.peerId, ...on.map(([p]) => p), ...beside];
-    const text = JSON.stringify({ id, reached: all, said });
+    const text = JSON.stringify({ id, reached: all, said, only: theirs });
     for (const [, conn] of on) {
       for (const piece of piecesOf(text)) lines.get(conn).send(piece);
     }
     if (beside.length) tabs.postMessage(text);
+    return on.length + beside.length > 0;
   };
   const take = (text) => {
     let message;
@@ -66,12 +76,14 @@ export function direct(provider, hear) {
     } catch {
       return;
     }
-    const { id, reached, said } = message ?? {};
+    const { id, reached, said, only } = message ?? {};
     if (typeof id !== "string" || !Array.isArray(reached)) return;
     if (heard.has(id)) return;
+    // another tab's, in this browser
+    if (only && !only.includes?.(provider.room?.peerId)) return;
     heard.add(id);
     hear(said);
-    pass({ id, reached, said });
+    if (!only) pass({ id, reached, said });
   };
   const open = (conn) => {
     const { _pc: pc } = conn.peer;
@@ -88,21 +100,26 @@ export function direct(provider, hear) {
     lines.set(conn, line);
   };
   const met = new WeakSet();
-  const meet = () =>
-    provider.room?.webrtcConns.forEach((conn) => {
+  const meet = () => {
+    const { awareness, room } = provider;
+    if (!room) return;
+    if (awareness.getLocalState()?.peer !== room.peerId)
+      awareness.setLocalStateField("peer", room.peerId);
+    room.webrtcConns.forEach((conn) => {
       if (met.has(conn)) return;
       met.add(conn);
       if (conn.peer.connected) open(conn);
       else conn.peer.once("connect", () => open(conn));
     });
+  };
   tabs.onmessage = (e) => take(e.data);
   provider.on("peers", meet);
   meet();
   return {
-    send(said) {
+    send(said, to) {
       const id = crypto.randomUUID();
       heard.add(id);
-      pass({ id, reached: [], said });
+      return pass({ id, reached: [], said, to });
     },
     close() {
       provider.off("peers", meet);

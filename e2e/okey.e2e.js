@@ -1972,9 +1972,9 @@ test("a knock on the table is heard from where it was @sizes", async ({
   expect(await page.evaluate(() => getSelection().toString())).toBe("");
 });
 
-// said at the table (Talk.jsx): a bubble at its sayer's seat on every page, a
-// partner's on theirs alone
-test("your name says something, to everyone or your partner alone @sizes", async ({
+// said at the table (Talk.jsx): a bubble at its sayer's seat on every page,
+// what's for one player alone on theirs, and sent to no one else's
+test("your name says something to everyone, another's to them alone @sizes", async ({
   page,
   browser,
 }, info) => {
@@ -1987,63 +1987,76 @@ test("your name says something, to everyone or your partner alone @sizes", async
     return p;
   };
   const room = await sitDown(page);
-  const [bora, can] = await Promise.all([guest("Bora"), guest("Can")]);
-  await bora
+  const [efe, lale] = await Promise.all([guest("Efe"), guest("Lale")]);
+  await efe
     .locator(".seat", { hasText: /(Player|Oyuncu) 3(?!\d)/ })
     .getByRole("button", { name: SIT })
     .click();
   await expect
     .poll(async () => (await state(page)).players[2].user?.name)
-    .toBe("Bora");
-  // a round in pairs, Bora in the seat he took, not a bot
-  const his = (await state(page)).players[2];
-  await table(page, "start", 4, "101", { partners: true });
-  await page.evaluate(({ user, userKey }) => {
+    .toBe("Efe");
+  await lale
+    .locator(".seat", { hasText: /(Player|Oyuncu) 4(?!\d)/ })
+    .getByRole("button", { name: SIT })
+    .click();
+  await expect
+    .poll(async () => (await state(page)).players[3].user?.name)
+    .toBe("Lale");
+  // a round with the two in the seats they took, not bots
+  const theirs = (await state(page)).players.slice(2, 4);
+  await table(page, "start", 4);
+  await page.evaluate((theirs) => {
     const s = window.okey.get();
-    const players = s.players.map((p) =>
-      p.id === 3 ? { ...p, user, userKey } : p,
-    );
+    const players = s.players.map((p) => {
+      const { user, userKey } = theirs.find((o) => o.id === p.id) ?? p;
+      return { ...p, user, userKey };
+    });
     window.okey.set({ ...s, players });
-  }, his);
-  await expect.poll(async () => (await state(bora)).gameState).toBe("play");
+  }, theirs);
+  await expect.poll(async () => (await state(efe)).gameState).toBe("play");
 
   const name = page.locator(".foot > .playerName .talks");
   const said = (p) => p.locator(".said");
   await name.click();
   await page.getByRole("button", { name: "👍" }).click();
   await expect(page.locator(".talk")).toHaveCount(0);
-  for (const p of [page, bora, can]) await expect(said(p)).toHaveText("👍");
-  // by its seat on Bora's screen: across, under Ayşe's name
+  for (const p of [page, efe, lale]) await expect(said(p)).toHaveText("👍");
+  // by its seat on Efe's screen: across, under Ayşe's name
   const [bubble, seat] = await Promise.all(
-    [".said", '.seat [data-says="1"]'].map((q) =>
-      bora.locator(q).boundingBox(),
-    ),
+    [".said", '.seat [data-says="1"]'].map((q) => efe.locator(q).boundingBox()),
   );
   expect(bubble.y).toBeGreaterThan(seat.y + seat.height);
   expect(
     Math.abs(bubble.x + bubble.width / 2 - seat.x - seat.width / 2),
   ).toBeLessThan(2);
 
-  // to Bora, her partner: not on Can's page, who watches
-  await name.click();
-  await page.locator(".talk input").fill("Çifte gidiyorum");
+  // Efe's name: to him alone
   await page
-    .getByRole("button", { name: /^(To your partner alone|Yalnız eşine)$/ })
+    .getByRole("button", { name: /^(Message Efe|Efe: mesaj yaz)$/ })
     .click();
-  for (const p of [page, bora]) {
-    await expect(said(p)).toHaveText(/🤝 Çifte gidiyorum/);
+  await expect(
+    page.locator(".talk .whom").getByRole("button", { name: "Efe" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.locator(".talk input").fill("Çifte gidiyorum");
+  await page.getByRole("button", { name: /^(Send|Gönder)$/ }).click();
+  for (const p of [page, efe]) {
+    await expect(said(p)).toHaveText("→ Efe Çifte gidiyorum");
   }
-  await expect(said(can)).toHaveCount(0);
   // gone once it's been read, from the room too
-  await expect(said(bora)).toHaveCount(0, NET);
+  await expect(said(efe)).toHaveCount(0, NET);
 
   // Enter in the line throws no tile
   await name.click();
   await page.locator(".talk input").fill("Bravo");
   const hand = await handIds(page);
   await page.keyboard.press("Enter");
-  await expect(said(can)).toHaveText("Bravo");
+  await expect(said(lale)).toHaveText("Bravo");
   expect(await handIds(page)).toEqual(hand);
+  // nothing said to Efe among all Lale's page has heard
+  const his = await lale.evaluate(
+    () => JSON.parse(sessionStorage.getItem("talk")).list,
+  );
+  expect(his.map((m) => m.text)).toEqual(["👍", "Bravo"]);
 });
 
 // an easter egg: a right click turns the fake okey upside down, and back
@@ -4326,7 +4339,7 @@ test("a hint shows after a while for a move never made, goes for good once it's 
   // all but these made here already
   const never = (...ids) =>
     hints({
-      done: ["several", "turn", "pile", "talk", "knock"].filter(
+      done: ["several", "turn", "pile", "talk", "alone", "knock"].filter(
         (id) => !ids.includes(id),
       ),
       played: {},
@@ -4367,7 +4380,7 @@ test("a hint shows after a while for a move never made, goes for good once it's 
   await page.getByLabel(/^(Hints|İpuçları)$/).setChecked(false);
   await page.keyboard.press("Escape");
   await expect(hint).toHaveCount(0);
-  expect((await hints()).done).toHaveLength(4);
+  expect((await hints()).done).toHaveLength(5);
 });
 
 // drawing (Drawing.jsx): ⋯ turns the table to paper, a line lands on the

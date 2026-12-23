@@ -46,7 +46,7 @@ import {
 import { seatColors, UPRIGHT, useUpright } from "./constants";
 import TeaGlass from "../TeaGlass";
 import { useDragDropManager } from "react-dnd";
-import { talks } from "../Talk";
+import { talks, TalkSign } from "../Talk";
 import { initial } from "../botName";
 import { made } from "../../hooks/useStore";
 
@@ -54,7 +54,7 @@ const turnOf = (s, player) => s.gameState === "play" && awaited(s) === player;
 
 // Your own name says something (Talk.jsx). Its reach comes up over the table:
 // a tile dragged there goes through to it
-function MyName({ name }) {
+function MyName({ player, name }) {
   // (not useDragLayer, which can miss a drag's end: index.jsx)
   const monitor = useDragDropManager().getMonitor();
   const subscribe = useCallback(
@@ -63,8 +63,9 @@ function MyName({ name }) {
   );
   const dragging = useSyncExternalStore(subscribe, () => monitor.isDragging());
   return (
-    <button className={dragging ? "talks through" : "talks"} {...talks()}>
+    <button className={dragging ? "talks through" : "talks"} {...talks(player)}>
       {name}
+      <TalkSign />
     </button>
   );
 }
@@ -178,7 +179,7 @@ function Name({ player, avatarSits, children }) {
       className={`playerName ${turn && playing ? "active" : ""}`}
       data-says={player}
     >
-      {player === me ? <MyName name={name} /> : name}
+      {player === me ? <MyName player={player} name={name} /> : name}
       {/* under a seat's name, so the row doesn't shift each turn */}
       <span className="badges">
         {/* played for them meanwhile (okey.handOver), and by whom */}
@@ -520,6 +521,14 @@ export function Seat({ player, from }) {
           </span>
         )}
       </Avatar>
+      {/* over both the avatar and the name, a finger's size (seat.float.css) */}
+      {me && user && !user.bot && (
+        <button
+          className="to-them"
+          aria-label={t(`Message ${user.name}`)}
+          {...talks(player, user)}
+        />
+      )}
       <Name player={player} avatarSits />
     </div>
   );

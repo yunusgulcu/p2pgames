@@ -1,14 +1,7 @@
 import { assert, test } from "vitest";
 import { heardOf } from "./Talk";
 
-const heard = (said, me = 1) => heardOf({ by: 1, name: "Ayşe", ...said }, me);
-
-test("what's said to a partner alone is heard by the two of them", () => {
-  const alone = { by: 2, to: 4, text: "alone" };
-  for (const me of [2, 4]) assert.equal(heard(alone, me).text, "alone");
-  for (const me of [1, 3, null]) assert.isNull(heard(alone, me));
-  assert.equal(heard({ text: "all" }, null).text, "all"); // watching
-});
+const heard = (said) => heardOf({ by: 1, name: "Ayşe", ...said });
 
 test("only words, cut to fit, or a clip that is one, come of another page's", () => {
   assert.lengthOf(heard({ text: "x".repeat(500) }).text, 80);
@@ -24,5 +17,5 @@ test("only words, cut to fit, or a clip that is one, come of another page's", ()
     { clip: { ...clip, secs: 900 } },
   ];
   for (const said of odd) assert.isNull(said && heard(said));
-  assert.isNull(heardOf(null, 1));
+  assert.isNull(heardOf(null));
 });

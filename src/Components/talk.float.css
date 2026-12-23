@@ -49,6 +49,13 @@
   bottom: var(--edge);
 }
 
+/* on the face's edge, no name there for it to be beside */
+.tb-talk .talk-mark {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
 .said-pile {
   position: fixed;
   z-index: 51;

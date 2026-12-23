@@ -52,11 +52,11 @@ const KEYS = [
   ["M", "Say something"],
 ];
 // what's said at the table (Talk.jsx), and who can read it: at every one,
-// and at Okey's, which can be played in pairs
+// and where there are more than two
 export const TALK =
   "It goes to everyone in the room then, and no one who joins later; your browser keeps it till you close the tab.";
 export const ALONE =
-  "Playing in pairs, 🤝 sends it to your partner alone. The others don't see it, but it still reaches their devices.";
+  "With three or more, pick who it's for, or tap their name: it goes to their device alone.";
 // where the card sits at the side, the table in view (how.float.css)
 const ASIDE = "(hover: hover) and (pointer: fine) and (orientation: landscape)";
 
@@ -288,7 +288,7 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
               : t("Tap your name to say something.")}{" "}
             {t(TALK)}
           </li>
-          {game === "okey" && <li>{t(ALONE)}</li>}
+          {["okey", "batak", "tombala"].includes(game) && <li>{t(ALONE)}</li>}
         </ul>
         {hints && (
           <>

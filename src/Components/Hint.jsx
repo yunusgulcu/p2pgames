@@ -23,6 +23,7 @@ const HINTS = {
     "Turn the crank till a ball drops in the small cup, then bring it to the top",
   peek: "Drag a disc aside to see the number under it",
   talk: "Tap your name to say something",
+  alone: "Tap another player's name to message them alone",
   knock: "Tap the bare table twice to knock",
 };
 // off in the e2e, their screenshots without it, unless a test asks, with how

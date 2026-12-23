@@ -419,7 +419,7 @@ test("said from your name, or M, it shows at your seat on both pages, then goes"
   browser,
 }, info) => {
   const { x, o } = await twoPlayers(browser, info);
-  await x.locator("button.tb-plate").click();
+  await x.locator('.tb-plate[data-talk="own"]').click();
   await x.locator(".talk input").fill("Bir daha?");
   await x.keyboard.press("Enter");
   await expect(o.locator(".said")).toHaveText("Bir daha?", NET);
@@ -459,7 +459,7 @@ test("a voice message, held to record, is heard first, sent or thrown away; whoe
     await x.waitForTimeout(ms);
     await x.mouse.up();
   };
-  await x.locator("button.tb-plate").click();
+  await x.locator('.tb-plate[data-talk="own"]').click();
   await hold(1200);
   await expect(plate.getByRole("button", { name: listen })).toHaveCount(1);
   await plate.getByRole("button", { name: /^(Discard|Sil)$/ }).click();
@@ -489,7 +489,7 @@ test("a voice message, held to record, is heard first, sent or thrown away; whoe
   // kept in his plate through a reload
   await o.reload();
   // his name says something again once he has his seat back
-  await o.locator("button.tb-plate").click(NET);
+  await o.locator('.tb-plate[data-talk="own"]').click(NET);
   const said = (p) => p.locator(".talk-list li");
   await expect(said(o)).toHaveCount(1, NET);
   await expect(said(o).getByRole("button", { name: listen })).toHaveCount(1);
@@ -499,7 +499,7 @@ test("a voice message, held to record, is heard first, sent or thrown away; whoe
   const can = await enter(browser, info, at, "tictactoe", "Can");
   await expect.poll(() => game(can), NET).toBeTruthy();
   // his page hears from when his table's up
-  const name = o.locator("button.tb-plate");
+  const name = o.locator('.tb-plate[data-talk="own"]');
   await expect(async () => {
     if (!(await o.locator(".talk").count())) await name.click();
     await o.locator(".talk input").fill("Hoş geldin");

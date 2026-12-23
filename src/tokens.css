@@ -127,6 +127,9 @@
   --talk-pad: 10px;
   --talk-gap: 6px;
   --talk-sign: 24px;
+  --talk-dot: 12px;
+  /* on your name, as tall as its letters */
+  --talk-mark: 1em;
   /* what's been said, over it: a few lines, the rest scrolled to */
   --talk-list-tall: min(30vh, 260px);
   /* your face among the corner's buttons, a rim of the button round it */

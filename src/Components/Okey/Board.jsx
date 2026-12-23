@@ -578,6 +578,9 @@ const tips = (state) => [
     ? ["pile"]
     : []),
   "talk",
+  ...(state.players.filter((p) => p.user && !p.user.bot).length > 2
+    ? ["alone"]
+    : []),
   "knock",
 ];
 
