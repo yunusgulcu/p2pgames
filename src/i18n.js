@@ -1038,6 +1038,13 @@ const TR = [
   [/^Knock on the table$/, "Masaya vur"],
   [/^Say something$/, "Bir şey söyle"],
   [/^To your partner alone$/, "Yalnız eşine"],
+  [/^Hold to record a voice message$/, "Sesli mesaj için basılı tut"],
+  [/^Hold it while you talk$/, "Konuşurken basılı tut"],
+  [/^Listen$/, "Dinle"],
+  [/^Stop$/, "Durdur"],
+  [/^Discard$/, "Sil"],
+  [/^The microphone is blocked$/, "Mikrofona izin yok"],
+  [/^Said so far$/, "Konuşulanlar"],
   [/^Tap your name to say something$/, "Bir şey söylemek için adına dokun"],
   [/^Tap your name to say something\.$/, "Bir şey söylemek için adına dokun."],
   [
@@ -1045,8 +1052,8 @@ const TR = [
     "Bir şey söylemek için köşedeki harfine dokun.",
   ],
   [
-    /^Anyone in the room can read it, and it isn't kept\.$/,
-    "Odadaki herkes okuyabilir, hiçbir yerde saklanmaz.",
+    /^It goes to everyone in the room then, and no one who joins later; your browser keeps it till you close the tab\.$/,
+    "O an odadaki herkese gider, sonradan katılana gitmez; sekmeyi kapatana kadar tarayıcında durur.",
   ],
   [
     /^Playing in pairs, 🤝 sends it to your partner alone\. The others don't see it, but it still reaches their devices\.$/,

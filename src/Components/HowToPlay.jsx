@@ -53,7 +53,8 @@ const KEYS = [
 ];
 // what's said at the table (Talk.jsx), and who can read it: at every one,
 // and at Okey's, which can be played in pairs
-export const TALK = "Anyone in the room can read it, and it isn't kept.";
+export const TALK =
+  "It goes to everyone in the room then, and no one who joins later; your browser keeps it till you close the tab.";
 export const ALONE =
   "Playing in pairs, 🤝 sends it to your partner alone. The others don't see it, but it still reaches their devices.";
 // where the card sits at the side, the table in view (how.float.css)

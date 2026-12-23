@@ -1219,8 +1219,7 @@ export function OkeyProvider({ children }) {
       {children}
       <Drawing deal={okeyState.deal} draws={DRAWS} />
       <Talk
-        awareness={provider.awareness}
-        states={states}
+        provider={provider}
         me={me}
         partner={okey.partnerOf(okeyState, me)}
       />

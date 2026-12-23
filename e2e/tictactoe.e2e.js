@@ -433,6 +433,87 @@ test("said from your name, or M, it shows at your seat on both pages, then goes"
   await expect(o.locator(".talk")).toHaveCount(0);
 });
 
+test("a voice message, held to record, is heard first, sent or thrown away; whoever comes later has none of what was said @sizes", async ({
+  browser,
+}, info) => {
+  test.slow();
+  const { x, o } = await twoPlayers(browser, info);
+  // a tone for a microphone
+  await x.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const sound = new AudioContext();
+      const tone = sound.createOscillator();
+      const out = sound.createMediaStreamDestination();
+      tone.connect(out);
+      tone.start();
+      return out.stream;
+    };
+  });
+  const plate = x.locator(".talk");
+  const mic = plate.locator(".mic");
+  const listen = /^(Listen|Dinle) 0:0/;
+  const hold = async (ms) => {
+    await mic.hover();
+    await x.mouse.down();
+    await expect(plate.locator(".recording")).toHaveCount(1);
+    await x.waitForTimeout(ms);
+    await x.mouse.up();
+  };
+  await x.locator("button.tb-plate").click();
+  await hold(1200);
+  await expect(plate.getByRole("button", { name: listen })).toHaveCount(1);
+  await plate.getByRole("button", { name: /^(Discard|Sil)$/ }).click();
+  await expect(plate.locator("input")).toBeVisible();
+  // a tap records nothing
+  await hold(0);
+  await expect(plate.locator("input")).toHaveAttribute(
+    "placeholder",
+    /^(Hold it while you talk|Konuşurken basılı tut)$/,
+  );
+  await hold(1200);
+  await plate.getByRole("button", { name: listen }).click();
+  await expect(
+    plate.getByRole("button", { name: /^(Stop|Durdur) 0:0/ }),
+  ).toHaveCount(1);
+  await expect(plate.getByRole("button", { name: listen })).toHaveCount(1);
+  await plate.getByRole("button", { name: /^(Send|Gönder)$/ }).click();
+  await expect(plate).toHaveCount(0);
+
+  // heard on his page, from the bubble, which waits for its end
+  const bubble = o.locator(".said");
+  await bubble.getByRole("button", { name: listen }).click({ timeout: 10000 });
+  await expect(
+    bubble.getByRole("button", { name: /^(Stop|Durdur) 0:0/ }),
+  ).toHaveCount(1);
+  await expect(bubble.getByRole("button", { name: listen })).toHaveCount(1);
+  // kept in his plate through a reload
+  await o.reload();
+  // his name says something again once he has his seat back
+  await o.locator("button.tb-plate").click(NET);
+  const said = (p) => p.locator(".talk-list li");
+  await expect(said(o)).toHaveCount(1, NET);
+  await expect(said(o).getByRole("button", { name: listen })).toHaveCount(1);
+
+  // Can comes now: nothing of it reaches him, till something new is said
+  const at = new URL(x.url()).pathname.slice(1);
+  const can = await enter(browser, info, at, "tictactoe", "Can");
+  await expect.poll(() => game(can), NET).toBeTruthy();
+  // his page hears from when his table's up
+  const name = o.locator("button.tb-plate");
+  await expect(async () => {
+    if (!(await o.locator(".talk").count())) await name.click();
+    await o.locator(".talk input").fill("Hoş geldin");
+    await o.keyboard.press("Enter");
+    await expect(can.locator(".said")).toHaveText("Hoş geldin", {
+      timeout: 1000,
+    });
+  }).toPass(NET);
+  const his = await can.evaluate(
+    () => JSON.parse(sessionStorage.getItem("talk")).list,
+  );
+  expect(new Set(his.map((m) => m.text))).toEqual(new Set(["Hoş geldin"]));
+});
+
 test("a reload shows the sheet as it is: no ink being drawn", async ({
   browser,
 }, info) => {

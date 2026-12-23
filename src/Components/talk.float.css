@@ -11,6 +11,10 @@
   pointer-events: none;
 }
 
+.said .clip {
+  pointer-events: auto;
+}
+
 .said[hidden],
 .talk[hidden] {
   display: none;

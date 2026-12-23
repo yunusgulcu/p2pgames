@@ -19,10 +19,30 @@
   line-height: 1;
 }
 
+/* a voice message, a tap to hear it */
+.said.voice {
+  padding: 0;
+}
+
+.said .clip {
+  min-width: var(--said-wide-voice);
+  min-height: var(--tap);
+  border: none;
+  border-radius: var(--said-round);
+  background: none;
+  color: #1b5e20;
+  font: inherit;
+}
+
 /* whose it is, at a table with no names on it */
 .said small {
   color: #1b5e20;
   font-size: var(--plate-text);
+}
+
+/* its name in from the edge, where the bubble's all button */
+.said.voice small {
+  margin-left: var(--tm-gap);
 }
 
 .said-pile {
@@ -45,6 +65,77 @@
 .talk .line {
   display: flex;
   gap: var(--talk-gap);
+}
+
+.talk .line .clip {
+  flex: 1;
+  color: #fff;
+  font-size: var(--said-text);
+}
+
+.talk button:disabled {
+  opacity: 0.4;
+}
+
+.talk .line svg {
+  display: block;
+  width: var(--talk-sign);
+  height: var(--talk-sign);
+  margin: auto;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* held as long as you talk: no scrolling, no menu, nothing selected */
+.talk .mic {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.talk .mic.on {
+  background: #b71c1c;
+}
+
+.talk .recording {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  color: #ff8a80;
+  font-size: var(--said-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the plate as wide as its reactions, however long a line of it */
+.talk-list {
+  display: grid;
+  gap: var(--talk-gap);
+  width: 0;
+  min-width: 100%;
+  max-height: var(--talk-list-tall);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  color: #fff;
+  font-size: var(--said-text);
+  line-height: 1.25;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.talk-list small {
+  display: block;
+  color: #a5d6a7;
+  font-size: var(--plate-text);
+}
+
+.talk-list .clip {
+  width: auto;
+  padding: var(--said-pad);
+  font-size: var(--said-text);
 }
 
 .talk button {

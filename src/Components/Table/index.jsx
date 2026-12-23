@@ -410,8 +410,7 @@ export function useTable(
     knock,
     // talking (Talk.jsx), from your seat, not from both at once
     talk: {
-      awareness: provider.awareness,
-      states,
+      provider,
       me: mine.length === 1 ? near : null,
     },
     // the two on this device sit face to face (Table's ⋯ menu): what's
