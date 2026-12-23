@@ -1,0 +1,167 @@
+/* Amiral battı (index.jsx), laid out as Table/around.css has it: two seas
+   in squares of their own (Sea.jsx). Names start with bs-, clear of
+   Bootstrap 3's. */
+.bs-sea {
+  grid-area: 1 / 1;
+  width: var(--wt-board);
+  height: var(--wt-board);
+  border-radius: var(--tb-gap);
+  box-shadow: var(--tm-lift);
+}
+
+.bs-sea.own {
+  align-self: center;
+  width: var(--bs-own);
+  height: var(--bs-own);
+}
+
+.bs-sea.lay {
+  touch-action: none;
+}
+
+.bs-water {
+  fill: #1d5f8a;
+}
+
+.bs-lines {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 0.03;
+}
+
+.bs-ship path {
+  fill: #b9c2c9;
+  stroke: #37474f;
+  stroke-width: 0.06;
+}
+
+.bs-ship circle {
+  fill: #78868f;
+  stroke: #37474f;
+  stroke-width: 0.04;
+}
+
+.bs-ship.sunk path {
+  fill: #4b5358;
+}
+
+.lay:not(.ready) .bs-ship {
+  cursor: grab;
+}
+
+.bs-ship:focus {
+  outline: none;
+}
+
+.bs-ship:focus-visible path {
+  stroke: #ffd54f;
+  stroke-width: 0.12;
+}
+
+.lay.ready .bs-ship {
+  opacity: 0.75;
+}
+
+.bs-shot circle {
+  fill: #fff;
+}
+
+.bs-shot.hit path {
+  fill: #e53935;
+  stroke: #ffd54f;
+  stroke-width: 0.05;
+}
+
+.bs-shot.hit circle {
+  fill: #ffd54f;
+}
+
+.bs-shot circle.bs-ring {
+  fill: none;
+  stroke: #ffd54f;
+  stroke-width: 0.07;
+}
+
+.bs-shot.last {
+  animation: bs-land 0.3s ease-out;
+}
+
+@keyframes bs-land {
+  from {
+    opacity: 0;
+  }
+}
+
+.bs-square {
+  fill: transparent;
+}
+
+.bs-square.free {
+  cursor: crosshair;
+}
+
+.bs-square.aim {
+  fill: rgba(255, 213, 79, 0.45);
+}
+
+@media (hover: hover) {
+  .bs-square.free:hover {
+    fill: rgba(255, 255, 255, 0.35);
+  }
+}
+
+.bs-aim {
+  fill: none;
+  stroke: rgba(255, 213, 79, 0.8);
+  stroke-width: 0.06;
+  pointer-events: none;
+}
+
+.bs-words {
+  display: grid;
+  justify-items: center;
+  gap: var(--tb-gap);
+  min-width: 0;
+}
+
+.bs-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--apart);
+}
+
+.bs-buttons button {
+  min-height: var(--tap);
+  padding: 0 var(--draw-pad);
+  border-radius: var(--apart);
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: var(--wt-says);
+  font-weight: 700;
+}
+
+.bs-buttons button.go:enabled {
+  background: #fff;
+  color: #1b5e20;
+}
+
+.bs-buttons button:disabled {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-shot.last {
+    animation: none;
+  }
+}
+
+/* upright: your sea beside the words, as tall when there's none */
+@media (orientation: portrait) {
+  .bs-side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-evenly;
+    min-height: var(--bs-own);
+  }
+}

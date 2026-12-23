@@ -461,6 +461,34 @@ export const PLAYS = [
     ),
   },
   {
+    game: "seabattle",
+    links: ["seabattle", "amiralbatti"],
+    name: t("Sea battle"),
+    // a ship on its sea, hit once
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#1d5f8a" />
+        <path
+          d="M10 0v40M20 0v40M30 0v40M0 10h40M0 20h40M0 30h40"
+          stroke="#fff"
+          strokeWidth="0.6"
+          opacity="0.35"
+        />
+        <path
+          d="M5 15.5h21q6 1 9 4.5-3 3.5-9 4.5H5q-2-4.5 0-9z"
+          fill="#b9c2c9"
+          stroke="#37474f"
+        />
+        <circle cx="11" cy="20" r="2" fill="#78868f" />
+        <path
+          d="M22 13l2 4.5 5-1.5-2.5 4 3.5 3.5-5-.3L22 28l-2-4.8-5 .3 3.5-3.5L16 16l4 1.5z"
+          fill="#e53935"
+          stroke="#ffd54f"
+        />
+      </>
+    ),
+  },
+  {
     game: "memory",
     links: ["memory", "hafiza"],
     name: t("Memory"),

@@ -21,7 +21,6 @@
 Two-player board games can sit at the shared table (`Table/`), as Backgammon, Checkers, Go and Tic-tac-toe do.
 
 - **İsim Şehir Hayvan.** A letter drawn, everyone writes a name, a city, an animal… starting with it; a word someone else wrote too scores less. To settle: who judges a word.
-- **Amiral Battı (Sea battle).** Each fleet hidden from the other, as Okey's hands are.
 - **Adam asmaca (Hangman).** On Tic-tac-toe's paper, with its pen.
 - **Mahjong.** Four players and tiles, Okey's cousin. A big one: many tiles, and scoring with many rules.
 - **Crazy Eights.** Cards matched by suit or number, an eight changes the suit.

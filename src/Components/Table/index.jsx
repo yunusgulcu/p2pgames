@@ -884,6 +884,7 @@ export function Table({
   table,
   mark,
   info,
+  secret,
   device,
   everyone,
   sheet,
@@ -1025,9 +1026,11 @@ export function Table({
               }
               // not where there's no plate to sit down at again (Tombala's)
               stand={seated && !nameless && table.stand}
-              // two seats only: a hand of cards isn't for passing round
+              // two seats only, neither with a thing to hide (`secret`): a
+              // hand of cards isn't for passing round
               playBoth={
                 seats.length === 2 &&
+                !secret &&
                 seated &&
                 !full &&
                 (() => table.sit(1 - mine[0]))

@@ -16,6 +16,7 @@ import * as mangala from "../Mangala/rules";
 import * as memory from "../Memory/rules";
 import * as ludo from "../Ludo/rules";
 import * as snakes from "../Snakes/rules";
+import * as seabattle from "../SeaBattle/rules";
 import { JOKER } from "../WordTiles/letters";
 import * as words from "../WordTiles/rules";
 import {
@@ -894,6 +895,30 @@ test("ludo: pieces sent back, by whom and whose, sixes, and rolls that moved not
   const [a, b] = [0, 1].map((seat) => players.find((p) => p.seat === seat));
   assert.deepEqual([a.sent, a.sixes, a.returned], [1, 1, undefined]);
   assert.deepEqual([b.returned, b.stuck, b.sent], [1, 1, undefined]);
+});
+
+test("seabattle: shots that hit, in the water, and the longest run of hits", () => {
+  const seats = [ayse, { id: "b", name: "Bora" }];
+  const rows = seabattle.SHIPS.map((_, i) => ({ at: i * 10, down: false }));
+  let s = seabattle.newGame(null, ["a", "b"]);
+  const states = [s];
+  const go = (next) => states.push((s = next));
+  go(seabattle.place(s, 0, rows));
+  go(seabattle.place(s, 1, rows));
+  // Ayşe hits, hits, misses, hits; Bora only misses
+  [0, 99, 1, 98, 97, 96, 2, 95].forEach((at, k) =>
+    go(seabattle.fire(s, k % 2, at)),
+  );
+  const { players } = summarize(
+    { id: "bs", kind: "seabattle", mode: null, me: "a" },
+    record(
+      "seabattle",
+      states.map((x) => ({ ...x, seats })),
+    ),
+  );
+  const [a, b] = [0, 1].map((seat) => players.find((p) => p.seat === seat));
+  assert.deepEqual([a.struck, a.splash, a.volley], [3, 1, 2]);
+  assert.deepEqual([b.struck, b.splash], [undefined, 4]);
 });
 
 test("snakes and ladders: ladders, snakes, the longest slide, sixes", () => {

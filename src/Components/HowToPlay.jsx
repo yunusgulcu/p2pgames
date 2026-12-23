@@ -145,6 +145,24 @@ export const RULES = {
       ],
     },
   },
+  seabattle: {
+    seabattle: {
+      title: "Sea battle",
+      keys: [
+        ["Tab", "Pick a ship: the arrows move it, Space turns it"],
+        ["S", "Shuffle your ships"],
+        ["Enter", "Ready"],
+        ...BOARD_KEYS,
+      ],
+      lines: [
+        "Lay your five ships where the other can't see: drag one to move it, tap it to turn it, or shuffle them all. Then press Ready.",
+        "Take turns shooting at a square of the other's sea: red is a hit, white a miss. A finger's first tap aims, the second fires.",
+        "A ship is sunk once every square of it's hit, and then it shows. Sink all five to win the game and a point.",
+        "The other shoots first in the next game.",
+        "Lost already? Resign in ⋯.",
+      ],
+    },
+  },
   memory: {
     memory: {
       title: "Memory",

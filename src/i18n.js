@@ -169,6 +169,12 @@ const TR = [
   [/^Ladders climbed$/, "Çıktığı merdiven"],
   [/^Snakes slid down$/, "Kaydığı yılan"],
   [/^Squares lost to one snake$/, "Bir yılanda gerilediği kare"],
+  [/^Sharpshooter$/, "Keskin Nişancı"],
+  [/^Making Waves$/, "Suya Atan"],
+  [/^Dead Eye$/, "Şaşmaz Göz"],
+  [/^Shots that hit$/, "İsabetli atış"],
+  [/^Shots in the water$/, "Suya giden atış"],
+  [/^Most hits in a row$/, "Üst üste en çok isabet"],
   [/^The Matchmaker$/, "Çöpçatan"],
   [/^On a Roll$/, "Hızını Alamayan"],
   [/^Elephant Memory$/, "Fil Hafızalı"],
@@ -297,6 +303,28 @@ const TR = [
     [
       "Roll a six and you go again. The first to the last square wins.",
       "Altı atarsan bir daha atarsın. Son kareye ilk varan kazanır.",
+    ],
+    ["Sea battle", "Amiral battı"],
+    ["Shuffle your ships", "Gemilerini karıştır"],
+    [
+      "Pick a ship: the arrows move it, Space turns it",
+      "Gemi seç: oklar taşır, Boşluk çevirir",
+    ],
+    [
+      "Lay your five ships where the other can't see: drag one to move it, tap it to turn it, or shuffle them all. Then press Ready.",
+      "Beş gemini ötekine göstermeden yerleştir: taşımak için sürükle, çevirmek için dokun ya da hepsini karıştır. Sonra Hazırım'a bas.",
+    ],
+    [
+      "Take turns shooting at a square of the other's sea: red is a hit, white a miss. A finger's first tap aims, the second fires.",
+      "Sırayla ötekinin denizinde bir kareye ateş edin: kırmızı isabet, beyaz ıska. Parmakla ilk dokunuş nişan alır, ikincisi ateş eder.",
+    ],
+    [
+      "A ship is sunk once every square of it's hit, and then it shows. Sink all five to win the game and a point.",
+      "Her karesi vurulan gemi batar ve görünür. Beşini de batıran oyunu ve bir puanı kazanır.",
+    ],
+    [
+      "The other shoots first in the next game.",
+      "Sonraki oyunda ilk atışı öteki yapar.",
     ],
     ["Memory", "Hafıza"],
     [
@@ -1113,6 +1141,17 @@ const TR = [
   [/^End the game$/, "Oyunu bitir"],
   // Ludo
   [/^Move$/, "Oyna"],
+  // Sea battle
+  [/^Shuffle$/, "Karıştır"],
+  [/^Lay your ships$/, "Gemilerini yerleştir"],
+  [/^Another ship's in the way$/, "Orada başka gemi var"],
+  [/^Ship of (\d)$/, "$1 karelik gemi"],
+  [/^Ships sunk$/, "Batırdığı gemi"],
+  [/^Shoot at (\w+)$/, "$1 karesine ateş et"],
+  [/^Fire$/, "Ateş"],
+  [/^hit$/, "isabet"],
+  [/^miss$/, "ıska"],
+  [/^sunk$/, "battı"],
   // Memory
   [/^Card face down$/, "Kapalı kart"],
   // Dots and boxes, SOS

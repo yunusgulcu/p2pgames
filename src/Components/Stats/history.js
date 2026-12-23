@@ -469,6 +469,16 @@ function snakesCounts(prev, view, add) {
   }
 }
 
+// Sea battle: shots that hit, those in the water, and the most hits one
+// after another
+function seabattleCounts(prev, view, add, ms, memo) {
+  const { kind, seat, hit, n } = view.last;
+  if (n !== prev.last.n + 1 || kind !== "shot") return;
+  add(seat, hit ? "struck" : "splash");
+  memo[seat] = hit ? (memo[seat] ?? 0) + 1 : 0;
+  if (hit) add(seat, "volley", memo[seat]);
+}
+
 // Memory: pairs found, how many in one turn, those with neither card seen
 // before (luck) and those whose second had been (remembered); and a first
 // card's twin seen before, not found
@@ -560,6 +570,7 @@ const COUNTS = {
   memory: memoryCounts,
   ludo: ludoCounts,
   snakes: snakesCounts,
+  seabattle: seabattleCounts,
   ...Object.fromEntries(
     ROWS.map((kind) => [
       kind,
@@ -582,7 +593,7 @@ export const VERSION = 7;
 // the games it's given at, Okey when not given
 const EVERY = [
   ...["okey", "backgammon", "checkers", "chess", "go", "batak", "wordtiles"],
-  ...["mangala", "dots", "sos", "memory", "ludo", "snakes"],
+  ...["mangala", "dots", "sos", "memory", "ludo", "snakes", "seabattle"],
   ...ROWS,
 ];
 const pace = (p) => (p.bot || !p.turns ? null : p.turnMs / p.turns);
@@ -654,6 +665,9 @@ export const TITLES = {
   sent: { name: "The Bully", in: ["ludo"] },
   returned: { name: "Punching Bag", in: ["ludo"] },
   sixes: { name: "Six Appeal", in: ["ludo", "snakes"] },
+  struck: { name: "Sharpshooter", in: ["seabattle"] },
+  splash: { name: "Making Waves", in: ["seabattle"] },
+  volley: { name: "Dead Eye", amount: true, in: ["seabattle"] },
   climbs: { name: "Social Climber", in: ["snakes"] },
   slides: { name: "Snake Charmer", in: ["snakes"] },
   fall: { name: "Freefall", amount: true, in: ["snakes"] },
@@ -804,6 +818,7 @@ function people(kind, views) {
     "high",
     "run",
     "fall",
+    "volley",
   ];
   const plus = (k, a = 0, b = 0) => (most.includes(k) ? Math.max(a, b) : a + b);
   const add = (seat, key, by = 1) => {

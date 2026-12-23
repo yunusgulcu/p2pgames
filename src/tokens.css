@@ -405,6 +405,8 @@
   --mm-stripe: 1.4cqmin;
   /* beside a board upright: whose turn, or who won and the next game */
   --tb-says: 84px;
+  /* Amiral battı's sea of your own, beside the other's (SeaBattle/) */
+  --bs-own: clamp(120px, 18cqw, 300px);
   /* a game's one die, its dots (Table/die.css) */
   --die: clamp(64px, 9cqw, 104px);
   --die-pad: 14%;

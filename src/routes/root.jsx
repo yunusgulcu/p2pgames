@@ -35,6 +35,7 @@ const GAMES = {
   memory: lazy(() => import("../Components/Memory")),
   ludo: lazy(() => import("../Components/Ludo")),
   snakes: lazy(() => import("../Components/Snakes")),
+  seabattle: lazy(() => import("../Components/SeaBattle")),
   go: lazy(() => import("../Components/Go")),
   gomoku: lazy(() => import("../Components/Gomoku")),
   fourinarow: lazy(() => import("../Components/FourInARow")),
