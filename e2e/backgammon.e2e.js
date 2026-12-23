@@ -300,7 +300,10 @@ test("players new to each other roll for who starts, a tie again", async ({
   await throws(white, black, 2);
   await throws(black, white, 5);
   // black's the higher: they start, playing both dice
-  await expect(white.locator(".roll-seat.up")).toHaveText(/Bora\s*4 5/, NET);
+  const first = white.locator(".roll-seat.up");
+  await expect(first).toHaveText(/Bora/, NET);
+  await expect(first.getByRole("img")).toHaveAccessibleName("4 5");
+  await expect(first.locator(".tb-cube")).toHaveCount(2);
   for (const page of pages) {
     await expect.poll(() => game(page), NET).toBeTruthy();
     await expect(page.locator(".roll-plate")).toHaveCount(0);
@@ -317,7 +320,7 @@ test("a die thrown in from past the edge leaves the page as wide as it was", asy
   const wide = () =>
     page.evaluate(() => {
       const die = document.createElement("div");
-      die.className = "bg-die";
+      die.className = "bg-die tb-cube";
       die.style.cssText = "--x: 0; --y: 5; translate: 100vw";
       document.querySelector(".bg-air").append(die);
       const { scrollWidth, clientWidth } = document.documentElement;

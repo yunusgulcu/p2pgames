@@ -29,9 +29,13 @@ test("what each place on the card gives", () => {
   gives("Four of a kind", [4, 5, 5, 5, 5], 20);
   gives("Four of a kind", [5, 5, 5, 5, 5], 20);
   gives("Four of a kind", [4, 4, 5, 5, 5], 0);
-  gives("Little straight", [5, 1, 3, 2, 4], 30);
-  gives("Little straight", [2, 3, 4, 5, 6], 0);
+  gives("Little straight", [4, 1, 3, 2, 2], 15);
+  gives("Little straight", [3, 4, 5, 6, 1], 15);
+  gives("Little straight", [2, 3, 4, 5, 6], 15);
+  gives("Little straight", [1, 2, 3, 5, 6], 0);
+  gives("Big straight", [5, 1, 3, 2, 4], 30);
   gives("Big straight", [2, 3, 4, 5, 6], 30);
+  gives("Big straight", [1, 3, 4, 5, 6], 0);
   gives("Choice", [1, 1, 3, 3, 5], 13);
   gives("Yacht", [4, 4, 4, 4, 4], 50);
   gives("Yacht", [4, 4, 4, 4, 1], 0);
@@ -52,6 +56,20 @@ test("three rolls, dice kept between, then a mark and the next player", () => {
   assert.deepEqual([s.score[0], s.turn, s.rolls], [18, 2, 0]);
   s = roll({ ...s, turn: 0 }, 0);
   assert.isUndefined(mark(s, 0, at("Sixes")), "used");
+});
+
+test("Ones to Sixes: 63 between them give 35 more, 62 nothing", () => {
+  const card = [3, 6, 9, 12, 15, null, null, null, null, null, 20, null];
+  const sixes = (ones) => {
+    const cards = [card.with(0, ones), null, card];
+    return mark(
+      { ...start(), cards, dice: [6, 6, 6, 1, 1], rolls: 1 },
+      0,
+      at("Sixes"),
+    ).score[0];
+  };
+  assert.equal(sixes(3), 63 + 20 + 35);
+  assert.equal(sixes(2), 62 + 20);
 });
 
 test("bots fill every card, and do well at it; the most points win", () => {

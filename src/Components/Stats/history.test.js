@@ -961,7 +961,7 @@ test("yacht: yachts, straights, places for 0, first rolls, the best mark", () =>
   );
   const [a, b] = [0, 1].map((seat) => players.find((p) => p.seat === seat));
   assert.deepEqual([a.yachts, a.zeros, a.firsts, a.topmark], [1, 1, 2, 50]);
-  assert.deepEqual([b.straights, b.firsts, b.topmark], [1, 1, 30]);
+  assert.deepEqual([b.straights, b.firsts, b.topmark], [1, 1, 15]);
 });
 
 test("seabattle: shots that hit, in the water, and the longest run of hits", () => {

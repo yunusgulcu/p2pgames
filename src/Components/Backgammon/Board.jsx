@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { made } from "../../hooks/useStore";
-import { PIPS, useRattle } from "../Table/dice";
+import Cube from "../Table/Cube";
+import { useRattle } from "../Table/dice";
+import { toss } from "../Table/toss";
 import {
   BAR,
   OFF,
@@ -22,6 +24,7 @@ import { useWake } from "../../hooks/useWake";
 import { Undo, tell as told, useChangedAt, useHeard, useTok } from "../Table";
 import NextTap from "../Table/NextTap";
 import { COCKED_MS, cocked } from "./cocked";
+import "./dice.float.css";
 import "./cocked.css";
 import { winsOf } from "../Table/match";
 
@@ -161,25 +164,6 @@ function useStops(state, live, dropped) {
   };
 }
 
-// A die is a cube: its faces where they are on a real one (opposite sides
-// add up to 7), and the turn, about x and y, that shows each to the front
-const FACES = {
-  1: "",
-  2: "rotateY(90deg)",
-  3: "rotateX(90deg)",
-  4: "rotateX(-90deg)",
-  5: "rotateY(-90deg)",
-  6: "rotateY(180deg)",
-};
-const SHOWN = {
-  1: [0, 0],
-  2: [0, -90],
-  3: [-90, 0],
-  4: [90, 0],
-  5: [0, 90],
-  6: [0, 180],
-};
-
 // Where a roll's dice come to rest, as the one who threw them sits: in
 // their right half of the board (the rule), on the strip between the rows
 // where no checker goes, apart, each turned its own way
@@ -211,78 +195,14 @@ const leaning = () => [
   { ...landing(1)[0], x: colX(6) + 0.6 + Math.random() * 3 },
 ];
 
-// A die's throw, from the thrower's side (`from`: 1 the viewer's, -1 the
-// other's): it flies in from a height, bounces on the felt as it tumbles
-// and comes to rest on `n`, every throw its own way (backgammon.css).
-// `lands`: when it first hits the felt, in ms.
-function toss(yaw, from) {
-  const r = (a, b) => a + Math.random() * (b - a);
-  // where it comes from, relative to where it stops: the thrower's side
-  const fx = r(-2.4, 2.4);
-  const fy = from * r(2.8, 5.2);
-  // It tumbles the way it goes, over its leading edge: about the axis
-  // across its path, (-fy, fx) turned a quarter, by one to three turns
-  // (rotate3d, backgammon.css), twisting a little as it goes
-  const go = Math.hypot(fx, fy);
-  const dur = r(750, 1350);
-  const delay = r(0, 180);
-  return {
-    // the first fall takes 45% of it (bg-hop)
-    lands: delay + 0.45 * dur,
-    style: {
-      "--ax": fy / go,
-      "--ay": -fx / go,
-      "--roll0": `${-360 * r(1, 3)}deg`,
-      "--rz0": `${yaw + r(-40, 40)}deg`,
-      "--fx": fx,
-      "--fy": fy,
-      "--h0": r(4, 7),
-      "--b1": r(0.8, 2),
-      // under 0.5 it hardly leaves the felt again: one bounce, not two
-      "--b2": r(0.4, 0.9),
-      "--ease": r(0.05, 0.3),
-      "--dur": `${Math.round(dur)}ms`,
-      "--delay": `${Math.round(delay)}ms`,
-    },
-  };
-}
-
-// a die at x, y on `n`, turned `yaw`, its shadow under it on the felt:
-// thrown in (`toss`), or lying still, up already when the page opened
-function Die({ n, used, toss, x, y, yaw, lean }) {
-  return (
-    <span
-      className={`bg-die${used ? " used" : ""}${toss ? "" : " still"}${lean ? " leans" : ""}`}
-      data-n={n}
-      style={{
-        ...toss?.style,
-        "--x": x,
-        "--y": y,
-        "--rx": `${SHOWN[n][0]}deg`,
-        "--ry": `${SHOWN[n][1]}deg`,
-        "--rz": `${yaw}deg`,
-        "--lean": lean && `${lean}deg`,
-      }}
-    >
-      <span className="shadow" />
-      <span className="hop">
-        <span className="cube">
-          {Object.entries(FACES).map(([face, turn]) => (
-            <span
-              key={face}
-              className="face"
-              style={{ transform: `${turn} translateZ(calc(var(--p) * 0.4))` }}
-            >
-              {PIPS[face].map((at) => (
-                <i key={at} style={{ gridArea: at }} />
-              ))}
-            </span>
-          ))}
-        </span>
-      </span>
-    </span>
-  );
-}
+// a die at x, y on the board
+const Die = ({ x, y, used, ...die }) => (
+  <Cube
+    className={used ? "bg-die used" : "bg-die"}
+    style={{ "--x": x, "--y": y }}
+    {...die}
+  />
+);
 
 // The roll, the dice played faded: thrown once, heard as the first of them
 // hits the felt (`onLand`), then they stay where they came to rest till

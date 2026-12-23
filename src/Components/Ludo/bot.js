@@ -1,5 +1,6 @@
 import { maxBy, shuffle } from "lodash-es";
 import { TRACK, YARD, goes, movable, move, roll, squareOf } from "./rules";
+import { THROW_MS } from "../Table/toss";
 import { showMs } from "./show";
 
 // A bot (Table's): it sends another home if it can, brings one home, gets
@@ -43,4 +44,7 @@ function play(state, seat) {
   );
 }
 
-export default { play, wait: (state) => showMs(state.last) + 700 };
+export default {
+  play,
+  wait: ({ last }) => (last.kind === "roll" ? THROW_MS : showMs(last)) + 700,
+};

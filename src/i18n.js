@@ -343,24 +343,24 @@ const TR = [
       "2-6 oyuncu, on iki tur. Sıran gelince beş zarı en çok üç kez at; tutmak istediğin zara dokun, sonraki atışta yerinde kalır.",
     ],
     [
-      "Then tap a place on your card to take its points. Each is used once, for 0 when the dice don't fit it.",
-      "Sonra kartında bir yere dokunup puanını al. Her yer bir kez kullanılır; zarlar uymuyorsa 0 yazılır.",
+      "Then tap a line of the sheet to take its points. Each is used once, for 0 when the dice don't fit it.",
+      "Sonra çizelgede bir satıra dokunup puanını al. Her satır bir kez kullanılır; zarlar uymuyorsa 0 yazılır.",
     ],
     [
-      "Ones to Sixes: the sum of that number. Choice: the sum of all five.",
-      "Birler'den Altılar'a: o sayının toplamı. Serbest: beş zarın toplamı.",
+      "Ones to Sixes: the sum of that number; 63 between them give 35 more. Choice: the sum of all five.",
+      "Birler'den Altılar'a: o sayının toplamı; altısı 63'ü bulursa 35 puan daha. Serbest: beş zarın toplamı.",
     ],
     [
       "Full house, three of one and two of another: the sum of all five. Four of a kind: the sum of those four.",
       "Ful, üçü aynı ikisi aynı: beş zarın toplamı. Kare, dördü aynı: o dördünün toplamı.",
     ],
     [
-      "Little straight, 1 to 5, and big straight, 2 to 6: 30 points. Yacht, five of a kind: 50.",
-      "Küçük kent, 1'den 5'e, ve büyük kent, 2'den 6'ya: 30 puan. Yat, beşi de aynı: 50.",
+      "Little straight, four in a row: 15 points. Big straight, five in a row: 30. Yacht, five of a kind: 50.",
+      "Küçük kent, sıralı dört zar: 15 puan. Büyük kent, sıralı beş zar: 30. Yat, beşi de aynı: 50.",
     ],
     [
-      "The card shown is that of whose turn it is, your own marks small in its corners. The most points win.",
-      "Görünen kart sırası gelenindir, senin yazdıkların köşelerinde küçük görünür. En çok puanı olan kazanır.",
+      "Everyone has a column on the sheet, whose turn it is in yellow. The most points win.",
+      "Çizelgede herkesin bir sütunu var, sırası gelenin sütunu sarı. En çok puanı olan kazanır.",
     ],
     ["Memory", "Hafıza"],
     [
@@ -1186,7 +1186,6 @@ const TR = [
   // Ludo
   [/^Move$/, "Oyna"],
   // Yacht
-  [/^Yours$/, "Seninki"],
   [/^Ones$/, "Birler"],
   [/^Twos$/, "İkiler"],
   [/^Threes$/, "Üçler"],
@@ -1198,6 +1197,8 @@ const TR = [
   [/^Little straight$/, "Küçük kent"],
   [/^Big straight$/, "Büyük kent"],
   [/^Choice$/, "Serbest"],
+  [/^Subtotal$/, "Ara toplam"],
+  [/^\+(\d+) Bonus$/, "+$1 Bonus"],
   [/^Die (\d)$/, "Zar $1"],
   [/^Tap again to take 0 there$/, "Oraya 0 yazmak için bir daha dokun"],
   // Sea battle

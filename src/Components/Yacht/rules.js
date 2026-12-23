@@ -5,10 +5,12 @@ import { lastOf, seatIn, seatOut } from "../Table/midgame";
 // players: five dice rolled up to three times a turn, any of them kept
 // between, then marked in one of twelve places on the player's card, each
 // used once, for nothing where they don't fit. Twelve rounds; the most
-// points win.
+// points win. Ones to Sixes coming to 63 give 35 more, as at later games of
+// five dice, which the reference hasn't; the straights are four in a row for
+// 15 and five for 30, where it has 1 to 5 and 2 to 6 for 30 each.
 //
 // The state, the same in every page (Table: `turn`, `winner`, `winners`,
-// `score`, each card's total):
+// `score`, each card's total, its bonus in it):
 // - dice: the five, the last player's till the first roll of a turn
 // - keep: which of them stay at the next roll
 // - rolls: how many this turn
@@ -20,8 +22,15 @@ const DICE = 5;
 
 const face = (n) => (dice) => n * dice.filter((d) => d === n).length;
 const counts = (dice) => Object.values(countBy(dice)).sort((a, b) => b - a);
-const run = (from) => (dice) =>
-  [0, 1, 2, 3, 4].every((i) => dice.includes(from + i)) ? 30 : 0;
+// `long` numbers in a row, wherever they start
+const run = (long, points) => (dice) =>
+  [1, 2, 3].some((from) =>
+    Array.from({ length: long }, (_, i) => from + i).every((n) =>
+      dice.includes(n),
+    ),
+  )
+    ? points
+    : 0;
 const four = (dice) => {
   const n = [1, 2, 3, 4, 5, 6].find((f) => face(f)(dice) >= 4 * f);
   return n ? 4 * n : 0;
@@ -35,12 +44,18 @@ export const PLACES = [
   ["Sixes", face(6)],
   ["Full house", (d) => (String(counts(d)) === "3,2" ? sum(d) : 0)],
   ["Four of a kind", four],
-  ["Little straight", run(1)],
-  ["Big straight", run(2)],
+  ["Little straight", run(4, 15)],
+  ["Big straight", run(5, 30)],
   ["Choice", sum],
   ["Yacht", (d) => (counts(d)[0] === DICE ? 50 : 0)],
 ];
 export const worth = (place, dice) => PLACES[place][1](dice);
+
+// Ones to Sixes on a card so far, and what they give once they're enough
+export const GOAL = 63;
+export const BONUS = 35;
+export const upper = (card) => sum(card.slice(0, 6));
+const total = (card) => sum(card) + (upper(card) >= GOAL ? BONUS : 0);
 
 export const newGame = (prev, ids, mode, rolled) => ({
   players: ids,
@@ -110,7 +125,7 @@ export function mark(state, seat, place) {
     kind: "mark",
     ...{ seat, place, points, rolls: state.rolls },
   };
-  const score = cards.map((c) => sum(c ?? []));
+  const score = cards.map((c) => (c ? total(c) : 0));
   return onward({ ...state, cards, score, last }, seat);
 }
 

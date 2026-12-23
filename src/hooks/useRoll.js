@@ -11,8 +11,8 @@ import { botPace } from "../utils/botPace";
 const ROLLS =
   import.meta.env.MODE !== "e2e" || !!globalThis.sessionStorage?.roll;
 const BOT_MS = 2000;
-// how long who starts is up before the deal
-const SHOWN_MS = 2000;
+// the last throw's flight, and how long who starts is up before the deal
+const SHOWN_MS = 3000;
 
 const d6 = () => 1 + Math.floor(Math.random() * 6);
 

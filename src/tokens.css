@@ -407,16 +407,70 @@
   --tb-says: 84px;
   /* Amiral battı's sea of your own, beside the other's (SeaBattle/) */
   --bs-own: clamp(120px, 18cqw, 300px);
-  /* Yacht's five dice, its card's words and points, its Roll (Yacht/) */
-  --yt-die: max(14cqmin, var(--tap));
-  --yt-name: clamp(12px, 3.6cqmin, 20px);
-  --yt-points: clamp(17px, 5cqmin, 30px);
-  --yt-roll: 128px;
+  /* Yacht (Yacht/): the room beside its sheet, five fingers' sizes and the
+     tray's edges at the least; the two buttons in the corner on its other
+     side; upright, the tray's height under it, and
+     with the players listed over it */
+  --yt-beside: max(var(--tb-side-end), calc(var(--tap) * 5 + 16px));
+  --yt-corner: calc(var(--edge) + var(--btn) * 2);
+  --yt-tray-up: clamp(152px, 28cqh, 340px);
+  --yt-tray-low: clamp(112px, 28cqh - 60px, 280px);
+  /* its sheet: a place's name, a player's column, a mark, the
+     totals in halves (three digits), a sign and round
+     its dots, a face at a column's head, the round */
+  --yt-names: clamp(150px, 36cqw, 200px);
+  --yt-cell: 72px;
+  --yt-name: clamp(12px, 3.2cqmin, 19px);
+  --yt-points: clamp(13px, 4.4cqmin, 26px);
+  --yt-totals: clamp(10px, 4cqmin, 14px);
+  --yt-sign: clamp(12px, 3.6cqmin, 22px);
+  --yt-dot: 9%;
+  --yt-face: clamp(16px, 7cqmin, 40px);
+  --yt-round: clamp(16px, 5cqmin, 28px);
+  /* its tray, by the room's size: a finger's size a die at the least, drawn
+     smaller than its button so two turned ones side by side stay apart; how
+     far from its column's middle one falls, and how far down the felt */
+  --yt-wide: min(100cqw, 190cqh);
+  --yt-tall: min(100cqh, 100cqw);
+  --yt-pad: 8px;
+  --yt-tray-gap: 6px;
+  --yt-die: clamp(
+    var(--tap),
+    min((var(--yt-wide) - 16px) / 5, var(--yt-tall) / 3.4),
+    96px
+  );
+  --yt-die-p: calc(var(--yt-die) * 0.94);
+  --yt-aside: calc(((var(--yt-wide) - 16px) / 5 - var(--yt-die)) / 2);
+  --yt-fall: calc(var(--yt-tall) - var(--yt-die) * 2 - 22px);
+  --yt-roll: 116px;
   --yt-roll-tall: 56px;
-  /* a game's one die, its dots (Table/die.css) */
-  --die: clamp(64px, 9cqw, 104px);
-  --die-pad: 14%;
-  --die-pip: 62%;
+  --yt-roll-text: 20px;
+  /* a game's one die: its square, and the die's unit on it (.tb-cube) */
+  --die: clamp(68px, 9.5cqw, 112px);
+  --die-p: calc(var(--die) * 0.78);
+  /* a die on the roll for who starts (StartRoll.css), and its line's height */
+  --roll-die: 32px;
+  --roll-line: 30px;
+}
+
+/* A thrown die (Table/cube.css) in its unit, --p, a point's width on the
+   backgammon board: its side and half of it, its corners and dots' edge, how
+   far off it's seen from; where it flies in from and how much of that is
+   left at each bounce; its shadow lying, at a low bounce and high up */
+.tb-cube {
+  --cube: calc(var(--p) * 0.8);
+  --cube-half: calc(var(--p) * 0.4);
+  --cube-pad: calc(var(--p) * 0.1);
+  --cube-edge: calc(var(--p) * 0.08);
+  --cube-eye: calc(var(--p) * 20);
+  --cube-from: calc(var(--p) * var(--fx)) calc(var(--p) * var(--fy));
+  --cube-near: calc(var(--p) * var(--fx) * 0.25)
+    calc(var(--p) * var(--fy) * 0.25);
+  --cube-nearer: calc(var(--p) * var(--fx) * 0.06)
+    calc(var(--p) * var(--fy) * 0.06);
+  --cube-shade: calc(var(--p) * 0.08) calc(var(--p) * 0.12);
+  --cube-shade-low: calc(var(--p) * 0.3) calc(var(--p) * 0.42);
+  --cube-shade-high: calc(var(--p) * 0.9) calc(var(--p) * 1.2);
 }
 
 /* Word tiles' bigger board: two more squares in the same room */

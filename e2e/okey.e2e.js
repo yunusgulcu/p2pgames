@@ -1369,7 +1369,7 @@ test("Start rolls for who starts, the bots by themselves", async ({ page }) => {
       { timeout: 500 },
     );
   }).toPass();
-  const name = await page.locator(".roll-seat.up span").textContent();
+  const name = await page.locator(".roll-seat.up > span").textContent();
   await expect
     .poll(async () => (await state(page)).gameState, NET)
     .toBe("play");

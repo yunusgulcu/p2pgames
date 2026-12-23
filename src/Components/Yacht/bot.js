@@ -70,5 +70,6 @@ export default {
       );
     return isEqual(want, keep) ? roll(state, seat) : hold(state, seat, want);
   },
-  wait: ({ last }) => (last.kind === "mark" ? 1600 : 1000),
+  // the dice stop first
+  wait: ({ last }) => (last.kind === "keep" ? 1000 : 1700),
 };

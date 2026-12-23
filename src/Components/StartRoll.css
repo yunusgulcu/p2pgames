@@ -28,20 +28,27 @@
   color: #000;
 }
 
-.roll-seat span {
+.roll-seat > span {
   max-width: var(--seat-name);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* their dice; the room of one kept before the first */
 .roll-seat b {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  --p: var(--roll-die);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--seat-gap);
+  min-width: var(--roll-line);
+  min-height: var(--roll-line);
 }
 
 @container layer (max-height: 140px) {
-  .roll-seat span {
+  .roll-seat > span {
     max-width: var(--seat-name-short);
   }
 }

@@ -2,14 +2,3 @@
 .yt-roll {
   position: relative;
 }
-
-/* your own mark in a place's corner, clear of its name */
-.yt-place {
-  position: relative;
-}
-
-.yt-own {
-  position: absolute;
-  right: var(--tb-gap-up);
-  bottom: var(--tb-gap-up);
-}

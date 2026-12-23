@@ -35,6 +35,8 @@ const throws = (page, n) =>
   page.evaluate((n) => {
     const real = Math.random;
     Math.random = () => {
+      // the throw's own: the die's flight and its sound are random too
+      if (!new Error().stack.includes("/rules.js")) return real();
       Math.random = real;
       return (n - 0.5) / 6;
     };

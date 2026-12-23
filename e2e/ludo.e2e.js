@@ -25,8 +25,11 @@ const throws = (page, ...numbers) =>
   page.evaluate((numbers) => {
     const real = Math.random;
     window.throws = numbers;
+    // the throws' own: the die's flight and its sound are random too
     Math.random = () =>
-      window.throws.length ? (window.throws.shift() - 0.5) / 6 : real();
+      window.throws.length && new Error().stack.includes("/rules.js")
+        ? (window.throws.shift() - 0.5) / 6
+        : real();
   }, numbers);
 const place = (page, more) =>
   page.evaluate((more) => {

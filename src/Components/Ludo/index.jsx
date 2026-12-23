@@ -5,7 +5,6 @@ import { Face } from "../Table/Face";
 import NextTap from "../Table/NextTap";
 import Start from "../Table/Start";
 import Die from "../Table/Die";
-import { useRattle } from "../Table/dice";
 import Board from "./Board";
 import bot from "./bot";
 import { closeSeat, joinSeat, movable, move, newGame, roll } from "./rules";
@@ -27,11 +26,9 @@ export default function Ludo() {
   const { game, seats, mine } = table;
   const state = game ?? EMPTY;
   const tok = useTok();
-  const rattle = useRattle();
   useHeard(
     game?.last,
     (last) => {
-      if (last.kind === "roll") return rattle();
       for (let ms = 0; ms < showMs(last); ms += STEP_MS) setTimeout(tok, ms);
       if (last.sent) setTimeout(tok, showMs(last) + 120);
     },
@@ -73,7 +70,7 @@ export default function Ludo() {
             <p>
               <b>{saysOf(table)}</b>
             </p>
-            {game && game.turn !== null && (
+            {game && (
               <Die
                 thrown={game.thrown}
                 at={game.thrown?.at ?? 0}

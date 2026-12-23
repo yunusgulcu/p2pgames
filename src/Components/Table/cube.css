@@ -1,0 +1,168 @@
+/* A die (Cube.jsx), in 3D of its own, --p its unit (its sizes in
+   tokens.css): thrown in, it falls to the felt, bounces, tumbles and comes
+   to rest, its shadow under it. It's seen from straight above itself, as a
+   flat board is: its sides out of sight. */
+.tb-cube {
+  /* no tumble: lying still */
+  --ax: 1;
+  --ay: 0;
+
+  display: grid;
+  width: var(--cube);
+  height: var(--cube);
+  perspective: var(--cube-eye);
+  pointer-events: none;
+  animation: cube-fly var(--dur) linear var(--delay) backwards;
+}
+
+.tb-cube > *,
+.tb-cube .cube,
+.tb-cube .face {
+  grid-area: 1 / 1;
+}
+
+.tb-cube .shadow {
+  margin: -8%;
+  border-radius: 30%;
+  background: radial-gradient(rgba(0, 0, 0, 0.6), transparent 70%);
+  rotate: var(--rz);
+  translate: var(--cube-shade);
+  animation: cube-shade var(--dur) linear var(--delay) backwards;
+}
+
+.tb-cube .hop {
+  display: grid;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--cube-half));
+  animation: cube-hop var(--dur) var(--delay) backwards;
+}
+
+.tb-cube .cube {
+  display: grid;
+  transform-style: preserve-3d;
+  /* at rest: face n up (rx, ry), turned (rz); thrown, it tumbles about
+     the axis across its path, ax ay (toss.js), till it stops */
+  transform: rotate3d(var(--ax), var(--ay), 0, 0deg) rotateZ(var(--rz))
+    rotateX(var(--rx)) rotateY(var(--ry));
+  animation: cube-spin var(--dur) cubic-bezier(var(--ease), 0.6, 0.3, 1)
+    var(--delay) backwards;
+}
+
+.tb-cube .face {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: var(--cube-pad);
+  border-radius: var(--cube-pad);
+  background: linear-gradient(135deg, #fffdf6, #e8dec6);
+  box-shadow: inset 0 0 var(--cube-edge) rgba(120, 100, 70, 0.45);
+  /* Safari before 15.4 knows it only by its prefix */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.tb-cube i {
+  width: 72%;
+  height: 72%;
+  place-self: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #444, #111);
+}
+
+/* played: greyed */
+.tb-cube.used .face {
+  background: linear-gradient(135deg, #b9b2a2, #9d9686);
+}
+
+.tb-cube.used i {
+  background: #6a6a6a;
+}
+
+/* in from the thrower's side, slowing at each bounce till it stops */
+@keyframes cube-fly {
+  0% {
+    translate: var(--cube-from);
+  }
+  45% {
+    translate: var(--cube-near);
+  }
+  72% {
+    translate: var(--cube-nearer);
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+/* falling to the felt from --h0, bouncing to --b1 and --b2, at rest */
+@keyframes cube-hop {
+  0% {
+    transform: translateZ(calc(var(--p) * var(--h0)));
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+  }
+  45% {
+    transform: translateZ(var(--cube-half));
+    animation-timing-function: cubic-bezier(0, 0.5, 0.5, 1);
+  }
+  58% {
+    transform: translateZ(calc(var(--p) * var(--b1)));
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
+  }
+  72% {
+    transform: translateZ(var(--cube-half));
+    animation-timing-function: cubic-bezier(0, 0.5, 0.5, 1);
+  }
+  80% {
+    transform: translateZ(calc(var(--p) * var(--b2)));
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
+  }
+  88%,
+  100% {
+    transform: translateZ(var(--cube-half));
+  }
+}
+
+@keyframes cube-spin {
+  from {
+    transform: rotate3d(var(--ax), var(--ay), 0, var(--roll0))
+      rotateZ(var(--rz0)) rotateX(var(--rx)) rotateY(var(--ry));
+  }
+}
+
+/* off to the lower right, wide and faint while the die is high; under it
+   as it lands */
+@keyframes cube-shade {
+  0% {
+    translate: var(--cube-shade-high);
+    scale: 1.5;
+    opacity: 0.15;
+  }
+  45% {
+    translate: var(--cube-shade);
+    scale: 1;
+    opacity: 1;
+  }
+  58% {
+    translate: var(--cube-shade-low);
+    scale: 1.15;
+    opacity: 0.6;
+  }
+  72%,
+  100% {
+    translate: var(--cube-shade);
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+/* up already when the page opened */
+.tb-cube.still,
+.tb-cube.still :is(.shadow, .hop, .cube) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-cube,
+  .tb-cube :is(.shadow, .hop, .cube) {
+    animation: none;
+  }
+}

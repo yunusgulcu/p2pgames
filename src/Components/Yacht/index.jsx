@@ -1,22 +1,14 @@
 import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
 import { Table, useHeard, useTable, useTok } from "../Table";
-import Around, { SIX, nameAt, saysOf } from "../Table/Around";
+import Around, { SIX, listed, nameAt, saysOf } from "../Table/Around";
 import { Face } from "../Table/Face";
 import NextTap from "../Table/NextTap";
 import Start from "../Table/Start";
-import { useRattle } from "../Table/dice";
-import Card from "./Card";
+import Sheet from "./Sheet";
+import Tray from "./Tray";
 import bot from "./bot";
-import {
-  PLACES,
-  ROLLS,
-  canRoll,
-  closeSeat,
-  joinSeat,
-  newGame,
-  roll,
-} from "./rules";
+import { ROLLS, canRoll, closeSeat, joinSeat, newGame, roll } from "./rules";
 import "./yacht.css";
 import "./yacht.float.css";
 
@@ -26,8 +18,11 @@ const EMPTY = {
   last: { n: 0, kind: "new" },
 };
 
+// a line drawn goes with the place it's on: the sheet's in one or in halves
+const PINS = [[".yt-place", "data-at"]];
+
 // The room's Yacht table: two to six players, from a player's Start; the
-// dice are rolled beside the card
+// dice are rolled in a tray beside the score sheet
 export default function Yacht() {
   const table = useTable("yacht", newGame, SIX, null, bot, {
     lobby: true,
@@ -36,20 +31,20 @@ export default function Yacht() {
     joinSeat,
   });
   const { game, seats, mine, act } = table;
-  const rattle = useRattle();
   const tok = useTok();
-  useHeard(game?.last, ({ kind }) => (kind === "roll" ? rattle() : tok()), tok);
+  useHeard(game?.last, ({ kind }) => kind !== "roll" && tok(), tok);
   const yours = !!game && mine.includes(game.turn);
   const rolls =
     yours && canRoll(game) ? () => act(roll(game, game.turn)) : null;
   const next = game && game.turn === null && table.deal;
   useKey("n", next);
   useKey("Enter", rolls);
-  const { last } = game ?? EMPTY;
+  const state = game ?? EMPTY;
   return (
     <Table
       table={table}
-      draws={{ area: ".yt-board" }}
+      bare
+      draws={{ area: ".yt-sheet", pins: PINS }}
       mark={(s) => <Face seat={s} name={seats[s] && nameAt(table, s)} />}
     >
       {(plate) => (
@@ -57,10 +52,15 @@ export default function Yacht() {
           table={table}
           plate={plate}
           colours
+          bare
           playing={!!game && mine.some((s) => game.players[s])}
         >
           <div className="tb-middle" data-hint="" data-felt="">
-            <Card state={game ?? EMPTY} table={table} />
+            <Sheet
+              state={state}
+              table={table}
+              plate={listed(table) ? null : plate}
+            />
             {!game && (
               <div className="tb-lobby">
                 <Start table={table} />
@@ -68,24 +68,25 @@ export default function Yacht() {
             )}
           </div>
           <div className="tb-side tb-says" data-felt="">
-            <p>
-              <b>{saysOf(table)}</b>
-            </p>
-            {game && last.kind === "mark" && (
+            <Tray state={state} table={table} />
+            <div className="yt-foot">
               <p>
-                {nameAt(table, last.seat)}: {t(PLACES[last.place][0])},{" "}
-                {last.points}
+                <b>{saysOf(table)}</b>
               </p>
-            )}
-            {yours && (
-              <button className="yt-roll" disabled={!rolls} onClick={rolls}>
-                {t("Roll")} <small>{ROLLS - game.rolls}</small>
-                <kbd aria-hidden="true">↵</kbd>
-              </button>
-            )}
-            {next && (
-              <NextTap className="tb-next-alone" table={table} onClick={next} />
-            )}
+              {yours && (
+                <button className="yt-roll" disabled={!rolls} onClick={rolls}>
+                  {t("Roll")} <small>{ROLLS - game.rolls}</small>
+                  <kbd aria-hidden="true">↵</kbd>
+                </button>
+              )}
+              {next && (
+                <NextTap
+                  className="tb-next-alone"
+                  table={table}
+                  onClick={next}
+                />
+              )}
+            </div>
           </div>
         </Around>
       )}

@@ -56,12 +56,17 @@ export default defineConfig({
       },
     },
     // a phone held upright, as most are, the browser's bars taking their
-    // share of the screen: Batak, Okey and Word
-    // tiles so far, laid out for it
+    // share of the screen: Batak, Okey, Word
+    // tiles and Yacht so far, laid out for it
     {
       name: "upright",
       grep: /@sizes\b|upright: /,
-      testMatch: ["batak.e2e.js", "okey-upright.e2e.js", "wordtiles.e2e.js"],
+      testMatch: [
+        "batak.e2e.js",
+        "okey-upright.e2e.js",
+        "wordtiles.e2e.js",
+        "yacht.e2e.js",
+      ],
       use: {
         viewport: { width: 390, height: 660 },
         hasTouch: true,

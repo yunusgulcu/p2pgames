@@ -25,32 +25,48 @@ export function saysOf(table) {
     : t(`Waiting for ${nameAt(table, turn)}`);
 }
 
+// whether a table whose board says who's who and their scores (`bare`) has
+// to list the players too: before a game, and in one while there's a seat to
+// take, an empty one or a bot's
+export const listed = ({ game, seats, seated }) =>
+  !game || seats.some((u, s) => game.players[s] && (!u || (u.bot && !seated)));
+
 // A table of two to six round a board (around.css), in Table's box: the
 // players' plates (`plate`), in a game those in it (its `players`) and
 // whoever's come for the next; `children`, the board (.tb-middle) and
 // what's beside it (.tb-side). `playing`: this page has a hand in it.
-// `colours`: whose what is on the board is told by their colour.
-export default function Around({ table, plate, playing, colours, children }) {
+// `colours`: whose what is on the board is told by their colour. `bare`: the
+// players' plates only when `listed`.
+export default function Around({
+  table,
+  plate,
+  playing,
+  colours,
+  bare,
+  children,
+}) {
   const { game, seats } = table;
   return (
     <div
       className={`tb-around${playing ? " playing" : ""}${colours ? " colours" : ""}`}
       data-felt=""
     >
-      <div className="tb-seats" data-felt="">
-        {seats.map(
-          (u, s) =>
-            (!game || u || game.players[s]) && (
-              <div
-                key={s}
-                className="tb-seat"
-                style={{ "--seat": seatColors[tint(s)] }}
-              >
-                {plate(s)}
-              </div>
-            ),
-        )}
-      </div>
+      {(!bare || listed(table)) && (
+        <div className="tb-seats" data-felt="">
+          {seats.map(
+            (u, s) =>
+              (!game || u || game.players[s]) && (
+                <div
+                  key={s}
+                  className="tb-seat"
+                  style={{ "--seat": seatColors[tint(s)] }}
+                >
+                  {plate(s)}
+                </div>
+              ),
+          )}
+        </div>
+      )}
       {children}
     </div>
   );

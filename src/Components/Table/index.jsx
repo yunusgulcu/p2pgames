@@ -47,6 +47,7 @@ import "./table.css";
 import "./plate.css";
 import { botName } from "../botName";
 import { botPace } from "../../utils/botPace";
+export { useChangedAt } from "../../hooks/useChangedAt";
 import "./top.float.css";
 import { useMedia } from "../Okey/constants";
 import DotsMenu from "../DotsMenu";
@@ -959,7 +960,7 @@ function Menu({
 // `draws`: where lines drawn on it are (Drawing.jsx), its board's selector
 // as `area`, or with `sent` and `turn` too. `tips`: its own
 // hints (Hint.jsx). `nameless`: a board with no plates on it
-// (Tombala's).
+// (Tombala's); `bare`: one with no names on them in a game (Around).
 export function Table({
   table,
   mark,
@@ -973,12 +974,13 @@ export function Table({
   draws = { area: "[data-knocks]" },
   tips = [],
   nameless,
+  bare,
   children,
 }) {
   const { seats, game, mine, seated, both, full, near, far, across } = table;
   useApplause(game);
   const { hints } = useKeyHints();
-  const talkTips = useTalkTips(table.talk, !nameless);
+  const talkTips = useTalkTips(table.talk, !nameless && !bare);
   const score = game?.score ?? seats.map(() => 0);
   // once it's over, everyone's title: by their name on its score sheet, or
   // with no sheet a trophy in the top row
@@ -1204,19 +1206,6 @@ export function Table({
       )}
     </div>
   );
-}
-
-// When `value` last changed in a live game this page was already showing:
-// 0 when it came with the game. Pieces move and sound only for a play seen
-// happen, not when the game arrives, the board turns to the viewer's side
-// as they sit, or the screen resizes.
-export function useChangedAt(value, live) {
-  const seen = useRef(null);
-  const s = seen.current;
-  if (!live) seen.current = null;
-  else if (!s) seen.current = { value, at: 0 };
-  else if (s.value !== value) seen.current = { value, at: Date.now() };
-  return seen.current?.at ?? 0;
 }
 
 // Each play seen, `last` ({ n, kind… }), heard: `hear(last)`, not the one

@@ -8,7 +8,7 @@ import {
   newGame,
   roll,
 } from "./rules";
-import { SIDE, showMs, shownAt, spotOf } from "./show";
+import { LEAD_MS, SIDE, showMs, shownAt, spotOf } from "./show";
 
 const start = (score) => ({
   ...newGame(null, ["a", null, "b"]),
@@ -23,8 +23,9 @@ test("the die, up a ladder, down a snake, and a six again", () => {
   assert.deepEqual([s.score[2], s.turn], [7, 2]);
   s = roll({ ...s, turn: 0 }, 0, 2); // on 27, a snake
   assert.deepEqual([s.score[0], s.turn], [5, 2]);
-  assert.equal(shownAt(s, 0)[0], 26);
-  assert.equal(shownAt(s, 400)[0], 27);
+  assert.equal(shownAt(s, 0)[0], s.last.from, "the die still thrown");
+  assert.equal(shownAt(s, LEAD_MS)[0], 26);
+  assert.equal(shownAt(s, LEAD_MS + 400)[0], 27);
   assert.equal(shownAt(s, showMs(s.last))[0], 5);
 });
 

@@ -1,31 +1,407 @@
-/* Yacht (index.jsx), laid out as Table/around.css has it: the dice in a row
-   and the card's twelve places under them, three by four, in the board's
-   square. Names start with yt-, clear of Bootstrap 3's. */
-.yt-board {
+/* Yacht (index.jsx), laid out as Table/around.css has it: the score sheet
+   where the others have their board, the dice tray beside it with Roll
+   under it; upright, one under the other. Names start with yt-, clear of
+   Bootstrap 3's. */
+.tb-around:has(.yt-sheet) {
+  grid-template-columns:
+    var(--tb-side) minmax(0, 1fr)
+    minmax(var(--yt-beside), 1fr);
+}
+
+/* no list of the players: the sheet clear of the buttons in the corner */
+.tb-around:has(.yt-sheet):not(:has(.tb-seats)) {
+  grid-template-columns:
+    var(--yt-corner) minmax(0, 1fr)
+    minmax(var(--yt-beside), 1fr);
+}
+
+.tb-around:has(.yt-sheet) .tb-middle {
+  grid-column: 2;
+}
+
+/* the sheet: paper, its lines the ink between the cells */
+.yt-sheet {
   grid-area: 1 / 1;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--apart);
-  width: var(--wt-board);
-  height: var(--wt-board);
-}
-
-.yt-dice {
   display: flex;
-  justify-content: space-evenly;
-  padding: var(--apart) 0;
+  gap: var(--tb-gap);
+  width: 100%;
+  height: 100%;
+  color: #2b2b2b;
 }
 
+.yt-half {
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto repeat(6, minmax(0, 1fr)) auto;
+  min-width: 0;
+  padding: 0 var(--drop-line) var(--drop-line);
+  border-radius: var(--tb-gap);
+  background: #3d3d3d;
+  box-shadow: var(--tm-lift);
+}
+
+/* a line: its name over everyone's marks, a column each */
+.yt-line,
+.yt-place,
+.yt-place:is(:hover, :active) {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / repeat(var(--n), minmax(0, 1fr));
+  gap: 0 var(--hairline);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  /* its own line over it, the tap reaching the next one's */
+  border-top: var(--drop-line) solid #3d3d3d;
+  border-radius: 0;
+  background: #3d3d3d;
+  color: inherit;
+  font-size: var(--yt-name);
+  line-height: 1.2;
+  opacity: 1;
+}
+
+.yt-name {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--seat-gap);
+  min-width: 0;
+  padding: 0 var(--seat-gap);
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* the paper */
+.yt-line > *,
+.yt-place > * {
+  background: #fbfaee;
+}
+
+/* its sign: a die's face, or dots */
+.yt-sign {
+  flex: none;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  width: var(--yt-sign);
+  height: var(--yt-sign);
+  padding: var(--hairline);
+}
+
+.yt-sign i {
+  margin: var(--yt-dot);
+  background: #2b2b2b;
+}
+
+.yt-sign.face {
+  border-radius: var(--tb-gap-up);
+  background: #2b2b2b;
+}
+
+.yt-sign.face i {
+  border-radius: 50%;
+  background: #fff;
+}
+
+.yt-mark,
+.yt-head {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+
+.yt-mark {
+  font-size: var(--yt-points);
+  font-variant-numeric: tabular-nums;
+}
+
+/* whose turn it is */
+.yt-sheet .up {
+  background: #ffe574;
+}
+
+/* the last one marked */
+.yt-mark.just {
+  box-shadow: inset 0 0 0 var(--drop-line) #e65100;
+}
+
+/* not marked: what the dice would give there */
+.yt-mark.would {
+  color: #8a7a3c;
+  font-weight: 400;
+}
+
+.yt-place.open {
+  cursor: pointer;
+}
+
+.yt-place.open .yt-mark.would {
+  color: #1b5e20;
+  font-weight: 700;
+}
+
+.yt-place.open .yt-mark.none {
+  color: #8a7a3c;
+  font-weight: 400;
+}
+
+@media (hover: hover) {
+  .yt-place.open:hover > :not(.up) {
+    background: #fff3b8;
+  }
+}
+
+.yt-mark.rolled {
+  animation: yt-would 0.2s 1.1s backwards;
+}
+
+@keyframes yt-would {
+  from {
+    color: transparent;
+  }
+}
+
+.yt-heads {
+  --face: var(--yt-face);
+}
+
+.yt-head {
+  padding: var(--hairline) 0;
+}
+
+/* a player's plate at the head of their column: their face alone, dim while
+   they're away, ringed once they've pressed for the next game */
+.yt-heads .yt-head .tb-plate {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.yt-head .tb-mark {
+  width: var(--face);
+  height: var(--face);
+}
+
+.yt-heads .yt-head .tb-plate > :is(.name, .tb-points, small) {
+  display: none;
+}
+
+.yt-head .tb-plate:has(.away) .tb-face {
+  opacity: 0.4;
+}
+
+.yt-head .tb-plate:has(.ready) .tb-face {
+  outline: var(--cursor-ring) solid #2e7d32;
+}
+
+/* on phones no taller than its face, too small to tap: 💬 has who it's for */
+.yt-head button {
+  pointer-events: none;
+}
+
+.yt-round,
+:is(.yt-sub, .yt-total) .yt-name {
+  display: none;
+}
+
+/* what Ones to Sixes come to, and the bonus: greyed, lit once it's got; in
+   halves one line of numbers, as the totals' beside it */
+.yt-line.yt-sub > * {
+  background: #dddccb;
+}
+
+.yt-line.yt-sub > .got {
+  background: #c8e6c9;
+  color: #1b5e20;
+  font-weight: 700;
+}
+
+.yt-sub .yt-name small {
+  opacity: 0.75;
+}
+
+.yt-sub .yt-mark small,
+.yt-bonus {
+  display: none;
+}
+
+.yt-sub .yt-mark,
+.yt-total .yt-mark {
+  font-size: var(--yt-totals);
+}
+
+/* room for those two lines' names (not on a small phone on its side) */
+@container (min-height: 330px) {
+  :is(.yt-sub, .yt-total) .yt-name {
+    display: flex;
+  }
+}
+
+/* with the room, all twelve in one, their names beside the marks */
+@container (min-height: 690px) {
+  .yt-sheet {
+    flex-direction: column;
+    justify-self: center;
+    width: min(100%, var(--yt-names) + var(--n) * var(--yt-cell));
+  }
+
+  .yt-line,
+  .yt-place,
+  .yt-place:is(:hover, :active) {
+    grid-template:
+      minmax(0, 1fr) / minmax(0, var(--yt-names))
+      repeat(var(--n), minmax(0, 1fr));
+  }
+
+  .yt-name {
+    grid-column: auto;
+    gap: var(--apart);
+    padding: 0 var(--apart);
+  }
+
+  .yt-half {
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 7fr);
+  }
+
+  /* as tall a line in both, the first with two less tall more */
+  .yt-half:first-child {
+    flex: 84;
+    grid-template-rows: repeat(7, minmax(0, 10fr)) repeat(2, minmax(0, 7fr));
+  }
+
+  .yt-half:last-child {
+    flex: 70;
+  }
+
+  .yt-bonus {
+    display: grid;
+  }
+
+  .yt-sub .yt-name small {
+    display: none;
+  }
+
+  .yt-sub .yt-mark {
+    display: block;
+    align-content: center;
+    text-align: center;
+    font-size: var(--yt-name);
+  }
+
+  .yt-sub .yt-mark small {
+    display: inline;
+  }
+
+  .yt-head button {
+    pointer-events: auto;
+  }
+
+  .yt-half + .yt-half .yt-heads {
+    display: none;
+  }
+
+  .yt-round {
+    display: grid;
+    place-items: center;
+    font-size: var(--yt-round);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .yt-total .yt-mark {
+    font-size: var(--yt-points);
+  }
+
+  .yt-line.yt-total .yt-name {
+    background: #3d3d3d;
+    color: #fff;
+  }
+}
+
+/* the tray, its box as big as its room, square at the most */
+.yt-tray {
+  /* over Roll: the dice fly in from there */
+  z-index: 1;
+  flex: 1;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.yt-box {
+  display: grid;
+  grid-template: var(--yt-die) minmax(0, 1fr) / repeat(5, minmax(0, 1fr));
+  gap: var(--yt-tray-gap) 0;
+  justify-items: center;
+  width: var(--yt-wide);
+  height: var(--yt-tall);
+  padding: var(--yt-pad);
+  border-radius: var(--said-round);
+  background: linear-gradient(160deg, #4a4d50, #2a2c2e);
+  box-shadow:
+    inset 0 0 0 var(--drop-line) #a9b0b3,
+    var(--tm-lift);
+}
+
+.yt-felt {
+  grid-area: 2 / 1 / 3 / -1;
+  width: 100%;
+  border-radius: var(--apart);
+  background: radial-gradient(#b3202c, #8d1420);
+  box-shadow: inset 0 0 var(--apart) rgba(0, 0, 0, 0.6);
+}
+
+.yt-slot {
+  grid-area: 1 / var(--col);
+  width: var(--yt-die);
+  border-radius: var(--tb-gap);
+  background: #1c1e20;
+  box-shadow: inset 0 0 var(--tb-gap) #000;
+}
+
+/* on the felt under its slot, up in it once it's kept */
 .yt-die,
 .yt-die:is(:hover, :active) {
+  --p: var(--yt-die-p);
+
+  grid-area: 1 / var(--col);
+  display: grid;
+  place-items: center;
   width: var(--yt-die);
   height: var(--yt-die);
   padding: 0;
   border: 0;
-  border-radius: var(--apart);
-  background: linear-gradient(135deg, #fffdf6, #e8dec6);
-  box-shadow: var(--tm-lift);
+  border-radius: var(--tb-gap);
+  background: none;
+  box-shadow: none;
   opacity: 1;
+  translate: calc(var(--yt-aside) * var(--aside))
+    calc(var(--yt-die) + var(--yt-tray-gap) + var(--yt-fall) * var(--down));
+  transition: translate 0.25s ease-out;
+}
+
+.tb-side .yt-die.kept {
+  translate: 0 0;
+}
+
+/* its slot says it's kept: no outline but the cursor's */
+.tb-wrap .tb-side .yt-die.kept[aria-pressed] {
+  outline: none;
+}
+
+.tb-wrap .tb-side .yt-die.kept.spot-on[aria-pressed] {
+  outline: var(--cursor-ring) solid #ffd54f;
+}
+
+.yt-die .cube {
+  transition: transform 0.25s;
 }
 
 .yt-die:enabled {
@@ -34,93 +410,37 @@
 
 /* the last player's, till this one's first roll */
 .before .yt-die {
-  opacity: 0.4;
+  opacity: 0.45;
 }
 
-.yt-board .yt-die.kept {
-  background: #ffe082;
+@media (prefers-reduced-motion: reduce) {
+  .yt-die,
+  .yt-die .cube {
+    transition: none;
+  }
+
+  .yt-mark.rolled {
+    animation: none;
+  }
 }
 
-/* the cursor on one kept already */
-.yt-board .yt-die.kept.spot-on {
-  outline-color: #e65100;
-}
-
-.yt-card {
-  display: grid;
-  grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
-  gap: var(--tb-gap);
-}
-
-.yt-place,
-.yt-place:is(:hover, :active) {
+/* under it: whose turn, and Roll or the next game */
+.yt-foot {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 0;
-  padding: 0 var(--tb-gap-up);
-  border: 0;
-  border-radius: var(--apart);
-  background: #fdf6e3;
-  color: #3e2f1b;
-  font-size: var(--yt-name);
-  line-height: 1.2;
-  opacity: 1;
-}
-
-.yt-place b {
-  font-size: var(--yt-points);
-}
-
-/* not used yet: what the dice would give there */
-.yt-place:not(.had) {
-  background: rgba(253, 246, 227, 0.72);
-}
-
-.yt-place:not(.had) b {
-  opacity: 0.55;
-  font-weight: 400;
-}
-
-.yt-place.open {
-  background: #fff;
-  cursor: pointer;
-}
-
-.yt-place.open b {
-  color: #1b5e20;
-  opacity: 1;
-  font-weight: 700;
-}
-
-.yt-place.open.none b {
-  color: #757575;
-  font-weight: 400;
-}
-
-.yt-place.just {
-  box-shadow: inset 0 0 0 var(--drop-line) #ffb300;
-}
-
-/* yours, while the card shown is another's */
-.yt-own {
-  padding: 0 var(--tb-gap);
-  border-radius: var(--apart);
-  background: var(--seat);
-  color: #fff;
-  font-size: var(--yt-name);
-  font-weight: 700;
+  gap: var(--tm-gap);
+  min-height: var(--yt-roll-tall);
 }
 
 .yt-roll {
-  align-self: center;
+  flex: none;
   min-width: var(--yt-roll);
   min-height: var(--yt-roll-tall);
   border-radius: var(--apart);
   background: #fff;
   color: #1b5e20;
-  font-size: var(--yt-points);
+  font-size: var(--yt-roll-text);
   font-weight: 700;
 }
 
@@ -134,4 +454,28 @@
   background: #1b5e20;
   color: #fff;
   font-size: var(--wt-says);
+}
+
+@media (orientation: portrait) {
+  .tb-around:has(.yt-sheet) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tb-around:has(.yt-sheet) .tb-middle {
+    grid-column: 1;
+  }
+
+  .tb-around:has(.yt-sheet):not(:has(.tb-seats)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .yt-tray {
+    flex: none;
+    height: var(--yt-tray-up);
+  }
+
+  .tb-around:has(.tb-seats) .yt-tray {
+    height: var(--yt-tray-low);
+  }
 }

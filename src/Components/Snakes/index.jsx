@@ -5,11 +5,10 @@ import Die from "../Table/Die";
 import { Face } from "../Table/Face";
 import NextTap from "../Table/NextTap";
 import Start from "../Table/Start";
-import { useRattle } from "../Table/dice";
 import { useCardSounds } from "../Cards/sounds";
 import Board from "./Board";
 import { closeSeat, joinSeat, newGame, roll } from "./rules";
-import { STEP_MS, showMs } from "./show";
+import { LEAD_MS, STEP_MS, showMs } from "./show";
 import "./snakes.css";
 
 // The room's Snakes and ladders table: two to six players, from a player's
@@ -32,15 +31,14 @@ export default function Snakes() {
   });
   const { game, seats, mine } = table;
   const tok = useTok();
-  const rattle = useRattle();
   const { slide } = useCardSounds();
   useHeard(
     game?.last,
     ({ kind, from, hit, to }) => {
       if (kind !== "move") return;
-      rattle();
-      for (let i = 0; i < hit - from; i++) setTimeout(tok, i * STEP_MS);
-      if (hit !== to) setTimeout(slide, (hit - from + 1) * STEP_MS);
+      for (let i = 0; i < hit - from; i++)
+        setTimeout(tok, LEAD_MS + i * STEP_MS);
+      if (hit !== to) setTimeout(slide, LEAD_MS + (hit - from + 1) * STEP_MS);
     },
     tok,
   );
@@ -72,7 +70,7 @@ export default function Snakes() {
             <p>
               <b>{saysOf(table)}</b>
             </p>
-            {game && game.turn !== null && (
+            {game && (
               <Die
                 thrown={game.thrown}
                 at={game.thrown?.at ?? 0}
