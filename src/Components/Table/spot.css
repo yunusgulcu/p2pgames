@@ -1,0 +1,13 @@
+/* the place on a board the arrows are at (Spot.jsx), ringed as Okey's */
+.spot-on {
+  outline: var(--cursor-ring) solid #ffd54f;
+  outline-offset: calc(-1 * var(--cursor-ring));
+}
+
+/* drawn in an SVG, which has no outlines everywhere */
+rect.spot-on {
+  outline: none;
+  stroke: #e0a800;
+  stroke-width: var(--cursor-ring);
+  vector-effect: non-scaling-stroke;
+}

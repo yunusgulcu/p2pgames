@@ -102,21 +102,6 @@
   box-shadow: 0 0 calc(var(--p) * 0.06) rgba(0, 0, 0, 0.35);
 }
 
-/* once it's over, a tap on the board starts the next game */
-.ck-next {
-  position: absolute;
-  inset: 0;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  cursor: pointer;
-}
-
-.ck-next:is(:hover, :active) {
-  box-shadow: none;
-  transform: none;
-}
-
 /* a side: its word, the modes and Undo, as Go's (go.css) */
 .ck-side {
   display: flex;

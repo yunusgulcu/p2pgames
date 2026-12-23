@@ -1,8 +1,12 @@
+import { useState } from "react";
 import { sortBy } from "lodash";
 import { Dialog } from "../Saves";
 import { t } from "../../i18n";
 import { seatColors } from "../Okey/constants";
-import { TITLES, numberOf, winners } from "./history";
+import { useAuthStore } from "../../hooks/useStore";
+import { useSharedSummary } from "./store";
+import { TITLES, numberOf, titlesOf, winners } from "./history";
+import { tint } from "../Table/Face";
 import "./awards.css";
 import "./awards.float.css";
 
@@ -37,16 +41,38 @@ const WHAT = {
   spins: "Fake okeys spun",
   moved: "Tiles moved on the rack",
   away: "Minutes away",
+  doubles: "Doubles rolled",
+  hits: "Checkers sent to the bar",
+  entered: "Back in from the bar at the first roll",
+  taken: "Taken from the other side",
+  kings: "Kings made",
+  tricks: "Tricks taken",
+  high: "Highest bid taken",
+  made: "Bids made",
+  broke: "Bids missed",
+  none: "Deals without a trick",
+  cuts: "Tricks taken with a trump",
+  passes: "Bids passed",
+  best: "Most points in a turn",
+  long: "Letters in the longest word",
+  words: "Words made",
+  crossed: "Most words in a turn",
+  sevens: "All seven tiles at once",
+  jokers: "Stars laid",
+  idle: "Turns without a word",
 };
 const TIMES = ["quick", "slow"];
+// only Okey's turns have a wait in them
+const whatOf = (k, game) =>
+  k === "quick" && game !== "okey" ? "Time a turn" : WHAT[k];
 
 const toMiddle = (row) => row?.scrollIntoView({ block: "center" });
 
-// The game's every title in full, opened from one won (AmericanoTable.jsx):
+// The game's every title in full, opened from one won (useTitles):
 // a row each, a column a player (`all`, its summary's), whoever has the
 // most of it marked, the row of the one tapped (`title`) highlighted and
 // scrolled to where they don't all fit. A title nobody has any of is left out.
-export function Awards({ all, title, onClose }) {
+function Awards({ all, title, game, onClose }) {
   const players = sortBy(
     all.filter((p) => p.result),
     "seat",
@@ -68,16 +94,19 @@ export function Awards({ all, title, onClose }) {
               {players.map((p) => (
                 <th
                   key={p.id}
-                  style={{ "--c": seatColors[p.seat] }}
+                  style={{
+                    "--c": seatColors[game === "okey" ? p.seat : tint(p.seat)],
+                  }}
                   scope="col"
                 >
-                  {p.name}
+                  {/* (a bot's sign takes the room of its name) */}
+                  {p.name?.replace("🤖 ", "")}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {Object.entries(WHAT).map(([k, what]) => {
+            {titlesOf(game).map((k) => {
               const best = winners(players, k);
               const tapped = k === title;
               return (
@@ -88,7 +117,8 @@ export function Awards({ all, title, onClose }) {
                     ref={tapped ? toMiddle : undefined}
                   >
                     <th scope="row">
-                      <b>{t(TITLES[k].name)}</b> <small>{t(what)}</small>
+                      <b>{t(TITLES[k].name)}</b>{" "}
+                      <small>{t(whatOf(k, game))}</small>
                     </th>
                     {players.map((p) => (
                       <td
@@ -107,4 +137,44 @@ export function Awards({ all, title, onClose }) {
       </div>
     </Dialog>
   );
+}
+
+// The titles of a finished game `id` (null: none finished) of `game`
+// (gameOf), at every table that gives them: `of(seat)`, the tap that opens
+// them all from the one whoever has the seat at the end won, null for none
+// (`narrow`, a trophy for its name); `any`, the same with nobody's named;
+// and the `dialog` it opens
+export function useTitles(id, game) {
+  const me = useAuthStore((s) => s.currentUser?.id);
+  const all = useSharedSummary(id, me, game);
+  const [award, setAward] = useState(null);
+  const button = (title, says, shows) => (
+    <button
+      key={title}
+      className="title"
+      aria-label={t(says)}
+      onClick={() => setAward(title)}
+    >
+      {shows}
+    </button>
+  );
+  const of = (seat, narrow) => {
+    // one who left before the end has no result
+    const won = all?.find((x) => x.seat === seat && x.result)?.title;
+    if (!won) return null;
+    const { name } = TITLES[won];
+    return button(won, name, narrow ? "🏆" : t(name));
+  };
+  return {
+    of,
+    any: all?.some((p) => p.title) ? button("all", "Titles", "🏆") : null,
+    dialog: award && all && (
+      <Awards
+        all={all}
+        title={award}
+        game={game}
+        onClose={() => setAward(null)}
+      />
+    ),
+  };
 }

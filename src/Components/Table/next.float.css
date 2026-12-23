@@ -1,16 +1,43 @@
-/* the next game's sign (NextSign.jsx) along the bottom edge of the board
+/* the whole board the tap */
+.tb-next-board {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* the next game's sign (NextTap.jsx) along the bottom edge of the board
    its button covers */
 .tb-next {
   position: absolute;
   inset: auto 0 var(--apart);
 }
 
-/* Tic-tac-toe's sheet says who won along its bottom: in its top margin */
-.tt-next .tb-next {
+/* Tic-tac-toe's sheet says who won along its bottom: in its top margin;
+   a line at Four in a row is rarely up in its rack's top row */
+.tt-next .tb-next,
+.fr-rack .tb-next {
   inset: var(--apart) 0 auto;
 }
 
 /* its key on its corner */
 .tb-next b {
   position: relative;
+}
+
+/* Batak's, under the deck */
+.bk-next .tb-next {
+  inset: calc(100% + var(--apart)) auto auto 50%;
+  translate: -50%;
+}
+
+/* and on a phone on its side, with no room for both, in its place */
+@container (max-height: 560px) {
+  .bk-next .tb-next {
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+  }
+
+  .bk-next.tb-next-tap .cd-deck {
+    visibility: hidden;
+  }
 }

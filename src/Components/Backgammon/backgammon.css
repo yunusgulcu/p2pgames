@@ -487,37 +487,6 @@
   background: radial-gradient(circle at 40% 35%, #444, #111);
 }
 
-/* the next to roll's, lit till they're picked up (.bg-throw) */
-.bg-die.ready::before {
-  content: "";
-  position: absolute;
-  inset: -12%;
-  border-radius: 25%;
-  rotate: var(--rz);
-  box-shadow: 0 0 calc(var(--p) * 0.25) calc(var(--p) * 0.06) #ffd54f;
-  animation: tb-call 1.2s ease-in-out infinite alternate;
-}
-
-/* the dice, a tap on them throws them */
-.bg-throw {
-  position: absolute;
-  left: calc(var(--p) * var(--x));
-  top: calc(var(--p) * var(--y));
-  width: max(var(--p) * var(--w), 44px);
-  height: max(var(--p) * var(--h), 44px);
-  padding: 0;
-  border-radius: calc(var(--p) * 0.3);
-  background: none;
-  box-shadow: none;
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.bg-throw:is(:hover, :active) {
-  box-shadow: none;
-  transform: none;
-}
-
 /* played: greyed */
 .bg-die.used .face {
   background: linear-gradient(135deg, #b9b2a2, #9d9686);

@@ -12,6 +12,7 @@ import {
   NEXT,
   PLAYERS_ONLY,
   SIT,
+  TURN_TIME,
   againstBot,
   enter,
   movedOnReload,
@@ -158,14 +159,20 @@ test("bearing off the last checker: mars, 2-0 on both pages", async ({
   // each page lists the other first, the points on each one's plate
   await expect(white.locator(".tb-points")).toHaveText(["0", "2"]);
   await expect(black.locator(".tb-points")).toHaveText(["2", "0"], NET);
-  // no card: who won on the board, the dice lit to start the next game
+  // no card: who won on the board, the next game's tap over it
   for (const page of [white, black]) {
     await expect(page.locator(".bg-status")).toContainText(WINS);
     await expect(page.locator(".bg-status .mars")).toHaveCount(1);
   }
+  // no sheet here: the titles behind a trophy in the top row, till the next
+  const trophy = black.getByRole("button", { name: /^(Titles|Unvanlar)$/ });
+  await trophy.click();
+  await expect(black.locator(".awards tbody tr").first()).toBeVisible();
+  await black.keyboard.press("Escape");
   await black.getByRole("button", { name: NEXT }).click();
   await expect.poll(async () => (await game(white)).winner, NET).toBe(null);
   expect((await game(white)).score).toEqual([2, 0]);
+  await expect(trophy).toHaveCount(0);
 });
 
 test("one device plays both sides, taking turns @sizes", async ({
@@ -188,9 +195,7 @@ test("one device plays both sides, taking turns @sizes", async ({
   await expect(page.locator(".bg-mark")).toHaveCount(3);
   await expect(page.locator(".bg-mark.over")).toHaveCount(0);
   await point(page, 8).click();
-  // black to roll, here, by its Roll, never a tap on the dice; white's move
-  // can still be taken back
-  await expect(page.locator(".bg-throw")).toHaveCount(0);
+  // black to roll, here; white's move can still be taken back
   await expect(page.locator(".bg-undo")).toHaveCount(1);
   await page.evaluate(() => (window.backgammon.dice = [6, 5]));
   await page.locator(".bg-roll").click();
@@ -409,4 +414,37 @@ test("dice with one way to play them wait for the tap", async ({
     .poll(async () => (await game(black)).checkers[0][8], NET)
     .toBe(1);
   expect((await game(black)).turn).toBe(1);
+});
+
+// a turn's time (⋯ → Settings, everyone's) is the whole turn's: a checker
+// moved starts none anew, and once it's out the rest of the roll plays itself
+test("a turn out of time plays what's left of its roll, and the bell calls the other", async ({
+  browser,
+}, info) => {
+  const { white, black } = await twoPlayers(browser, info);
+  await settings(white);
+  await white
+    .locator("label", { hasText: TURN_TIME })
+    .locator("select")
+    .selectOption("30");
+  await white.keyboard.press("Escape");
+  await setUp(white, { 13: 2, 8: 2 }, { 13: 2, 8: 2 }, [2, 1]);
+  await white.evaluate(() => {
+    const g = window.backgammon.get();
+    const key = `${g.id}.99`;
+    localStorage.setItem("turn-time", JSON.stringify({ key, left: 4000 }));
+    window.backgammon.set({ ...g, since: 99 });
+  });
+  await expect.poll(async () => (await game(black)).since, NET).toBe(99);
+  const rung = await black.evaluate(() => window.turnBells ?? 0);
+  // each page shows it running, by white's name
+  await expect(black.locator(".tb-plate.turn .tb-time")).toBeVisible();
+  await point(white, 13).click();
+  await point(white, 11).click();
+  await expect.poll(async () => (await game(white)).left).toEqual([1]);
+  expect((await game(white)).since).toBe(99);
+  await expect.poll(async () => (await game(black)).turn, NET).toBe(1);
+  await expect
+    .poll(() => black.evaluate(() => window.turnBells ?? 0))
+    .toBe(rung + 1);
 });

@@ -28,6 +28,7 @@ export default function Go() {
     // the board's size
     String(SIZE),
     bot,
+    { swaps: () => true },
   );
   // the board before a game: empty, the size chosen, no one's turn
   const state = table.game ?? { ...newGame(null, [], table.mode), turn: null };

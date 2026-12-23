@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 // the four of a set of tiles, then those the "More colours" twist adds
 // (rulesets.js), in the order it adds them
@@ -42,10 +42,18 @@ export const seatColors = {
 // a phone or tablet held upright (rack.css has the same query): the rack in three lines
 // of ten, the piles over it and the buttons in a row along the top
 export const UPRIGHT = "(orientation: portrait) and (max-width: 1100px)";
-const upright = () => matchMedia(UPRIGHT).matches;
-export const useUpright = () =>
-  useSyncExternalStore((on) => {
-    const q = matchMedia(UPRIGHT);
-    q.addEventListener("change", on);
-    return () => q.removeEventListener("change", on);
-  }, upright);
+export const useUpright = () => useMedia(UPRIGHT);
+
+// whether the screen is as a CSS media query says, now and as it changes
+export const useMedia = (query) =>
+  useSyncExternalStore(
+    useCallback(
+      (on) => {
+        const q = matchMedia(query);
+        q.addEventListener("change", on);
+        return () => q.removeEventListener("change", on);
+      },
+      [query],
+    ),
+    () => matchMedia(query).matches,
+  );

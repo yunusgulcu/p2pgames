@@ -80,7 +80,8 @@ test("a capture, a ko refused, two passes: counted on both pages @sizes", async 
   await expect.poll(() => stones(black), NET).toBe(0);
 });
 
-// P passes, on your turn only; N deals the next game once it's over
+// P passes, on your turn only; N deals the next game once it's over, the
+// two changing colours, each one's score going with them
 test("keys: P passes on your turn, N deals the next game", async ({
   browser,
 }, info) => {
@@ -94,6 +95,15 @@ test("keys: P passes on your turn, N deals the next game", async ({
   const { id } = await game(black);
   await black.keyboard.press("n");
   await expect.poll(async () => (await game(white)).id, NET).not.toBe(id);
+  // white won by komi: black now, and first to move
+  expect((await game(white)).score).toEqual([1, 0]);
+  await expect(
+    black.locator(".tb-plate", { hasText: "Bora" }).locator(".tb-points"),
+  ).toHaveText("1", NET);
+  await point(white, 4, 4).click();
+  await expect.poll(async () => (await game(black)).stones[40], NET).toBe(0);
+  await point(black, 4, 5).click();
+  await expect.poll(async () => (await game(white)).stones[41], NET).toBe(1);
 });
 
 test("a reload shows the board as it is: no stone coming down", async ({

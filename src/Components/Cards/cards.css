@@ -73,7 +73,8 @@
 .cd-flights {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  /* under the top row and what opens from it */
+  z-index: 29;
   pointer-events: none;
 }
 

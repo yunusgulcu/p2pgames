@@ -256,8 +256,13 @@ function Rack({ player, hands }) {
   const isPenalty = (tile) => !!tile && tile.id === ghost?.penalty?.tile.id;
   const isGhost = (tile) =>
     !!ghost && (tile?.id === ghost.tile.id || isPenalty(tile));
+  // A tile being carried or dragged, as it is by now: a ghost picked up
+  // before its draw came, or its claim was won, is a tile of my hand
+  const current = (tile) =>
+    myHand(player).find((t) => t?.id === tile.id) ?? tile;
   // `gather`: put down by keys (Slot), side by side, sorted
-  function onDrop(tile, toIndex, gather) {
+  function onDrop(picked, toIndex, gather) {
+    const tile = current(picked);
     if (isGhost(tile) || tile.source.includes("hand")) {
       // by keys: side by side, unless they're a line's with only gaps
       // between them, which keep their gaps (gathers)
@@ -272,7 +277,7 @@ function Rack({ player, hands }) {
     } else if (tile.id === "penalty") {
       // its claim just won or lost: nothing to move
     } else if (tile.source.startsWith("claim-") || claim(tile)) {
-      // a claim. Its ghost, let go once it's won or lost, is no draw, and
+      // a claim. Its ghost, let go once it's lost, is no draw, and
       // no claim on the discard that came after: only the tile dragged
       if (claim(tile)) act(claimDiscard, me, toIndex);
     } else if (tile.source === "table") takeBack(tile, toIndex);
@@ -314,7 +319,7 @@ function Rack({ player, hands }) {
     [],
   );
   const hover = hovers.at(-1);
-  const dragging = hover && hand.length > 0 && hover.tile;
+  const dragging = hover && hand.length > 0 && current(hover.tile);
   // carried by keys, not a pointer: put down side by side in the order
   // picked (onDrop's `gather`)
   const carried = useCursor(

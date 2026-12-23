@@ -192,21 +192,6 @@
   pointer-events: none;
 }
 
-.tt-next {
-  position: absolute;
-  inset: 0;
-  padding: 0;
-  border-radius: inherit;
-  background: none;
-  box-shadow: none;
-  cursor: pointer;
-}
-
-.tt-next:is(:hover, :active) {
-  box-shadow: none;
-  transform: none;
-}
-
 /* a new sheet, put down on the table */
 .tt-sheet.fresh {
   animation: tt-put 0.35s ease-out;

@@ -6,7 +6,7 @@ import "./cards.css";
 
 // The deck in the middle, a button's face: a tap deals it (the first deal,
 // the next, a new match's), the word under it saying which, as a phone has
-// no tooltip. It glows while it's yours to tap; pressed while the table
+// no tooltip (or its button's own sign, Table/NextTap.jsx). It glows while it's yours to tap; pressed while the table
 // waits for everyone (aria-pressed on its button), it's marked ready.
 export const Deck = ({ word }) => (
   <>
@@ -15,7 +15,7 @@ export const Deck = ({ word }) => (
         <i key={i} className="cd-back" style={{ "--i": i }} />
       ))}
     </span>
-    <span className="cd-deck-word">{word}</span>
+    {word && <span className="cd-deck-word">{word}</span>}
   </>
 );
 

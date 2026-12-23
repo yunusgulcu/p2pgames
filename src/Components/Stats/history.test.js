@@ -10,6 +10,9 @@ import * as backgammon from "../Backgammon/rules";
 import backgammonBot from "../Backgammon/bot";
 import * as batak from "../Batak/rules";
 import batakBot from "../Batak/bot";
+import * as checkers from "../Checkers/rules";
+import { JOKER } from "../WordTiles/letters";
+import * as words from "../WordTiles/rules";
 import {
   diff,
   identities,
@@ -674,6 +677,14 @@ test("backgammon: rolls and doubles by who rolled, the mars, who won", () => {
     assert.equal(p.result, p.seat === s.winner.seat ? "won" : "lost");
   });
   assert.equal(summary.mars, s.winner.points === 2);
+  // each checker sent to the bar, by who sent it
+  const sent = (seat) =>
+    states.reduce((n, x, i) => {
+      if (!i || x.last.kind !== "move" || x.by !== seat) return n;
+      const bar = (v) => v.checkers[1 - seat][backgammon.BAR];
+      return n + bar(x) - bar(states[i - 1]);
+    }, 0);
+  summary.players.forEach((p) => assert.equal(p.hits ?? 0, sent(p.seat)));
 });
 
 test("batak: a match of four, won by the most points", () => {
@@ -691,6 +702,75 @@ test("batak: a match of four, won by the most points", () => {
   summary.players.forEach((p) =>
     assert.equal(p.result, s.score[p.seat] === top ? "won" : "lost"),
   );
+  // every deal's thirteen tricks, and its bid, made or missed
+  const all = (k) => summary.players.reduce((n, p) => n + (p[k] ?? 0), 0);
+  assert.equal(all("tricks"), 13 * 4);
+  assert.equal(all("made") + all("broke"), 4);
+  for (const p of summary.players) {
+    const bids = s.rows.filter((r) => r.bidder === p.seat);
+    assert.equal(p.high ?? 0, Math.max(0, ...bids.map((r) => r.contract)));
+  }
+  // a title each, no two alike
+  const titles = summary.players.map((p) => p.title);
+  assert.isTrue(titles.every(Boolean));
+  assert.equal(new Set(titles).size, 4);
+});
+
+test("checkers: pieces taken and kings made, a move taken back not counted", () => {
+  const seats = [ayse, { id: "b", name: "Bora" }];
+  for (const mode of ["checkers", "dama"]) {
+    let s = checkers.newGame(null, ["a", "b"], mode);
+    const states = [s];
+    while (s.turn !== null) {
+      const by = s.turn;
+      const all = checkers.plays(s);
+      const p = all[(states.length * 7) % all.length];
+      states.push((s = checkers.hop(s, by, p.from, p.hops[0].to)));
+      // the first moves taken back, then made again
+      const back =
+        states.length < 60 && s.turn !== null && checkers.undo(s, by);
+      if (back) states.push(back, s);
+    }
+    const { players } = summarize(
+      { id: "ck", kind: "backgammon", mode, me: "a" },
+      record(
+        "backgammon",
+        states.map((x) => ({ ...x, seats })),
+      ),
+    );
+    const count = (v, seat) => v.cells.filter((p) => p?.seat === seat).length;
+    for (const p of players) {
+      const gone = count(states[0], 1 - p.seat) - count(s, 1 - p.seat);
+      assert.equal(p.taken ?? 0, gone, mode);
+      assert.notProperty(p, "rolls");
+    }
+  }
+});
+
+test("word tiles: points, words, letters, stars and turns without one", () => {
+  const seats = [ayse, { id: "b", name: "Bora" }];
+  let s = words.newGame(null, ["a", "b"], "en");
+  const mid = words.middleOf(s.board);
+  s = { ...s, turn: 0, hands: [[..."catxyz", JOKER], [..."dogxyzq"]] };
+  const states = [s];
+  const placed = ["c", "a", "t", "s"].map((l, i) => ({
+    l,
+    at: mid - 1 + i,
+    joker: l === "s",
+  }));
+  states.push((s = words.play(s, 0, placed, () => true)));
+  states.push((s = words.swap(s, 1, [])));
+  const { players } = summarize(
+    { id: "wt", kind: "wordtiles", mode: "en", me: "a" },
+    record(
+      "wordtiles",
+      states.map((x) => ({ ...x, seats })),
+    ),
+  );
+  const [a, b] = players;
+  assert.equal(a.best, s.moves[0].points);
+  assert.deepEqual([a.words, a.long, a.jokers, a.idle], [1, 4, 1, undefined]);
+  assert.deepEqual([b.words, b.idle], [undefined, 1]);
 });
 
 // an endless match, ended in ⋯ after two deals: counted, won by the lead

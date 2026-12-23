@@ -1,4 +1,4 @@
-import React, { createContext, useMemo, useCallback } from "react";
+import React, { createContext, useContext, useMemo, useCallback } from "react";
 import _ from "lodash";
 import { useAwareness, useDoc, useMap, useWebRtc } from "../../vendor/y-react";
 import { toast } from "react-hot-toast";
@@ -18,7 +18,8 @@ import tile1 from "./assets/tile-1.mp3";
 import finished from "./assets/finish.mp3";
 import won from "./assets/won.mp3";
 import { signalingServers, peerOpts } from "../../constants";
-import { BUILD, useSiteBuild } from "../../version";
+import { RoomHeard, useAutoSit } from "../../hooks/useAutoSit";
+import { useNewVersion } from "../../version";
 import { useKnock } from "../knock";
 import Talk from "../Talk";
 import { useBell } from "../../hooks/useBell";
@@ -58,14 +59,6 @@ const stored = (key) => {
     return null;
   }
 };
-const store = (key, value) => {
-  try {
-    sessionStorage.setItem(key, value);
-  } catch {
-    // blocked: nothing kept
-  }
-};
-
 export function OkeyProvider({ children }) {
   const { roomId } = useParams();
   const provider = useWebRtc(roomId, {
@@ -847,27 +840,19 @@ export function OkeyProvider({ children }) {
     if (seat) sit(seat);
   }, [currentUser, okeyState, states, sit]);
 
-  // Joining a table, sit down in its first empty seat, and again if another
-  // page took it first or a reset emptied them all; not once you've stood
-  // up or someone's freed your seat (your seat empty or gone, the same
-  // game). Only once the table has reached this page: an empty one of its
-  // own, written before, would go over everyone's (so the first one in a
-  // new room taps Sit). sessionStorage watch: only watch (the e2e's).
-  const seen = React.useRef(null);
-  const out = React.useRef(false);
-  const table = `${okeyState.gameId}/${okeyState.round}/${okeyState.gameState}`;
-  React.useEffect(() => {
-    const was = seen.current;
-    seen.current = me ? { table, seat: me } : null;
-    if (was && !me && was.table === table) {
-      const seat = okeyState.players.find((p) => p.id === was.seat);
-      if (!seat?.user && seat?.away !== currentUser?.id) out.current = true;
-    }
-    if (me || out.current || !currentUser || stored("watch")) return;
-    if (!shared) return;
-    const empty = okey.seatToJoin(okeyState, currentUser);
-    if (empty) sit(empty);
-  }, [me, table, okeyState, currentUser, shared, sit]);
+  // Joining a table, sit down in its first empty seat (useAutoSit)
+  const heard = useContext(RoomHeard);
+  useAutoSit({
+    seat: me ?? null,
+    table: `${okeyState.gameId}/${okeyState.round}/${okeyState.gameState}`,
+    ready: !!currentUser && (!!shared || heard),
+    kept: (id) => {
+      const seat = okeyState.players.find((p) => p.id === id);
+      return !!seat?.user || seat?.away === currentUser?.id;
+    },
+    pick: () => okey.seatToJoin(okeyState, currentUser),
+    sit,
+  });
 
   // a new name (the sidebar) goes on your seat, and nothing else changes
   React.useEffect(() => {
@@ -875,36 +860,13 @@ export function OkeyProvider({ children }) {
     if (next) setOkeyState(next);
   }, [currentUser, okeyState, setOkeyState]);
 
-  // everyone at the table says which build they run, and which deal of the
-  // game they have (awareness): a newer build there, or on the site, is
-  // offered (Board.jsx). Between hands the table's is picked up by itself,
-  // once one of its pages has our deal (not just come in, the game still on
-  // its way): it keeps the game while this page reloads, once a build, so a
-  // page the site still serves old can't loop. Never on the site's build
-  // alone: the whole table would reload at once, and the game with it.
-  const deal = shared?.deal;
-  React.useEffect(() => {
-    setLocalState((s) =>
-      s?.build === BUILD && s?.deal === deal ? s : { ...s, build: BUILD, deal },
-    );
-  }, [setLocalState, deal]);
-  const tableBuild = Math.max(
-    0,
-    ...[...states.values()].map((s) => s?.build ?? 0),
-  );
-  const keeper = [...states.values()].some(
-    (s) => s?.build > BUILD && s.deal === deal,
-  );
-  const siteBuild = useSiteBuild();
-  const newVersion =
-    tableBuild > BUILD ? "table" : siteBuild > BUILD ? "site" : null;
-  React.useEffect(() => {
-    if (!keeper || !shared) return;
-    if (okeyState.gameState === "play") return;
-    if (stored("reloadedFor") === String(tableBuild)) return;
-    store("reloadedFor", tableBuild);
-    if (stored("reloadedFor") === String(tableBuild)) location.reload();
-  }, [keeper, shared, okeyState.gameState, tableBuild]);
+  const newVersion = useNewVersion({
+    states,
+    setLocalState,
+    deal: shared?.deal,
+    // between hands
+    free: !!shared && okeyState.gameState !== "play",
+  });
 
   // the seat emptied, its hand left for a friend to sit down to; out of the
   // next deal unless someone does, unlike a phone that slept

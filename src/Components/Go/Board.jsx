@@ -2,8 +2,9 @@ import { Undo, tell, useChangedAt } from "../Table";
 import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
 import * as go from "./rules";
-import NextSign from "../Table/NextSign";
-import { nextOf, winsOf } from "../Table/match";
+import NextTap from "../Table/NextTap";
+import Spot, { useBoardKeys } from "../Table/Spot";
+import { winsOf } from "../Table/match";
 
 // The board on the table, each player's bowl of stones at their side of it
 // (go.css lays them out). The board is in --u, the lines' spacing: the
@@ -112,6 +113,10 @@ export default function Board({ state, table, rules = go }) {
     ) : null);
   const next = over && deal;
   useKey("n", next);
+  useBoardKeys(
+    me !== undefined && state.turn !== null,
+    (state.stones.length - 1) / 2,
+  );
   // a side's: words to both face to face, Undo and Pass to whoever's it is
   const side = (seat, isFar) => (
     <Side
@@ -178,8 +183,9 @@ export default function Board({ state, table, rules = go }) {
           />
         ))}
         {state.stones.map((seat, i) => (
-          <button
+          <Spot
             key={i}
+            id={i}
             className={`go-point${playing && seat === null ? " open" : ""}`}
             style={spot(i)}
             data-at={i}
@@ -187,17 +193,7 @@ export default function Board({ state, table, rules = go }) {
             onClick={() => tap(i)}
           />
         ))}
-        {next && (
-          <button
-            className="go-next"
-            aria-label={nextOf(state)}
-            aria-pressed={table.waits ? table.pressed : undefined}
-            title={nextOf(state)}
-            onClick={deal}
-          >
-            <NextSign table={table} />
-          </button>
-        )}
+        {next && <NextTap table={table} onClick={deal} />}
       </div>
       {side(near, false)}
     </div>

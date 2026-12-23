@@ -5,6 +5,7 @@ import {
   NEXT,
   SIT,
   START,
+  TURN_TIME,
   drawn,
   enter,
   pick,
@@ -444,7 +445,7 @@ test("a turn out of time plays the word on the board, or passes", async ({
   await ayse.getByRole("button", { name: DOTS }).click();
   await ayse.getByRole("button", { name: /^(Settings|Ayarlar)$/ }).click();
   await ayse
-    .locator("label", { hasText: /^(Time a turn|Tur süresi)/ })
+    .locator("label", { hasText: TURN_TIME })
     .locator("select")
     .selectOption("30");
   await ayse.keyboard.press("Escape");
@@ -460,7 +461,7 @@ test("a turn out of time plays the word on the board, or passes", async ({
       localStorage.setItem("turn-time", JSON.stringify(count));
       const last = { n, kind: "pass" };
       const hands = g.hands.with(0, [...hand]);
-      window.wordtiles.set({ ...g, hands, turn: 0, last });
+      window.wordtiles.set({ ...g, hands, turn: 0, last, since: n });
     }, hand);
   await deal(ayse, ["cat", "dog"]);
   await square(ayse, MIDDLE - 1).click();

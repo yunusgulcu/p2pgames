@@ -13,6 +13,8 @@ export const SETTINGS = /^(Settings|Ayarlar)$/;
 // whose presses start the next round (Settings.jsx): all, half or off
 export const WAIT_ALL = /^(Next round waits for|Sonraki el kimi bekler)$/;
 export const READY = /^(ready|hazır)$/;
+// a turn's time (Settings, everyone's)
+export const TURN_TIME = /^(Time a turn|Tur süresi)/;
 export const HINTS = /^(Key hints|Tuş ipuçları)$/;
 // a ready check after a break (⋯, hooks/useRoom.js): its item, its end, each
 // player's Ready, a move tried meanwhile, and how it ends
@@ -81,6 +83,9 @@ const made = new Set();
 export async function enter(browser, info, room, game, name, init) {
   const { viewport, hasTouch, locale } = info.project.use;
   const context = await browser.newContext({ viewport, hasTouch, locale });
+  // sitting down is the test's to do (hooks/useAutoSit.js), unless it's
+  // about that (join)
+  await context.addInitScript(() => sessionStorage.setItem("watch", "1"));
   // run in the page before its own scripts, every time it loads
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
@@ -89,6 +94,18 @@ export async function enter(browser, info, room, game, name, init) {
   await player(page, name, first && room);
   await page.goto(`/${room}`);
   if (first && FIRST[game]) await pick(page, FIRST[game]);
+  return page;
+}
+
+// a page in `room`, named, that sits down by itself, the room's first or not
+export async function join(browser, info, room, name) {
+  const { viewport, hasTouch, locale } = info.project.use;
+  const context = await browser.newContext({ viewport, hasTouch, locale });
+  const page = await context.newPage();
+  const first = !made.has(room);
+  made.add(room);
+  await player(page, name, first && room);
+  await page.goto(`/${room}`);
   return page;
 }
 
@@ -172,3 +189,9 @@ export async function movedOnReload(page, selector, there) {
   await page.waitForTimeout(1000);
   return page.evaluate(() => window.most);
 }
+
+// seated in seat 1 at Okey, as a page joining a table sits down by itself
+export const inSeat1 = (page, name = "Ayşe") =>
+  expect
+    .poll(() => page.evaluate(() => window.okey?.get()?.players[0].user?.name))
+    .toBe(name);

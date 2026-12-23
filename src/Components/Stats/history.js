@@ -1,3 +1,4 @@
+import { suitOf } from "../Cards/cards";
 import {
   countBy,
   groupBy,
@@ -326,17 +327,110 @@ function okeyCounts(prev, view, add, ms, memo) {
 }
 
 // Backgammon (not the checkers on the back of its case): dice rolled,
-// doubles among them, and checkers sent to the bar, by who sent them
-function backgammonCounts(prev, view, add) {
+// doubles among them, checkers sent to the bar, by who sent them, and those
+// back in from it at the first roll
+function backgammonCounts(prev, view, add, ms, memo) {
   if (!view.checkers || !prev.checkers) return;
+  const { by } = view;
   if (view.rolled !== prev.rolled) {
-    add(view.by, "rolls");
-    if (view.dice[0] === view.dice[1]) add(view.by, "doubles");
+    add(by, "rolls");
+    if (view.dice[0] === view.dice[1]) add(by, "doubles");
+    if (memo.barred === by && view.turn === by) add(by, "entered");
+    memo.barred = null;
   }
-  for (const s of [0, 1]) {
-    const hit = view.checkers[s][BAR] - prev.checkers[s][BAR];
-    if (hit > 0) add(1 - s, "hits", hit);
+  // a hit taken back wasn't one; one's own checker back on the bar isn't
+  const other = 1 - by;
+  const hit = view.checkers[other]?.[BAR] - prev.checkers[other]?.[BAR];
+  if (hit && ["move", "undo"].includes(view.last.kind)) {
+    add(by, "hits", hit);
+    memo.barred = view.checkers[other][BAR] ? other : null;
   }
+}
+
+// Checkers and Dama: the other's pieces taken, and kings made, by whoever
+// moved, or took the move back
+function checkersCounts(prev, view, add) {
+  if (!view.cells || !prev.cells) return;
+  const kind = view.last.kind;
+  if (kind !== "hop" && kind !== "undo") return;
+  const by = kind === "undo" ? view.turn : prev.turn;
+  const more = (of) =>
+    view.cells.filter((p) => p && of(p)).length -
+    prev.cells.filter((p) => p && of(p)).length;
+  const taken = -more((p) => p.seat !== by);
+  const kings = more((p) => p.seat === by && p.king);
+  if (taken) add(by, "taken", taken);
+  if (kings) add(by, "kings", kings);
+}
+
+// Batak: bids passed, and a trick taken with a trump over another suit; as
+// each deal ends, its tricks, the bid (the highest one taken), made or
+// missed, and who took none at all
+function batakCounts(prev, view, add) {
+  if (prev.phase === "bid" && view.phase !== "bid") {
+    view.bids?.forEach((b, s) => b === 0 && add(s, "passes"));
+  }
+  if (view.last.kind === "trick" && view.last.n !== prev.last.n) {
+    const { cards, by } = view.lastTrick;
+    const won = cards.find((c) => c.seat === by).card;
+    const cut =
+      suitOf(won) === view.trump && suitOf(cards[0].card) !== view.trump;
+    if (cut) add(by, "cuts");
+  }
+  const deals = (v) => v.rows?.length ?? 0;
+  if (deals(view) !== deals(prev) + 1) return;
+  const { bidder, contract, points } = view.rows.at(-1);
+  add(bidder, "high", contract);
+  view.taken.forEach((n, s) => {
+    if (n) add(s, "tricks", n);
+    if (s === bidder) add(s, points[s] > 0 ? "made" : "broke");
+    else if (!n) add(s, "none");
+  });
+}
+
+// Word tiles: words made; a turn's points, its words and the longest of
+// them, the most of each; all seven tiles laid at once, jokers laid, and
+// turns that laid nothing
+function wordCounts(prev, view, add) {
+  if (view.moves.length !== prev.moves.length + 1) return;
+  const { seat, points, words } = view.moves.at(-1);
+  if (!words?.length) return add(seat, "idle");
+  add(seat, "best", points);
+  add(seat, "long", Math.max(...words.map((w) => [...w].length)));
+  add(seat, "words", words.length);
+  add(seat, "crossed", words.length);
+  const put = view.last.put ?? [];
+  if (put.length === 7) add(seat, "sevens");
+  // a joker's square has its sign after the letter (WordTiles/letters.js)
+  const jokers = put.filter((at) => [...view.board[at]].length > 1).length;
+  if (jokers) add(seat, "jokers", jokers);
+}
+
+// at every table but Okey, whose turns have a wait in them: a turn's time,
+// from the one before it, a Batak card a turn of its own (whoever takes a
+// trick leads the next); not one seen in part, across a gap.
+// shortcut: a ready check's wait counts in the turn it held; record the
+// check with the game if a title goes wrong by it
+function turnCounts(kind, prev, view, add, ms, memo) {
+  const player = prev.turn;
+  if (prev.id !== view.id || player === null || prev.phase === "over") {
+    memo.turn = 0;
+    return;
+  }
+  memo.turn = (memo.turn ?? 0) + ms;
+  if (view.last?.kind === "undo") memo.partly = true;
+  const passed =
+    view.turn !== player ||
+    !!view.winner ||
+    (kind === "batak" && view.last.n !== prev.last.n);
+  if (!passed) return;
+  if (!memo.partly) {
+    add(player, "turnMs", memo.turn);
+    add(player, "longest", memo.turn);
+    add(player, "turns");
+  }
+  memo.turn = 0;
+  memo.partly = false;
 }
 
 // Okey's, from the score sheet at the game's end: the most points in one
@@ -364,15 +458,27 @@ function okeyEnd(end, seat) {
   };
 }
 
-const COUNTS = { okey: okeyCounts, backgammon: backgammonCounts };
+const COUNTS = {
+  okey: okeyCounts,
+  backgammon: backgammonCounts,
+  checkers: checkersCounts,
+  batak: batakCounts,
+  wordtiles: wordCounts,
+};
+// what a game's counted and given titles as: checkers, on the back of the
+// backgammon case, its own
+export const gameOf = (kind, mode) =>
+  ["checkers", "dama"].includes(mode) ? "checkers" : kind;
 
 // the stats a game's summary has, worked out again for every game recorded
 // whenever this changes
-export const VERSION = 5;
+export const VERSION = 6;
 
-// Okey's titles, in the order the full table shows them (Awards.jsx), each
+// The titles, in the order the full table shows them (Awards.jsx), each
 // for whoever did the most of it at that game's table: `of`, a player's
-// number, else their count of that name; `least`, the smallest wins
+// number, else their count of that name; `least`, the smallest wins; `in`,
+// the games it's given at, Okey when not given
+const EVERY = ["okey", "backgammon", "checkers", "go", "batak", "wordtiles"];
 const pace = (p) => (p.bot || !p.turns ? null : p.turnMs / p.turns);
 export const TITLES = {
   took: { name: "The Scavenger" },
@@ -392,11 +498,12 @@ export const TITLES = {
   missed: { name: "Missed It" },
   close: { name: "So Close" },
   held: { name: "Poker Face" },
-  quick: { name: "Quick Draw", of: pace, least: true },
+  quick: { name: "Quick Draw", of: pace, least: true, in: EVERY },
   slow: {
     name: "The Thinker",
     of: (p) => (p.bot ? null : (p.longest ?? 0)),
     amount: true,
+    in: EVERY,
   },
   okeys: { name: "Lucky Draw" },
   again: { name: "Déjà Vu" },
@@ -411,7 +518,30 @@ export const TITLES = {
     name: "Be Right Back",
     of: (p) => Math.floor((p.awayMs ?? 0) / MINUTE),
   },
+  doubles: { name: "Lucky Roller", in: ["backgammon"] },
+  hits: { name: "The Bouncer", in: ["backgammon"] },
+  entered: { name: "Straight Back In", in: ["backgammon"] },
+  taken: { name: "The Hunter", in: ["checkers", "go"] },
+  kings: { name: "Royal House", in: ["checkers"] },
+  tricks: { name: "Trick Magnet", in: ["batak"] },
+  high: { name: "The Gambler", amount: true, in: ["batak"] },
+  made: { name: "True to Their Word", in: ["batak"] },
+  broke: { name: "Big Talker", in: ["batak"] },
+  none: { name: "Empty-handed", in: ["batak"] },
+  cuts: { name: "The Cutter", in: ["batak"] },
+  passes: { name: "The Quiet One", in: ["batak"] },
+  best: { name: "Big Word", amount: true, in: ["wordtiles"] },
+  long: { name: "Long Story", amount: true, in: ["wordtiles"] },
+  words: { name: "The Wordsmith", in: ["wordtiles"] },
+  crossed: { name: "Crossroads", amount: true, in: ["wordtiles"] },
+  sevens: { name: "Clean Sweep", in: ["wordtiles"] },
+  jokers: { name: "Star Player", in: ["wordtiles"] },
+  idle: { name: "Lost for Words", in: ["wordtiles"] },
 };
+
+// the titles given at `game` (gameOf); a game with none of its own has none
+export const titlesOf = (game) =>
+  Object.keys(TITLES).filter((k) => (TITLES[k].in ?? ["okey"]).includes(game));
 
 // a player's number for title `k`, or null for none (a bot's pace)
 export const numberOf = (p, k) =>
@@ -443,9 +573,9 @@ function standing(players, p, k) {
 // A title for everyone, each going to one player: whoever has the most of
 // it, where they stand out most, however narrowly; whoever has the most of
 // nothing left gets the one they come nearest in
-export function withTitles(players) {
+export function withTitles(players, game = "okey") {
   const picks = sortBy(
-    Object.keys(TITLES).flatMap((k) => {
+    titlesOf(game).flatMap((k) => {
       const best = winners(players, k);
       return players
         .filter((p) => numberOf(p, k) > 0)
@@ -474,7 +604,7 @@ export function withTitles(players) {
 // shortcut: the most any page counted, not a merge of their steps: a page
 // that missed a take put back (101's, counted off) keeps the higher count;
 // merge the steps if a title is seen going to the wrong player
-export function together(posts) {
+export function together(posts, game) {
   const byId = new Map();
   for (const [, players] of sortBy(posts, ([key]) => key)) {
     for (const p of players) {
@@ -489,7 +619,7 @@ export function together(posts) {
       }
     }
   }
-  return withTitles([...byId.values()]);
+  return withTitles([...byId.values()], game);
 }
 
 // who sits where, seat → { id, name, bot }: Okey's seats, a table's as it
@@ -536,10 +666,10 @@ const sameName = (a, b) =>
 function people(kind, views) {
   const byId = {};
   const lastIn = {};
-  const count = COUNTS[kind];
+  const count = COUNTS[gameOf(kind, views[0].view.mode)];
   const memo = {};
   // the most of its kind, not added up
-  const most = ["big", "longest"];
+  const most = ["big", "longest", "best", "long", "crossed", "high"];
   const plus = (k, a = 0, b = 0) => (most.includes(k) ? Math.max(a, b) : a + b);
   const add = (seat, key, by = 1) => {
     const p = lastIn[seat];
@@ -553,8 +683,10 @@ function people(kind, views) {
       lastIn[seat] = p;
     }
     if (gap) Object.assign(memo, { drawn: null, taken: null, partly: true });
-    else if (count && i > 0) {
-      count(views[i - 1].view, view, add, between(views, i), memo);
+    else if (i > 0) {
+      const [prev, ms] = [views[i - 1].view, between(views, i)];
+      count?.(prev, view, add, ms, memo);
+      if (kind !== "okey") turnCounts(kind, prev, view, add, ms, memo);
     }
   });
   const end = views.at(-1).view;
@@ -596,8 +728,8 @@ function people(kind, views) {
 
 // A finished game's summary from its record (`meta`: its id, kind, mode,
 // who recorded it, `me`), or null with nothing to replay: when it was
-// played, for how long (between), and who played it (people), with Go's stones taken at the end, and
-// Okey's titles.
+// played, for how long (between), and who played it (people), with Go's
+// stones taken at the end, and their titles.
 // each page summarizes its own record, so a page with a gap can
 // count fewer and give other titles; copies put together later fix that
 export function summarize(meta, steps) {
@@ -620,7 +752,7 @@ export function summarize(meta, steps) {
     start: views[0].at,
     end: last.at,
     ms: sum(views.slice(1).map((_, i) => between(views, i + 1))),
-    players: meta.kind === "okey" ? withTitles(players) : players,
+    players: withTitles(players, gameOf(meta.kind, meta.mode)),
   };
 }
 

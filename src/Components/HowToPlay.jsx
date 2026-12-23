@@ -66,6 +66,11 @@ const OKEY_KEYS = [
     "Spread the discards, while it's held, where they can be looked through",
   ],
 ];
+// a board's (Table/Spot.jsx)
+const BOARD_KEYS = [
+  ["← → ↑ ↓", "Move over the board"],
+  ["Space", "Tap where you are"],
+];
 // and at every table
 const KEYS = [
   ["R", "Ready check"],
@@ -87,6 +92,7 @@ export const RULES = {
   tictactoe: {
     classic: {
       title: "Tic-tac-toe",
+      keys: BOARD_KEYS,
       lines: [
         TTT,
         "Three of yours in a row, across, down or diagonally, wins the game and a point.",
@@ -94,6 +100,7 @@ export const RULES = {
     },
     super: {
       title: "Super tic-tac-toe",
+      keys: BOARD_KEYS,
       lines: [
         TTT,
         "Nine small boards in one. Where you mark in a small board sends the other to that board of the nine.",
@@ -104,6 +111,7 @@ export const RULES = {
   backgammon: {
     tavla: {
       title: "Backgammon",
+      keys: [["Space", "Roll"], ...BOARD_KEYS],
       lines: [
         "Race your 15 checkers round to your home, the last six points, then bear them off. The first to bear off all 15 wins.",
         "Tap Roll to throw the dice. Each die moves a checker that many points; a double moves four times. Every die that can be played must be.",
@@ -115,8 +123,9 @@ export const RULES = {
     },
     checkers: {
       title: "Checkers",
+      keys: BOARD_KEYS,
       lines: [
-        "Men step diagonally forward on the dark squares; black moves first.",
+        "Men step diagonally forward on the dark squares; black moves first, and you swap colours each game.",
         "Jump a piece next to yours, onto the empty square past it, to take it, and jump on while you can. A jump has to be taken.",
         "A man reaching the far row becomes a king, stepping and jumping both ways.",
         "Take or block all the other's pieces to win. 40 moves each with no jump and no man going forward is a draw.",
@@ -124,8 +133,9 @@ export const RULES = {
     },
     dama: {
       title: "Dama",
+      keys: BOARD_KEYS,
       lines: [
-        "Men step straight forward or sideways, never back; white moves first.",
+        "Men step straight forward or sideways, never back; white moves first, and you swap colours each game.",
         "Jump a piece next to yours to take it, and jump on while you can. A jump has to be taken, and of them the one taking the most.",
         "A man reaching the far row becomes a king: it goes any distance straight, and jumps a piece from afar, landing anywhere past it.",
         "Take or block all the other's pieces to win. A king against a lone man is a draw, as are 40 moves each with no jump and no man going forward.",
@@ -135,8 +145,9 @@ export const RULES = {
   go: {
     go: {
       title: "Go",
+      keys: [...BOARD_KEYS, ["P", "Pass"]],
       lines: [
-        "Take turns putting a stone on an empty point, black first. Tap your bowl to pass.",
+        "Take turns putting a stone on an empty point, black first; you swap colours each game. Tap your bowl to pass.",
         "Stones with no empty point beside them, alone or joined in a line, are captured.",
         "No stone may go where it would have none, unless it captures; nor may a capture undo the last one at once (ko).",
         "Two passes in a row end the game. Each side counts its stones on the board and the empty points only its stones surround; white gets 7.5 more for going second.",
@@ -148,6 +159,7 @@ export const RULES = {
   fourinarow: {
     fourinarow: {
       title: "Four in a row",
+      keys: BOARD_KEYS,
       lines: [
         "Take turns dropping a disc down a column, where it rests on the ones under it. Black starts; the other starts the next game.",
         "Four or more of yours in a line, across, down or diagonally, wins the game and a point.",
@@ -158,6 +170,7 @@ export const RULES = {
   gomoku: {
     gomoku: {
       title: "Five in a row",
+      keys: BOARD_KEYS,
       lines: [
         "Take turns putting a stone on an empty point of the 15×15 board. Black starts; the other starts the next game.",
         "Five or more of yours in a line, across, down or diagonally, wins the game and a point.",

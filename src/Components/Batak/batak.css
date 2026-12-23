@@ -36,7 +36,13 @@
   /* the middle the frame's width, the plates above and below it free to
      be wider */
   grid-template-columns: minmax(0, 1fr) calc(var(--cw) * 4) minmax(0, 1fr);
-  grid-template-rows: var(--row) minmax(0, 1fr) var(--row) auto;
+  /* a hand's row whether there's one or not, so nothing moves as you sit
+     down, the cards are dealt, or the last one's played */
+  --hand: calc(var(--cw) * (1.6 + var(--rows) * 0.5));
+  grid-template-rows: var(--row) minmax(0, 1fr) var(--row) minmax(
+      var(--hand),
+      auto
+    );
   grid-template-areas:
     ". top ."
     "left middle right"
@@ -96,7 +102,9 @@
       110px
     );
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: var(--row) auto minmax(0, 1fr) var(--row) auto;
+    grid-template-rows:
+      var(--row) auto minmax(0, 1fr) var(--row)
+      minmax(var(--hand), auto);
     grid-template-areas:
       "top top"
       "left right"
@@ -212,10 +220,17 @@
   border-radius: calc(var(--plate) / 2);
 }
 
-/* an empty seat's Sit and bot are 44px tall (table.css): its plate that high */
+/* a turn's time (TurnTime.jsx) clear of the face */
+.bk-at .tb-time {
+  left: calc(var(--face) + 4px);
+}
+
+/* an empty seat's Sit and bot are 44px tall (table.css): its plate that
+   high, over its row's edges, so nothing moves as the seat's taken */
 .bk-at .tb-plate:has(.tb-sit) {
   gap: 2px;
   height: 48px;
+  margin-block: calc((var(--plate) - 48px) / 2);
   padding-left: calc(var(--face) + 1px);
   padding-right: 4px;
   border-radius: 24px;
@@ -809,9 +824,7 @@
   justify-content: center;
   width: 100%;
   padding-top: calc(var(--cw) * 0.2 * (1 - var(--rows)));
-  /* a card's height with none in it (before a deal, after the last card),
-     so nothing above moves */
-  min-height: calc(var(--cw) * (1.6 + var(--rows) * 0.5));
+  min-height: var(--hand);
 }
 
 .bk-table.rows .bk-hand {

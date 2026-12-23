@@ -4,8 +4,9 @@ import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
 import { colOf, hop, movable, rowOf, targets, undo, whyNot } from "./rules";
 import "./checkers.css";
-import NextSign from "../Table/NextSign";
-import { nextOf, winsOf } from "../Table/match";
+import NextTap from "../Table/NextTap";
+import Spot, { useBoardKeys } from "../Table/Spot";
+import { winsOf } from "../Table/match";
 
 // The back of the backgammon case: a board of eight by eight, walnut and
 // ash, the backgammon checkers on it (backgammon.css) and each player's
@@ -93,6 +94,7 @@ export default function Board({ state, table }) {
   const back = state.back?.seat;
   const canUndo = mine.includes(back) && state.turn !== null;
   useKey("n", over && deal);
+  useBoardKeys(me !== undefined && state.turn !== null, sel ?? from[0] ?? 0);
   const side = (seat, isFar) => (
     <Side
       far={isFar}
@@ -116,8 +118,9 @@ export default function Board({ state, table }) {
     const [x, y] = spot(i, near);
     const dark = (rowOf(i) + colOf(i)) % 2 === 1;
     squares.push(
-      <button
+      <Spot
         key={i}
+        id={i}
         className={`ck-square${dark ? " dark" : ""}${to.includes(i) ? " target" : ""}`}
         style={{ "--x": x, "--y": y }}
         data-at={i}
@@ -152,17 +155,7 @@ export default function Board({ state, table }) {
           {squares}
           {pieces}
         </div>
-        {over && deal && (
-          <button
-            className="ck-next"
-            aria-label={nextOf(state)}
-            aria-pressed={table.waits ? table.pressed : undefined}
-            title={nextOf(state)}
-            onClick={deal}
-          >
-            <NextSign table={table} />
-          </button>
-        )}
+        {over && deal && <NextTap table={table} onClick={deal} />}
       </div>
       {side(near, false)}
     </div>

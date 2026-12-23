@@ -17,6 +17,7 @@ import { Help, SiteButtons } from "../Components/SiteButtons";
 import Menu, { useRoomGame } from "../Components/Menu";
 import Okey from "../Components/Okey";
 import { LastSeen, Reconnecting } from "../Components/Reconnect";
+import { RoomHeard } from "../hooks/useAutoSit";
 import { useRoomSync } from "../hooks/useRoom";
 import { useKey } from "../hooks/useKey";
 import { lastRoom, useCutOff } from "../hooks/lastRoom";
@@ -47,6 +48,8 @@ const GAMES = {
 // while they're waited for, and `carryOn` goes on without them.
 // The room's first page doesn't wait: the login writes a new room's game,
 // and the e2e's say so, once (sessionStorage alone: the room's id).
+// more of nobody answering, ms, before a seat's taken for this page
+const QUIET = 2000;
 function useKnown() {
   const { roomId } = useParams();
   const provider = useWebRtc(roomId, { signaling: signalingServers, peerOpts });
@@ -61,6 +64,10 @@ function useKnown() {
       return false; // blocked: it waits
     }
   });
+  // all there is in the room is here (hooks/useAutoSit.js): not just known,
+  // but come from everyone in it, or no one's answered for a while longer
+  const [sure, setSure] = useState(heard || !webrtc);
+  const [quiet, setQuiet] = useState(false);
   const [last] = useState(() => (heard ? null : lastRoom(roomId)));
   const [waiting, setWaiting] = useState(false);
   // nobody answered: the game and its way of playing this tab was at
@@ -79,7 +86,7 @@ function useKnown() {
   };
   // whom this page is connected to and whose presence it has, for players
   // in one room who can't see each other (TODO.md): sent with a report
-  // (Okey's ⋯ → Report a problem), and read from the console on the live
+  // (⋯ → Report a problem), and read from the console on the live
   // site too (window.room.peers())
   useEffect(() => {
     globalThis.room = {
@@ -106,6 +113,18 @@ function useKnown() {
     Y.applyUpdate(room.doc, last.state);
     setHeard(true);
   };
+  useEffect(() => {
+    if (sure) return;
+    const answered = () => provider.room?.webrtcConns.size > 0;
+    const all = () => answered() && provider.room.synced && setSure(true);
+    provider.on("synced", all);
+    all();
+    const timer = quiet && setTimeout(() => answered() || setSure(true), QUIET);
+    return () => {
+      provider.off("synced", all);
+      clearTimeout(timer);
+    };
+  }, [provider, sure, quiet]);
   const go = useRef();
   go.current = { seed, carryOn };
   useEffect(() => {
@@ -115,7 +134,12 @@ function useKnown() {
     const { seed, carryOn } = go.current;
     const answered = () => provider.room?.webrtcConns.size > 0;
     // no one: wait for those who were here, or it's empty
-    const quiet = () => (last ? setWaiting(true) : (seed(), done()));
+    const nobody = () => {
+      if (last) return setWaiting(true);
+      seed();
+      setQuiet(true);
+      done();
+    };
     // no WebRTC (constants.js): no one to hear, so alone at once
     if (!webrtc) {
       seed();
@@ -124,7 +148,7 @@ function useKnown() {
     let alone;
     const reached = () => {
       clearTimeout(alone);
-      alone = setTimeout(() => answered() || quiet(), 1000);
+      alone = setTimeout(() => answered() || nobody(), 1000);
     };
     const conns = provider.signalingConns;
     if (conns.some((c) => c.connected)) reached();
@@ -141,7 +165,7 @@ function useKnown() {
     if (provider.room?.synced && answered()) synced({ synced: true });
     // the room's state come, from one who went on with it
     doc.on("update", done);
-    const slow = setTimeout(last ? quiet : done, 6000);
+    const slow = setTimeout(last ? nobody : done, 6000);
     return () => {
       clearTimeout(alone);
       clearTimeout(slow);
@@ -154,6 +178,7 @@ function useKnown() {
     known: has || heard,
     last: waiting ? last : null,
     carryOn,
+    sure,
   };
 }
 
@@ -220,7 +245,7 @@ export default function Root() {
   const playing = usePlaying((s) => s.mode);
   // nothing to pick, nor a game shown, till the room's is known: someone
   // joining would see Okey first, or take the room there
-  const { known, last, carryOn } = useKnown();
+  const { known, last, carryOn, sure } = useKnown();
   // the game this tab is at, and how it's played, for a reload alone in
   // the room (useKnown): the room's own, never Okey shown while it's on
   // its way
@@ -278,7 +303,9 @@ export default function Root() {
       <div id="detail">
         <Caught key={game}>
           <Suspense fallback={<>...</>}>
-            <Game />
+            <RoomHeard.Provider value={sure}>
+              <Game />
+            </RoomHeard.Provider>
             {cut && !alone && <Reconnecting onCarry={() => setAlone(true)} />}
           </Suspense>
         </Caught>

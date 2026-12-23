@@ -54,7 +54,10 @@ export default function Backgammon() {
     ["White", "Black"],
     "tavla",
     botOf,
-    { points: (mode) => mode === "tavla" },
+    {
+      points: (mode) => mode === "tavla",
+      swaps: (mode) => mode !== "tavla",
+    },
   );
   const { game } = table;
   // the game's own kind, or before one, the one picked
@@ -113,8 +116,7 @@ export default function Backgammon() {
           left={left}
           names={table.names}
           note={table.note}
-          act={table.act}
-          deal={table.deal}
+          table={table}
         />
       ) : (
         <Checkers state={state} table={table} />

@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { t } from "../i18n";
+import { Confirm } from "./Confirm";
 import "./watch.css";
 
 // Watching a hand by its player's leave (useWatch, hooks/useWatch.js), as
@@ -78,3 +79,22 @@ export const WatcherItems = ({ watch, then }) =>
       {t(`No more watching for: ${name}`)}
     </button>
   ));
+
+// A seat played meanwhile by someone let watch its hand: `to` ([{ id, name
+// }]) those it can go to, `lend(id)`; `takeBack`, its player back; and
+// `giveBack`, whoever plays it done with it (null where there's none)
+export const LendItems = ({ to, lend, takeBack, giveBack, then }) => (
+  <>
+    {to.map(({ id, name }) => (
+      <Confirm
+        key={id}
+        label={t(`Let ${name} play`)}
+        onConfirm={then(() => lend(id))}
+      />
+    ))}
+    {takeBack && <button onClick={then(takeBack)}>{t("I'm back")}</button>}
+    {giveBack && (
+      <button onClick={then(giveBack)}>{t("Give the seat back")}</button>
+    )}
+  </>
+);

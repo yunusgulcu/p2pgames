@@ -142,20 +142,6 @@
   pointer-events: none;
 }
 
-.fr-next {
-  position: absolute;
-  inset: 0;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  cursor: pointer;
-}
-
-.fr-next:is(:hover, :active) {
-  box-shadow: none;
-  transform: none;
-}
-
 .fr-side {
   display: flex;
   justify-content: center;

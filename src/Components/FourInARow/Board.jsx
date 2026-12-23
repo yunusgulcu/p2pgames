@@ -2,8 +2,9 @@ import { Undo, tell, useChangedAt } from "../Table";
 import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
 import { WIDE, drop, undo, whyNot } from "./rules";
-import NextSign from "../Table/NextSign";
-import { nextOf, winsOf } from "../Table/match";
+import NextTap from "../Table/NextTap";
+import Spot, { useBoardKeys } from "../Table/Spot";
+import { winsOf } from "../Table/match";
 
 // The rack on the table, standing: a tap on a column drops a disc down it
 // (fourinarow.css lays it out, in --u, a place's width). Under it, a word
@@ -45,6 +46,7 @@ export default function Board({ state, table }) {
           : null);
   const next = over && deal;
   useKey("n", next);
+  useBoardKeys(me !== undefined && state.turn !== null, (WIDE - 1) / 2);
 
   const canUndo = back && mine.includes(back.seat);
   const side = (far) => (
@@ -68,8 +70,9 @@ export default function Board({ state, table }) {
           />
         ))}
         {Array.from({ length: WIDE }, (_, col) => (
-          <button
+          <Spot
             key={col}
+            id={col}
             className={`fr-col${playing && state.stones[col] === null ? ` open ${COLOR[me]}` : ""}`}
             style={{ "--x": col }}
             data-col={col}
@@ -77,17 +80,7 @@ export default function Board({ state, table }) {
             onClick={() => tap(col)}
           />
         ))}
-        {next && (
-          <button
-            className="fr-next"
-            aria-label={nextOf(state)}
-            aria-pressed={table.waits ? table.pressed : undefined}
-            title={nextOf(state)}
-            onClick={deal}
-          >
-            <NextSign table={table} />
-          </button>
-        )}
+        {next && <NextTap table={table} onClick={deal} />}
       </div>
       {side(false)}
     </div>

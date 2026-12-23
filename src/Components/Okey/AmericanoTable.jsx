@@ -28,13 +28,10 @@ import {
 } from "./constants";
 import Tile, { TileFace, lastTurn, markOf } from "./Tile";
 import { t } from "../../i18n";
-import { useSharedSummary } from "../Stats/store";
-import { useAuthStore } from "../../hooks/useStore";
 import { ScoreSheet } from "../ScoreSheet";
 import { initial } from "../botName";
 import { setupOf } from "./rulesets";
-import { TITLES } from "../Stats/history";
-import { Awards } from "../Stats/Awards";
+import { useTitles } from "../Stats/Awards";
 import "./fresh.css";
 
 // What the tiles held over a meld (one, or a pick: `ids`) would do there, by
@@ -586,13 +583,7 @@ export function Scores() {
   const scores = okeyState.scores ?? {};
   const lobby = gameState === "start";
   const over = gameState === "finish";
-  const me = useAuthStore((s) => s.currentUser?.id);
-  const all = useSharedSummary(over ? okeyState.gameId : null, me);
-  // whoever has the seat at the end, in the game's summary (one who left
-  // has no result there), and their title, if they won one
-  const at = (p) => all?.find((x) => x.seat === p.id && x.result);
-  const titleOf = (p) => at(p)?.title;
-  const [award, setAward] = useState(null);
+  const titles = useTitles(over ? okeyState.gameId : null, "okey");
   // every seat at the table, empty ones too (between games: P1, P2…); a
   // freed seat keeps its column: whoever sits there next carries it on
   const seated = tableSeats(okeyState).map((p) => p.id);
@@ -651,16 +642,7 @@ export function Scores() {
                   <span className="name">{name(p)}</span>
                 </span>
               ))}
-              {team.filter(titleOf).map((p) => (
-                <button
-                  key={p.id}
-                  className="title"
-                  aria-label={t(TITLES[titleOf(p)].name)}
-                  onClick={() => setAward(titleOf(p))}
-                >
-                  {narrow ? "🏆" : t(TITLES[titleOf(p)].name)}
-                </button>
-              ))}
+              {team.map((p) => titles.of(p.id, narrow))}
             </>
           ),
         }))}
@@ -688,9 +670,7 @@ export function Scores() {
         totals={columns.map(total)}
         lead={lead}
       />
-      {award && all && (
-        <Awards all={all} title={award} onClose={() => setAward(null)} />
-      )}
+      {titles.dialog}
     </>
   );
 }

@@ -14,10 +14,12 @@ import {
   whyNot,
 } from "./rules";
 import { t } from "../../i18n";
+import Spot, { useBoardKeys } from "../Table/Spot";
 import { useKey } from "../../hooks/useKey";
 import { Undo, tell as told, useChangedAt, useHeard, useTok } from "../Table";
 import diceSound from "./assets/dice.mp3";
-import { nextOf, winsOf } from "../Table/match";
+import NextTap from "../Table/NextTap";
+import { winsOf } from "../Table/match";
 
 // The board as the viewer sits at it: their home bottom right, their
 // checkers coming round from top right, the borne-off tray on the right,
@@ -239,12 +241,11 @@ function toss(yaw, from) {
 }
 
 // a die at x, y on `n`, turned `yaw`, its shadow under it on the felt:
-// thrown in (`toss`), or lying still, up already when the page opened;
-// lit when it's `ready` to be picked up and thrown again
-function Die({ n, used, toss, x, y, yaw, ready }) {
+// thrown in (`toss`), or lying still, up already when the page opened
+function Die({ n, used, toss, x, y, yaw }) {
   return (
     <span
-      className={`bg-die${used ? " used" : ""}${toss ? "" : " still"}${ready ? " ready" : ""}`}
+      className={`bg-die${used ? " used" : ""}${toss ? "" : " still"}`}
       data-n={n}
       style={{
         ...toss?.style,
@@ -277,9 +278,8 @@ function Die({ n, used, toss, x, y, yaw, ready }) {
 
 // The roll, the dice played faded: thrown once, heard as the first of them
 // hits the felt (`onLand`), then they stay where they came to rest till
-// the next roll (keyed by it, Board). Once a game's won a tap on them
-// starts the next, `onThrow` (`label`, its key `cap`), lit till then.
-function Dice({ state, viewer, still, onLand, onThrow, label, cap }) {
+// the next roll (keyed by it, Board).
+function Dice({ state, viewer, still, onLand }) {
   const { dice, left } = state;
   const all = dice[0] === dice[1] ? [...dice, ...dice] : dice;
   const [spots] = useState(() => landing(all.length));
@@ -309,33 +309,7 @@ function Dice({ state, viewer, still, onLand, onThrow, label, cap }) {
       yaw,
     };
   });
-  // round the dice, room for a finger
-  const xs = shown.map((d) => d.x);
-  const ys = shown.map((d) => d.y);
-  const [x0, y0] = [Math.min(...xs) - 0.7, Math.min(...ys) - 0.7];
-  return (
-    <>
-      {shown.map((d, i) => (
-        <Die key={i} {...d} toss={throws?.[i]} ready={!!onThrow} />
-      ))}
-      {onThrow && (
-        <button
-          className="bg-throw"
-          style={{
-            "--x": x0,
-            "--y": y0,
-            "--w": Math.max(...xs) + 0.7 - x0,
-            "--h": Math.max(...ys) + 0.7 - y0,
-          }}
-          aria-label={label}
-          title={label}
-          onClick={onThrow}
-        >
-          <kbd>{cap}</kbd>
-        </button>
-      )}
-    </>
-  );
+  return shown.map((d, i) => <Die key={i} {...d} toss={throws?.[i]} />);
 }
 
 // ten throws of two dice on a board (OpenGameArt, CC0), each from its first
@@ -360,8 +334,8 @@ const TWICE_MS = 400;
 
 // `mine`: the seats this page plays, both on one device, the one to move
 // playing. `across`: the two playing on it sit face to face, the board
-// between them: what's one's to read is turned to them (`over`). `deal`:
-// the next game, once one's won, for those seated.
+// between them: what's one's to read is turned to them (`over`).
+// `table`: Table's, its `act` and `deal`, the next game, for those seated.
 export default function Board({
   state,
   live,
@@ -371,9 +345,9 @@ export default function Board({
   left,
   names,
   note,
-  act,
-  deal,
+  table,
 }) {
+  const { act, deal } = table;
   const me = mine.includes(state.turn) ? state.turn : mine[0];
   const view = { viewer, left };
   const away = (seat) => across && seat !== viewer;
@@ -506,6 +480,8 @@ export default function Board({
   const own = (pos) =>
     me === viewer || pos === BAR || pos === OFF ? pos : 25 - pos;
   const hit = (pos) => ({
+    as: "div",
+    id: pos,
     "data-pos": pos,
     onPointerDown: (e) => down(e, own(pos)),
     onClick: () => click(own(pos)),
@@ -516,14 +492,14 @@ export default function Board({
     const { col, top } = spot(view, viewer, n);
     const dark = (col + (top ? 0 : 1)) % 2;
     points.push(
-      <div
+      <Spot
         key={n}
         className={`bg-point${top ? " top" : ""}${dark ? " dark" : ""}${to.has(own(n)) ? " target" : ""}`}
         style={{ "--x": colX(col), "--y": top ? FRAME : H - FRAME - POINT_H }}
         {...hit(n)}
       >
         <div className="bg-spike" />
-      </div>,
+      </Spot>,
     );
   }
 
@@ -629,11 +605,15 @@ export default function Board({
   const name = (seat) => names[seat];
   const won = state.winner;
   // Space rolls, as the Roll button; N, once it's won, or a tap on the
-  // dice, starts the next game
+  // board, starts the next game
   const onRoll = canRoll && (() => act(rollFor(state, me)));
   const onNext = rolled && won ? deal : null;
   useKey(" ", onRoll);
   useKey("n", onNext);
+  useBoardKeys(
+    me !== undefined && state.turn >= 0 && !state.winner,
+    own(sel ?? from[0] ?? 6),
+  );
   // who won: the half's width, to be read at a glance
   const statusW = won || across ? 5.6 : 3.3;
 
@@ -673,12 +653,14 @@ export default function Board({
         />
         <div className="bg-field" style={{ "--x": FIELD_X, ...inside(6) }} />
         <div className="bg-field" style={{ "--x": colX(6), ...inside(6) }} />
-        <div
+        <Spot
+          foot
           className="bg-bar"
           style={{ "--x": BAR_X, "--y": 0, "--w": BAR_W, "--h": H }}
           {...hit(BAR)}
         />
-        <div
+        <Spot
+          foot
           className={`bg-tray${to.has(OFF) ? " target" : ""}`}
           style={{ "--x": trayX(view), ...inside(TRAY_W) }}
           {...hit(OFF)}
@@ -742,12 +724,10 @@ export default function Board({
             viewer={viewer}
             still={Date.now() - rolledAt > SLIDE_MS}
             onLand={thrown}
-            onThrow={onNext}
-            label={nextOf(state)}
-            cap="N"
           />
         )}
       </div>
+      {onNext && <NextTap table={table} onClick={onNext} />}
       {drag && (
         <div
           className={`bg-checker drag ${me ? "black" : "white"}`}

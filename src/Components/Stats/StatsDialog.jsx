@@ -249,18 +249,16 @@ function Stats({ all, label }) {
   const mine = (list, key) => sumBy(list, (s) => you(s)?.[key] ?? 0);
   const extras = (list) => {
     const kind = list[0].kind;
+    const titles = list.map((s) => you(s)?.title).filter(Boolean);
+    const won = [
+      "Titles won",
+      Object.entries(countBy(titles))
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, n]) => `${t(TITLES[k].name)} ×${n}`)
+        .join(", "),
+    ];
     if (kind === "okey") {
-      const titles = list.map((s) => you(s)?.title).filter(Boolean);
-      return [
-        ["Rounds finished", mine(list, "finished")],
-        [
-          "Titles won",
-          Object.entries(countBy(titles))
-            .sort((a, b) => b[1] - a[1])
-            .map(([k, n]) => `${t(TITLES[k].name)} ×${n}`)
-            .join(", "),
-        ],
-      ];
+      return [["Rounds finished", mine(list, "finished")], won];
     }
     // backgammon's table, but not the checkers on the back of its case
     if (kind === "backgammon" && !["checkers", "dama"].includes(list[0].mode)) {
@@ -271,10 +269,11 @@ function Stats({ all, label }) {
           "Mars wins",
           list.filter((s) => s.mars && you(s)?.result === "won").length,
         ],
+        won,
       ];
     }
-    if (kind === "go") return [["Stones taken", mine(list, "taken")]];
-    return [];
+    if (kind === "go") return [["Stones taken", mine(list, "taken")], won];
+    return [won];
   };
 
   return (

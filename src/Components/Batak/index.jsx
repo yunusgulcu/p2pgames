@@ -11,6 +11,7 @@ import {
   useTable,
 } from "../Table";
 import { Card, Suit } from "../Cards/Card";
+import NextTap from "../Table/NextTap";
 import { Deck } from "../Cards/Deck";
 import { useCardSounds } from "../Cards/sounds";
 import { dealCards } from "../Cards/deal";
@@ -191,16 +192,21 @@ function Middle({ state, table, place, dealing, from }) {
           )}
         </p>
       )}
-      {(deal || next) && (
+      {deal && (
         <button
           className="bk-next"
-          aria-label={t(deal ? "Deal" : "Next game")}
+          aria-label={t("Deal")}
           aria-pressed={table.waits ? table.pressed : undefined}
-          onClick={deal || next}
+          onClick={deal}
         >
-          <Deck word={t(deal ? "Deal" : "Next game")} />
+          <Deck word={t("Deal")} />
           <kbd>N</kbd>
         </button>
+      )}
+      {next && (
+        <NextTap className="bk-next" table={table} onClick={next}>
+          <Deck />
+        </NextTap>
       )}
     </div>
   );
@@ -218,7 +224,9 @@ function CardKey({ k, press }) {
 // a number key each (KEYS); before it, picks one to play once it is
 function Hand({ state, table, seat, from }) {
   const cards = state.hands[seat] ?? [];
-  const turn = state.phase === "play" && state.turn === seat;
+  // another's, only watched: nothing in it to tap
+  const own = table.mine.includes(seat);
+  const turn = own && state.phase === "play" && state.turn === seat;
   const ok = turn ? legal(state, seat) : cards;
   const playable = turn ? cards.filter((c) => ok.includes(c)) : [];
   const hand = useRef(null);
@@ -234,7 +242,7 @@ function Hand({ state, table, seat, from }) {
   };
   // a card picked ahead goes once the one before it has landed, or once
   // the trick you took has slid to you (GATHER_MS)
-  const open = state.phase === "play";
+  const open = own && state.phase === "play";
   const [picked, tap] = usePick({
     deal: `${state.id}/${state.round}`,
     turn,
@@ -270,6 +278,7 @@ function Hand({ state, table, seat, from }) {
               .join(" ")}
             data-legal={turn && ok.includes(card) ? "" : undefined}
             aria-pressed={open && !turn ? card === picked : undefined}
+            disabled={!own}
             onClick={() => tap(card)}
           >
             {k && <CardKey k={k} press={() => tap(card)} />}
@@ -288,6 +297,7 @@ export default function Batak() {
       next: (s) => dealNext(s, s.turn),
     },
     lobby: true,
+    holds: () => true,
   });
   const state = table.game ?? EMPTY;
   // everyone hears a card put down, a trick slid to its taker, and at a
@@ -311,8 +321,10 @@ export default function Batak() {
     },
     sounds.put,
   );
-  // your seat at the bottom, the first seat's for someone watching
+  // your seat at the bottom, or the one you watch by its player's leave, its
+  // hand shown (`shows`); the first seat's for someone else
   const viewer = table.near;
+  const shows = table.mine.includes(viewer) || table.watch.seat === viewer;
   const place = (s) => PLACES[(s - viewer + 4) % 4];
   // a new deal seen dealt: the deck shuffled in the middle, then dealt
   // round from the dealer's left, a card at a time (Cards/deal.js)
@@ -336,7 +348,7 @@ export default function Batak() {
     if (!dealtAt || g?.last.kind !== "new" || !el) return;
     const order = [1, 2, 3, 4].map((k) => (g.dealer + k) % 4);
     const hands = order.map((s) =>
-      s === viewer && table.mine.includes(s)
+      s === viewer && shows
         ? { cards: [...el.querySelectorAll(".bk-hand .cd-card")] }
         : {
             seat: el.querySelector(`[data-seat="${s}"] .tb-plate`),
@@ -425,7 +437,7 @@ export default function Batak() {
                   fan={
                     state.phase !== "none" &&
                     !dealing &&
-                    !(s === viewer && table.mine.includes(s))
+                    !(s === viewer && shows)
                   }
                   undo={
                     back &&
@@ -450,7 +462,7 @@ export default function Batak() {
               from={from}
             />
           </div>
-          {table.mine.includes(viewer) && (
+          {shows && (
             <Hand state={state} table={table} seat={viewer} from={from} />
           )}
         </div>

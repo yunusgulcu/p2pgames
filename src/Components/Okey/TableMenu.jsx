@@ -1,6 +1,5 @@
 import { DrawItems } from "../Drawing";
 import { useContext, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
 import { sum, uniqBy } from "lodash";
 import { toast } from "react-hot-toast";
 import { OkeyContext } from "./OkeyContext";
@@ -11,8 +10,9 @@ import { t } from "../../i18n";
 import { Confirm, Pick } from "../Confirm";
 import { Dialog, SavedGames, useAutoSave } from "../Saves";
 import Settings from "../Settings";
-import { WatchItems, WatcherItems } from "../Watching";
+import { LendItems, WatchItems, WatcherItems } from "../Watching";
 import DotsMenu from "../DotsMenu";
+import ReportItem from "../ReportItem";
 
 export { Confirm, Dialog };
 
@@ -146,94 +146,6 @@ function SetUpDialog({ onClose }) {
   );
 }
 
-// Report a problem: Sentry's feedback form (the deployed site only), fetched
-// on the first tap. A report carries the game's save code, to load the table
-// as it was, the room and player as tags, and, for players who can't see
-// each other (TODO.md), whom this page was connected to and whose presence
-// it had as the form opened (root.jsx's window.room), beside each seat's
-// presence key (`userKey`).
-let feedback, form, saveCode, connections;
-async function report(okeyState, tags) {
-  const { Sentry, room } = window;
-  saveCode = await okey.encodeSave(okeyState);
-  connections = JSON.stringify(
-    {
-      me: room?.me(),
-      peers: room?.peers(),
-      tabs: room?.tabs(),
-      presence: room?.presence(),
-      seats: okeyState.players
-        .filter((p) => p.user || p.away)
-        .map((p) => ({
-          id: p.id,
-          name: p.user?.name ?? p.awayName ?? null,
-          key: p.userKey ?? null,
-          away: !!p.away,
-        })),
-    },
-    null,
-    2,
-  );
-  try {
-    feedback ??= new Promise((loaded) => {
-      Sentry.onLoad(loaded);
-      Sentry.forceLoad();
-    }).then(async () => {
-      Sentry.addEventProcessor((event, hint) => {
-        if (event.type === "feedback") {
-          hint.attachments = [
-            ...(hint.attachments ?? []),
-            { filename: "save-code.txt", data: saveCode },
-            { filename: "connections.json", data: connections },
-          ];
-        }
-        return event;
-      });
-      const integration = await Sentry.lazyLoadIntegration(
-        "feedbackIntegration",
-      );
-      const it = integration({
-        autoInject: false,
-        showName: false,
-        showEmail: false,
-        showBranding: false,
-        formTitle: t("Report a problem"),
-        messageLabel: t("What happened?"),
-        messagePlaceholder: t("What did you see, and what did you expect?"),
-        isRequiredLabel: t("(required)"),
-        submitButtonLabel: t("Send"),
-        cancelButtonLabel: t("Cancel"),
-        confirmButtonLabel: t("Done"),
-        addScreenshotButtonLabel: t("Add a screenshot"),
-        removeScreenshotButtonLabel: t("Remove screenshot"),
-        highlightToolText: t("Highlight"),
-        hideToolText: t("Hide"),
-        removeHighlightText: t("Remove"),
-        successMessageText: t("Thanks! Your report is on its way"),
-        errorGenericText: t("Couldn't send the report"),
-      });
-      Sentry.addIntegration(it);
-      return it;
-    });
-    // as Sentry's own attachTo does: one form, dropped once it's sent
-    form ??= await (
-      await feedback
-    ).createForm({
-      tags,
-      onFormSubmitted: () => {
-        form.removeFromDom();
-        form = null;
-      },
-    });
-    form.appendToDom();
-    form.open();
-  } catch {
-    // an ad blocker, or no network: try again next tap
-    feedback = form = null;
-    toast(t("Couldn't open the report form"));
-  }
-}
-
 // ⋯ (DotsMenu.jsx): the moves that end or replace the game live here, a tap away instead of in reach of a stray finger
 export default function TableMenu() {
   const {
@@ -256,7 +168,6 @@ export default function TableMenu() {
     watch,
     watchSeat,
   } = useContext(OkeyContext);
-  const { roomId } = useParams();
   const [dialog, setDialog] = useState(null);
   // a game in the lobby has nothing to keep yet
   useAutoSave(
@@ -322,29 +233,24 @@ export default function TableMenu() {
               )}
               {/* your seat, played by one of them while you're away
                 (okey.handOver), and yours again at a tap */}
-              {me &&
-                okeyState.gameState !== "start" &&
-                watch.letting
-                  // (one who's sat down since has a hand of their own)
-                  .filter(
-                    ({ id }) =>
-                      !okeyState.players.some((p) => p.user?.id === id),
-                  )
-                  .map(({ id, name }) => (
-                    <Confirm
-                      key={`play-${id}`}
-                      label={t(`Let ${name} play`)}
-                      onConfirm={then(() => handOver(id))}
-                    />
-                  ))}
-              {lent && (
-                <button onClick={then(() => sit(lent))}>{t("I'm back")}</button>
-              )}
-              {okey.standIn(okeyState.players.find((p) => p.id === me)) && (
-                <button onClick={then(() => act(okey.handBack, me))}>
-                  {t("Give the seat back")}
-                </button>
-              )}
+              <LendItems
+                // (one who's sat down since has a hand of their own)
+                to={
+                  me && !lobby
+                    ? watch.letting.filter(
+                        ({ id }) =>
+                          !okeyState.players.some((p) => p.user?.id === id),
+                      )
+                    : []
+                }
+                lend={handOver}
+                takeBack={lent && (() => sit(lent))}
+                giveBack={
+                  okey.standIn(okeyState.players.find((p) => p.id === me)) &&
+                  (() => act(okey.handBack, me))
+                }
+                then={then}
+              />
               {me && <WatcherItems watch={watch} then={then} />}
             </div>
             {/* anyone's, gone or still here: mid-round every seat is in the
@@ -418,19 +324,19 @@ export default function TableMenu() {
                   {t("Rules")}
                 </button>
               )}
-              {window.Sentry && (
-                <button
-                  onClick={then(() =>
-                    report(okeyState, {
-                      room: roomId,
-                      player: okeyState.players.find((p) => p.id === me)?.user
-                        ?.name,
-                    }),
-                  )}
-                >
-                  {t("Report a problem")}
-                </button>
-              )}
+              <ReportItem
+                state={okeyState}
+                seats={okeyState.players
+                  .filter((p) => p.user || p.away)
+                  .map((p) => ({
+                    id: p.id,
+                    name: p.user?.name ?? p.awayName ?? null,
+                    key: p.userKey ?? null,
+                    away: !!p.away,
+                  }))}
+                player={okeyState.players.find((p) => p.id === me)?.user?.name}
+                then={then}
+              />
             </div>
             {!watching && (
               <div className="group ends">

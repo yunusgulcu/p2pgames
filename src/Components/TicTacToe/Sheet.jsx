@@ -3,8 +3,9 @@ import { Undo, tell, useChangedAt } from "../Table";
 import { t } from "../../i18n";
 import { useKey } from "../../hooks/useKey";
 import { mark, undo, whyNot } from "./rules";
-import NextSign from "../Table/NextSign";
-import { nextOf, winsOf } from "../Table/match";
+import NextTap from "../Table/NextTap";
+import Spot, { useBoardKeys } from "../Table/Spot";
+import { winsOf } from "../Table/match";
 
 // A sheet of squared paper on the table, the grid drawn by hand in pencil,
 // each X and O in ink, each its own way: drawn as it's made, only for a
@@ -200,6 +201,10 @@ export default function Sheet({ state, table }) {
   const canUndo = state.back && mine.includes(back);
   const next = over && deal;
   useKey("n", next);
+  useBoardKeys(
+    me !== undefined && state.turn !== null,
+    (state.cells.length - 1) / 2,
+  );
 
   return (
     <div
@@ -269,8 +274,10 @@ export default function Sheet({ state, table }) {
         {state.cells.map((seat, cell) => {
           const { x, y, w } = box(cell, small);
           return (
-            <rect
+            <Spot
               key={cell}
+              id={cell}
+              as="rect"
               className={`tt-cell${playing && seat === null ? " open" : ""}`}
               data-cell={cell}
               x={x}
@@ -296,15 +303,11 @@ export default function Sheet({ state, table }) {
         />
       )}
       {next && (
-        <button
-          className="tt-next"
-          aria-label={nextOf(state)}
-          aria-pressed={table.waits ? table.pressed : undefined}
-          title={nextOf(state)}
+        <NextTap
+          className="tb-next-board tt-next"
+          table={table}
           onClick={deal}
-        >
-          <NextSign table={table} />
-        </button>
+        />
       )}
     </div>
   );

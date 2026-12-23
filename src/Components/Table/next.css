@@ -1,4 +1,15 @@
-/* the next game's sign (NextSign.jsx): a pill and a line under it, in the
+/* the next game's tap (NextTap.jsx), bare but for its sign */
+.tb-next-tap,
+.tb-next-tap:is(:hover, :active) {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  cursor: pointer;
+}
+
+/* its sign: a pill and a line under it, in the
    middle of the board's bottom edge */
 .tb-next {
   display: flex;

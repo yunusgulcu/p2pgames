@@ -1,5 +1,5 @@
 import { expect, test } from "./test";
-import { player } from "./seats";
+import { inSeat1, player } from "./seats";
 
 // Okey on a phone held upright (390×660, the upright project): a row of
 // the rack wraps in two, seven tiles to a line, the piles over its ends
@@ -12,16 +12,12 @@ const table = (page, name, ...args) =>
   );
 const FITS = { overlaps: [], offscreen: [] };
 
-// seated in a fresh room, Sit tapped past the bot beside it: the lobby's
-// seats are as wide as the tiles allow
+// seated in a fresh room
 async function sitDown(page) {
   const room = `e2e-${Math.random().toString(36).slice(2, 10)}`;
   await player(page, "Ayşe", room);
   await page.goto(`/${room}/okey`);
-  await page
-    .locator(".playerName", { hasText: /(Player|Oyuncu) 1(?!\d)/ })
-    .getByRole("button", { name: /^(Sit|Otur)$/ })
-    .click();
+  await inSeat1(page);
 }
 
 // every button a finger taps is 44px each way, a free seat's Sit and bot too;

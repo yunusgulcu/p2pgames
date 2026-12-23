@@ -199,20 +199,6 @@
   pointer-events: none;
 }
 
-.go-next {
-  position: absolute;
-  inset: 0;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  cursor: pointer;
-}
-
-.go-next:is(:hover, :active) {
-  box-shadow: none;
-  transform: none;
-}
-
 /* A side: its word, Undo, and the bowl at the end, the player's right. The
    one across is laid out the other way round, or turned to them face to
    face (.over), which lays it out the other way round for us. */

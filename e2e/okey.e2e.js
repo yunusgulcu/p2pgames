@@ -10,6 +10,7 @@ import {
   WAITING,
   ALL_BACK,
   GO_ON,
+  inSeat1,
   player,
   drawn,
   siteMenu,
@@ -57,11 +58,6 @@ const sitInSeat1 = (page) =>
     .locator(".playerName", { hasText: /(Player|Oyuncu) 1(?!\d)/ })
     .getByRole("button", { name: SIT })
     .click();
-// seated in seat 1, as a page joining a table sits down by itself
-const inSeat1 = (page, name = "Ayşe") =>
-  expect
-    .poll(() => page.evaluate(() => window.okey?.get()?.players[0].user?.name))
-    .toBe(name);
 
 // a page in another browser first reaching the room: over the network,
 // about a second, longer under load
@@ -75,9 +71,8 @@ const arrived = (page) =>
 
 // a fresh room each time: rooms with the same name sync, through the e2e
 // signaling server (playwright.config.js) or the live one.
-// A page asked for a name as it first loads (a reload keeps the login); the
-// first in a new room taps Sit, one joining a table sits down by itself
-// unless `sit: false` (it only watches). A browser is one player
+// A page asked for a name as it first loads (a reload keeps the login); it
+// sits down by itself, a new room's first or joining a table, unless `sit: false` (it only watches). A browser is one player
 // (useStore.js): another player is a browser context of its own.
 async function sitDown(page, { name = "Ayşe", room, sit = true } = {}) {
   // the room's first page: not waiting to hear from others (root.jsx)
@@ -87,7 +82,7 @@ async function sitDown(page, { name = "Ayşe", room, sit = true } = {}) {
     await page.addInitScript(() => sessionStorage.setItem("watch", "1"));
   await player(page, name, first && room);
   await page.goto(`/${room}/okey`);
-  if (sit) await sitInSeat1(page);
+  if (sit) await (first ? inSeat1(page, name) : sitInSeat1(page));
   return room;
 }
 
@@ -748,6 +743,45 @@ test("a waiting draw's ghost lifted by keys leaves the pile's tile lying", async
   await page.keyboard.press("Space");
   await expect(page.locator(".rack .tile.lifted")).toHaveCount(1);
   await expect(page.locator(".discardPile .tile.lifted")).toHaveCount(0);
+});
+
+// the draw comes while its ghost is carried: it's my tile then, put down
+// where the cursor is, and lifted again as any other
+test("a ghost carried by keys as its draw comes goes on as my tile", async ({
+  page,
+}) => {
+  await sitDown(page);
+  await stages.play(page);
+  await table(page, "toMyTurn", false);
+  await page.evaluate(() => {
+    const s = window.okey.get();
+    const rules = { ...s.rules, catchWaitSeconds: 60 };
+    window.okey.set({ ...s, discardFits: true, rules });
+  });
+  const top = (await state(page)).players[3].discardPile.at(-1).id;
+  await page.keyboard.press("t");
+  await expect(page.locator(".rack .ghost")).toHaveCount(1);
+  await page.keyboard.press("Space");
+  await expect(page.locator(".rack .tile.lifted")).toHaveCount(1);
+  await page.evaluate(() => {
+    const s = window.okey.get();
+    window.okey.set({ ...s, rules: { ...s.rules, catchWaitSeconds: 0 } });
+  });
+  await expect.poll(async () => (await handIds(page)).includes(top)).toBe(true);
+  const held = (await handIds(page)).filter(Boolean).length;
+  for (const key of ["ArrowLeft", "ArrowRight"]) {
+    const at = (await handIds(page)).indexOf(top);
+    await page.keyboard.press(key);
+    await page.keyboard.press("Space");
+    await expect(page.locator(".tile.lifted")).toHaveCount(0);
+    await expect(page.locator("[role=status]")).toHaveCount(0);
+    await expect
+      .poll(async () => (await handIds(page)).indexOf(top))
+      .toBe(at + (key === "ArrowLeft" ? -1 : 1));
+    expect((await handIds(page)).filter(Boolean)).toHaveLength(held);
+    await page.keyboard.press("Space");
+    await expect(page.locator(".rack .tile.lifted")).toHaveCount(1);
+  }
 });
 
 // a discard taken the moment it lands stays on its pile, faded, till two

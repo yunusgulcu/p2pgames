@@ -6,10 +6,13 @@ import {
   NEXT,
   SIT,
   START,
+  TURN_TIME,
   WAIT_ALL,
   CHECK,
   BACK,
   enter,
+  join,
+  pick,
   room,
   settings,
   siteMenu,
@@ -20,6 +23,12 @@ import {
 const game = (page) => page.evaluate(() => window.batak?.get());
 const PASS = /^(Pass|Pas)$/;
 const NEW_GAME = /^(New Game|Yeni oyun)$/;
+const STAND = /^(Stand|Kalk)$/;
+const ASK = /^(Ask to watch|İzlemek için sor): Ayşe$/;
+const ACCEPT = /^(Accept|Kabul et)$/;
+const LET = /^(Let Ece play|Ece oynasın)$/;
+const SURE = /^(Sure\? Tap again|Emin misin\? Tekrar dokun)$/;
+const IM_BACK = /^(I'm back|Geldim)$/;
 const DEAL = /^(Deal|Dağıt)$/;
 const END_GAME = /^(End the game|Oyunu bitir)$/;
 const ENDING =
@@ -165,6 +174,10 @@ test("a match with three bots: its length, every card legal, the sheet, the winn
   await expect(page.locator(".bk-hand .cd-card")).toHaveCount(0);
   // the sheet: a row a deal, the totals the plates'
   await page.locator(".scores summary").click();
+  // titles by the players' names, a tap on one opening them all
+  await page.locator(".scores thead .title").first().click();
+  await expect(page.locator(".awards tr.tapped")).toHaveCount(1);
+  await page.keyboard.press("Escape");
   await expect(page.locator(".scores tbody tr")).toHaveCount(2);
   await expect(page.locator(".scores tfoot td")).toHaveText(
     end.score.map(String),
@@ -712,4 +725,142 @@ test("a card picked before your turn is played once it comes, if it may be", asy
     .poll(async () => (await game(page)).last, { timeout: 10000 })
     .toMatchObject({ seat: 0, card: card("JH") });
   expect((await game(page)).trick.map((p) => p.seat)).toEqual([3, 0]);
+});
+
+// a turn's time runs for a bid, a trump or a card, and never at a hand's
+// end, which waits for its players
+test("a bid out of time makes itself, and a hand's end has no time", async ({
+  browser,
+}, info) => {
+  const page = await withBots(browser, info, null, SLOW);
+  await settings(page);
+  await page
+    .locator("label", { hasText: TURN_TIME })
+    .locator("select")
+    .selectOption("30");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => {
+    const g = window.batak.get();
+    const n = g.last.n + 1;
+    const key = `${g.id}.${n}`;
+    localStorage.setItem("turn-time", JSON.stringify({ key, left: 1500 }));
+    window.batak.set({
+      ...g,
+      phase: "bid",
+      turn: 0,
+      since: n,
+      last: { ...g.last, n },
+    });
+  });
+  await expect(page.locator('[data-seat="0"] .tb-time')).toBeVisible();
+  await expect.poll(async () => (await game(page)).bids[0]).not.toBeNull();
+  await page.evaluate(() => {
+    const g = window.batak.get();
+    const last = { ...g.last, n: g.last.n + 1 };
+    const rows = [{ bidder: 1, trump: 0, points: [1, 5, 2, 3] }];
+    const over = { phase: "over", turn: 0, points: rows[0].points, rows };
+    window.batak.set({ ...g, ...over, bidder: 1, trump: 0, last });
+  });
+  await expect(page.getByRole("button", { name: DEAL })).toBeVisible();
+  await expect(page.locator(".tb-time")).toHaveCount(0);
+});
+
+// everyone who joins sits down by themselves, the room's first page too, at
+// whichever game it plays; whoever stands up stays up
+test("each page that joins sits down by itself, the first one too", async ({
+  browser,
+}, info) => {
+  const at = room("batak");
+  const ayse = await join(browser, info, at, "Ayşe");
+  // the first page of a new room, at the game it opens on
+  await expect
+    .poll(() => ayse.evaluate(() => window.okey?.get()?.players[0].user?.name))
+    .toBe("Ayşe");
+  await pick(ayse, /^Batak$/);
+  const plate = (page, seat) => page.locator(`[data-seat="${seat}"] .tb-plate`);
+  await expect(plate(ayse, 0)).toContainText("Ayşe");
+  const bora = await join(browser, info, at, "Bora");
+  await expect(plate(bora, 1)).toContainText("Bora", NET);
+  await expect(plate(ayse, 1)).toContainText("Bora", NET);
+  await bora.getByRole("button", { name: MENU }).click();
+  await bora.getByRole("button", { name: STAND }).click();
+  await expect(plate(ayse, 1)).not.toContainText("Bora", NET);
+  await bora.waitForTimeout(500);
+  await expect(plate(bora, 1)).not.toContainText("Bora");
+});
+
+// a hand watched by its player's leave (Watching.jsx), then played for them
+// while they're away, their name and score staying on the seat
+test("a hand is watched, then played for its player, who takes it back @sizes", async ({
+  browser,
+}, info) => {
+  const page = await withBots(browser, info, null, SLOW);
+  const at = new URL(page.url()).pathname.slice(1);
+  const ece = await enter(browser, info, at, "batak", "Ece");
+  await expect.poll(() => game(ece), NET).toBeTruthy();
+  await expect(ece.locator(".bk-hand")).toHaveCount(0);
+  await ece.getByRole("button", { name: MENU }).click();
+  await ece.getByRole("button", { name: ASK }).click();
+  await page.getByRole("button", { name: ACCEPT }).click(NET);
+  // hers, to be seen and not touched
+  const cards = ece.locator(".bk-hand .cd-card");
+  await expect(cards).toHaveCount(13, NET);
+  await expect(cards.first()).toBeDisabled();
+  await page.evaluate(() => {
+    const g = window.batak.get();
+    const last = { ...g.last, n: g.last.n + 1 };
+    const bids = [null, null, null, null];
+    window.batak.set({ ...g, phase: "bid", bids, turn: 0, last });
+  });
+  await expect.poll(async () => (await game(ece)).turn, NET).toBe(0);
+  await expect(ece.locator(".bk-bids")).toHaveCount(0);
+  // Ece plays for her
+  await page.getByRole("button", { name: MENU }).click();
+  const item = page
+    .locator(".table-menu .menu button")
+    .filter({ hasText: LET });
+  await item.click();
+  await page.getByRole("button", { name: SURE }).click();
+  await expect(ece.locator(".bk-bids")).toBeVisible(NET);
+  const plate = ece.locator('[data-seat="0"] .tb-plate');
+  await expect(plate).toContainText("Ayşe");
+  await expect(plate.locator(".stand")).toBeVisible();
+  // her own hand still in sight, not hers to play now
+  await expect(page.locator(".bk-hand .cd-card")).toHaveCount(13);
+  await expect(page.locator(".bk-bids")).toHaveCount(0);
+  await ece.locator(".bk-bids button").first().click();
+  await expect.poll(async () => (await game(page)).bids[0], NET).toBe(5);
+  // and she's back
+  await page.getByRole("button", { name: MENU }).click();
+  await page.getByRole("button", { name: IM_BACK }).click();
+  await expect(cards.first()).toBeDisabled(NET);
+  await expect(page.locator(".bk-hand .cd-card").first()).toBeEnabled();
+  await expect(plate.locator(".stand")).toHaveCount(0);
+});
+
+// your seat taken, the middle stays where it was, the others' too
+test("sitting down moves nothing on the table @sizes", async ({
+  browser,
+}, info) => {
+  const page = await enter(browser, info, room("batak"), "batak", "Ayşe");
+  const where = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll(".bk-middle, .bk-seat .tb-mark")].map(
+        (el) => {
+          const r = el.getBoundingClientRect();
+          return [r.left + r.width / 2, r.top + r.height / 2];
+        },
+      ),
+    );
+  const me = page.locator(".bk-seat.me");
+  const sit = me.getByRole("button", { name: SIT });
+  await expect(sit).toBeVisible();
+  const before = await where();
+  await sit.click();
+  await expect(me).toContainText("Ayşe");
+  // (a plate centred on half a pixel)
+  const moved = (await where()).map((at, i) =>
+    Math.hypot(at[0] - before[i][0], at[1] - before[i][1]),
+  );
+  expect(Math.max(...moved)).toBeLessThan(1.5);
 });

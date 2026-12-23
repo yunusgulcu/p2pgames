@@ -19,7 +19,7 @@
   left: calc(var(--grip-x) * 100%);
 }
 
-/* the next game's sign (Table/NextSign.jsx) a button of its own, in its
+/* the next game's sign (Table/NextTap.jsx) a button of its own, in its
    button's flow, not along a board's bottom edge */
 .tm-next .tb-next {
   position: static;

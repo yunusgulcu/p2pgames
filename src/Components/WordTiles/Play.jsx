@@ -4,7 +4,7 @@ import { made } from "../../hooks/useStore";
 import { opened, useKey } from "../../hooks/useKey";
 import { tell, useChangedAt, useTok } from "../Table";
 import { Face } from "../Table/Face";
-import NextSign from "../Table/NextSign";
+import NextTap from "../Table/NextTap";
 import TurnTime from "../Table/TurnTime";
 import { t } from "../../i18n";
 import { JOKER, shown, typed } from "./letters";
@@ -502,14 +502,7 @@ export default function Play({ table, late }) {
                 )}
               </ul>
               {next && (
-                <button
-                  className="wt-next"
-                  aria-label={t("Next game")}
-                  aria-pressed={table.waits ? table.pressed : undefined}
-                  onClick={next}
-                >
-                  <NextSign table={table} />
-                </button>
+                <NextTap className="wt-next" table={table} onClick={next} />
               )}
             </>
           )}

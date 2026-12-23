@@ -3,12 +3,7 @@
 ## Every table
 
 - **A piece someone holds, shown in their hand.** A watcher at Okey sees the tile a player holds (`Okey/Watched.jsx`); a card or checker someone has picked up or is dragging isn't shown to the others yet. Players' cursors aren't wanted, nor the network load of sending them. To settle: what it looks like at each table, and that nothing hidden (a tile from a rack, a card from a hand) shows its face.
-- **Stats and titles for every game.** Only Okey gives titles. Backgammon's recordings already count rolls, doubles and checkers sent to the bar (`backgammonCounts` in `Stats/history.js`), with no titles from them; Checkers, Go and Tic-tac-toe count nothing. Titles for Backgammon could be the luckiest roller, the one who sends the most checkers to the bar, and the one who always comes in from the bar on the first try (not counted yet).
 - **Missed moves at every table,** as Okey's missed finishes (under Okey): a count and a title wherever a game has a clear miss. In Backgammon a hit or a bear-off passed up, in Tic-tac-toe a win or a block. To settle: which games have one (Checkers' captures may be forced already; Go's misses aren't clear-cut).
-- **Sitting down by yourself, at every game.** "Can we make the auto sit work on all games and for the first one in the room as well." Only Okey seats a page that joins by itself (`seatToJoin` in `okey.js`, kept off by sessionStorage `watch`); at the shared table (`Table/index.jsx`: Batak, Backgammon, Go, the rest) everyone taps Sit. The room's first page to sit down by itself too, at every game.
-- **Batak's layout changes once you sit.** "Why does the layout change after I sit in Batak?" Not looked into yet: see it first (screenshots before and after the Sit tap, at each size). Sitting turns the seats so yours is at the bottom (`viewer`, `place` in `Batak/index.jsx`) and brings your hand in under the middle (`Hand`, only for a seated player).
-- **Go and Checkers swap colours each game.** The roll (`hooks/useRoll.js`) picks who starts the first game; after it the same side keeps the starting colour.
-- **The next game's press at Backgammon and Batak.** The other tables show a "Next game" button (`Table/NextSign.jsx`, Okey's `next.css`); here it's still the dice and the deck, with no words.
 - **Two players in a room who can't see each other,** at a four-player Okey table, till one reloaded. Next time, before anyone reloads, both send ⋯ → Report a problem (it carries whom the page is connected to and whose presence it has, `connections.json`), then compare the two.
 - **Firefox: y-webrtc throws on an answer for a connection that's gone.** Hundreds of `existingConn is undefined` a minute with two pages in a room (y-webrtc.js, the `signal` case); the table still syncs. Seen in headless Firefox only.
 - **ESLint 10.** Waits for an `eslint-plugin-react` release that supports it (jsx-eslint/eslint-plugin-react#3977); then `eslint` and `@eslint/js` together. `eslint-plugin-react-hooks` 7's React Compiler rules flag 64 deliberate places: `eslint.config.js` keeps the hooks' own two.
@@ -17,14 +12,8 @@
 
 ## Okey
 
-### To design
-
-- **Watching a hand: what's left.** Okey has it (`hooks/useWatch.js`: asked by a tap on a seat or in ⋯, an eye by the name, the player ends it in ⋯); Word tiles too (`holds` in `useTable`); Batak takes it up with the same. An accept is a courtesy, not a lock: every hand reaches every browser.
-
-
 ### Known
 
-- **A ghost lifted by keys that lands before it's put down stops moving.** A draw or claim waiting as a ghost on the rack (`ghost` in `Rack.jsx`), lifted by keys (`useCursor`'s `lifted`), turns into a real tile while still lifted, and then gets messed up and won't move. Not looked into: reproduce it first. A guess to check: `lifted.tile` still holds the ghost's tile and source, so putting it down takes the wrong branch of `onDrop`.
 - **The bot buttons covered on a phone upright** (Firefox on a phone; fine on its side). Not reproduced in headless Chromium, WebKit or Firefox at thirteen phone sizes: needs a screenshot or a report from the phone.
 - Sitting down or adding a bot mid-round replaces the table, so a move someone makes in that same moment is lost (their tile snaps back). A version that loses nothing: the joining page only takes the seat, and the page whose turn it is deals them in through their inbox, as out-of-turn takes do. Worth it once players report it.
 - From the README's old list, not seen since: with a bad connection, a tile drawn from the middle shows before it goes back; animations stopped after a long session and Chrome crashed (a memory leak?).

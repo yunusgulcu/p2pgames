@@ -37,6 +37,8 @@ const cell = (page, i) => page.locator(`[data-cell="${i}"]`);
 const SUPER = /^(Tic-tac-toe Super|XOX Süper)$/;
 const CLASSIC = /^(Tic-tac-toe Classic|XOX Klasik)$/;
 const NEW_GAME = /^(New Game|Yeni oyun)$/;
+const UPDATE = /^(Update to the new version|Yeni sürüme geç)$/;
+const REPORT = /^(Report a problem|Sorun bildir)$/;
 const SAVED = /^(Saved games|Kayıtlı oyunlar)$/;
 
 async function twoPlayers(browser, info) {
@@ -1070,11 +1072,7 @@ for (const [how, refuse] of [
     await player(page, "Ayşe", at);
     await page.goto(`/${at}`);
     await pick(page, CLASSIC);
-    await page
-      .locator(".tb-plate")
-      .getByRole("button", { name: SIT })
-      .nth(1)
-      .click();
+    await expect(page.locator(".tb-plate", { hasText: "Ayşe" })).toBeVisible();
     await bothSides(page, false);
     await expect.poll(() => game(page), NET).toBeTruthy();
     for (const i of [0, 3, 1, 4, 2]) await cell(page, i).click();
@@ -1090,3 +1088,40 @@ for (const [how, refuse] of [
     ).toHaveCount(0);
   });
 }
+
+// Okey's too (okey.e2e.js), whose reload between hands is the same code
+test("⋯ offers a newer version of the site, and a report of a problem", async ({
+  browser,
+}, info) => {
+  const { x } = await twoPlayers(browser, info);
+  await x.route("**/version.json", (route) =>
+    route.fulfill({ json: { build: Date.now() + 60_000 } }),
+  );
+  // asked again as you come back to the tab; the report is the live site's,
+  // where Sentry is
+  await x.evaluate(() => {
+    window.Sentry = {};
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  const menu = x.getByRole("button", { name: MENU });
+  await expect(menu).toHaveClass(/news/);
+  await menu.click();
+  await expect(x.getByRole("button", { name: REPORT })).toBeVisible();
+  const reloaded = x.waitForEvent("load");
+  await x.getByRole("button", { name: UPDATE }).click();
+  await reloaded;
+});
+
+// the arrows move over the board, from its middle, and Space marks there
+// (Table/Spot.jsx)
+test("played by keys: the arrows, and Space", async ({ browser }, info) => {
+  const { x, o } = await twoPlayers(browser, info);
+  await expect.poll(async () => (await game(x))?.turn, NET).toBe(0);
+  await x.keyboard.press("ArrowLeft");
+  await expect(cell(x, 4)).toHaveClass(/spot-on/);
+  await x.keyboard.press("ArrowLeft");
+  await x.keyboard.press("ArrowUp");
+  await expect(cell(x, 0)).toHaveClass(/spot-on/);
+  await x.keyboard.press("Space");
+  await expect.poll(async () => (await game(o)).cells[0], NET).toBe(0);
+});

@@ -7,7 +7,7 @@ export const BUILD =
 
 // The newest build the site serves, asked on load, whenever you come back
 // to the tab and every 10 minutes (a table left open all evening)
-export function useSiteBuild() {
+function useSiteBuild() {
   const [build, setBuild] = useState(0);
   useEffect(() => {
     const check = () =>
@@ -25,4 +25,37 @@ export function useSiteBuild() {
     };
   }, []);
   return build;
+}
+
+// Everyone at a table says which build they run, and which `deal` of the
+// game they have (awareness): a newer build there, or on the site, is
+// offered in ⋯, a dot on it (DotsMenu.jsx). While no hand is on (`free`)
+// the table's is picked up by itself, once one of its pages has our deal
+// (not just come in, the game still on its way): it keeps the game while
+// this page reloads, once a build, so a page the site still serves old
+// can't loop. Never on the site's build alone: the whole table would reload
+// at once, and the game with it. Returns whether there is one.
+export function useNewVersion({ states, setLocalState, deal, free }) {
+  useEffect(() => {
+    setLocalState((s) =>
+      s?.build === BUILD && s?.deal === deal ? s : { ...s, build: BUILD, deal },
+    );
+  }, [setLocalState, deal]);
+  const builds = [...states.values()].map((s) => s?.build ?? 0);
+  const newest = Math.max(0, ...builds);
+  const kept = [...states.values()].some(
+    (s) => s?.build > BUILD && s.deal === deal,
+  );
+  useEffect(() => {
+    if (!kept || !free) return;
+    try {
+      if (sessionStorage.getItem("reloadedFor") === String(newest)) return;
+      sessionStorage.setItem("reloadedFor", newest);
+      location.reload();
+    } catch {
+      // blocked: nothing to stop a loop, so it's left to ⋯
+    }
+  }, [kept, free, newest]);
+  const site = useSiteBuild();
+  return Math.max(newest, site) > BUILD;
 }

@@ -11,7 +11,7 @@ import {
   useTok,
 } from "../Table";
 import { Face } from "../Table/Face";
-import NextSign from "../Table/NextSign";
+import NextTap from "../Table/NextTap";
 import Layer from "../Layer";
 import { useDismiss, useKey } from "../../hooks/useKey";
 import {
@@ -941,14 +941,7 @@ export default function Tombala() {
               </button>
             )}
             {next && (
-              <button
-                className="tm-next"
-                aria-label={t("Next game")}
-                aria-pressed={table.waits ? table.pressed : undefined}
-                onClick={next}
-              >
-                <NextSign table={table} />
-              </button>
+              <NextTap className="tm-next" table={table} onClick={next} />
             )}
             {card && !over && (
               <button

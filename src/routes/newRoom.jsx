@@ -10,8 +10,14 @@ export default function NewRoom() {
   const navigate = useNavigate();
   const doc = useDoc();
   useEffect(() => {
+    const id = customNanoid(4);
     doc.getMap("room").set("game", "okey");
-    navigate(`/${customNanoid(4)}`, { replace: true });
+    try {
+      sessionStorage.setItem("alone", id);
+    } catch {
+      // blocked: it listens for others first, as any page does
+    }
+    navigate(`/${id}`, { replace: true });
   }, [doc, navigate]);
   return null;
 }

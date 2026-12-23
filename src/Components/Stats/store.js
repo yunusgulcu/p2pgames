@@ -24,6 +24,7 @@ import {
   together,
   unfinishedGone,
   VERSION,
+  gameOf,
 } from "./history";
 
 // This device's record of the games its player sat at (history.js), in
@@ -172,8 +173,11 @@ async function summarizeGame(id) {
   const summary = summarize(meta, steps);
   if (!summary) return null;
   const posts = (meta.posts ?? []).filter(([, , v]) => v === VERSION);
-  if (meta.kind === "okey" && posts.length) {
-    summary.players = together([...posts, ["", summary.players]]);
+  if (posts.length) {
+    summary.players = together(
+      [...posts, ["", summary.players]],
+      gameOf(meta.kind, meta.mode),
+    );
   }
   const write = (await db()).transaction("summaries", "readwrite");
   write.objectStore("summaries").put(summary);
@@ -367,8 +371,9 @@ function useSummary(id) {
 // summary's players to the room (`stats`, a map of its own, keyed by the
 // game and the poster, `me`; the last game's only), and every page shows
 // them put together (`together`), null till one's come. The summary kept
-// on the device stays as the device worked it out (StatsDialog).
-export function useSharedSummary(id, me) {
+// on the device stays as the device worked it out (StatsDialog). `game`:
+// whose titles (gameOf).
+export function useSharedSummary(id, me, game) {
   const summary = useSummary(id);
   useMap("stats"); // re-render on every change
   const map = useDoc().getMap("stats");
@@ -391,7 +396,7 @@ export function useSharedSummary(id, me) {
     // in the recording's queue: its compact would write over them
     queue = queue.then(() => keepPosts(id, JSON.parse(kept))).catch(() => {});
   }, [summary, id, kept]);
-  return posts.length ? together(posts) : null;
+  return posts.length ? together(posts, game) : null;
 }
 
 // the room's posts for finished game `id`, kept with it and its summary
