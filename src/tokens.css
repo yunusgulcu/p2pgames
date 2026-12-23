@@ -141,6 +141,14 @@
   --mg-said: max(calc(var(--mg-u) * 0.32), 12px);
   --mg-undo: max(calc(var(--mg-u) * 0.7), var(--tap));
 
+  /* on the squared paper (TicTacToe/Paper.jsx), in hundredths of its width:
+     Undo in its margin, SOS's two letters to write, and how far in they are */
+  --tt-undo: max(9cqw, var(--tap));
+  --tt-undo-low: clamp(3px, 21cqw - var(--tt-undo), 7cqw);
+  --so-pick: max(11cqw, var(--tap));
+  --so-letter: max(7cqw, 24px);
+  --paper-in: 5cqw;
+
   /* a line drawn on the table, and the dark round it (Drawing.jsx) */
   --ink-wide: 4px;
   --ink-edge: 7px;

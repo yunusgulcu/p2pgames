@@ -3089,7 +3089,7 @@ test("the menu finds a game by name and goes to it", async ({ page }) => {
   const room = await sitDown(page);
   await siteMenu(page).click();
   const games = page.locator(".site-menu .games button");
-  await expect(games).toHaveCount(12);
+  await expect(games).toHaveCount(16);
   await expect(page.locator(".site-menu .games .active")).toHaveAccessibleName(
     "Okey",
   );
@@ -3113,7 +3113,7 @@ test("the menu finds a game by name and goes to it", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/${room}$`));
   await expect(page.locator(".site-menu")).toHaveCount(0);
   await siteMenu(page).click();
-  await page.getByRole("searchbox").fill("chess");
+  await page.getByRole("searchbox").fill("no such game");
   await expect(games).toHaveCount(0);
   await expect(page.locator(".site-menu .none")).toBeVisible();
   await page.keyboard.press("Escape");

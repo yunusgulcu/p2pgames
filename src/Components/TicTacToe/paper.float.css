@@ -1,0 +1,17 @@
+/* Undo in a margin of the sheet (tictactoe.css), a finger's size, off
+   what's drawn above it */
+.tt-undo {
+  bottom: var(--tt-undo-low);
+  width: var(--tt-undo);
+  height: var(--tt-undo);
+}
+
+.tt-undo.over {
+  top: var(--tt-undo-low);
+  bottom: auto;
+}
+
+/* the word beside it wraps clear of it */
+.tt-sheet:has(.tt-undo) .tt-margin {
+  padding-inline: calc(var(--tt-undo) + var(--paper-in));
+}

@@ -1,0 +1,42 @@
+/* SOS on the paper (tictactoe.css), in hundredths of its width */
+.tt-ink .so-letter {
+  stroke-width: 1.5;
+}
+
+.tt-ink .so-made {
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.tt-ink.fresh .so-made {
+  animation-duration: 0.3s;
+  animation-delay: 0.35s;
+}
+
+/* the letter to write, in its writer's ink */
+.so-pick.x {
+  --ink: #1f3d99;
+}
+
+.so-pick.o {
+  --ink: #b8322a;
+}
+
+.so-pick button {
+  width: var(--so-pick);
+  height: var(--so-pick);
+  padding: 0;
+  border: var(--drop-line) solid transparent;
+  border-radius: var(--apart);
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--so-letter);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.so-pick button[aria-checked="true"] {
+  border-color: var(--ink);
+  background: rgba(255, 224, 0, 0.35);
+}

@@ -20,7 +20,6 @@
 
 Two-player board games can sit at the shared table (`Table/`), as Backgammon, Checkers, Go and Tic-tac-toe do.
 
-- **Dots and boxes.** On Tic-tac-toe's paper, with its pen sound.
 - **Kızma Birader (Ludo).** Two to four race their pieces round the board, sending each other home. Rolls Backgammon's dice.
 - **Yılan merdiven (Snakes and ladders).** Pure luck, for kids; rolls Backgammon's dice.
 - **İsim Şehir Hayvan.** A letter drawn, everyone writes a name, a city, an animal… starting with it; a word someone else wrote too scores less. To settle: who judges a word.
@@ -29,7 +28,6 @@ Two-player board games can sit at the shared table (`Table/`), as Backgammon, Ch
 - **Mahjong.** Four players and tiles, Okey's cousin. A big one: many tiles, and scoring with many rules.
 - **Crazy Eights.** Cards matched by suit or number, an eight changes the suit.
 - **Poker (Texas hold'em).** Chips, not money. Hands hidden as Okey's are.
-- **SOS.** S or O written on a grid in turns; an "SOS" in a line scores and plays again. On Tic-tac-toe's paper, with its pen.
 - **Papaz kaçtı (Old Maid).** Cards drawn from each other's hands, pairs laid down; whoever is left with the odd king loses. For kids.
 - **21 (Blackjack).** Against a dealer: a bot, or a player who deals. Chips, not money, as Poker's.
 - **Bilardo (pool) and Carrom.** Aim, then a shot's strength, the balls or pieces rolling where it sends them. To settle: whether every page runs the same physics from the shot, or the shooter's page sends where everything stopped.

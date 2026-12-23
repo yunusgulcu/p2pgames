@@ -27,6 +27,16 @@ export function inMatch(next, prev, { length, points, same }) {
   };
 }
 
+// a game ended before its end, resigned or called, the point `seat`'s
+export const givenTo = (state, seat, kind) => ({
+  ...state,
+  turn: null,
+  winner: { seat },
+  score: state.score.with(seat, state.score[seat] + 1),
+  back: null,
+  last: { n: state.last.n + 1, kind },
+});
+
 // what's said as a game's won, and on the way to the one after it
 export const winsOf = (state, name) =>
   t(matchOver(state) ? `${name} wins the match!` : `${name} wins!`);

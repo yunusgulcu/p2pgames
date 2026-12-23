@@ -387,6 +387,18 @@ function mangalaCounts(prev, view, add) {
   }
 }
 
+// Dots and boxes, and SOS: the boxes closed or the S-O-S made (`what`), and
+// turns won again with them, by whoever drew, or took the line back
+const paperCounts = (what, made) => (prev, view, add) => {
+  const undone = view.last.kind === "undo";
+  const last = undone ? prev.last : view.last;
+  const n = made(last);
+  if (!n) return;
+  const by = undone ? view.turn : prev.turn;
+  add(by, what, undone ? -n : n);
+  if ((undone ? prev : view).turn === by) add(by, "extra", undone ? -1 : 1);
+};
+
 // Batak: bids passed, and a trick taken with a trump over another suit; as
 // each deal ends, its tricks, the bid (the highest one taken), made or
 // missed, and who took none at all
@@ -490,6 +502,8 @@ const COUNTS = {
   checkers: checkersCounts,
   chess: checkersCounts,
   mangala: mangalaCounts,
+  dots: paperCounts("boxes", (last) => last.took?.length),
+  sos: paperCounts("sos", (last) => last.made),
   batak: batakCounts,
   wordtiles: wordCounts,
   ...Object.fromEntries(
@@ -514,7 +528,7 @@ export const VERSION = 7;
 // the games it's given at, Okey when not given
 const EVERY = [
   ...["okey", "backgammon", "checkers", "chess", "go", "batak", "wordtiles"],
-  "mangala",
+  ...["mangala", "dots", "sos"],
   ...ROWS,
 ];
 const pace = (p) => (p.bot || !p.turns ? null : p.turnMs / p.turns);
@@ -565,7 +579,9 @@ export const TITLES = {
   taken: { name: "The Hunter", in: ["checkers", "chess", "go", "mangala"] },
   kings: { name: "Royal House", in: ["checkers"] },
   checks: { name: "On the Attack", in: ["chess"] },
-  extra: { name: "One More Go", in: ["mangala"] },
+  extra: { name: "One More Go", in: ["mangala", "dots", "sos"] },
+  boxes: { name: "Landowner", in: ["dots"] },
+  sos: { name: "Mayday", in: ["sos"] },
   promoted: { name: "Rags to Riches", in: ["chess"] },
   tricks: { name: "Trick Magnet", in: ["batak"] },
   high: { name: "The Gambler", amount: true, in: ["batak"] },

@@ -1,0 +1,37 @@
+/* Dots and boxes on the paper (tictactoe.css), in hundredths of its width */
+.db-dot {
+  fill: #333;
+}
+
+.tt-ink .db-line {
+  stroke-width: 1.7;
+}
+
+.tt-ink .db-box {
+  stroke-width: 1.2;
+  opacity: 0.45;
+}
+
+.tt-ink.fresh .db-box {
+  animation-duration: 0.45s;
+  animation-delay: 0.2s;
+}
+
+/* where a tap draws a line, and the line it would draw under a pointer */
+.db-reach {
+  fill: transparent;
+}
+
+.db-reach.open {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .db-reach.open.x:hover {
+    fill: rgba(31, 61, 153, 0.16);
+  }
+
+  .db-reach.open.o:hover {
+    fill: rgba(184, 50, 42, 0.16);
+  }
+}

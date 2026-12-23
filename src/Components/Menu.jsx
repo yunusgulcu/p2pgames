@@ -110,6 +110,69 @@ export const PLAYS = [
       </>
     ),
   },
+  // on the same paper
+  {
+    game: "dots",
+    links: ["dots", "dotsandboxes"],
+    name: t("Dots and boxes"),
+    icon: (
+      <>
+        {paper}
+        <path
+          d="M10.5 12l8 1.5-8 2 8 1.5-8 2M20.5 12l8 1.5-8 2 8 1.5-8 2"
+          fill="none"
+          stroke="#c62828"
+          strokeWidth="1.4"
+          opacity="0.6"
+        />
+        <path
+          d="M10 10h20M10 20h20M10 10v20M20 10v10M30 10v10"
+          stroke="#2747a0"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        {[10, 20, 30].flatMap((x) =>
+          [10, 20, 30].map((y) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r="2" fill="#333" />
+          )),
+        )}
+      </>
+    ),
+  },
+  {
+    game: "sos",
+    links: ["sos"],
+    name: "SOS",
+    icon: (
+      <>
+        {paper}
+        {[
+          ["S", 5, "#2747a0"],
+          ["O", 15, "#c62828"],
+          ["S", 25, "#2747a0"],
+        ].map(([l, at, fill]) => (
+          <text
+            key={at}
+            x={at + 5}
+            y={at + 9}
+            textAnchor="middle"
+            fontSize="13"
+            fontWeight="800"
+            fill={fill}
+          >
+            {l}
+          </text>
+        ))}
+        <path
+          d="M4 3.5 36 35.5"
+          stroke="#2747a0"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          opacity="0.7"
+        />
+      </>
+    ),
+  },
   {
     game: "backgammon",
     mode: "tavla",

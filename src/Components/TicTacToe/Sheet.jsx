@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Undo, tell, useChangedAt } from "../Table";
+import { tell, useChangedAt } from "../Table";
 import { t } from "../../i18n";
-import { useKey } from "../../hooks/useKey";
 import { mark, undo, whyNot } from "./rules";
-import NextTap from "../Table/NextTap";
+import Paper, { H, W } from "./Paper";
+import { line, ring } from "./ink";
 import Spot, { useBoardKeys } from "../Table/Spot";
 import { winsOf } from "../Table/match";
 
@@ -13,8 +13,6 @@ import { winsOf } from "../Table/match";
 // hundredth of the sheet's width, the grid in the middle, a margin above
 // and below it for a word to each side of the table. Super's small boards
 // sit in the big grid's squares, PAD in from their lines.
-const W = 100;
-const H = 124;
 const CELL = 26;
 const X0 = (W - CELL * 3) / 2;
 const Y0 = (H - CELL * 3) / 2;
@@ -41,29 +39,6 @@ function box(cell, small) {
   };
 }
 const middle = ({ x, y, w }) => [x + w / 2, y + w / 2];
-
-// a hand's wobble, up to `by` either way
-const wob = (by) => (Math.random() - 0.5) * 2 * by;
-const f = (n) => n.toFixed(1);
-
-// a line drawn by hand: its ends a little off, bowed a little
-function line(x1, y1, x2, y2, by = 0.8) {
-  const [mx, my] = [(x1 + x2) / 2 + wob(by), (y1 + y2) / 2 + wob(by)];
-  return `M${f(x1 + wob(by))} ${f(y1 + wob(by))}Q${f(mx)} ${f(my)} ${f(x2 + wob(by))} ${f(y2 + wob(by))}`;
-}
-
-// a ring drawn by hand: round once and a little past where it began
-function ring(cx, cy, size) {
-  const r = size * (1 + wob(0.06));
-  const a0 = Math.random() * 2 * Math.PI;
-  const k = Math.random() * 6;
-  const points = Array.from({ length: 29 }, (_, i) => {
-    const a = a0 + (i / 28) * 2.15 * Math.PI;
-    const rr = r * (1 + 0.05 * Math.sin(2 * a + k)) * (1 - i * 0.002);
-    return `${f(cx + rr * Math.cos(a))} ${f(cy + 0.92 * rr * Math.sin(a))}`;
-  });
-  return `M${points.join("L")}`;
-}
 
 // an X's two strokes or an O's one, in a box
 const strokes = (seat, at) => {
@@ -200,115 +175,99 @@ export default function Sheet({ state, table }) {
   const back = state.back?.seat;
   const canUndo = state.back && mine.includes(back);
   const next = over && deal;
-  useKey("n", next);
   useBoardKeys(
     me !== undefined && state.turn !== null,
     (state.cells.length - 1) / 2,
   );
 
   return (
-    <div
-      className={`tt-sheet${small ? " super" : ""}${fresh && last.kind === "new" ? " fresh" : ""}${next ? " ready" : ""}`}
+    // drawn afresh for each game, and for another mode: the blank sheet
+    // and a room's first game share a number
+    <Paper
+      table={table}
+      className={small ? " super" : ""}
+      sheet={`${state.sheet}-${state.mode}`}
+      fresh={fresh && last.kind === "new"}
+      status={status}
+      back={back}
+      onUndo={canUndo && (() => act(undo(state, back)))}
+      next={next}
     >
-      {/* drawn afresh for each game, and for another mode: the blank sheet
-          and a room's first game share a number */}
-      <svg key={`${state.sheet}-${state.mode}`} viewBox={`0 0 ${W} ${H}`}>
-        {/* Super: the board(s) the next mark goes in, a highlighter's */}
-        {small &&
-          state.turn !== null &&
-          boards.map(
-            (owner, b) =>
-              owner === null &&
-              (state.next === null || state.next === b) && (
-                <rect
-                  key={b}
-                  className="tt-lit"
-                  x={square(b).x + 1}
-                  y={square(b).y + 1}
-                  width={CELL - 2}
-                  height={CELL - 2}
-                />
-              ),
-          )}
-        <Pencil
-          small={small}
-          winner={winner}
-          fresh={fresh && last.kind === "mark"}
-        />
-        {state.cells.map(
-          (seat, cell) =>
-            seat !== null && (
-              <Ink
-                key={cell}
-                seat={seat}
-                at={box(cell, small)}
-                kind={
-                  small
-                    ? `small${boards[Math.floor(cell / 9)] !== null ? " done" : ""}`
-                    : ""
-                }
-                fresh={fresh && last.kind === "mark" && last.cell === cell}
+      {/* Super: the board(s) the next mark goes in, a highlighter's */}
+      {small &&
+        state.turn !== null &&
+        boards.map(
+          (owner, b) =>
+            owner === null &&
+            (state.next === null || state.next === b) && (
+              <rect
+                key={b}
+                className="tt-lit"
+                x={square(b).x + 1}
+                y={square(b).y + 1}
+                width={CELL - 2}
+                height={CELL - 2}
               />
             ),
         )}
-        {/* Super: a board taken, its taker's mark over it, big */}
-        {small &&
-          boards.map(
-            (owner, b) =>
-              owner !== null &&
-              owner >= 0 && (
-                <Ink
-                  key={`board-${b}`}
-                  seat={owner}
-                  at={square(b)}
-                  kind="big"
-                  fresh={
-                    fresh &&
-                    last.kind === "mark" &&
-                    last.took &&
-                    Math.floor(last.cell / 9) === b
-                  }
-                />
-              ),
-          )}
-        {state.cells.map((seat, cell) => {
-          const { x, y, w } = box(cell, small);
-          return (
-            <Spot
+      <Pencil
+        small={small}
+        winner={winner}
+        fresh={fresh && last.kind === "mark"}
+      />
+      {state.cells.map(
+        (seat, cell) =>
+          seat !== null && (
+            <Ink
               key={cell}
-              id={cell}
-              as="rect"
-              className={`tt-cell${playing && seat === null ? " open" : ""}`}
-              data-cell={cell}
-              x={x}
-              y={y}
-              width={w}
-              height={w}
-              onClick={() => tap(cell)}
+              seat={seat}
+              at={box(cell, small)}
+              kind={
+                small
+                  ? `small${boards[Math.floor(cell / 9)] !== null ? " done" : ""}`
+                  : ""
+              }
+              fresh={fresh && last.kind === "mark" && last.cell === cell}
             />
-          );
-        })}
-      </svg>
-      {/* face to face: a copy turned to each, in their margins */}
-      {status && across && (
-        <div className="tt-margin over">
-          <p>{status}</p>
-        </div>
+          ),
       )}
-      <div className="tt-margin">{status && <p>{status}</p>}</div>
-      {canUndo && (
-        <Undo
-          className={`tt-undo${away(back) ? " over" : ""}`}
-          onClick={() => act(undo(state, back))}
-        />
-      )}
-      {next && (
-        <NextTap
-          className="tb-next-board tt-next"
-          table={table}
-          onClick={deal}
-        />
-      )}
-    </div>
+      {/* Super: a board taken, its taker's mark over it, big */}
+      {small &&
+        boards.map(
+          (owner, b) =>
+            owner !== null &&
+            owner >= 0 && (
+              <Ink
+                key={`board-${b}`}
+                seat={owner}
+                at={square(b)}
+                kind="big"
+                fresh={
+                  fresh &&
+                  last.kind === "mark" &&
+                  last.took &&
+                  Math.floor(last.cell / 9) === b
+                }
+              />
+            ),
+        )}
+      {state.cells.map((seat, cell) => {
+        const { x, y, w } = box(cell, small);
+        return (
+          <Spot
+            key={cell}
+            id={cell}
+            as="rect"
+            className={`tt-cell${playing && seat === null ? " open" : ""}`}
+            data-cell={cell}
+            x={x}
+            y={y}
+            width={w}
+            height={w}
+            onClick={() => tap(cell)}
+          />
+        );
+      })}
+    </Paper>
   );
 }

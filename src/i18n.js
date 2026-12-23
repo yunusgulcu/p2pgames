@@ -97,6 +97,8 @@ const TR = [
   [/^Royal House$/, "Hanedan"],
   [/^On the Attack$/, "Hücumda"],
   [/^One More Go$/, "Bir Daha"],
+  [/^Landowner$/, "Arsa Kralı"],
+  [/^Mayday$/, "İmdat"],
   [/^Rags to Riches$/, "Sıfırdan Zirveye"],
   [/^Trick Magnet$/, "El Mıknatısı"],
   [/^True to Their Word$/, "Sözünün Eri"],
@@ -153,6 +155,8 @@ const TR = [
   [/^Kings made$/, "Çıkardığı dama"],
   [/^Checks given$/, "Çektiği şah"],
   [/^Turns won again$/, "Kazandığı ek hamle"],
+  [/^Boxes closed$/, "Kapattığı kare"],
+  [/^SOS made$/, "Yaptığı SOS"],
   [/^Pawns promoted$/, "Terfi eden piyonu"],
   [/^Tricks taken$/, "Aldığı el"],
   [/^Highest bid taken$/, "Aldığı en yüksek ihale"],
@@ -231,6 +235,37 @@ const TR = [
       "Once a side has no stones left, whoever's side it is gets all that are left on the other. The most stones win the game and a point; 24 each is a draw. The other starts the next game.",
       "Bir tarafın taşları bitince oyun biter: taşı biten, rakibin kuyularında kalanları da alır. En çok taş oyunu ve bir puanı kazanır; 24-24 berabere. Sonraki oyunu öteki başlatır.",
     ],
+    ["Dots and boxes", "Kare kapmaca"],
+    [
+      "Take turns drawing a line between two dots, side by side or one over the other: tap between them. The other starts the next game.",
+      "Sırayla yan yana ya da alt alta iki nokta arasına çizgi çekin: aralarına dokun. Sonraki oyunu öteki başlatır.",
+    ],
+    [
+      "Draw a box's fourth side and it's yours, and you draw again.",
+      "Bir karenin dördüncü kenarını çizersen kare senin olur, bir daha çizersin.",
+    ],
+    [
+      "Once every line's drawn, the most of the 25 boxes wins the game and a point.",
+      "Bütün çizgiler çizilince 25 karenin çoğunu alan oyunu ve bir puanı kazanır.",
+    ],
+    [
+      "Too far behind to win? Call it a game in ⋯, and it goes to the other.",
+      "Artık kazanamaz mısın? ⋯ menüsünden oyunu bitir, oyun ötekinin olur.",
+    ],
+    [
+      "Take turns writing an S or an O: pick the letter below the squares, then tap an empty one. The other starts the next game.",
+      "Sırayla S ya da O yazın: karelerin altından harfi seç, sonra boş bir kareye dokun. Sonraki oyunu öteki başlatır.",
+    ],
+    [
+      "Make S-O-S in a line, across, down or diagonally, with any letters there, and it's yours, and you write again.",
+      "Yatay, dikey ya da çapraz S-O-S yaparsan, harfleri kim yazmış olursa olsun senindir, bir daha yazarsın.",
+    ],
+    [
+      "Once every square's full, the most SOS wins the game and a point; as many each is a draw.",
+      "Bütün kareler dolunca en çok SOS yapan oyunu ve bir puanı kazanır; eşitse berabere.",
+    ],
+    ["Lost already? Resign in ⋯.", "Oyun gitti mi? ⋯ menüsünden terk et."],
+    ["Pick the letter", "Harfi seç"],
     ["Chess", "Satranç"],
     [
       "Tap a piece, then where it goes. White moves first, and you swap colours each game.",
@@ -992,6 +1027,9 @@ const TR = [
   [/^Shuffle and play on$/, "Karıştır, devam et"],
   [/^End the round$/, "Eli bitir"],
   [/^End the game$/, "Oyunu bitir"],
+  // Dots and boxes, SOS
+  [/^Boxes$/, "Kareler"],
+  [/^Letter$/, "Harf"],
   // Mangala
   [/^Red$/, "Kırmızı"],
   [/^Blue$/, "Mavi"],

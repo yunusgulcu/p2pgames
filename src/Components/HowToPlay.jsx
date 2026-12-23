@@ -108,6 +108,30 @@ export const RULES = {
       ],
     },
   },
+  dots: {
+    dots: {
+      title: "Dots and boxes",
+      keys: BOARD_KEYS,
+      lines: [
+        "Take turns drawing a line between two dots, side by side or one over the other: tap between them. The other starts the next game.",
+        "Draw a box's fourth side and it's yours, and you draw again.",
+        "Once every line's drawn, the most of the 25 boxes wins the game and a point.",
+        "Too far behind to win? Call it a game in ⋯, and it goes to the other.",
+      ],
+    },
+  },
+  sos: {
+    sos: {
+      title: "SOS",
+      keys: [["S, O", "Pick the letter"], ...BOARD_KEYS],
+      lines: [
+        "Take turns writing an S or an O: pick the letter below the squares, then tap an empty one. The other starts the next game.",
+        "Make S-O-S in a line, across, down or diagonally, with any letters there, and it's yours, and you write again.",
+        "Once every square's full, the most SOS wins the game and a point; as many each is a draw.",
+        "Lost already? Resign in ⋯.",
+      ],
+    },
+  },
   backgammon: {
     tavla: {
       title: "Backgammon",

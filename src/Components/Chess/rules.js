@@ -1,4 +1,5 @@
 import { pick } from "lodash-es";
+import { givenTo } from "../Table/match";
 
 // Chess, by FIDE's Laws (https://handbook.fide.com/chapter/E012023): seat 0
 // plays white from the bottom rows (as seat 0 sees it), seat 1 black. The
@@ -324,13 +325,5 @@ export function undo(state, seat) {
 // given up, the other's the game
 export function resign(state, seat) {
   if (state.turn === null) return;
-  const to = other(seat);
-  return {
-    ...state,
-    turn: null,
-    winner: { seat: to },
-    score: state.score.with(to, state.score[to] + 1),
-    back: null,
-    last: { n: state.last.n + 1, kind: "resign" },
-  };
+  return givenTo(state, other(seat), "resign");
 }

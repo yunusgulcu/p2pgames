@@ -1,4 +1,5 @@
 import { sum } from "lodash-es";
+import { givenTo } from "../Table/match";
 
 // Mangala, by the Turkish championship's rules (TAZOF, the federation of
 // mind games: https://yunusemre.meb.gov.tr/meb_iys_dosyalar/2023_01/13171831_MANGALA_TURNUVA_KURALLARI.pdf):
@@ -163,13 +164,5 @@ export function beaten(state) {
 // the game called by the one who can't win it, `seat`, the other's
 export function concede(state, seat) {
   if (beaten(state) !== seat) return;
-  const to = 1 - seat;
-  return {
-    ...state,
-    turn: null,
-    winner: { seat: to },
-    score: state.score.with(to, state.score[to] + 1),
-    back: null,
-    last: { n: state.last.n + 1, kind: "concede" },
-  };
+  return givenTo(state, 1 - seat, "concede");
 }

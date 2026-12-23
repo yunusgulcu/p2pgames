@@ -7,7 +7,7 @@ demo: <https://p2p.yunusgulcu.com/>
 ### Features
 
 - You are given a room if you just visit the demo page. you can share this room link with your friends to let them join the same room.
-- A link can open a new room at a game: `/tictactoe`, `/supertictactoe`, `/backgammon` (`/tavla`), `/checkers`, `/dama`, `/chess`, `/okey`, `/batak`, `/go`, `/gomoku`, `/fourinarow`, `/mangala`, `/tombala`, `/wordtiles`
+- A link can open a new room at a game: `/tictactoe`, `/supertictactoe`, `/dots`, `/sos`, `/backgammon` (`/tavla`), `/checkers`, `/dama`, `/chess`, `/okey`, `/batak`, `/go`, `/gomoku`, `/fourinarow`, `/mangala`, `/tombala`, `/wordtiles`
 - No sign-up and no name to type: a new browser plays at once under a name picked for it (Merry Stork, Çevik Tavşan), changed in ☰, which shows an orange dot till it is
 - See a list of all users in the current room
 - play TicTacToe on a sheet of squared paper
@@ -37,6 +37,7 @@ demo: <https://p2p.yunusgulcu.com/>
   - counted as the [Tromp-Taylor rules](https://tromp.github.io/go.html) count: two passes in a row end the game and count it, every stone on the board alive (capture dead stones first: it costs nothing), white 7.5 more for moving second; no suicide, and plain ko
   - after a pass the board shows whose each empty point would count for
   - check [wikipedia](https://en.wikipedia.org/wiki/Rules_of_Go) for the rules
+- play Dots and boxes, five boxes by five, or SOS, six squares by six, on the squared paper; a bot plays too
 - play Four in a row: discs dropped down the columns of a rack, four of yours in a line wins; a bot plays too
 - play Five in a row on the Go board, 15×15: five or more of yours in a line wins; a bot plays too
 - play Mangala, by the [Turkish championship's rules](https://yunusemre.meb.gov.tr/meb_iys_dosyalar/2023_01/13171831_MANGALA_TURNUVA_KURALLARI.pdf): 48 stones sown one by one round the pits, every page watching them go; a bot plays too

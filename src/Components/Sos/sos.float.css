@@ -1,0 +1,12 @@
+/* in its player's margin of the sheet, at their left, Undo at their right */
+.so-pick {
+  position: absolute;
+  z-index: 2;
+  inset: auto auto var(--paper-in) var(--paper-in);
+  display: flex;
+  gap: var(--apart);
+}
+
+.so-pick.over {
+  inset: var(--paper-in) var(--paper-in) auto auto;
+}

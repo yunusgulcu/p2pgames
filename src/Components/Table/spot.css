@@ -5,7 +5,7 @@
 }
 
 /* drawn in an SVG, which has no outlines everywhere */
-rect.spot-on {
+:is(rect, polygon).spot-on {
   outline: none;
   stroke: #e0a800;
   stroke-width: var(--cursor-ring);

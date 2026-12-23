@@ -67,6 +67,8 @@ export async function pick(page, name) {
 const FIRST = {
   tictactoe: /^(Tic-tac-toe Classic|XOX Klasik)$/,
   backgammon: /^(Backgammon|Tavla)$/,
+  dots: /^(Dots and boxes|Kare kapmaca)$/,
+  sos: /^SOS$/,
   chess: /^(Chess|Satranç)$/,
   go: /^Go$/,
   gomoku: /^(Five in a row|Sırada beş)$/,

@@ -172,13 +172,11 @@
 .tt-undo {
   position: absolute;
   right: 5cqw;
-  bottom: 7cqw;
-  width: 9cqw;
-  height: 9cqw;
 }
 
 .tt-undo.over {
-  inset: 7cqw auto auto 5cqw;
+  right: auto;
+  left: 5cqw;
 }
 
 /* the game's over: the sheet glows, a tap on it starts the next */
