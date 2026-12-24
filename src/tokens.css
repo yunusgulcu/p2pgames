@@ -195,6 +195,8 @@
      it rises over the name's own line */
   --name-rise: min(0px, 1lh - var(--tap));
 
+  /* a keycap in the top row, in from the screen's edge */
+  --key-edge: 2px;
   /* an icon in the top row (SiteButtons.jsx's), and ⋯ with its menu
      (DotsMenu.jsx), no taller than the screen under the row */
   --row-sign: 22px;

@@ -1,5 +1,6 @@
 import { Help, SiteButtons } from "./SiteButtons";
 import "./TopRow.css";
+import "./TopRow.float.css";
 
 // A table's top row, the same at every table: the site's buttons at its
 // start, the table's own at its end (`talk`, ?, then its `end`), and between

@@ -4,18 +4,17 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
-  gap: 8px;
+  gap: var(--apart);
 }
 
 .top-start,
 .top-end {
   display: flex;
-  gap: 8px;
+  gap: var(--apart);
 }
 
 /* what the end's buttons open (a menu, a sheet) lies over the table below */
 .top-end {
-  position: relative;
   z-index: 50;
 }
 
@@ -23,10 +22,4 @@
   display: flex;
   justify-content: center;
   min-width: 0;
-}
-
-/* a button's key inside the screen's edge */
-.top-row kbd {
-  top: max(calc(var(--t) * -0.2), calc(2px - var(--edge)));
-  right: 0;
 }
