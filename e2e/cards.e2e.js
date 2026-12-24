@@ -188,12 +188,15 @@ test("mahjong: a tile thrown, one claimed, a hand won against bots @sizes", asyn
   const others = Array.from({ length: 136 }, (_, i) => i).filter(
     (i) => !mine.includes(i) && !kinds.includes(Math.floor(i / 4)),
   );
-  const hands = [0, 1, 2].map((k) => others.slice(k * 13, k * 13 + 13));
+  // the bots' from all over: with a suit each, one won on the first tile thrown
+  const hands = [0, 1, 2].map((k) =>
+    Array.from({ length: 13 }, (_, i) => others[i * 9 + k]),
+  );
   const set = (own, drawn) =>
     setState(page, "mahjong", {
       hands: [own, ...hands],
       melds: [[], [], [], []],
-      wall: others.slice(39),
+      wall: others.filter((i) => !hands.flat().includes(i)),
       drawn,
       phase: "play",
       turn: 0,
