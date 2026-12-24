@@ -184,6 +184,8 @@
 
   /* the room the checkers' board takes with its sides, wide (.ck-scene) */
   --ck-aspect: calc(14.4 / 8.8);
+  /* and Four in a row's rack with its strips (.fr-scene) */
+  --fr-aspect: calc(7.6 / 9);
   /* the squared paper (TicTacToe/Paper.jsx), by the room it's in: as wide as
      leaves its corners inside, turned; its corners, its squares and their
      lines, its shadow */
@@ -717,6 +719,36 @@
   .ck-scene {
     --q: min(100cqw / 8.8, 100cqh / 14.4);
   }
+}
+
+/* Four in a row's rack (FourInARow/fourinarow.css), --u a place's width: the
+   strip over it for the disc about to drop, the rack, the strip under it for
+   a word and Undo; a disc, the wood between two and round them all; a
+   column's tap, how far in it starts, and how far over the rack the disc to
+   drop shows; the rack's grain and shadow, a hole's shade, the ring round a
+   disc, the glow */
+.fr-scene {
+  --u: min(100cqw / 7.6, 100cqh / 9);
+  --fr-over: calc(var(--u) * 1.2);
+  --fr-high: calc(var(--u) * 6.4);
+  --fr-under: calc(var(--u) * 1.4);
+  --fr-wide: calc(var(--u) * 7.4);
+  --fr-disc: calc(var(--u) * 0.8);
+  --fr-gap: calc(var(--u) * 0.3);
+  --fr-col: max(var(--u), var(--tap));
+  --fr-col-in: calc(var(--u) * 0.2 - (var(--fr-col) - var(--u)) / 2);
+  --fr-drop: calc(var(--u) * -0.9);
+  --fr-grain: calc(var(--u) * 0.04);
+  --fr-grains: calc(var(--u) * 0.25);
+  --fr-lift:
+    inset 0 0 0 calc(var(--u) * 0.05) rgba(255, 255, 255, 0.25),
+    0 calc(var(--u) * 0.08) calc(var(--u) * 0.3) rgba(0, 0, 0, 0.5);
+  --fr-hole: inset 0 calc(var(--u) * 0.06) calc(var(--u) * 0.1)
+    rgba(0, 0, 0, 0.6);
+  --fr-ring: calc(var(--u) * 0.07);
+  --fr-glow: 0 0 calc(var(--u) * 0.5) calc(var(--u) * 0.15);
+  --fr-says: max(var(--u) * 0.4, 12px);
+  --fr-undo: max(var(--u) * 0.9, 32px);
 }
 
 /* Word tiles' bigger board: two more squares in the same room */
