@@ -1,0 +1,95 @@
+/* Okey's dialogs: the next game's settings (GameSettings.jsx) and a game set
+   up by hand (TableMenu.jsx), on the shared dialog (saves.css) */
+.set-up .round-pick {
+  display: block;
+  margin: var(--g4) 0;
+}
+
+:is(.settings, .set-up) input[type="number"] {
+  width: var(--setting-switch);
+}
+
+.set-up th {
+  text-align: left;
+  padding-right: var(--g4);
+}
+
+.dialog.settings {
+  width: var(--settings-wide);
+  padding-bottom: 0;
+}
+
+.settings .inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--g4);
+  margin: var(--g2) 0;
+}
+
+/* a setting a line (saves.css); one hanging on the switch above, set in
+   under it */
+.settings .group .under {
+  padding-left: var(--g8);
+}
+
+/* a setting changed from its ruleset's, with what it was */
+.settings .changed input {
+  outline: var(--g1) solid #e8a33d;
+  outline-offset: var(--hairline);
+}
+
+.settings :is(.was, .untested) {
+  display: block;
+  color: #a15c00;
+  font-size: var(--dialog-small);
+  font-weight: 400;
+}
+
+.settings h4 .was {
+  display: inline;
+  margin-left: var(--g3);
+}
+
+.settings .about {
+  margin: 0 0 var(--g3);
+  color: #555;
+}
+
+.settings .rounds {
+  margin: 0 0 var(--g3);
+  padding: 0;
+  list-style: none;
+}
+
+.settings .rounds b {
+  min-width: var(--round-number);
+  text-align: right;
+}
+
+.settings .rounds li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--g2);
+  margin: var(--round-apart) 0;
+}
+
+.settings .actions {
+  display: flex;
+  gap: var(--g4);
+  margin: var(--g4) calc(-1 * var(--g7)) 0;
+  padding: var(--g5) var(--g7);
+  border-top: var(--hairline) solid #eee;
+  background: #fff;
+}
+
+.settings .start {
+  height: var(--start-tall);
+  padding: 0 var(--start-pad);
+  border: none;
+  border-radius: var(--g3);
+  font-weight: 700;
+  color: #fff;
+  background: #2e7d32;
+}

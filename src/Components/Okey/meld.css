@@ -1,3 +1,81 @@
+/* The melds fill the table and shrink (--fit) until they all show; on a wide
+   screen they wrap as on a phone, about four to a row, the band's sides still
+   taking dropped tiles. In lines, centred: one laid goes past the last, that
+   line alone making room. The first line clear of what hangs under the seats
+   (away, 🤖) on a phone on its side, and each line's start clear of Call! */
+.melds {
+  --side: max(0%, calc((100% - var(--t) * var(--melds-wide)) / 2));
+  align-self: stretch;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  place-content: flex-start center;
+  gap: calc(var(--t) * var(--meld-gap));
+  padding: calc(var(--t) * var(--s2)) var(--side) 0
+    max(var(--side), var(--t) * var(--call-wide));
+  overflow-y: auto;
+  /* a finger draws a box from here too (Board.jsx); the band takes it to
+     scroll only while its melds overflow even at their smallest
+     (AmericanoTable.jsx) */
+  touch-action: pinch-zoom;
+}
+
+/* a marked tile's number (tile.float.css) sticks out of its corner: room for
+   it in the band, which scrolls and would clip it */
+.melds:has(.marked) {
+  padding: calc(var(--t) * var(--mark-room))
+    max(calc(var(--t) * var(--mark-room)), var(--side)) 0;
+}
+
+/* picked tiles open when dragged onto the table */
+.melds.droppable {
+  outline: var(--drop-line) dashed #ffd54f;
+}
+
+.melds.droppable.over {
+  outline-color: #fff;
+}
+
+.melds .hint {
+  flex-basis: 100%;
+  text-align: center;
+  color: #ffd54f;
+}
+
+.meld {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--t) * var(--tile-tall) + var(--meld-pad) * 2);
+  /* as big as the rack's tiles, shrunk (--fit) only till they all show */
+  zoom: var(--fit, 1);
+  padding: var(--meld-pad);
+  border-radius: var(--g2);
+  background-color: rgba(0, 0, 0, 0.2);
+}
+
+.meld.over {
+  outline: var(--over-line) dashed #fff;
+}
+
+/* what a tile held over a meld would do: the tile in the okey's place it
+   would take, or in a slot opened at the end it would go on */
+.meld .ghost {
+  display: flex;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.meld .ghost .tile {
+  outline: var(--drop-line) solid #ffd54f;
+  outline-offset: calc(-1 * var(--hairline));
+}
+
+/* the held tile is the ghost now: it doesn't hang over it too */
+:root:has(.meld .ghost) .dragPreview {
+  visibility: hidden;
+}
+
 /* Ghosts past a meld's ends open slots there (Meld, AmericanoTable.jsx:
    --before and --after of them), and the meld is drawn smaller to make
    room (--squeeze): scaled about the point that keeps both ends where they
@@ -5,10 +83,6 @@
    slots' width comes off its margins, so it takes exactly the room it
    took. A pixel narrower, the rows wrapped anew and the meld left the
    pointer. */
-.melds > .meld {
-  min-height: calc(var(--t) * var(--tile-tall) + var(--meld-pad) * 2);
-}
-
 .melds > .meld:has(> .ghost) {
   margin-inline: calc(var(--t) * -1 * var(--before, 0))
     calc(var(--t) * -1 * var(--after, 0));
@@ -16,19 +90,21 @@
   transform-origin: var(--origin, 0) 50%;
 }
 
-/* the melds in lines, centred: one laid goes past the last, that line alone
-   making room. The first line clear of what hangs under the seats (away, 🤖)
-   on a phone on its side, and each line's start clear of Call! */
-.melds {
-  place-content: flex-start center;
-  padding-top: calc(var(--t) * var(--s2));
-  padding-left: max(var(--side), var(--t) * var(--call-wide));
+/* a full küt: its number and the four colours' symbols */
+.tile.full .rank {
+  color: #333;
+}
+
+.tile.full .syms {
+  display: flex;
+  gap: var(--hairline);
+  font-size: calc(var(--t) * var(--count-text));
 }
 
 /* upright, the last line ends over Call! instead, the lines in the middle of
    the screen */
 @media (orientation: portrait) and (max-width: 1100px) {
-  .melds {
+  .melds:not(:has(.marked)) {
     padding-left: var(--side);
     padding-bottom: calc(var(--t) * var(--call-over));
   }

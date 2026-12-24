@@ -1,3 +1,226 @@
+/* A seat (Rack.jsx's Seat): a round avatar in the seat's colour with the name
+   under it, so a seat is no wider than its name: seven others fit along the
+   top with tiles as big as four's (useTileSize). What hangs off it,
+   seat.float.css; the tab your own name is on, foot.css. */
+.seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--t) * var(--seat-name-gap));
+}
+
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: calc(var(--t) * var(--avatar-edge)) solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: var(--avatar-lift);
+  color: #fff;
+  font-weight: 700;
+}
+
+.avatar.empty {
+  border-style: dashed;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* small enough that with the name under it a seat is about as tall as the
+   piles between seats: the row and its line of badges take no more of the
+   table than with the name beside it */
+.seat .avatar {
+  width: calc(var(--t) * var(--avatar));
+  height: calc(var(--t) * var(--avatar));
+  font-size: calc(var(--t) * var(--s4));
+}
+
+/* an empty seat's avatar, or a bot's, as the Sit for one without a seat
+   (Rack.jsx): white as every Sit, a finger's size however small the tiles */
+.seat .avatar.sit {
+  width: max(calc(var(--t) * var(--avatar)), var(--tap));
+  height: max(calc(var(--t) * var(--avatar)), var(--tap));
+  padding: 0;
+  background: #fff;
+  color: #1b5e20;
+  font-size: calc(var(--t) * var(--sit-text));
+  line-height: 1;
+}
+
+/* a name on a pill */
+.playerName {
+  margin: 0;
+  padding: calc(var(--t) * var(--name-pad)) calc(var(--t) * var(--s3));
+  border-radius: var(--pill);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: calc(var(--t) * var(--s4));
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* long names get cut short */
+.playerName .name {
+  display: inline-block;
+  max-width: var(--name-most);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+/* whose turn it is: their name on amber */
+.playerName.active {
+  background: #ffd54f;
+  color: #2b2100;
+}
+
+/* next to a name: has opened, has drawn; under a seat's name, so the row
+   keeps still */
+.badge {
+  display: inline-block;
+  margin-left: var(--badge-gap);
+  padding: var(--badge-pad);
+  border-radius: var(--badge-round);
+  font-size: var(--badge-text);
+  font-weight: 600;
+  line-height: 1.2;
+  vertical-align: var(--badge-up);
+  color: #fff;
+  background-color: #2e7d32;
+}
+
+/* the player whose turn it is has drawn and is about to discard */
+.badge.drew {
+  background-color: #1565c0;
+}
+
+/* opened on this turn: what they laid came down just now */
+.badge.just {
+  background-color: #00897b;
+}
+
+/* dropped out (a reload, a phone that slept): the seat waits for them */
+.badge.away {
+  background-color: #616161;
+}
+
+.seat .badge {
+  margin: 0 var(--badge-gap) 0 0;
+}
+
+/* a free seat's Sit and bot, small under its name; a tap reaches past them
+   (seat.float.css), so they're far enough apart that neither's reach covers
+   the other's */
+.board .playerName button {
+  height: auto;
+  min-width: var(--sit-wide);
+  min-height: var(--sit-tall);
+  margin-left: var(--badge-gap);
+  padding: var(--sit-pad);
+  background: #fff;
+  color: #1b5e20;
+  font-size: var(--sit-word);
+}
+
+/* they hang under its name with the badges, so the row neither runs off
+   narrow screens nor shifts once you sit */
+.seat .badges button {
+  margin: 0 var(--badge-gap) 0 0;
+}
+
+.seat .badges button:not(:last-child) {
+  margin-right: var(--sit-apart);
+}
+
+@media (orientation: portrait) and (max-width: 1100px) {
+  .others > .seat {
+    min-width: 0;
+  }
+
+  /* the pill as wide as the name shows (at most 7em), and the name cut
+     shorter inside it as the seat gives way */
+  .seat .playerName {
+    display: flex;
+    max-width: 100%;
+  }
+
+  .seat .playerName .name {
+    min-width: 0;
+  }
+
+  /* Sit and bot 44px showing, as the other tables' (Table's .tb-sit and
+     .tb-bot): a white pill and a round button */
+  .board .playerName button {
+    padding: 0 var(--g5);
+    font-size: var(--menu-text);
+    font-weight: 700;
+  }
+
+  .board .playerName button[aria-label] {
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: var(--bot-sign);
+  }
+
+  .board .playerName button,
+  .seat .badges button:not(:last-child) {
+    margin: 0;
+  }
+
+  /* side by side, centred under the name; a label (away) on a line of its own
+     at its natural height, the buttons in a row under it */
+  .seat .badges:has(button) {
+    display: grid;
+    grid-template-columns: auto;
+    place-content: normal center;
+    justify-items: center;
+    gap: var(--g2) var(--apart);
+    width: var(--sit-pair);
+    padding-top: var(--g4);
+  }
+
+  .seat .badges:has(button + button) {
+    grid-template-columns: auto auto;
+  }
+
+  .seat .badges:has(button) .badge {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  /* a free seat as wide as its pair, so they don't run into each other; the
+     empty piles between seats go while one is free (nothing's been thrown),
+     so the pairs have the room */
+  .seat:has(.badges button) {
+    min-width: var(--sit-pair);
+  }
+
+  .others:has(.badges button) {
+    gap: var(--apart);
+  }
+
+  .others:has(.badges button) .discardPile.small.empty {
+    display: none;
+  }
+
+  /* room for them under the seats (the badges hang out of the row) */
+  .head:has(.badges button) {
+    padding-bottom: calc(
+      var(--t) * var(--head-foot) + var(--g4) + var(--tap) - var(--rise)
+    );
+  }
+
+  /* and the label's line */
+  .head:has(.badges .badge):has(.badges button) {
+    padding-bottom: calc(
+      var(--t) * var(--head-foot) + var(--g4) + var(--tap) + var(--away-line) -
+        var(--rise)
+    );
+  }
+}
+
 /* More than four others: their seats and the piles between them in two
    even lines, a grid of --columns (Board.jsx), each line on one line
    whatever the names (cut shorter): upright always, wide where it makes
@@ -8,8 +231,8 @@
     display: grid;
   }
 
-  /* the piles kept: a line's columns stay its own (rack.css hides them by
-     free seats' buttons) */
+  /* the piles kept: a line's columns stay its own (a free seat's buttons
+     hide them, above) */
   .others.split .discardPile.small.empty {
     display: flex;
   }
@@ -19,7 +242,7 @@
     row-gap: calc(var(--tap) + var(--apart));
   }
 
-  /* a free seat's one button no wider than its name (rack.css makes room
+  /* a free seat's one button no wider than its name (above there's room
      for two) */
   .others.split > .seat:has(.badges button) {
     min-width: 0;
@@ -41,11 +264,4 @@
   justify-content: center;
   place-items: end center;
   gap: calc(var(--t) * var(--s6)) calc(var(--t) * var(--s4));
-}
-
-/* an empty seat's avatar, or a bot's, as the Sit for one without a seat
-   (Rack.jsx): a finger's size however small the tiles */
-.seat .avatar.sit {
-  width: max(calc(var(--t) * var(--avatar)), var(--tap));
-  height: max(calc(var(--t) * var(--avatar)), var(--tap));
 }

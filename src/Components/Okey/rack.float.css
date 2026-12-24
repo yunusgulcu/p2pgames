@@ -1,0 +1,85 @@
+/* What's drawn past the rack's box or lies over it: its end caps, the time
+   you wait along its ledge, and how far its slots take a tile let go */
+.rack {
+  position: relative;
+}
+
+/* darker end caps standing a little proud */
+.rack::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--t) * var(--cap-tall) * -1)
+    calc(var(--t) * var(--cap-out) * -1);
+  border-radius: calc(var(--t) * var(--cap-round));
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #8a5629, #5a3015 85%, #3e200c) left /
+      calc(var(--t) * var(--cap-wide)) 100% no-repeat,
+    linear-gradient(90deg, #3e200c, #5a3015 15%, #8a5629) right /
+      calc(var(--t) * var(--cap-wide)) 100% no-repeat;
+  filter: drop-shadow(var(--cap-lift) rgba(0, 0, 0, 0.35));
+}
+
+/* on your turn a bar along the ledge under the last line (the tiles reach the
+   rack's top), filling once in the time you wait before you may discard
+   (--wait, Rack.jsx); round an avatar it's a ring (timer.float.css) */
+@keyframes fill {
+  from {
+    scale: 0 1;
+  }
+}
+
+.timer {
+  position: absolute;
+  pointer-events: none;
+}
+
+.rack > .timer {
+  z-index: 1;
+  left: calc(var(--t) * var(--rack-cap));
+  right: calc(var(--t) * var(--rack-cap));
+  bottom: calc(var(--t) * var(--bar-up));
+  height: calc(var(--t) * var(--bar-tall));
+  border-radius: var(--bar-round);
+  background: #ffd54f;
+  transform-origin: left;
+  animation: fill var(--wait) linear;
+}
+
+/* it keeps still */
+@media (prefers-reduced-motion: reduce) {
+  .rack > .timer {
+    animation: none;
+  }
+}
+
+/* a tile let go on the ledge under a slot lands in that slot: the touch
+   backend finds targets by elementsFromPoint, which counts a pseudo-element
+   as its slot */
+.rack .slot {
+  position: relative;
+}
+
+.rack .slot::before {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: calc(var(--t) * var(--ledge));
+}
+
+/* and the first and last of a line, one on the rack's end beside them */
+.rack .slot:is(.first, .last)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: calc(var(--t) * var(--ledge) * -1);
+  width: calc(var(--t) * var(--s5));
+}
+
+.rack .slot.first::after {
+  right: 100%;
+}
+
+.rack .slot.last::after {
+  left: 100%;
+}

@@ -1,0 +1,11 @@
+/* a name its avatar stands for upright (scores.css): there for a screen
+   reader alone, taking no room */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .top-end .scores thead .name {
+    position: absolute;
+    width: var(--hairline);
+    height: var(--hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

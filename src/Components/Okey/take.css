@@ -1,7 +1,0 @@
-/* Take and Call! over the pile left of your rack (rack.css), a little
-   clear of its top and the rack's beside it: 2px over, they seemed to
-   touch the rack. Before rack.css, whose own placements (a phone on its
-   side, upright) still win. */
-.board .discardPile :is(.catch, .take) {
-  bottom: calc(100% + var(--t) * var(--s2));
-}

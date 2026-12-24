@@ -90,7 +90,7 @@ function SetUpDialog({ onClose }) {
     onClose();
   };
   return (
-    <Dialog title={t("Set up a game")} onClose={onClose}>
+    <Dialog title={t("Set up a game")} className="set-up" onClose={onClose}>
       <label className="round-pick">
         {t("Rules")}{" "}
         <select

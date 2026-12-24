@@ -1,0 +1,85 @@
+/* What floats over the Okey table: its keycaps, the box drawn to pick tiles,
+   the tiles on their way */
+
+/* the key that presses it: a keycap on its corner, so it doesn't widen
+   Take and Call! into the melds; the table menu hides them (useKeyHints) */
+.board kbd {
+  display: block;
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--t) * var(--s3) * -1);
+  right: calc(var(--t) * var(--key-out) * -1);
+  padding: 0 calc(var(--t) * var(--s1));
+  border-radius: calc(var(--t) * var(--key-round));
+  background: #fff;
+  color: #333;
+  box-shadow: var(--key-lift);
+  font: inherit;
+  font-size: calc(var(--t) * var(--key-text));
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.board.no-keys kbd {
+  display: none;
+}
+
+/* the draw pile's on the stack's corner */
+.board .draw > kbd {
+  right: auto;
+  left: calc(var(--t) * var(--key-draw));
+}
+
+/* the glasses' gradients and mask (TeaGlass.jsx), taking no room */
+.glass-defs {
+  position: absolute;
+}
+
+/* a box drawn on the table picks your tiles (Board.jsx, useTablePick) */
+.lasso {
+  position: fixed;
+  z-index: 25;
+  border: var(--drop-line) solid rgba(30, 144, 255, 0.9);
+  border-radius: var(--g2);
+  background: rgba(30, 144, 255, 0.15);
+  pointer-events: none;
+}
+
+/* the copies that fly between places (moves.js), over the whole table but
+   under the piles' counts, its menus and dialogs, and the site's menu */
+.flights {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+div.flights > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  transform-origin: 0 0;
+}
+
+.flights .pop {
+  padding: var(--pop-pad);
+  border-radius: var(--pill);
+  background: #ffb300;
+  box-shadow: var(--pop-lift);
+  color: #3a2600;
+  font-size: var(--pop-text);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.flights .score {
+  color: #fff;
+  font-size: var(--pop-score);
+  font-weight: 800;
+  text-shadow: var(--pop-score-lift);
+}
+
+.flights .score.fine {
+  color: #ff8a80;
+}

@@ -13,7 +13,6 @@ import { PRESETS } from "./rulesets";
 import Tile, { SLOP } from "./Tile";
 import * as okey from "./okey";
 import Watched from "./Watched";
-import "./rack.css";
 
 // The table to the site's menu (Menu.jsx, Table's useTable does the same):
 // the kind of game it plays, and whether the room can go to another game:

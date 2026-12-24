@@ -83,10 +83,8 @@ export default {
   ignoreDisables: true,
   // where a token, an animation or what a script sets may be named
   referenceFiles: ["src/**/*.css", "stylelint.scripted.css"],
-  // The CSS from before these rules, left as it is: a rule of it that
-  // changes moves to a new file, under them.
-  // And what isn't ours.
-  ignoreFiles: ["src/vendor/**", "src/Components/Okey/rack.css"],
+  // what isn't ours
+  ignoreFiles: ["src/vendor/**"],
   rules: {
     ...Object.fromEntries(mistakes.map((rule) => [rule, true])),
     // a token of nothing keeps its unit: a bare 0 breaks the sums it's in

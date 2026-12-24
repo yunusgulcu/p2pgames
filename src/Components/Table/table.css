@@ -12,7 +12,7 @@
 }
 
 /* the buttons sized as at the Okey table on this screen: --t, its tile
-   width (rack.css), which the site's corner buttons (index.css) go by */
+   width (Okey's board.css), which the site's corner buttons (index.css) go by */
 html:has(.tb-fit) {
   overflow: hidden;
   --t: var(--tb-tile);
@@ -114,7 +114,7 @@ html:has(.tb-fit) {
   height: var(--tb-mark);
 }
 
-/* white with green, as every Sit at the Okey table (rack.css) */
+/* white with green, as every Sit at the Okey table (seats.css) */
 .tb-sit {
   flex: none;
   height: var(--tap);
@@ -284,7 +284,7 @@ html:has(.tb-fit) {
 }
 
 /* the key that presses it: a keycap on its corner, as at the Okey table
-   (rack.css, table.float.css); the table menu hides them (useKeyHints) */
+   (board.float.css, table.float.css); the table menu hides them (useKeyHints) */
 .tb-fit.no-keys kbd {
   display: none;
 }

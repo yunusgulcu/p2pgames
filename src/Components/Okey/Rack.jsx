@@ -9,8 +9,15 @@ import {
 } from "react";
 import Slot from "./Slot";
 import Tile, { TileFace } from "./Tile";
+import "./seats.css";
+import "./seat.float.css";
 import "./rack.css";
+import "./rack.float.css";
+import "./hands.css";
+import "./hands.float.css";
 import "./pile.css";
+import "./pile.float.css";
+import "./take.float.css";
 import { OkeyContext } from "./OkeyContext";
 import { t } from "../../i18n";
 import { useHeld, useKey } from "../../hooks/useKey";
@@ -71,7 +78,7 @@ function MyName({ player, name }) {
 }
 
 // Whose turn it is, filling once in the time they wait before they may
-// discard (rack.css), from when the turn reaches this device; full at once
+// discard (rack.float.css), from when the turn reaches this device; full at once
 // when they don't. The key starts it again on a new deal with the same
 // starter. With a turn timer (useTurnTimer) it empties instead, as the
 // turn's time runs, and stands still while that does.
@@ -377,7 +384,7 @@ function Rack({ player, hands }) {
       tile: tile?.id === held ? null : tile,
       ...(ghostly && { onDragOff: ghost.cancel }),
     };
-    // a line's ends reach over the rack's ends (rack.css)
+    // a line's ends reach over the rack's ends (rack.float.css)
     const ends = [
       index % cols === 0 && "first",
       (index % cols === cols - 1 || index === 2 * width - 1) && "last",
@@ -544,7 +551,7 @@ export function Seat({ player, from }) {
 }
 
 // Every hand once the round ends, on your rack, with what each scored:
-// each as it sat on its rack, so the groups keep their spaces (rack.css)
+// each as it sat on its rack, so the groups keep their spaces (hands.css)
 function Hands({ players }) {
   const { okeyState, myHand } = useContext(OkeyContext);
   const round = okeyState.round - 1;

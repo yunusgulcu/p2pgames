@@ -1,6 +1,8 @@
-/* the draw pile and the indicator beside it: their bottom edges level, the
-   least space apart */
+/* The draw pile as a stack and the indicator beside it, their bottom edges
+   level, the least space apart; its count, and the tile thrown to finish,
+   pile.float.css */
 .draw {
+  display: flex;
   align-items: end;
   gap: calc(var(--t) * var(--s1));
 }
@@ -9,6 +11,14 @@
 .draw > .stack {
   margin-right: var(--pile-depth);
   margin-bottom: var(--pile-depth);
+}
+
+.stack .tile {
+  box-shadow:
+    var(--stack-1) #e7d9b6,
+    var(--stack-2) #d8c69c,
+    var(--stack-3) #c8b483,
+    var(--stack-lift) rgba(0, 0, 0, 0.45);
 }
 
 .draw > .indicator {
@@ -80,6 +90,10 @@
 .center > .draw,
 .center > .start-game {
   flex: none;
+}
+
+.center > .draw + .melds {
+  flex: 1 1 auto;
 }
 
 /* no melds yet, no room taken */

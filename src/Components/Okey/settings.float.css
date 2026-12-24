@@ -1,0 +1,6 @@
+/* Start stays in sight at the dialog's foot while the settings scroll under
+   it (settings.css) */
+.settings .actions {
+  position: sticky;
+  bottom: 0;
+}

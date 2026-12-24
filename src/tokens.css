@@ -15,7 +15,7 @@
   --s6: 0.5;
   --s7: 0.7;
   --says: 0.27; /* the lines in Okey's side column (side.css) */
-  --avatar: 0.64; /* a seat's avatar round the table, in tiles (rack.css) */
+  --avatar: 0.64; /* a seat's avatar round the table, in tiles (seats.css) */
 
   /* upright, how far Call! rises into the melds' band, in tiles (meld.css) */
   --call-over: 1.5;
@@ -60,7 +60,7 @@
   --hairline: 1px;
   /* buttons never nearer each other than this (Apple's HIG) */
   --apart: 8px;
-  /* the dark frame round a meld's tiles (rack.css) */
+  /* the dark frame round a meld's tiles (meld.css) */
   --meld-pad: 4px;
   --meld-gap: 0.16;
   --hint-line: 1lh; /* "Drag here", over the melds */
@@ -81,7 +81,7 @@
   /* a pill's ends round, whatever its height */
   --pill: 999px;
   /* the draw pile's depth: three tiles' edges under its top one, each 2px
-     across and down (rack.css's .stack .tile) */
+     across and down (draw.css's .stack .tile) */
   --pile-depth: 6px;
   /* whose turn it is: the glow round their rack and its tab, and as far as
      it reaches */
@@ -330,6 +330,119 @@
   --says-least: 10px;
   /* and upright, where they lie under the melds */
   --says-up: 13px;
+
+  /* Okey's table, in tiles: round the board, and a line of a seat's badges
+     under it (board.css) */
+  --board-pad: 0.14;
+  --head-foot: 0.24;
+  /* a table's button in the side column, its words, and between its lines */
+  --side-btn: 0.8;
+  --side-btn-text: 0.34;
+  --side-gap: 0.1;
+  /* the rack (rack.css): a line's height, the tile and the ledge under it;
+     the ledge and its face; the wood past the tiles at its ends, its corners */
+  --rack-line: 1.56;
+  --ledge: 0.17;
+  --ledge-face: 0.15;
+  --rack-cap: 0.33;
+  --rack-round: 0.18;
+  /* the end caps: how wide, their corners, how far past the wood */
+  --cap-wide: 0.37;
+  --cap-round: 0.22;
+  --cap-tall: 0.09;
+  --cap-out: 0.055;
+  /* the bar along the ledge on your turn: how tall, how far up */
+  --bar-tall: 0.08;
+  --bar-up: 0.045;
+  /* a pile's count (pile.float.css): past its corner, its number (a hand's
+     initial and a full küt's symbols too); round a pile spread out; the glow
+     of the tile thrown to finish */
+  --count-out: 0.18;
+  --count-text: 0.22;
+  --spread-round: 0.25;
+  --thrown-glow: 0.35;
+  /* a seat (seats.css): its avatar's ring, from it to the name, round the
+     name, and Sit's word on an avatar */
+  --avatar-edge: 0.05;
+  --seat-name-gap: 0.02;
+  --name-pad: 0.04;
+  --sit-text: 0.26;
+  /* how the round stands (round.css): its name, between its example's groups,
+     how it finished and between its moves in a row */
+  --round-text: 0.36;
+  --example-gap: 0.25;
+  --moves-text: 0.24;
+  --moves-gap: 0.15;
+  /* every hand at a round's end (hands.css): between them, round each */
+  --hands-gap: 0.08;
+  --hand-pad: 0.14;
+  /* the melds' lines at their widest, about four melds (meld.css); room for a
+     marked tile's number */
+  --melds-wide: 17.5;
+  --mark-room: 0.13;
+  /* how far a picked tile lifts (tile.css) */
+  --picked-up: 0.18;
+  /* past the pile, Call! on the shortest tables (take.float.css) */
+  --call-past: 1.5;
+  /* a keycap (board.float.css): past its button's side, its corners, its
+     letter; and on the draw pile, along it */
+  --key-out: 0.04;
+  --key-round: 0.05;
+  --key-text: 0.16;
+  --key-draw: 0.8;
+
+  /* and in pixels, or in its own letters: the shadows of the rack, its end
+     caps and the tiles on it, the round's words, a seat, its tea glass, a
+     keycap, a pile spread out, the hands */
+  --rack-lift: 0 10px 22px rgba(0, 0, 0, 0.45);
+  --cap-lift: 0 4px 4px;
+  --ledge-shade: inset 0 3px 6px rgba(0, 0, 0, 0.25);
+  --round-shade: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --says-shade: 0 0 3px #000, 0 1px 3px #000, 0 0 8px #000;
+  --avatar-lift: 0 3px 8px rgba(0, 0, 0, 0.4);
+  --glass-lift: 0 3px 3px;
+  --key-lift: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --spread-lift: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --hands-lift: 0 4px 16px rgba(0, 0, 0, 0.45);
+  /* the draw pile's: three tiles' edges (--pile-depth) and their shadow */
+  --stack-1: 2px 2px 0;
+  --stack-2: 4px 4px 0;
+  --stack-3: 6px 6px 0;
+  --stack-lift: 8px 10px 14px;
+  /* a picked tile's edge and its ring, the latest discard's too, and its
+     glow; the line round a meld a tile's held over, or a caught discard */
+  --latest-edge: 0 3px 0;
+  --picked-ring: 0 0 0 3px;
+  --latest-glow: 0 0 14px 4px;
+  --over-line: 3px;
+  --bar-round: 3px;
+  --count-pad: 0 0.45em;
+  --left-pad: 0 0.3em;
+  --left-round: 1em;
+  --partner: 1.5em;
+  --name-most: 7em;
+  --badge-gap: 0.3em;
+  --badge-pad: 0.05em 0.35em;
+  --badge-round: 0.25em;
+  --badge-text: 0.75em;
+  --badge-up: 0.1em;
+  --hand-score: 2.8em;
+  --hand-first: 12px;
+  /* what pops up over a tile on its way, and a score (board.float.css) */
+  --pop-pad: 4px 14px;
+  --pop-lift: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --pop-text: 18px;
+  --pop-score: 22px;
+  --pop-score-lift: 0 2px 4px rgba(0, 0, 0, 0.7);
+  /* its Rules (settings.css): the dialog, a round's number and between the
+     rounds, and Start */
+  --settings-wide: min(640px, 92vw);
+  --round-number: 2em;
+  --round-apart: 3px;
+  --start-tall: 34px;
+  --start-pad: 24px;
+  /* a player's avatar over their column upright (scores.css) */
+  --sheet-face: 1.9em;
   /* the next game's sign on a board (Table/next.css): a finger's height,
      and the room each side of its words */
   --next-tall: 44px;
@@ -983,6 +1096,100 @@
   --tb-face-turn: 0 0 22px;
   --tb-ring-in: calc(var(--ring) * 0.58);
   --tb-ring-edge: calc(var(--ring) * 0.5);
+}
+
+/* Okey's table (Okey/board.css): what differs by its room. */
+.board {
+  /* the buttons' row to --edge from the screen's edges, the board's padding
+     taken off; the column on the left, for the draw pile once it's aside */
+  --row-in: calc(var(--edge) - var(--t) * var(--board-pad));
+  --left-wide: calc(var(--t) * 3);
+  /* how much of the room under the seats the draw pile rises into
+     (useHangRise, Board.jsx) */
+  --rise: 0px;
+  /* the round's example, in small tiles: a third of a tile, but never too
+     small to read */
+  --example-t: max(18px, calc(var(--t) * 0.32));
+  /* the tile on Take and Call! */
+  --take-t: calc(var(--t) * 0.72);
+  /* how far your discard pile's reach goes for a tile let go near it */
+  --pile-reach: calc(var(--t) * -0.5) calc(var(--t) * -0.6) calc(var(--t) * -1)
+    calc(var(--t) * -0.25);
+  /* a free seat's Sit and bot: the least they show, round their word, its
+     size, how far a tap reaches past them (44 wide and tall however small the
+     tiles), and between the two, clear of both reaches */
+  --sit-wide: 30px;
+  --sit-tall: 16px;
+  --sit-pad: 0.15em 0.6em;
+  --sit-word: 0.9em;
+  --sit-reach: -28px -7px 0;
+  --sit-apart: 14px;
+}
+
+@media (orientation: portrait) and (max-width: 1100px) {
+  .board {
+    --btn-up: 40px;
+    --pile-reach: calc(var(--t) * -0.1) calc(var(--t) * -0.45)
+      calc(var(--t) * -0.3) calc(var(--t) * -0.7);
+    /* Sit and bot a finger's size, the two and their gap, and the robot; a
+       label's line over them */
+    --sit-wide: var(--tap);
+    --sit-tall: var(--tap);
+    --sit-pair: 104px;
+    --bot-sign: 26px;
+    --away-line: 14px;
+    /* what's under the melds, clear of Call! and of your pile */
+    --side-clear: calc(var(--t) * 3.2 + 12px) calc(var(--t) * 1.9 + 6px);
+    /* the round between the buttons along the top (round.css) */
+    --strip-text: 11px;
+    --strip-gap: 2px 3px;
+    --strip-t-wide: 26px;
+  }
+
+  /* its rule in one line, the letters as big as the strip's width lets them
+     be (a letter about 0.58 of its size wide) */
+  .top-row .what .name {
+    --strip-name: min(var(--strip-text), calc(100cqw / (var(--chars) * 0.58)));
+  }
+
+  /* its example's tiles as big as lets them all stand in one row in the room
+     the strip has (--tiles of them and the gaps between --groups), a single
+     group's bigger */
+  .top-row .what .example {
+    --fit-t: calc((100cqw - (var(--groups) - 1) * 3px) / var(--tiles) - 1px);
+    --strip-t: min(13px, var(--fit-t));
+    --strip-t-one: min(16px, var(--fit-t));
+  }
+}
+
+/* a short table: the example's tiles (--tiles, in --groups) shrink till they
+   fit the side column in one row */
+@container fit (max-height: 500px) {
+  .round {
+    --table-t: var(--t);
+  }
+
+  .round .example {
+    --example-t: min(
+      max(18px, calc(var(--table-t) * 0.32)),
+      calc(var(--table-t) * 4 / (var(--tiles) + (var(--groups) - 1) * 0.25))
+    );
+  }
+}
+
+/* a phone on its side: Take's tile smaller, the draw pile is close above */
+@container fit (min-height: 341px) and (max-height: 420px) {
+  .board {
+    --take-t: calc(var(--t) * 0.5);
+  }
+}
+
+/* the shortest tables wide enough for it: Take and Call! right of their pile,
+   so the melds start to their right; with the round over there's neither */
+@container fit (max-height: 340px) and (min-width: 700px) {
+  .board:not(:has(.rack > .hands)) {
+    --left-wide: calc(var(--t) * 3 + 100px);
+  }
 }
 
 /* The Batak table (Batak/batak.css): a seat's face, its ring of tricks and its

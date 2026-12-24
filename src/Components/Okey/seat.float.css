@@ -7,6 +7,11 @@
   align-self: flex-end;
 }
 
+.seat,
+.avatar {
+  position: relative;
+}
+
 .seat .badges {
   position: absolute;
   top: 100%;
@@ -30,7 +35,7 @@
    the name shows whole beside none of them (a long one cut short). The
    row keeps room for that line while anyone's watched: a watch starts and
    ends by a tap, not turn by turn. (A free seat's buttons hold more room
-   than this already, rack.css.) */
+   than this already, seats.css.) */
 .seat .badge:is(.eyes, .stand) {
   display: block;
   width: max-content;
@@ -76,10 +81,89 @@
   aspect-ratio: 10 / 11;
 }
 
-/* A free seat's Sit and bot (placed under it in rack.css) stay over the
+/* A free seat's Sit and bot (seats.css) stay over the
    middle: upright, the middle rises into their room (useHangRise,
    Board.jsx), and a tap on them reached the middle instead. Under every
    other float (the layer, Take, the side, flights). */
 .seat .badges:has(button) {
   z-index: 1;
+}
+
+/* a tap on them, small as they show, reaches a finger's size: 7px each side
+   and up over the name (the lobby's middle lies over what's below); upright
+   they show at that size */
+.board .playerName button {
+  position: relative;
+}
+
+.board .playerName button::after {
+  content: "";
+  position: absolute;
+  inset: var(--sit-reach);
+}
+
+@media (orientation: portrait) and (max-width: 1100px) {
+  .board .playerName button::after {
+    display: none;
+  }
+}
+
+/* tiles left: on an avatar's corner; yours beside your name tab, across
+   from the tea glass (foot.float.css) */
+.tilesLeft {
+  position: absolute;
+  padding: var(--left-pad);
+  border: var(--g1) solid #fff;
+  border-radius: var(--left-round);
+  background: #222;
+  color: #fff;
+  text-shadow: none;
+  font-size: calc(var(--t) * var(--s3));
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* has drawn this turn: the count up by the tile drawn, in drew's blue (the
+   seats round the table have no drew badge: no room for two) */
+.tilesLeft.drew {
+  background: #1565c0;
+}
+
+.tilesLeft.last {
+  background: #e53935;
+}
+
+.avatar .tilesLeft {
+  right: -28%;
+  bottom: -10%;
+}
+
+/* your partner's, across from the tiles left */
+.avatar .partnerMark {
+  position: absolute;
+  top: -14%;
+  left: -24%;
+  display: grid;
+  place-items: center;
+  width: var(--partner);
+  height: var(--partner);
+  border: var(--g1) solid #fff;
+  border-radius: 50%;
+  background: #2e7d32;
+  font-size: calc(var(--t) * var(--s3));
+  line-height: 1;
+}
+
+/* the tea glass floats in front of whoever's turn it is, so nothing moves
+   when it passes. Nothing along the top hangs past its row (the badges too):
+   the melds come right up to it on a full table. A tap on it pours another
+   drink (TeaGlass.jsx). */
+.glass {
+  position: absolute;
+  filter: drop-shadow(var(--glass-lift) rgba(0, 0, 0, 0.4));
+}
+
+/* at the seats whose turn it isn't, kept laid out for when it is */
+.glass.idle {
+  visibility: hidden;
 }

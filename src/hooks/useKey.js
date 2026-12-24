@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 // or Ctrl held (`MOD` names it on the keycap), "shift+" with ⇧ (a named
 // key without it, not: a letter's the same either way); `press` null while
 // there's nothing to press. Its
-// keycap shows on the button (rack.css, table.css) while the table menu's
+// keycap shows on the button (board.float.css, table.css) while the table menu's
 // Key hints are on (useKeyHints).
 export function useKey(key, press) {
   const latest = useRef();

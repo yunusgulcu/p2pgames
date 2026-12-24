@@ -1,6 +1,6 @@
 /* Whose turn it is, round their avatar: a ring filling once in the time
-   they wait before they may discard (--wait, Rack.jsx; the keyframes and
-   your rack's bar in rack.css). It reaches past the avatar, taking no
+   they wait before they may discard (--wait, Rack.jsx; your rack's bar in
+   rack.float.css). It reaches past the avatar, taking no
    room. Each half of the ring is a half ring turning into its own half: a
    transform runs off the main thread, where a conic gradient was drawn
    again every frame (5% of a core while the others played). Drawn with
@@ -57,5 +57,24 @@
   .avatar .timer b::before,
   .avatar .timer b + b::before {
     animation: none;
+  }
+}
+
+/* the ring's halves: the right one fills in the first half of the wait, the
+   left one in the next */
+@keyframes right-half {
+  from {
+    rotate: -180deg;
+  }
+
+  50% {
+    rotate: 0deg;
+  }
+}
+
+@keyframes left-half {
+  from,
+  50% {
+    rotate: -180deg;
   }
 }

@@ -1,0 +1,24 @@
+/* The score sheet (ScoreSheet.css) narrow enough for a phone held upright:
+   each column's head its player's avatar, the name only read out
+   (scores.float.css), and a round's melds a line each */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .top-end .scores thead i {
+    width: var(--sheet-face);
+    height: var(--sheet-face);
+    margin: 0;
+    display: inline-grid;
+    place-items: center;
+    vertical-align: middle;
+    color: #fff;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .top-end .scores thead i b {
+    display: inline;
+  }
+
+  .top-end .scores tbody th .part {
+    display: block;
+  }
+}

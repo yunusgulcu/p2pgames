@@ -33,6 +33,10 @@ import { ScoreSheet } from "../ScoreSheet";
 import { initial } from "../botName";
 import { setupOf } from "./rulesets";
 import { useTitles } from "../Stats/Awards";
+import "./meld.css";
+import "./round.css";
+import "./scores.css";
+import "./scores.float.css";
 import "./fresh.css";
 
 // What the tiles held over a meld (one, or a pick: `ids`) would do there, by
@@ -493,7 +497,7 @@ export function Melds({ underPile }) {
         hint.hidden = true;
         if (shrink() === scale) hint.hidden = false;
       }
-      // still too many: a finger scrolls the band (rack.css)
+      // still too many: a finger scrolls the band (meld.css)
       el.style.touchAction = overflows(el) ? "pan-y pinch-zoom" : "";
       return scale;
     };
@@ -639,7 +643,7 @@ export function Scores() {
                 <span key={p.id} style={{ "--c": seatColors[p.id] }}>
                   {j > 0 && " & "}
                   {/* a dot in their seat's colour; upright their avatar, in
-                    place of the name (rack.css) */}
+                    place of the name (scores.css) */}
                   <i aria-hidden="true">
                     <b>{p.user ? initial(name(p)) : name(p)}</b>
                   </i>
@@ -660,7 +664,7 @@ export function Scores() {
               : lobby || (i >= round && gameState !== "finish")
                 ? "later"
                 : "",
-          // its melds a line each upright, after each + (rack.css)
+          // its melds a line each upright, after each + (scores.css)
           label: t(r.name)
             .split(" + ")
             .map((part, k, all) => (

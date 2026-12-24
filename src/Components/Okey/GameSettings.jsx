@@ -23,6 +23,8 @@ import {
 } from "./rulesets";
 import { customNanoid } from "../../utils/customNanoid";
 import { t } from "../../i18n";
+import "./settings.css";
+import "./settings.float.css";
 
 // Every setting, by what it's about, as [key, what it does, the switch it
 // hangs on (`!`: on it being off), shown under it]: a switch where the

@@ -1,0 +1,167 @@
+/* The Okey table, sized in tile widths: --t, the width of a tile in your
+   rack, is set on the page by Board.jsx (useTileSize). The others along the
+   top, the table, you along the bottom; what floats over it, board.float.css */
+
+/* lit felt with a faint cloth grain, out to the window's edges */
+#detail:has(.fit) {
+  padding: 0;
+  background: var(--felt);
+  box-shadow: var(--felt-edge);
+}
+
+/* the table fits the window, so the page never scrolls: a scrollbar that
+   takes room (Windows) and came for the first, still unsized frame would go
+   as useTileSize set --t, resizing the table under its own observer */
+html:has(.fit) {
+  overflow: hidden;
+}
+
+/* what the table's parts go by on a short or a narrow screen */
+.fit {
+  width: 100%;
+  height: 100%;
+  container: fit / size;
+}
+
+.board {
+  height: 100%;
+  /* two quick taps knock on the table (Board.jsx): never zoom, nor pick
+     the words nearby; and a finger drawing a box (useTablePick) doesn't pan
+     the page. Two fingers still zoom; the melds, menus and dialogs scroll
+     on their own (touch-action stops at a scroller) */
+  touch-action: pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: calc(var(--t) * var(--s2));
+  padding: calc(var(--t) * var(--board-pad));
+  color: #fff;
+  font-size: calc(var(--t) * var(--s4));
+}
+
+/* what's typed in stays selectable: a pasted save code, a total */
+.board :is(input, textarea) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* the top row's buttons and what's between them (TopRow), upright the
+   others on a row under it */
+.head {
+  display: grid;
+  /* a line of a seat's badges, hanging under it (.seat .badges) */
+  padding-bottom: calc(var(--t) * var(--head-foot));
+}
+
+/* the buttons --edge from the screen's edges, the board's padding taken off */
+.head > .top-row {
+  margin: var(--row-in) var(--row-in) 0;
+}
+
+/* the others as wide as they are between the buttons: where that's more than
+   the row leaves, the tiles get smaller (useTileSize) */
+.top-row .others {
+  flex: none;
+}
+
+.others {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--t) * var(--s4));
+}
+
+.middle {
+  display: grid;
+  grid-template-columns:
+    var(--left-wide) minmax(0, 1fr)
+    minmax(calc(var(--t) * 3), auto);
+  /* the table's height, never its contents': what doesn't fit shrinks */
+  grid-template-rows: minmax(0, 1fr);
+  gap: calc(var(--t) * var(--s3));
+  min-height: 0;
+}
+
+/* on its left the draw pile when it's aside, clear of Take and Call!, which
+   rise out of the row below, and its count clear of the seats' badges above */
+.middle > .left {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--t) * var(--s3));
+  min-height: 0;
+  padding: calc(var(--t) * var(--s2)) 0 calc(var(--t) * var(--s4));
+}
+
+/* the draw pile in the middle sits above what's on the table, apart from
+   where picked tiles are dropped to open */
+.center {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--t) * var(--s4));
+  min-height: 0;
+}
+
+/* the table's buttons, dark see-through pills as every table's (index.css) */
+.board
+  button:not(
+    :where(.menu, .dialog, .layer, .table-hint) button,
+    :where(.avatar)
+  ),
+.scores > summary {
+  height: max(calc(var(--t) * var(--s7)), var(--tap));
+  padding: 0 calc(var(--t) * var(--s4));
+}
+
+/* a phone held upright (Board.jsx's UPRIGHT): 13 tiles don't fit across, so
+   the two rows of the rack run on as one, in three lines; the two piles sit
+   over its ends (the name tab between them) and the buttons in one row along
+   the top, as Batak's. Tiles as wide as the screen allows (a finger's width),
+   the draw pile in the middle with the melds, never aside */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* the seats a little under the buttons along the top (UP_STRIP counts it);
+     more of them than a line holds go on a second */
+  .head > .others {
+    flex-wrap: wrap;
+    justify-content: center;
+    min-width: 0;
+    margin-top: var(--apart);
+  }
+
+  /* three seats or fewer share the row whatever their names: the seats
+     give way (names cut shorter) before one drops to a second line */
+  .head > .others:not(:has(> :nth-child(6))) {
+    flex-wrap: nowrap;
+  }
+
+  /* the strip's own sides have no buttons to keep apart: a little of their
+     gap to the example; and the buttons a little under the 44px the others
+     keep, for the strip's room: five of them, four px each */
+  .head > .top-row {
+    --btn: var(--btn-up);
+    column-gap: var(--g2);
+  }
+
+  /* the middle is the melds', the whole width: the side column is only for
+     what comes and goes (claims, the next round), under them */
+  .middle {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .middle > .left {
+    display: none;
+  }
+
+  .center {
+    grid-column: 1;
+  }
+}

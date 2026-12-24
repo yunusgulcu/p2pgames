@@ -1,0 +1,87 @@
+/* What's over a pile, draw or discard: its count on its corner, its tiles
+   spread out, the tile thrown to finish; and how near a tile let go lands */
+.discardPile,
+.draw {
+  position: relative;
+}
+
+/* it stays on top, even of the tiles flying in and out */
+.count {
+  position: absolute;
+  z-index: 21;
+  top: calc(var(--t) * var(--s2) * -1);
+  left: calc(var(--t) * var(--count-out) * -1);
+  padding: var(--count-pad);
+  border: var(--g1) solid #fff;
+  border-radius: var(--pill);
+  background: #222;
+  color: #fff;
+  font-size: calc(var(--t) * var(--count-text));
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* along the top the count hangs under the tile, on the felt: on its corner,
+   small tiles (eight at the table, a phone) lose their number under it */
+.discardPile.small .count {
+  top: auto;
+  bottom: calc(var(--t) * var(--s3) * -1);
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* the pair round: a pile's tiles spread out beside it, oldest first, in small
+   tiles: over the table from the ones at your rack, under them from the ones
+   along the top */
+.discardPile .peek {
+  position: absolute;
+  z-index: 22;
+  bottom: calc(100% + var(--t) * var(--s5));
+}
+
+.foot > .discardPile:first-child .peek {
+  left: 0;
+}
+
+.foot > .rack ~ .discardPile .peek {
+  right: 0;
+}
+
+.discardPile.small .peek {
+  top: calc(100% + var(--t) * var(--s5));
+  bottom: auto;
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* the tile thrown to finish, on top of the draw pile */
+.draw .thrown {
+  position: absolute;
+  top: 0;
+  left: 0;
+  rotate: -8deg;
+  box-shadow:
+    0 calc(var(--t) * var(--tile-edge)) 0 #cbb68a,
+    0 0 calc(var(--t) * var(--thrown-glow)) #ffd54f;
+}
+
+/* your discard pile, one let go near it: clear of the rack's slots (0.3
+   tiles off, theirs reaching 0.4 past their last) and of the melds (half a
+   tile above), more below beside the rack and outward; upright between the
+   melds just above it and the rack below, out to the screen's edge and in
+   towards the middle */
+.foot > .rack ~ .discardPile > .slot {
+  position: relative;
+}
+
+.foot > .rack ~ .discardPile > .slot::before {
+  content: "";
+  position: absolute;
+  inset: var(--pile-reach);
+}
+
+/* your discard, there to take back: over that reach, which would take the
+   finger meant for it */
+.foot > .rack ~ .discardPile > .ghost > .tile {
+  position: relative;
+}

@@ -1,7 +1,80 @@
-/* a round's hands from six on, but upright (rack.css): two columns, a hand's
-   rows trimmed to their tiles, run on as one in as many lines as let the
-   tiles be biggest (--hand-t, --per: Rack.jsx's Hands) */
-.rack > .hands[data-two] {
+/* Every hand once the round ends, on your rack in place of your tiles, with
+   what each scored (Rack.jsx's Hands): each as it sat on its rack, 13 slots a
+   row, the two rows side by side, an empty slot a whole tile, so the groups
+   keep their spaces and the hands line up. Where they lie, hands.float.css. */
+.hands {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--t) * var(--hands-gap));
+}
+
+.hand {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--t) * var(--s2));
+  padding: calc(var(--t) * var(--s1)) calc(var(--t) * var(--hand-pad));
+  border-radius: calc(var(--t) * var(--s3));
+  background: rgba(60, 30, 10, 0.45);
+}
+
+.hand .avatar {
+  width: calc(var(--t) * var(--s6));
+  height: calc(var(--t) * var(--s6));
+  border-width: var(--g1);
+  font-size: calc(var(--t) * var(--count-text));
+}
+
+.hand .score {
+  flex-shrink: 0;
+  min-width: var(--hand-score);
+  text-align: right;
+  font-weight: 800;
+}
+
+.hand .tiles {
+  display: flex;
+  gap: calc(var(--t) * var(--s6));
+  zoom: 0.4;
+}
+
+.hand .half {
+  display: flex;
+  flex-shrink: 0;
+  width: calc(var(--t) * var(--row));
+}
+
+.hand .gap {
+  width: var(--t);
+}
+
+/* five hands or more: a list bigger than the rack, in its place and rising
+   from it over the table, each hand as big as four's; the rack gives way to
+   it, its place kept, your name tab too, your hand being in the list */
+.hands:has(> :nth-child(5)) {
+  justify-content: flex-end;
+  gap: calc(var(--t) * var(--s1));
+  padding: calc(var(--t) * var(--hand-pad));
+  border-radius: calc(var(--t) * var(--s3));
+  background: rgba(45, 22, 6, 0.94);
+  box-shadow: var(--hands-lift);
+}
+
+.rack:has(> .hands > :nth-child(5)) {
+  background: none;
+  box-shadow: none;
+}
+
+.rack:has(> .hands > :nth-child(5))::after,
+.rack:has(> .hands > :nth-child(5)) > :is(.top, .bottom),
+.foot:has(> .rack > .hands > :nth-child(5)) > .playerName {
+  visibility: hidden;
+}
+
+/* from six on, but upright: two columns, a hand's rows trimmed to their
+   tiles, run on as one in as many lines as let the tiles be biggest (--hand-t,
+   --per: Rack.jsx's Hands) */
+.hands[data-two] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -16,4 +89,43 @@
 
 .hands[data-two] .half {
   display: contents;
+}
+
+/* upright at every count: the rack is too short for them, and the piles are
+   over where they are */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .rack > .hands {
+    /* till they're measured */
+    --hand-t: var(--hand-first);
+    --per: 14;
+    justify-content: flex-end;
+    gap: calc(var(--t) * var(--s1));
+    padding: calc(var(--t) * var(--hand-pad));
+    border-radius: calc(var(--t) * var(--s3));
+    background: rgba(45, 22, 6, 0.94);
+    box-shadow: var(--hands-lift);
+  }
+
+  .rack:has(> .hands) {
+    background: none;
+    box-shadow: none;
+  }
+
+  .rack:has(> .hands)::after,
+  .rack:has(> .hands) > :is(.top, .bottom),
+  .foot:has(> .rack > .hands) > :is(.playerName, .discardPile) {
+    visibility: hidden;
+  }
+
+  .hands .hand .tiles {
+    --t: var(--hand-t);
+    zoom: 1;
+    flex-wrap: wrap;
+    width: calc(var(--per) * var(--hand-t) + var(--hairline));
+    gap: calc(var(--hand-t) * var(--hands-gap)) 0;
+  }
+
+  .hands .hand .half {
+    display: contents;
+  }
 }

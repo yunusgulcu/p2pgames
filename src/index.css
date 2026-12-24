@@ -141,7 +141,7 @@ i {
   color: #818181;
 }
 
-/* the tables' felt (rack.css, table.css) from the first frame, so a room
+/* the tables' felt (board.css, table.css) from the first frame, so a room
    isn't white while it hears whether anyone's in it (root.jsx's useKnown)
    or loads its game; an error stays on white */
 body:not(:has(#error-page)) {

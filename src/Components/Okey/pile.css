@@ -1,18 +1,68 @@
-/* a discard already taken, still shown a moment (DiscardPile, Rack.jsx):
-   turned as it lay, faded by a filter (the tile's own opacity is set
-   inline, Tile.jsx) */
+/* A discard pile (DiscardPile, Rack.jsx): its top tile, its count and what
+   comes over it, pile.float.css; the others' are smaller */
+.discardPile {
+  /* spread out to look through, its tiles' size */
+  --small-t: max(var(--spread-least), var(--t) * var(--spread-tile));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* the latest discard and the tile under it in one place */
+.discardPile .slot {
+  display: grid;
+}
+
+.discardPile .slot > * {
+  grid-area: 1 / 1;
+}
+
+.discardPile .under {
+  pointer-events: none;
+}
+
+/* the latest discard, turned a little on the tile before it (.under), so
+   what was thrown this turn stands apart from what was left on the pile */
+.latest > .tile {
+  rotate: 8deg;
+  box-shadow:
+    var(--latest-edge) #cbb68a,
+    var(--picked-ring) #ffd54f,
+    var(--latest-glow) rgba(255, 213, 79, 0.9);
+}
+
+/* a discard already taken, still shown a moment: turned as it lay, faded by
+   a filter (the tile's own opacity is set inline, Tile.jsx) */
 .slot.taken > .tile {
   rotate: 8deg;
   filter: opacity(0.45);
 }
 
-/* a pile spread out to look through (.peek, rack.css): its tiles' size, and
-   how wide, so that every pile spread at once (Ctrl) covers no other */
-.discardPile {
-  --small-t: max(var(--spread-least), var(--t) * var(--spread-tile));
+/* a caught discard (işler taş) can't be taken */
+.caught .tile {
+  outline: var(--over-line) solid #e53935;
 }
 
+/* your out-of-turn take, until the current player discards */
+.ghost {
+  opacity: 0.5;
+}
+
+.ghost .tile {
+  outline: var(--drop-line) dashed #1e90ff;
+}
+
+/* spread out to look through: how wide, so that every pile spread at once
+   (Ctrl) covers no other */
 .discardPile .peek {
+  --t: var(--small-t);
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--t) * var(--s2));
+  width: max-content;
   max-width: calc(var(--t) * var(--spread-wide));
   padding: calc(var(--t) * var(--s2));
+  border-radius: calc(var(--t) * var(--spread-round));
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: var(--spread-lift);
 }

@@ -7,9 +7,28 @@
    each side of centre, and on the smallest phone a crowded table of
    eight a meld can touch Call! (our own choice: eight needn't be
    perfect, four is what's played). Upright it lies under the melds
-   (rack.css). */
+   (below). */
 .middle > .side {
+  grid-column: 3;
   width: calc(var(--t) * 4);
+}
+
+.side {
+  /* where the table is shorter than it (a phone on its side), down from the
+     top of the table, never up into the seats' badges */
+  align-self: safe center;
+  max-width: calc(var(--t) * 4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--t) * var(--side-gap));
+  text-align: center;
+}
+
+.side button {
+  height: max(calc(var(--t) * var(--side-btn)), var(--tap));
+  padding: 0 calc(var(--t) * var(--s5));
+  font-size: calc(var(--t) * var(--side-btn-text));
 }
 
 /* its lines never too small to read on a phone on its side */
@@ -17,12 +36,45 @@
   font-size: max(var(--says-least), var(--t) * var(--says));
 }
 
+/* Upright, what comes and goes (a claim, a message, your takes; the round's
+   end, its next step and how it finished) is in the flow under the melds,
+   which end above it, never under it. Its foot is pulled down over the free
+   space above your tab (useSideFit sets its margin), on the row of the piles,
+   so the melds keep only what the lines need past that, and more lines grow it
+   up. Clear of Take and Call! on its left and the right pile. */
 @media (orientation: portrait) and (max-width: 1100px) {
   .middle > .side {
+    z-index: 3;
+    grid-area: 2 / 1;
     width: auto;
+    max-width: none;
+    padding-inline: var(--side-clear);
   }
 
+  /* as lines without a background: a shadow keeps them readable on the felt */
+  .middle > .side .round:has(> small) {
+    align-self: stretch;
+    text-align: center;
+    font-size: var(--plate-text);
+    text-shadow: var(--says-shade);
+  }
+
+  /* never past four lines: the claim, being the one that needs an answer,
+     hides the permanent lines (the message, your takes) until it's
+     settled, when they come back; the takes get one */
   .middle > .side .round > small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
     font-size: var(--says-up);
+  }
+
+  .middle > .side .round > small.takes {
+    -webkit-line-clamp: 1;
+  }
+
+  .middle > .side .round:has(> .claims) > small:not(.claims) {
+    display: none;
   }
 }

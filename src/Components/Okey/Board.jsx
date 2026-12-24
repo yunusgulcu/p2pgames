@@ -1,3 +1,5 @@
+import "./board.css";
+import "./board.float.css";
 import { Fragment, useContext, useLayoutEffect, useRef, useState } from "react";
 import { OkeyContext } from "./OkeyContext";
 import { UPRIGHT, useUpright } from "./constants";
@@ -12,17 +14,11 @@ import {
   Scores,
 } from "./AmericanoTable";
 import TopRow from "../TopRow";
-import "./take.css";
-import "./rack.css";
-import "./hands.css";
-import "./meld.css";
 import "./cursor.css";
 import "./draw.css";
 import "./side.css";
 import "./foot.css";
 import "./foot.float.css";
-import "./seat.float.css";
-import "./seats.css";
 import "./timer.float.css";
 import "./drain.css";
 
@@ -139,7 +135,7 @@ function useTileSize(across, deal) {
       // whole pixels, and never one more than now: measured at the size it
       // sets, a crowded top can call for a pixel more and then one less,
       // and the table would settle either way; more room grows it by two
-      // upright, the room a free seat's buttons take under the seats (rack.css)
+      // upright, the room a free seat's buttons take under the seats (seats.css)
       const extra = parseFloat(getComputedStyle(head).paddingBottom) - t * 0.24;
       // (not a number before the first size is set)
       const hanging = extra > 0 ? extra : 0;
@@ -210,7 +206,7 @@ function usePileAside(deal) {
 }
 
 // Under a free seat its buttons hang out of the row, and the head keeps room
-// for them (rack.css): a pile on the table can rise into that room, beside
+// for them (seats.css): a pile on the table can rise into that room, beside
 // them, up to its own height; --rise is what the room gives up (the melds
 // under it rise too). The pile keeps to the middle, or slides to the nearest
 // place along the table that none of the buttons is over (a free seat in the
@@ -509,7 +505,7 @@ const CONTROLS =
 // controls: a tap drops the pick; a box drawn picks
 // the tiles of your rack it touches instead (their slots: a tile lifts
 // once picked, its slot stays put). One finger draws it; the browser
-// doesn't pan under it (rack.css).
+// doesn't pan under it (board.css).
 function useTablePick() {
   const { okeyState, me, myHand, select, unselectAll } =
     useContext(OkeyContext);
