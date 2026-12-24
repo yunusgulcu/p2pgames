@@ -483,6 +483,37 @@
   --field-lift: 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.2);
   --field-over: 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.2);
   --field-down: 0 0 1px rgba(0, 0, 0, 0.4);
+  /* The site's menu (menu.css): its width, all of a phone's upright (from
+     500px down: the sum past 372px is far more than there is), wide enough
+     there for "Backgammon"; its games, three rows of 89px at the least; one's
+     icon and what's under it, its name and its kind; the sign in its search;
+     a room's button and its code; a player's mark, name and pen */
+  --site-wide: min(
+    372px + max(0px, 501px - 100vw) * 200,
+    100vw - var(--edge) * 2
+  );
+  --site-tall: calc(100dvh - var(--strip) - var(--edge));
+  --site-round: 14px;
+  --site-lift: 0 6px 30px rgba(0, 0, 0, 0.45);
+  --site-games: min(max(292px, 100dvh - 400px), 50dvh);
+  --site-icon: 42px;
+  --site-icon-round: 9px;
+  --site-under: 5px;
+  --site-game: 11px;
+  --site-kind: 10.5px;
+  --site-kind-up: -3px;
+  --site-find: 36px;
+  --site-says: 13px;
+  --site-room: 64px;
+  --site-code: 0.05em;
+  --site-copy: 17px;
+  --site-dot: 22px;
+  --site-dot-shade: 0 1px 1px rgba(0, 0, 0, 0.4);
+  --site-pen: 15px;
+  --site-name: 160px;
+  /* how far a link's tap grows past its text, and Buy me a coffee's words */
+  --site-link: 14px;
+  --site-coffee: 19px;
   /* How to play's card (HowToPlay.css) */
   --how-wide: 440px;
   --how-pad: 18px 20px 8px;

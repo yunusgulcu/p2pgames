@@ -14,6 +14,7 @@ import king from "./Chess/assets/kl.svg";
 import { t, turkish } from "../i18n";
 import { PUBLIC, inPublic } from "../publicRooms";
 import "./menu.css";
+import "./menu.float.css";
 import "./nudge.float.css";
 
 // Each way to play a game the room can (root.jsx): the game, the room's

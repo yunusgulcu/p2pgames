@@ -1,0 +1,14 @@
+/* the site's menu (menu.css) over everything but the corner's buttons, under
+   their row; a tap outside closes it */
+.site-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 199;
+}
+
+.site-menu {
+  position: fixed;
+  z-index: 200;
+  top: var(--strip);
+  left: var(--edge);
+}
