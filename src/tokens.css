@@ -455,6 +455,41 @@
   /* the prizes' lines, bigger on a TV */
   --tm-prize-text: clamp(14px, 2cqmin, 28px);
 
+  /* The tables' felt and the shade round its edge */
+  --felt:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 42%, #3b8f2c 0%, #2a6a1f 48%, #163f10 100%);
+  --felt-edge: inset 0 0 80px rgba(0, 0, 0, 0.45);
+  /* A shared table (Table/table.css): its --t, as at the Okey table on this
+     screen; the players' column at its least, the site's three buttons over
+     it, and on a phone's side; a name, a plate and the line round one, the
+     glow of whose turn it is; the small words and the keycaps; the seat's
+     piece; Sit's sides and its words; the bot; the games won */
+  --tb-tile: clamp(40px, min(100dvh, 100dvw) / 7.4, 70px);
+  --tb-names-low: calc(var(--edge) + var(--btn) * 3 + 16px);
+  --tb-names: max(190px, var(--tb-names-low));
+  --tb-name: 16px;
+  --tb-name-low: 14px;
+  --tb-plate: 48px;
+  --tb-line: 2px;
+  --tb-turn: 0 0 12px;
+  --tb-small: 12px;
+  --tb-key-round: 3px;
+  --tb-mark: 24px;
+  --tb-mark-low: 20px;
+  --tb-sit: 14px;
+  --tb-sit-low: 7px;
+  --tb-sit-text: 15px;
+  --tb-sit-text-low: 13px;
+  --tb-bot: 26px;
+  --tb-points: 1.6em;
+  --tb-points-pad: 0.4em;
+  /* a match's trophy, and the tea glass in its letters' size */
+  --tb-trophy: 32px;
+  --tb-trophy-lift: 0 3px 8px rgba(0, 0, 0, 0.45);
+  --tb-tea: 1.25em;
+  --tb-tea-tall: 1.375em;
+  --tb-tea-lift: 0 3px 3px rgba(0, 0, 0, 0.4);
   /* A table of two to six (Table/around.css: Word tiles, Memory), by its
      box (cq…), and Word tiles' own (WordTiles/wordtiles.css). What's
      either side of the board: a seat's Sit and bot at the least, and at the
@@ -859,6 +894,31 @@
   --bg-won: max(var(--p) * 0.6, 15px);
   --bg-pair: max(var(--p) * 0.42, 12px);
   --bg-pair-won: max(var(--p) * 0.5, 13px);
+}
+
+/* The shared table's players' column at its most: the room's width its
+   height leaves the board (the board's width over its height,
+   --board-aspect, each game's own; a wide default spares nothing) and the
+   corner buttons; 260px, or a quarter of the screen, if that's more */
+.tb-head {
+  --tb-names-most: max(
+    min(260px, 26vw),
+    100cqw - (100cqh - 16px) * var(--board-aspect, 2) -
+      var(--beside, var(--pair)) - 24px
+  );
+}
+
+/* A seat's face (Table/table.css) by its --face, 64px if the table sets
+   none: its edge, its letter, its shadow and the glow of whose turn it is;
+   its ring's arcs, from where to where */
+.tb-face {
+  --tb-face: var(--face, 64px);
+  --tb-face-line: calc(var(--tb-face) * 0.05);
+  --tb-face-letter: calc(var(--tb-face) * 0.44);
+  --tb-face-lift: 0 3px 8px rgba(0, 0, 0, 0.4);
+  --tb-face-turn: 0 0 22px;
+  --tb-ring-in: calc(var(--ring) * 0.58);
+  --tb-ring-edge: calc(var(--ring) * 0.5);
 }
 
 /* A checker, on any board with a --p of its own, and the seats' on their

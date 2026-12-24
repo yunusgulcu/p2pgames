@@ -1,0 +1,37 @@
+/* the boxes what floats at a shared table is placed by: the board's room (a
+   layer, a hand flying, the next game's tap), a seat's face (its ring, a
+   badge) and the tea glass; Undo's, wherever its game puts it */
+.tb-wrap,
+.tb-face,
+.tb-trophy.tea {
+  position: relative;
+}
+
+:where(.tb-undo) {
+  position: relative;
+}
+
+/* a key on its button's corner (table.css) */
+.tb-fit kbd {
+  position: absolute;
+  z-index: 1;
+  top: calc(-1 * var(--g3));
+  right: calc(-1 * var(--g3));
+}
+
+/* a face's ring (Ring), --ring out from it, the arcs half that thick */
+.tb-face .tb-ring {
+  position: absolute;
+  inset: calc(-1 * var(--ring));
+  border-radius: 50%;
+  mask: radial-gradient(
+    circle closest-side,
+    transparent calc(100% - var(--tb-ring-in)),
+    #000 calc(100% - var(--tb-ring-edge))
+  );
+}
+
+/* the glasses' gradients (TeaGlass.jsx), taking no room */
+.tb-trophy .glass-defs {
+  position: absolute;
+}

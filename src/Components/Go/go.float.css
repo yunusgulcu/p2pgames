@@ -1,4 +1,9 @@
-/* a bowl, the box its key (table.css's .tb-fit kbd) sits on the rim of */
+/* a bowl, the box its key (table.float.css's .tb-fit kbd) sits on the rim of */
 .go-bowl {
   position: relative;
+}
+
+.tb-fit .go-bowl kbd {
+  top: 8%;
+  right: 8%;
 }

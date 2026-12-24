@@ -51,6 +51,7 @@ import applause from "../Okey/assets/finish.mp3";
 import cheer from "../Okey/assets/won.mp3";
 import awww from "./assets/aww.mp3";
 import "./table.css";
+import "./table.float.css";
 import "./plate.css";
 import { botName } from "../botName";
 import { botPace } from "../../utils/botPace";

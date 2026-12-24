@@ -7,17 +7,15 @@
 /* the felt out to the window's edges, as at the Okey table */
 #detail:has(.tb-fit) {
   padding: 0;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 50% 42%, #3b8f2c 0%, #2a6a1f 48%, #163f10 100%);
-  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.45);
+  background: var(--felt);
+  box-shadow: var(--felt-edge);
 }
 
 /* the buttons sized as at the Okey table on this screen: --t, its tile
    width (rack.css), which the site's corner buttons (index.css) go by */
 html:has(.tb-fit) {
   overflow: hidden;
-  --t: clamp(40px, min(100dvh, 100dvw) / 7.4, 70px);
+  --t: var(--tb-tile);
 }
 
 .tb-fit {
@@ -44,32 +42,25 @@ html:has(.tb-fit) {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
-  /* as wide as the names need, within what the board can spare: the
-     width the room's height gives it (its width over its height,
-     --board-aspect, each game's own; a wide default spares nothing) leaves
-     beside the corner buttons; 260px, or a quarter of the screen, if
-     that's more */
+  gap: var(--g6);
+  /* as wide as the names need, within what the board can spare
+     (tokens.css) */
   width: max-content;
-  min-width: max(190px, var(--edge) + var(--btn) * 3 + 16px);
-  max-width: max(
-    min(260px, 26vw),
-    100cqw - (100cqh - 16px) * var(--board-aspect, 2) -
-      var(--beside, var(--pair)) - 24px
-  );
-  padding: var(--strip) 0 8px 8px;
-  font-size: 16px;
+  min-width: var(--tb-names);
+  max-width: var(--tb-names-most);
+  padding: var(--strip) 0 var(--apart) var(--apart);
+  font-size: var(--tb-name);
 }
 
 .tb-plate {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--g4);
   min-width: 0;
-  height: 48px;
-  padding: 0 12px 0 6px;
-  border: 2px solid transparent;
-  border-radius: 18px;
+  height: var(--tb-plate);
+  padding: 0 var(--g6) 0 var(--g3);
+  border: var(--tb-line) solid transparent;
+  border-radius: var(--plate-round);
   background: rgba(0, 0, 0, 0.3);
   transition:
     border-color 0.3s,
@@ -79,7 +70,7 @@ html:has(.tb-fit) {
 /* whose turn it is */
 .tb-plate.turn {
   border-color: #ffd54f;
-  box-shadow: 0 0 12px rgba(255, 213, 79, 0.6);
+  box-shadow: var(--tb-turn) rgba(255, 213, 79, 0.6);
 }
 
 .tb-plate .name {
@@ -95,7 +86,7 @@ html:has(.tb-fit) {
 }
 
 .tb-plate small {
-  font-size: 12px;
+  font-size: var(--tb-small);
   opacity: 0.75;
 }
 
@@ -111,54 +102,54 @@ html:has(.tb-fit) {
 }
 
 .tb-wrap button[aria-pressed="true"]:not(.layer button) {
-  outline: 2px solid #b9f6ca;
-  outline-offset: 2px;
+  outline: var(--tb-line) solid #b9f6ca;
+  outline-offset: var(--tb-line);
 }
 
 /* the seat's piece, the game's own drawing of it */
 .tb-mark {
   flex: none;
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: var(--tb-mark);
+  height: var(--tb-mark);
 }
 
 /* white with green, as every Sit at the Okey table (rack.css) */
 .tb-sit {
   flex: none;
-  height: 44px;
-  min-width: 44px;
-  padding: 0 14px;
+  height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 var(--tb-sit);
   border: none;
-  border-radius: 22px;
+  border-radius: var(--pill);
   background: #fff;
   color: #1b5e20;
-  font-size: 15px;
+  font-size: var(--tb-sit-text);
   font-weight: 700;
 }
 
 /* a bot for the seat, beside its Sit */
 .tb-bot {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: var(--tap);
+  height: var(--tap);
   padding: 0;
   border: none;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.18);
   /* the robot fills the circle, a little air round it */
-  font-size: 26px;
+  font-size: var(--tb-bot);
   line-height: 1;
 }
 
 /* the games a seat has won, at the end of its plate */
 .tb-points {
   margin-left: auto;
-  min-width: 1.6em;
-  padding: 0 0.4em;
-  border-radius: 999px;
+  min-width: var(--tb-points);
+  padding: 0 var(--tb-points-pad);
+  border-radius: var(--pill);
   background: rgba(255, 255, 255, 0.16);
-  font-size: 1.1em;
+  font-size: 110%;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -191,11 +182,10 @@ html:has(.tb-fit) {
 
 /* the board, as big as the room left fits */
 .tb-wrap {
-  position: relative;
   container-type: size;
   display: grid;
   place-items: center;
-  padding: 8px;
+  padding: var(--apart);
 }
 
 /* turned to the one across the board from this device's other player */
@@ -218,57 +208,62 @@ html:has(.tb-fit) {
     width: auto;
     min-width: 0;
     max-width: none;
-    padding: 0 8px;
+    padding: 0 var(--apart);
   }
 }
 
 /* a phone upright: the two share the width */
-@media (orientation: portrait) and (max-width: 600px) {
-  .tb-head {
-    gap: 8px;
-    font-size: 14px;
-  }
+@media (orientation: portrait) {
+  @container fit (max-width: 600px) {
+    .tb-head {
+      gap: var(--g4);
+      font-size: var(--tb-name-low);
+    }
 
-  .tb-plate {
-    flex: 1 1 0;
-    gap: 4px;
-    padding-right: 8px;
-  }
+    .tb-plate {
+      flex: 1 1 0;
+      gap: var(--g2);
+      padding-right: var(--g4);
+    }
 
-  /* a Sit and a bot, 44px each, in half the width */
-  .tb-sit {
-    padding: 0 8px;
+    /* a Sit and a bot, a finger's size each, in half the width */
+    .tb-sit {
+      padding: 0 var(--g4);
+    }
   }
 }
 
 /* narrower still, an empty seat's score (always 0) makes room for them */
-@media (orientation: portrait) and (max-width: 357px) {
-  .tb-plate:has(.tb-sit) .tb-points {
-    display: none;
+@media (orientation: portrait) {
+  @container fit (max-width: 357px) {
+    .tb-plate:has(.tb-sit) .tb-points {
+      display: none;
+    }
   }
 }
 
 /* a phone on its side: a narrower column */
-@media (orientation: landscape) and (max-height: 500px) {
-  .tb-head {
-    min-width: calc(var(--edge) + var(--btn) * 3 + 16px);
-    font-size: 14px;
-  }
+@media (orientation: landscape) {
+  @container fit (max-height: 500px) {
+    .tb-head {
+      min-width: var(--tb-names-low);
+      font-size: var(--tb-name-low);
+    }
 
-  .tb-plate {
-    gap: 4px;
-    height: 48px;
-    padding-right: 10px;
-  }
+    .tb-plate {
+      gap: var(--g2);
+      padding-right: var(--g5);
+    }
 
-  .tb-mark {
-    width: 20px;
-    height: 20px;
-  }
+    .tb-mark {
+      width: var(--tb-mark-low);
+      height: var(--tb-mark-low);
+    }
 
-  .tb-sit {
-    padding: 0 7px;
-    font-size: 13px;
+    .tb-sit {
+      padding: 0 var(--tb-sit-low);
+      font-size: var(--tb-sit-text-low);
+    }
   }
 }
 
@@ -288,39 +283,24 @@ html:has(.tb-fit) {
   height: 55%;
 }
 
-/* where the game puts it, its keycap on it */
-:where(.tb-undo) {
-  position: relative;
-}
-
 /* the key that presses it: a keycap on its corner, as at the Okey table
-   (rack.css); the table menu hides them (useKeyHints) */
+   (rack.css, table.float.css); the table menu hides them (useKeyHints) */
 .tb-fit.no-keys kbd {
   display: none;
 }
 
 .tb-fit kbd {
   display: block;
-  position: absolute;
-  z-index: 1;
-  top: -6px;
-  right: -6px;
-  padding: 0 4px;
-  border-radius: 3px;
+  padding: 0 var(--g2);
+  border-radius: var(--tb-key-round);
   background: #fff;
   color: #333;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--wt-lift);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--tb-small);
   font-weight: 600;
   line-height: 1.35;
   white-space: nowrap;
-}
-
-/* a round bowl's on its rim */
-.tb-fit .go-bowl kbd {
-  top: 8%;
-  right: 8%;
 }
 
 /* a glow that calls the one whose move it is: on what to tap */
@@ -330,20 +310,19 @@ html:has(.tb-fit) {
   }
 }
 
-/* a seat's round face (Face.jsx), --face across (a table's own, 64px if
-   it sets none), in the seat's colour */
+/* a seat's round face (Face.jsx), --face across (a table's own), in the
+   seat's colour; its ring's in table.float.css */
 .tb-face {
-  position: relative;
   display: grid;
   place-items: center;
-  width: var(--face, 64px);
-  height: var(--face, 64px);
-  border: calc(var(--face, 64px) * 0.05) solid rgba(255, 255, 255, 0.9);
+  width: var(--tb-face);
+  height: var(--tb-face);
+  border: var(--tb-face-line) solid rgba(255, 255, 255, 0.9);
   border-radius: 50%;
   background: var(--seat);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--tb-face-lift);
   color: #fff;
-  font-size: calc(var(--face, 64px) * 0.44);
+  font-size: var(--tb-face-letter);
   font-weight: 800;
   line-height: 1;
 }
@@ -356,21 +335,8 @@ html:has(.tb-fit) {
 
 .tb-plate.turn .tb-face {
   box-shadow:
-    0 0 0 3px #ffd54f,
-    0 0 22px rgba(255, 213, 79, 0.8);
-}
-
-/* its ring (Ring), --ring out from it (12px if the table sets none), the
-   arcs half that thick */
-.tb-face .tb-ring {
-  position: absolute;
-  inset: calc(var(--ring, 12px) * -1);
-  border-radius: 50%;
-  mask: radial-gradient(
-    circle closest-side,
-    transparent calc(100% - var(--ring, 12px) * 0.58),
-    #000 calc(100% - var(--ring, 12px) * 0.5)
-  );
+    0 0 0 var(--cursor-ring) #ffd54f,
+    var(--tb-face-turn) rgba(255, 213, 79, 0.8);
 }
 
 /* the match won (Trophy.jsx): a trophy, gold, silver or bronze, or the tea
@@ -391,9 +357,9 @@ html:has(.tb-fit) {
   display: inline-grid;
   place-items: center;
   flex: none;
-  font-size: 32px;
+  font-size: var(--tb-trophy);
   line-height: 1;
-  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  text-shadow: var(--tb-trophy-lift);
   animation: tb-trophy 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 1.7s backwards;
 }
 
@@ -409,9 +375,8 @@ html:has(.tb-fit) {
 }
 
 .tb-trophy.tea {
-  position: relative;
-  width: 1.25em;
-  height: 1.375em;
+  width: var(--tb-tea);
+  height: var(--tb-tea-tall);
   animation-delay: 2.3s;
 }
 
@@ -420,12 +385,8 @@ html:has(.tb-fit) {
   position: static;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(var(--tb-tea-lift));
   cursor: pointer;
-}
-
-.tb-trophy .glass-defs {
-  position: absolute;
 }
 
 @media (prefers-reduced-motion: reduce) {

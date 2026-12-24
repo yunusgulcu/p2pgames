@@ -92,7 +92,6 @@ export default {
     "src/Components/Batak/batak.css",
     "src/Components/menu.css",
     "src/Components/Okey/rack.css",
-    "src/Components/Table/table.css",
   ],
   rules: {
     ...Object.fromEntries(mistakes.map((rule) => [rule, true])),
