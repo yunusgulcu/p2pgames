@@ -204,6 +204,7 @@
 
 .talk .emotes button {
   width: auto;
+  overflow: hidden; /* its name, where its picture doesn't come */
 }
 
 /* the one Tab completed to */
