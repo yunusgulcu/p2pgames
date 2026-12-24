@@ -97,7 +97,6 @@ export default {
     "src/Components/Go/go.css",
     "src/Components/menu.css",
     "src/Components/Okey/rack.css",
-    "src/Components/Okey/tile.css",
     "src/Components/saves.css",
     "src/Components/ScoreSheet.css",
     "src/Components/Table/table.css",

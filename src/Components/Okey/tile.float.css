@@ -1,0 +1,56 @@
+/* a marked tile's number (tile.css), on its corner; the tile over its
+   neighbours: while the finisher's tiles wave (moves.js) each is a layer of
+   its own, and the next one would cover it. (The tile thrown to finish is
+   placed already.) */
+.tile.marked:not(.thrown) {
+  position: relative;
+  z-index: 1;
+}
+
+.tile.marked[data-mark]::after {
+  content: attr(data-mark);
+  position: absolute;
+  z-index: 1;
+  top: var(--mark-out);
+  right: var(--mark-out);
+  min-width: var(--mark);
+  height: var(--mark);
+  border-radius: var(--pill);
+  background: #ffd54f;
+  color: #3a2600;
+  font: 800 calc(var(--t) * var(--s4)) / var(--mark) system-ui;
+  text-align: center;
+  box-shadow: 0 var(--g1) var(--g2) rgba(0, 0, 0, 0.4);
+}
+
+/* nor is a marked one over the ring where a taken okey goes back
+   (fresh.css) */
+.meld .tile.okey-place {
+  z-index: 1;
+}
+
+/* held above the pointer, so the slot it will land in shows */
+.dragPreview {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 300;
+  /* moved by its transform (index.jsx) on a layer of its own, so the felt
+     under it isn't painted again each frame of a drag */
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* lifted and tilted while it's dragged */
+.dragPreview .tile {
+  rotate: -6deg;
+  scale: 1.1;
+  filter: drop-shadow(var(--tile-lift) rgba(0, 0, 0, 0.45));
+}
+
+/* how many picked tiles move with the one under the finger */
+.dragPreview .badge {
+  position: absolute;
+  top: calc(-1 * var(--g4));
+  right: calc(-1 * var(--g6));
+}

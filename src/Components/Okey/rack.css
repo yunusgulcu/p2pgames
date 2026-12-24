@@ -664,7 +664,7 @@ html:has(.fit) {
   }
 }
 
-/* a marked tile's number (tile.css) sticks out of its corner: room for it
+/* a marked tile's number (tile.float.css) sticks out of its corner: room for it
    in the meld band, which scrolls and would clip it */
 .melds:has(.marked) {
   padding: calc(var(--t) * 0.13) max(calc(var(--t) * 0.13), var(--side)) 0;

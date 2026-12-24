@@ -15,7 +15,6 @@ import TopRow from "../TopRow";
 import "./take.css";
 import "./rack.css";
 import "./hands.css";
-import "./colours.css";
 import "./meld.css";
 import "./cursor.css";
 import "./draw.css";

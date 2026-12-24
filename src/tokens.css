@@ -34,6 +34,15 @@
   /* a tile's height, in tile widths (tile.css) */
   --tile-tall: 1.39;
   --tile-round: 0.11; /* its corners */
+  /* its number and that line, the symbol under it and its size in it */
+  --tile-rank: 0.67;
+  --tile-rank-line: 0.82;
+  --tile-sym: 0.46;
+  --tile-sym-text: 0.28;
+  /* its shadow on the felt; the ring round one of how a round finished */
+  --tile-drop: 0.09;
+  --tile-blur: 0.15;
+  --tile-ring: 0.07;
   /* how far the turn ring round an avatar reaches past it
      (timer.float.css) */
   --ring-reach: 0.13;
@@ -58,6 +67,11 @@
   --hint-room: 0px;
   /* a number up to 999 (a pip count) at its widest, digits all as wide */
   --three-digits: 3ch;
+  /* the move's number on a marked tile, in its own letters, and how far off
+     the tile's corner; a dragged tile's shadow (tile.float.css) */
+  --mark: 1.5em;
+  --mark-out: -0.6em;
+  --tile-lift: 0 12px 10px;
   /* the dashes round where a tile can be dropped (draw.css, slot.css) */
   --drop-line: 2px;
   /* the keys' cursor's ring round the place it's on (cursor.css) */
