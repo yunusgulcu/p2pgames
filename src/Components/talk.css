@@ -218,6 +218,12 @@
   gap: var(--talk-gap);
 }
 
+/* said at a tap, apart from the emotes under them */
+.talk .reactions {
+  padding-bottom: var(--talk-gap);
+  border-bottom: var(--talk-rule);
+}
+
 .talk .line .clip {
   flex: 1;
   color: #fff;

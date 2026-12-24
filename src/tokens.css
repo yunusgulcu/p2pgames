@@ -171,6 +171,7 @@
   --talk-write: 16px;
   --talk-pad: 10px;
   --talk-gap: 6px;
+  --talk-rule: 1px solid rgba(255, 255, 255, 0.25);
   --talk-sign: 24px;
   --talk-dot: 12px;
   --who-light: 60%;
