@@ -186,6 +186,11 @@
   --ck-aspect: calc(14.4 / 8.8);
   /* and Four in a row's rack with its strips (.fr-scene) */
   --fr-aspect: calc(7.6 / 9);
+  /* and Go's board with its (.go-scene); between a said's two lines; round
+     Pass on its bowl */
+  --go-aspect: calc(15.4 / 9.8);
+  --go-lines: 0.2em;
+  --go-pass-in: 0.5em;
   /* the squared paper (TicTacToe/Paper.jsx), by the room it's in: as wide as
      leaves its corners inside, turned; its corners, its squares and their
      lines, its shadow */
@@ -749,6 +754,51 @@
   --fr-glow: 0 0 calc(var(--u) * 0.5) calc(var(--u) * 0.15);
   --fr-says: max(var(--u) * 0.4, 12px);
   --fr-undo: max(var(--u) * 0.9, 32px);
+}
+
+/* Go's board (Go/go.css). --s: the scene's unit, a 9×9 board's spacing,
+   whatever the board; --u: the lines', a board --b of them wide (Board.jsx)
+   in the same room. The board, and a player's side either side of it, or over
+   and under it where the room's taller than wide; its corners, grain, shadow
+   and glow; a stone, put down and a little higher, the ring on the last; whose
+   a point would count for; a side's word and Undo; a bowl, its few stones and
+   Pass on it */
+.go-scene {
+  --s: min(100cqw / 15.4, 100cqh / 9.8);
+  --u: calc(var(--s) * 9.8 / var(--b));
+  --go-board: calc(var(--s) * 9.8);
+  --go-side: calc(var(--s) * 2.8);
+  --go-round: calc(var(--s) * 0.12);
+  --go-grain: calc(var(--s) * 0.05);
+  --go-grains: calc(var(--s) * 0.31);
+  --go-lift:
+    inset 0 0 0 calc(var(--s) * 0.04) rgba(255, 255, 255, 0.25),
+    0 calc(var(--s) * 0.08) calc(var(--s) * 0.3) rgba(0, 0, 0, 0.5);
+  --go-glow: 0 0 calc(var(--s) * 0.5) calc(var(--s) * 0.15);
+  --go-stone: calc(var(--u) * 0.94);
+  --go-stone-lift: calc(var(--u) * 0.04) calc(var(--u) * 0.07)
+    calc(var(--u) * 0.1) rgba(0, 0, 0, 0.45);
+  --go-stone-high: calc(var(--u) * 0.2) calc(var(--u) * 0.3)
+    calc(var(--u) * 0.3) rgba(0, 0, 0, 0.3);
+  --go-ring: calc(var(--u) * 0.05);
+  --go-own: calc(var(--u) * 0.28);
+  --go-own-round: calc(var(--u) * 0.04);
+  --go-gap: calc(var(--s) * 0.3);
+  --go-says: max(var(--s) * 0.36, 12px);
+  --go-undo: max(var(--s) * 0.9, 32px);
+  --go-bowl: calc(var(--s) * 2.1);
+  --go-bowl-lift: 0 calc(var(--s) * 0.08) calc(var(--s) * 0.2)
+    rgba(0, 0, 0, 0.5);
+  --go-bowl-stone: calc(var(--s) * 0.6);
+  --go-bowl-stone-lift: 0 calc(var(--s) * 0.03) calc(var(--s) * 0.06)
+    rgba(0, 0, 0, 0.5);
+  --go-pass: max(var(--s) * 0.3, 11px);
+}
+
+@container (aspect-ratio < 1) {
+  .go-scene {
+    --s: min(100cqw / 9.8, 100cqh / 15.4);
+  }
 }
 
 /* Word tiles' bigger board: two more squares in the same room */

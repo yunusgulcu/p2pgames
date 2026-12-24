@@ -1,6 +1,7 @@
 /* the boards it's a tap on, and what else floats over one is placed by */
 .ck-board,
 .fr-rack,
+.go-board,
 .tt-sheet {
   position: relative;
 }

@@ -4,6 +4,7 @@ import Board from "./Board";
 import bot from "./bot";
 import { SIZE, SIZES, newGame } from "./rules";
 import "./go.css";
+import "./go.float.css";
 
 // Everyone hears a stone put down, and the ones it takes, each a tok,
 // dropped in the lid one after another. A new level is heard as a stone.
