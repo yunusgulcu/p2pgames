@@ -41,6 +41,10 @@ import {
 } from "./rules";
 import { Bids, Bury, Frame, SeatFace, SeatFelt, Speaks, Trumps } from "./Felt";
 import "./batak.css";
+import "./seats.css";
+import "./hand.css";
+import "./seats.float.css";
+import "./batak.float.css";
 import "./bids.css";
 import "./bids.float.css";
 
@@ -277,7 +281,7 @@ function Hand({ state, table, seat, from, away, setAway }) {
     n: state.last?.n,
     play: throwIt,
   });
-  // in two rows (a phone upright, or this device's settings: batak.css),
+  // in two rows (a phone upright, or this device's settings: hand.css),
   // past seven cards: the first half above, the rest after the break
   const per = cards.length > 7 ? Math.ceil(cards.length / 2) : cards.length;
   return (
@@ -411,7 +415,7 @@ export default function Batak() {
   const opts = optsOf(table.mode);
   const set = (more) => table.setMode(modeOf({ ...opts, ...more }));
   const length = opts.target ? `to ${opts.target}` : String(opts.deals);
-  // your hand in two rows on this device, if you'd like (batak.css)
+  // your hand in two rows on this device, if you'd like (hand.css)
   const { rows, setRows } = useHandRows();
   // the others' lines turned as each sits, as their knocks are
   const on = {

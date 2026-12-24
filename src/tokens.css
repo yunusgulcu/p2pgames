@@ -985,6 +985,210 @@
   --tb-ring-edge: calc(var(--ring) * 0.5);
 }
 
+/* The Batak table (Batak/batak.css): a seat's face, its ring of tricks and its
+   plate, the backs of the others' hands, the chips, smaller on a phone; a
+   seat's height, its face ringed, and its width; what a side seat keeps clear
+   of the frame: the deal's points on its border, and the right one's face.
+   --rows: your hand in two rows, 1, or one, 0 (hand.css): this device's
+   settings' (.rows, index.jsx), always on a phone upright.
+   --cw, a card's width: the frame four across between two side seats (a long
+   name cut short, the face saying whose), and the frame, the hand and two
+   seats' rows in the height */
+.bk-table {
+  --face: 64px;
+  --ring: 12px;
+  --plate: 44px;
+  --back: 36px;
+  --chip: 40px;
+  --row: calc(var(--face) + var(--ring) * 2);
+  --bk-seat: 240px;
+  --clear: 40px;
+  --rows: 0;
+  --cw: min(
+    (100cqw - (190px + var(--clear)) * 2) / 4,
+    (100cqh - var(--row) * 2 - 30px) / (5.6 + var(--rows) * 0.5),
+    110px
+  );
+  /* your hand's row; how far up its cards that can be played are, in one row;
+     how far the second row lies over the first */
+  --hand: calc(var(--cw) * (1.6 + var(--rows) * 0.5));
+  --bk-raise: calc(var(--cw) * 0.2 * (1 - var(--rows)));
+  --bk-lap: calc(var(--cw) * -0.7 * var(--rows));
+  --bk-card-key: calc(var(--cw) * 0.06);
+  /* the frame, four cards wide, its height (--fh) and corners, the trumps in
+     it, and the trick */
+  --bk-frame: calc(var(--cw) * 4);
+  --fh: min(var(--bk-frame), 100%);
+  --bk-round: min(28px, var(--cw) * 0.4);
+  --bk-print: min(85cqw, 85cqh);
+  --bk-trick: calc(var(--cw) * 3.2);
+  --bk-trick-tall: calc(var(--cw) * 2.94);
+  /* how far a ringed face reaches past its plate, up and down, and past the
+     plate's left end; another's hand, its height, and how far from the plate */
+  --bk-past: calc(var(--face) / 2 - var(--plate) / 2 + var(--ring));
+  --bk-side: calc(6px + var(--ring));
+  --bk-fan: calc(var(--back) * 1.62);
+  --bk-fan-in: 14px;
+  /* on a face: its count of tricks, and the dealer's deck */
+  --bk-count: calc(var(--face) * 0.47);
+  --bk-count-tall: calc(var(--face) * 0.4);
+  --bk-count-pad: calc(var(--face) * 0.11);
+  --bk-count-text: calc(var(--face) * 0.23);
+  --bk-count-out: calc(var(--face) * -0.28);
+  --bk-count-down: calc(var(--face) * -0.19);
+  --bk-dealer-out: calc(var(--face) * -0.19);
+  --bk-dealer-down: calc(var(--face) * -0.16);
+  /* by a plate: a chip's edge and letters, the bidder's gold one's size and
+     letters and Pass's, by a chip's; the space between, the undo; the trumps
+     as a card; a trophy */
+  --bk-chip-edge: 0.1;
+  --bk-chip-text: 0.45;
+  --bk-gold: 1.3;
+  --bk-gold-text: 0.6;
+  --bk-pass-text: 0.3;
+  --bk-chip-lift: 0 3px 6px rgba(0, 0, 0, 0.45);
+  --bk-by: 12px;
+  --bk-undo: 36px;
+  --bk-trumps: max(var(--cw) * 0.6, 28px);
+  --bk-trumps-tall: max(var(--cw) * 0.84, 39px);
+  --bk-trumps-round: calc(var(--cw) * 0.07);
+  --bk-trumps-text: max(var(--cw) * 0.5, 23px);
+  --bk-trumps-lift: 0 2px 5px rgba(0, 0, 0, 0.45);
+  --bk-trophy: calc(var(--plate) * 0.73);
+  /* the top's and your seat at the widest, clear of those either side */
+  --bk-room: calc(
+    100cqw - (var(--chip) * var(--bk-gold) + var(--bk-trumps) + 40px) * 2
+  );
+  --bk-room-empty: var(--bk-room);
+  /* the four suits to name trumps from: a card's width, and its rest by it;
+     lifted under the pointer */
+  --sw: max(var(--cw) * 0.86, var(--tap));
+  --bk-suits-gap: min(12px, var(--cw) * 0.2);
+  --bk-suit-round: calc(var(--sw) * 0.1);
+  --bk-suit-text: calc(var(--sw) * 0.84);
+  --bk-suit-lift: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --bk-suit-up: 14px;
+  --bk-suit-high: 0 10px 18px rgba(0, 0, 0, 0.5);
+  /* a deal's points on the frame, a note in it, the deck's key; who won, how
+     far over the deck, and the cup by it */
+  --bk-points: 42px;
+  --bk-points-pad: 18px;
+  --bk-points-text: 24px;
+  --bk-note: 18px;
+  --bk-key: 14px;
+  --bk-won: max(var(--cw) * 3.8, 160px);
+  --bk-won-text: max(var(--cw) * 0.42, 20px);
+  --bk-won-up: calc(var(--cw) * 1.35 + 20px);
+  --bk-won-shade: 0 2px 0 #8a6d00, 0 4px 16px rgba(0, 0, 0, 0.55);
+  --bk-cup: 0.25em;
+  --bk-cup-shade: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.bk-table.rows {
+  --rows: 1;
+}
+
+/* a phone on its side: the seats smaller, and the frame as tall as the
+   middle has room for, the trick inside it clear of its border */
+@container (max-height: 560px) {
+  .bk-table {
+    --face: 38px;
+    --ring: 6px;
+    --plate: 32px;
+    --back: 22px;
+    --chip: 38px;
+    --bk-seat: 190px;
+    --clear: 32px;
+    --cw: min(
+      (100cqw - (130px + var(--clear)) * 2) / 4,
+      (100cqh - var(--row) * 2 - 30px) / (4.54 + var(--rows) * 0.5),
+      110px
+    );
+    --bk-points: 30px;
+    --bk-points-pad: 11px;
+    --bk-points-text: 17px;
+    --bk-won: max-content;
+    --bk-won-up: calc(var(--cw) * 0.56 + 22px);
+  }
+}
+
+/* the shortest: the seats and chips smaller still, for the cards to stay
+   readable and three rows of bids to fit the frame; your hand in one row
+   whatever the settings, two leaving the bids no room */
+@container (max-height: 340px) {
+  .bk-table,
+  .bk-table.rows {
+    --face: 34px;
+    --ring: 5px;
+    --plate: 30px;
+    --chip: 34px;
+    --rows: 0;
+    --bk-seat: 166px;
+  }
+}
+
+/* upright, a phone or a tablet: the frame clear of a side bidder's chip and
+   trumps, under its plate (.bk-by), however tall the trumps' card */
+@container (max-width: 900px) and (orientation: portrait) {
+  .bk-table {
+    --cw: min(
+      13cqw,
+      (100cqh - var(--row) * 3 - var(--bk-fan) - 60px) /
+        (5.6 + var(--rows) * 0.5),
+      110px
+    );
+    --fh: min(
+      var(--bk-frame),
+      100% - (var(--bk-past) + max(var(--chip) * 1.3, var(--cw) * 0.88, 41px)) *
+        2
+    );
+  }
+}
+
+/* a phone upright: the seats as small as on its side, your hand in two rows;
+   the bidder's chip a bid chip's size, above your plate, and the top's and
+   yours only as wide as leaves room right of them for that and the trumps,
+   an empty one nearly all the width */
+@container (max-width: 600px) and (orientation: portrait) {
+  .bk-table {
+    --rows: 1;
+    --face: 38px;
+    --ring: 6px;
+    --plate: 32px;
+    --back: 22px;
+    --chip: 38px;
+    --bk-seat: 184px;
+    --bk-by: 8px;
+    --bk-gold: 1;
+    --bk-gold-text: 0.5;
+    --bk-room: calc(100cqw - (var(--chip) + var(--bk-trumps) + 27px) * 2);
+    --bk-room-empty: calc(100cqw - 32px);
+    --bk-points: 30px;
+    --bk-points-pad: 11px;
+    --bk-points-text: 17px;
+  }
+}
+
+/* how far apart the cards of your hand: as wide as the board, less a margin,
+   for a row's cards (--per of them in two, spread a little wider); a phone
+   upright: the whole width, the cards as far apart as that lets them */
+.bk-hand {
+  --step: min(
+    var(--cw) * (0.72 + var(--rows) * 0.14),
+    (100cqw - var(--t) * 1.8 - var(--cw)) /
+      max(var(--n) + (var(--per) - var(--n)) * var(--rows) - 1, 1)
+  );
+}
+
+@container (max-width: 600px) and (orientation: portrait) {
+  .bk-hand {
+    --step: min(
+      var(--cw),
+      (100cqw - 20px - var(--cw)) / max(var(--per) - 1, 1)
+    );
+  }
+}
+
 /* A checker, on any board with a --p of its own, and the seats' on their
    plates (.bg-dot): its rim, lit a little from the top left, and its shadow
    on the wood, further off while it's picked; one borne off, on its side; the

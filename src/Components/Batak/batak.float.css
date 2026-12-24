@@ -1,0 +1,60 @@
+/* what comes and goes over Batak's middle, the box it's placed by: the deck to
+   tap and who won over it, and the frame round it, taking no room in it, a
+   deal's points on its border */
+.bk-middle {
+  position: relative;
+}
+
+.bk-frame,
+.bk-next,
+.bk-won {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.bk-frame,
+.bk-next {
+  translate: -50% -50%;
+}
+
+.bk-won {
+  translate: -50% calc(-50% - var(--bk-won-up));
+}
+
+.bk-points {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.bk-points.at-top {
+  left: 50%;
+  top: 0;
+}
+
+.bk-points.at-me {
+  left: 50%;
+  top: 100%;
+}
+
+.bk-points.at-left {
+  left: 0;
+  top: 50%;
+}
+
+.bk-points.at-right {
+  left: 100%;
+  top: 50%;
+}
+
+.tb-fit .bk-next kbd {
+  top: calc(-1 * var(--bk-key));
+  right: calc(-1 * var(--bk-key));
+}
+
+/* a card's key above its corner, clear of the card laid over its right */
+.tb-fit .bk-hand .cd-card kbd {
+  top: calc(-1 * var(--g5));
+  right: auto;
+  left: var(--bk-card-key);
+}

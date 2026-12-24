@@ -1,0 +1,91 @@
+/* what lies round a seat's plate on the felt at Batak (Felt.jsx), taking no
+   room from it: placed from the plate, clear of its face */
+.bk-at {
+  position: relative;
+}
+
+/* a turn's time (TurnTime.jsx) clear of the face */
+.bk-at .tb-time {
+  left: calc(var(--face) + var(--g2));
+}
+
+.bk-at .tb-mark {
+  position: absolute;
+  left: calc(-1 * var(--g3));
+  top: 50%;
+  width: auto;
+  height: auto;
+  translate: 0 -50%;
+}
+
+/* on the face's edge: its tricks, and the dealer's deck */
+.bk-count {
+  position: absolute;
+  right: var(--bk-count-out);
+  bottom: var(--bk-count-down);
+}
+
+.bk-at .cd-dealer {
+  position: absolute;
+  left: var(--bk-dealer-out);
+  bottom: var(--bk-dealer-down);
+}
+
+/* the others' hands: above the side seats' plates, left of the top's and
+   of yours when you watch, clear of the face's ring however many cards */
+.bk-at > .cd-fan {
+  position: absolute;
+  bottom: calc(100% + var(--bk-past));
+  left: 50%;
+}
+
+.bk-seat:is(.top, .me) .bk-at > .cd-fan {
+  inset: calc((var(--plate) - var(--bk-fan)) / 2)
+    calc(100% + var(--bk-fan-in) + var(--ring) + var(--reach) * var(--back))
+    auto auto;
+}
+
+/* the bidder's chip and trumps, and your last bid's undo: right of the
+   plate, under it at the sides */
+.bk-by {
+  position: absolute;
+  /* over the middle's box, which it reaches into above your plate on a
+     phone upright, for the undo to take its tap */
+  z-index: 1;
+  top: 50%;
+  left: calc(100% + var(--g6));
+  translate: 0 -50%;
+}
+
+.bk-seat:is(.left, .right) .bk-by {
+  top: calc(100% + var(--bk-past) + var(--g3));
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* a phone upright has no room right of your plate: above it */
+@container (max-width: 600px) and (orientation: portrait) {
+  .bk-seat.me .bk-by {
+    top: auto;
+    bottom: calc(100% + var(--bk-past) + var(--g3));
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
+/* the match won: a trophy past each plate, over the face at the sides
+   (the hands above them gone), clear of the screen's edge however long
+   the name */
+.bk-at > .tb-trophy {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--g4));
+  translate: 0 -50%;
+}
+
+.bk-seat:is(.left, .right) .bk-at > .tb-trophy {
+  top: auto;
+  bottom: calc(100% + var(--bk-past));
+  left: calc(var(--face) / 2 - var(--g3));
+  translate: -50% 0;
+}

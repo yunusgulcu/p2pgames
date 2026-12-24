@@ -86,11 +86,7 @@ export default {
   // The CSS from before these rules, left as it is: a rule of it that
   // changes moves to a new file, under them.
   // And what isn't ours.
-  ignoreFiles: [
-    "src/vendor/**",
-    "src/Components/Batak/batak.css",
-    "src/Components/Okey/rack.css",
-  ],
+  ignoreFiles: ["src/vendor/**", "src/Components/Okey/rack.css"],
   rules: {
     ...Object.fromEntries(mistakes.map((rule) => [rule, true])),
     // a token of nothing keeps its unit: a bare 0 breaks the sums it's in

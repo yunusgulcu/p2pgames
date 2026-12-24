@@ -1,521 +1,66 @@
-/* The Batak table (index.jsx, Felt.jsx): the four seats round the middle,
-   where the bidding's done and the trick lies, inside a frame with the
-   trumps printed in it, and your hand along the bottom. Names start with
-   bk-, clear of Bootstrap 3's global classes. */
-
+/* The Batak table (index.jsx, Felt.jsx): the four seats round the middle
+   (seats.css), where the bidding's done (bids.css) and the trick lies, inside
+   a frame with the trumps printed in it, and your hand along the bottom
+   (hand.css); its sizes are in tokens.css. Names start with bk-, clear of
+   Bootstrap 3's global classes. */
 .bk-table {
-  /* a seat's face, its ring of tricks and its plate, the backs of the
-     others' hands, the chips: smaller on a phone (below) */
-  --face: 64px;
-  --ring: 12px;
-  --plate: 44px;
-  --back: 36px;
-  --chip: 40px;
-  /* a seat's height, its face ringed, and its width */
-  --row: calc(var(--face) + var(--ring) * 2);
-  --bk-seat: 240px;
-  /* what a side seat keeps clear of the frame: the deal's points on its
-     border, and the right one's face */
-  --clear: 40px;
-  /* your hand in two rows, 1, or one, 0 (.bk-hand): this device's
-     settings' (.rows, index.jsx), always on a phone upright */
-  --rows: 0;
-  /* a card's width: the frame four across between two side seats (a long
-     name cut short, the face saying whose), and the frame, the hand and
-     two seats' rows in the height */
-  --cw: min(
-    (100cqw - (190px + var(--clear)) * 2) / 4,
-    (100cqh - var(--row) * 2 - 30px) / (5.6 + var(--rows) * 0.5),
-    110px
-  );
-  position: relative;
   width: 100%;
   /* the board's, whatever the middle holds */
-  height: 100cqh;
+  height: var(--tb-high);
   display: grid;
   /* the middle the frame's width, the plates above and below it free to
-     be wider */
-  grid-template-columns: minmax(0, 1fr) calc(var(--cw) * 4) minmax(0, 1fr);
-  /* a hand's row whether there's one or not, so nothing moves as you sit
-     down, the cards are dealt, or the last one's played */
-  --hand: calc(var(--cw) * (1.6 + var(--rows) * 0.5));
-  grid-template-rows: var(--row) minmax(0, 1fr) var(--row) minmax(
-      var(--hand),
-      auto
-    );
-  grid-template-areas:
-    ". top ."
-    "left middle right"
-    ". me ."
-    "hand hand hand";
-  gap: 6px;
-  align-items: center;
-  justify-items: center;
-}
-
-.bk-table.rows {
-  --rows: 1;
-}
-
-/* a phone on its side: the seats smaller, and the frame as tall as the
-   middle has room for, the trick inside it clear of its border */
-@container (max-height: 560px) {
-  .bk-table {
-    --face: 38px;
-    --ring: 6px;
-    --plate: 32px;
-    --back: 22px;
-    --chip: 38px;
-    --bk-seat: 190px;
-    --clear: 32px;
-    --cw: min(
-      (100cqw - (130px + var(--clear)) * 2) / 4,
-      (100cqh - var(--row) * 2 - 30px) / (4.54 + var(--rows) * 0.5),
-      110px
-    );
-  }
-}
-
-/* the shortest: the seats and chips smaller still, for the cards to stay
-   readable and three rows of bids to fit the frame; your hand in one row
-   whatever the settings, two leaving the bids no room */
-@container (max-height: 340px) {
-  .bk-table,
-  .bk-table.rows {
-    --face: 34px;
-    --ring: 5px;
-    --plate: 30px;
-    --chip: 34px;
-    --rows: 0;
-    --bk-seat: 166px;
-  }
+     be wider; a hand's row whether there's one or not, so nothing moves as
+     you sit down, the cards are dealt, or the last one's played */
+  grid-template:
+    ". top ." var(--row)
+    "left middle right" minmax(0, 1fr)
+    ". me ." var(--row)
+    "hand hand hand" minmax(var(--hand), auto)
+    / minmax(0, 1fr) var(--bk-frame) minmax(0, 1fr);
+  gap: var(--g3);
+  place-items: center;
 }
 
 /* upright, a phone or a tablet: across at the top, the two beside you
    under it either side, the middle as wide as the board */
 @container (max-width: 900px) and (orientation: portrait) {
   .bk-table {
-    --cw: min(
-      13cqw,
-      (100cqh - var(--row) * 3 - var(--back) * 1.62 - 60px) /
-        (5.6 + var(--rows) * 0.5),
-      110px
-    );
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows:
-      var(--row) auto minmax(0, 1fr) var(--row)
-      minmax(var(--hand), auto);
-    grid-template-areas:
-      "top top"
-      "left right"
-      "middle middle"
-      "me me"
-      "hand hand";
-    /* the frame clear of a side bidder's chip and trumps, under its plate
-       (.bk-by), however tall the trumps' card */
-    --fh: min(
-      var(--cw) * 4,
-      100% -
-        (
-          var(--face) / 2 - var(--plate) / 2 + var(--ring) +
-            max(var(--chip) * 1.3, var(--cw) * 0.88, 41px)
-        ) *
-        2
-    );
+    grid-template:
+      "top top" var(--row)
+      "left right" auto
+      "middle middle" minmax(0, 1fr)
+      "me me" var(--row)
+      "hand hand" minmax(var(--hand), auto)
+      / minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
-/* a phone upright: the seats as small as on its side, your hand in two
-   rows */
-@container (max-width: 600px) and (orientation: portrait) {
-  .bk-table {
-    --rows: 1;
-    --face: 38px;
-    --ring: 6px;
-    --plate: 32px;
-    --back: 22px;
-    --chip: 38px;
-    --bk-seat: 184px;
-  }
-}
-
-.bk-seat {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  min-width: 0;
-}
-
-.bk-seat.top {
-  grid-area: top;
-}
-
-.bk-seat.me {
-  grid-area: me;
-}
-
-/* the top's and yours as wide as their plates, leaving room either side
-   for a bidder's chip and trumps (.bk-by) and a hand face down */
-.bk-seat.top,
-.bk-seat.me {
-  --room: calc(
-    100cqw - (var(--chip) * 1.3 + max(var(--cw) * 0.6, 28px) + 40px) * 2
-  );
-  width: max-content;
-  min-width: min(var(--bk-seat), var(--room));
-  max-width: var(--room);
-}
-
-/* the two at the sides kept clear of the frame */
-.bk-seat.left {
-  grid-area: left;
-  /* and its face, over its plate's left end, clear of the screen's edge */
-  padding: 0 var(--clear) 0 calc(6px + var(--ring));
-}
-
-.bk-seat.right {
-  grid-area: right;
-  padding-left: var(--clear);
-}
-
-/* upright, the two at the sides out at the edges, under their hands, the
-   right one's face clear of the left one's plate */
-@container (max-width: 900px) and (orientation: portrait) {
-  .bk-seat.left,
-  .bk-seat.right {
-    padding: calc(
-        var(--back) * 1.62 + var(--face) / 2 - var(--plate) / 2 + var(--ring)
-      )
-      0 0;
-  }
-
-  .bk-seat.left {
-    justify-content: flex-start;
-    padding-left: calc(6px + var(--ring));
-  }
-
-  .bk-seat.right {
-    justify-content: flex-end;
-    padding-left: calc(6px + var(--ring));
-  }
-}
-
-/* the plate, and what lies round it on the felt, placed from it */
-/* as wide as the name, the Sit and the score need, all of the name
-   showing where the seat has the room; never narrower than --bk-seat */
-.bk-at {
-  position: relative;
-  width: max-content;
-  min-width: min(var(--bk-seat), 100%);
-  max-width: 100%;
-}
-
-/* the face over the plate's left end, the name and score past it */
-.bk-at .tb-plate {
-  position: relative;
-  width: 100%;
-  height: var(--plate);
-  padding-left: calc(var(--face) + 4px);
-  border-radius: calc(var(--plate) / 2);
-}
-
-/* a turn's time (TurnTime.jsx) clear of the face */
-.bk-at .tb-time {
-  left: calc(var(--face) + 4px);
-}
-
-/* an empty seat's Sit and bot are 44px tall (table.css): its plate that
-   high, over its row's edges, so nothing moves as the seat's taken */
-.bk-at .tb-plate:has(.tb-sit) {
-  gap: 2px;
-  height: 48px;
-  margin-block: calc((var(--plate) - 48px) / 2);
-  padding-left: calc(var(--face) + 1px);
-  padding-right: 4px;
-  border-radius: 24px;
-}
-
-.bk-at .tb-sit {
-  padding: 0 8px;
-}
-
-/* narrow, the score of an empty seat is left out (table.css): its plate no
-   wider than what's left, not held open at the seat's width for it */
-@media (orientation: portrait) and (max-width: 360px) {
-  .bk-seat:has(.tb-sit),
-  .bk-seat .bk-at:has(.tb-sit) {
-    min-width: 0;
-  }
-
-  /* the bot's circle as near the plate's end as the sides' are */
-  .bk-at .tb-plate:has(.tb-sit) {
-    padding-right: 0;
-  }
-
-  /* the sides' plates are too narrow for it up to here (table.css hides it
-     up to 357px wide, where the shared tables' plates have the room) */
-  .bk-at .tb-plate:has(.tb-sit) .tb-points {
-    display: none;
-  }
-}
-
-.bk-at .tb-mark {
-  position: absolute;
-  left: -6px;
-  top: 50%;
-  width: auto;
-  height: auto;
-  translate: 0 -50%;
-}
-
-/* on the face: its tricks on its edge (the bidder's of the bid), the
-   dealer's deck by it */
-.bk-count {
-  position: absolute;
-  right: calc(var(--face) * -0.28);
-  bottom: calc(var(--face) * -0.19);
-  display: grid;
-  place-items: center;
-  min-width: calc(var(--face) * 0.47);
-  height: calc(var(--face) * 0.4);
-  padding: 0 calc(var(--face) * 0.11);
-  border-radius: calc(var(--face) * 0.2);
-  background: #1c1c1c;
-  font-size: calc(var(--face) * 0.23);
-  font-weight: 800;
-}
-
-.bk-at .cd-dealer {
-  position: absolute;
-  left: calc(var(--face) * -0.19);
-  bottom: calc(var(--face) * -0.16);
-}
-
-/* the others' hands: above the side seats' plates, left of the top's and
-   of yours when you watch, clear of the face's ring however many cards */
-.bk-at > .cd-fan {
-  position: absolute;
-  bottom: calc(100% + var(--face) / 2 - var(--plate) / 2 + var(--ring));
-  left: 50%;
-}
-
-.bk-seat:is(.top, .me) .bk-at > .cd-fan {
-  bottom: auto;
-  left: auto;
-  top: calc((var(--plate) - var(--back) * 1.62) / 2);
-  right: calc(100% + 14px + var(--ring) + var(--reach) * var(--back));
-}
-
-/* the bidder's chip and trumps, and your last bid's undo: right of the
-   plate, under it at the sides */
-.bk-by {
-  position: absolute;
-  /* over the middle's box, which it reaches into above your plate on a
-     phone upright, for the undo to take its tap */
-  z-index: 1;
-  top: 50%;
-  left: calc(100% + 12px);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  translate: 0 -50%;
-}
-
-.bk-seat:is(.left, .right) .bk-by {
-  top: calc(100% + var(--face) / 2 - var(--plate) / 2 + var(--ring) + 6px);
-  left: 50%;
-  translate: -50% 0;
-}
-
-/* a phone upright has no room right of your plate: above it; the
-   bidder's chip a bid chip's size, and the top's plate only as wide as
-   leaves room right of it for that and the trumps */
-@container (max-width: 600px) and (orientation: portrait) {
-  .bk-by {
-    gap: 8px;
-  }
-
-  .bk-by .bk-chip.gold {
-    width: var(--chip);
-    height: var(--chip);
-    font-size: calc(var(--chip) * 0.5);
-  }
-
-  /* yours too: its bidder's chip is above it here (.bk-by), so its plate
-     (Sit and a bot, 44px each, in the lobby) may be as wide as the top's */
-  .bk-seat:is(.top, .me) {
-    --room: calc(
-      100cqw - (var(--chip) + max(var(--cw) * 0.6, 28px) + 27px) * 2
-    );
-  }
-
-  /* an empty one has no bidder's chip beside it: nearly all the width */
-  .bk-seat:is(.top, .me):has(.tb-sit) {
-    --room: calc(100cqw - 32px);
-  }
-
-  .bk-seat.me .bk-by {
-    top: auto;
-    bottom: calc(100% + var(--face) / 2 - var(--plate) / 2 + var(--ring) + 6px);
-    left: 50%;
-    translate: -50% 0;
-  }
-}
-
-.bk-undo {
-  width: 36px;
-  height: 36px;
-}
-
-/* the trumps face up, as a card turned over by the bid */
-.bk-trumps {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: max(calc(var(--cw) * 0.6), 28px);
-  height: max(calc(var(--cw) * 0.84), 39px);
-  border: 1px solid #bbb;
-  border-radius: calc(var(--cw) * 0.07);
-  background: #fffdf8;
-  color: #1c1c1c;
-  font-size: max(calc(var(--cw) * 0.5), 23px);
-  line-height: 1;
-  rotate: -8deg;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
-}
-
-/* the match won: a trophy past each plate, over the face at the sides
-   (the hands above them gone), clear of the screen's edge however long
-   the name */
-.bk-at > .tb-trophy {
-  position: absolute;
-  top: 50%;
-  left: calc(100% + 8px);
-  translate: 0 -50%;
-  font-size: calc(var(--plate) * 0.73);
-}
-
-.bk-seat:is(.left, .right) .bk-at > .tb-trophy {
-  top: auto;
-  bottom: calc(100% + var(--face) / 2 - var(--plate) / 2 + var(--ring));
-  left: calc(var(--face) / 2 - 6px);
-  translate: -50% 0;
-}
-
-/* a chip: the bid, the bidder's gold */
-.bk-chip {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: var(--chip);
-  height: var(--chip);
-  padding: 0;
-  border: calc(var(--chip) * 0.1) dashed #2e7d32;
-  border-radius: 50%;
-  background: #fffdf8;
-  color: #1b5e20;
-  font-size: calc(var(--chip) * 0.45);
-  font-weight: 800;
-  line-height: 1;
-  box-shadow:
-    0 0 0 2px #fffdf8,
-    0 3px 6px rgba(0, 0, 0, 0.45);
-  transition:
-    translate 0.15s,
-    box-shadow 0.15s;
-}
-
-.bk-chip.gold {
-  width: calc(var(--chip) * 1.3);
-  height: calc(var(--chip) * 1.3);
-  border-color: #fff3c4;
-  background: #ffc928;
-  color: #3e2c00;
-  font-size: calc(var(--chip) * 0.6);
-  box-shadow:
-    0 0 0 2px #ffc928,
-    0 3px 6px rgba(0, 0, 0, 0.45);
-}
-
-.bk-chip.pass {
-  border-color: #bdbdbd;
-  background: #757575;
-  color: #fff;
-  font-size: calc(var(--chip) * 0.3);
-  box-shadow:
-    0 0 0 2px #757575,
-    0 3px 6px rgba(0, 0, 0, 0.45);
-}
-
-/* the four suits to name trumps from, as cards, a finger's size at least */
-.bk-suits {
-  --sw: max(var(--cw) * 0.86, var(--tap));
-  display: flex;
-  gap: min(12px, calc(var(--cw) * 0.2));
-}
-
-.bk-suits button {
-  display: grid;
-  place-items: center;
-  width: var(--sw);
-  height: calc(var(--sw) * 1.4);
-  padding: 0;
-  border: 1px solid #bbb;
-  border-radius: calc(var(--sw) * 0.1);
-  background: #fffdf8;
-  font-size: calc(var(--sw) * 0.84);
-  line-height: 1;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-  transition:
-    translate 0.15s,
-    box-shadow 0.15s;
-}
-
-.bk-suits .cd-suit:not(.red) {
-  color: #1c1c1c;
-}
-
-.bk-suits button:enabled:hover {
-  translate: 0 -14px;
-  border-color: #e0a800;
-  box-shadow:
-    0 0 0 3px #ffd54f,
-    0 10px 18px rgba(0, 0, 0, 0.5);
-}
-
-/* the middle: the frame round it, what's being done in it */
+/* the middle: what's being done in it, the frame round it
+   (batak.float.css) */
 .bk-middle {
   grid-area: middle;
-  position: relative;
   align-self: stretch;
   display: grid;
   /* the box's own size, whatever's in it, so what's wider spills both
      ways, not off to the right */
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  width: calc(var(--cw) * 4);
+  width: var(--bk-frame);
 }
 
 /* four cards wide and as tall, or as the middle is, or as tall as what's
    in it needs (--fh, the bids upright on a phone); the trumps printed in
    it */
 .bk-frame {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--cw) * 4);
-  height: var(--fh, min(calc(var(--cw) * 4), 100%));
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  border-radius: min(28px, calc(var(--cw) * 0.4));
-  translate: -50% -50%;
+  display: grid;
+  width: var(--bk-frame);
+  height: var(--fh);
+  border: var(--g1) solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--bk-round);
   pointer-events: none;
 }
 
 .bk-print {
-  position: absolute;
-  inset: 0;
   container-type: size;
   display: grid;
   place-items: center;
@@ -527,60 +72,22 @@
 .bk-print .cd-suit,
 .bk-print .cd-suit.red {
   color: rgba(255, 255, 255, 0.13);
-  font-size: min(85cqw, 85cqh);
+  font-size: var(--bk-print);
 }
 
-/* a deal's points on the border, each by its seat: made light green, down
-   salmon, the bidder's gold if made, red if not */
+/* a deal's points on the border, each by its seat (batak.float.css): made
+   light green, down salmon, the bidder's gold if made, red if not */
 .bk-points {
-  position: absolute;
   display: inline-flex;
   align-items: center;
-  height: 42px;
-  padding: 0 18px;
-  border: 2px solid;
-  border-radius: 21px;
+  height: var(--bk-points);
+  padding: 0 var(--bk-points-pad);
+  border: var(--g1) solid;
+  border-radius: var(--pill);
   background: #24561a;
-  font-size: 24px;
+  font-size: var(--bk-points-text);
   font-weight: 800;
   white-space: nowrap;
-  translate: -50% -50%;
-}
-
-@container (max-height: 560px) {
-  .bk-points {
-    height: 30px;
-    padding: 0 11px;
-    font-size: 17px;
-  }
-}
-
-@container (max-width: 600px) and (orientation: portrait) {
-  .bk-points {
-    height: 30px;
-    padding: 0 11px;
-    font-size: 17px;
-  }
-}
-
-.bk-points.at-top {
-  left: 50%;
-  top: 0;
-}
-
-.bk-points.at-me {
-  left: 50%;
-  top: 100%;
-}
-
-.bk-points.at-left {
-  left: 0;
-  top: 50%;
-}
-
-.bk-points.at-right {
-  left: 100%;
-  top: 50%;
 }
 
 .bk-points.made {
@@ -605,45 +112,45 @@
 
 .bk-note {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--bk-note);
   text-align: center;
 }
 
-/* the trick: each card by the seat that played it */
+/* the trick: each card by the seat that played it, coming from that seat
+   (--from) as it's played */
 .bk-trick {
-  position: relative;
-  width: calc(var(--cw) * 3.2);
-  height: calc(var(--cw) * 2.94);
+  display: grid;
+  grid-template: 100% / 100%;
+  width: var(--bk-trick);
+  height: var(--bk-trick-tall);
 }
 
 .bk-trick .cd-card {
-  position: absolute;
+  grid-area: 1 / 1;
 }
 
-/* each card by the seat that played it, coming from that seat (--from)
-   as it's played */
 .bk-trick .at-me {
-  left: calc(var(--cw) * 1.1);
-  bottom: 0;
   --from: 0 calc(var(--cw) * 3);
+
+  place-self: end center;
 }
 
 .bk-trick .at-top {
-  left: calc(var(--cw) * 1.1);
-  top: 0;
   --from: 0 calc(var(--cw) * -3);
+
+  place-self: start center;
 }
 
 .bk-trick .at-left {
-  left: 0;
-  top: calc(50% - var(--cw) * 0.7);
   --from: calc(var(--cw) * -3) 0;
+
+  place-self: center start;
 }
 
 .bk-trick .at-right {
-  right: 0;
-  top: calc(50% - var(--cw) * 0.7);
   --from: calc(var(--cw) * 3) 0;
+
+  place-self: center end;
 }
 
 /* toward the trick's taker (--to) */
@@ -665,7 +172,7 @@
 
 /* the trick just taken, the card that took it */
 .bk-trick .took {
-  box-shadow: 0 0 0 3px #ffd54f;
+  box-shadow: 0 0 0 var(--cursor-ring) #ffd54f;
 }
 
 /* a card played comes from its player; a trick taken lies 1 s
@@ -704,7 +211,7 @@
 .bk-table.trump-1 .cd-card[data-suit="♥"],
 .bk-table.trump-2 .cd-card[data-suit="♣"],
 .bk-table.trump-3 .cd-card[data-suit="♦"] {
-  border: 2px solid #e2bd4f;
+  border: var(--g1) solid #e2bd4f;
   background: linear-gradient(170deg, #fff5d4, #fffdf8 40%);
 }
 
@@ -716,7 +223,12 @@
   }
 }
 
+/* the deck in the middle (Cards/Deck.jsx), the button round it bare */
 .bk-next {
+  padding: 0;
+  border: none;
+  border-radius: calc(var(--cw) * var(--card-round));
+  background: none;
   animation: bk-show 0.2s ease-out 1.35s backwards;
 }
 
@@ -725,25 +237,9 @@
   animation-delay: 0s;
 }
 
-/* the deck in the middle (Cards/Deck.jsx), the button round it bare */
-.bk-next {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  padding: 0;
-  border: none;
-  border-radius: calc(var(--cw) * 0.09);
-  background: none;
-  translate: -50% -50%;
-}
-
-.tb-fit .bk-next kbd {
-  top: -14px;
-  right: -14px;
-}
-
-/* the match won: by whom, over the new match's deck, big and gold under a
-   trophy, popping in once the last trick's gone, as the applause plays */
+/* the match won: by whom, over the new match's deck (batak.float.css), big
+   and gold under a trophy, popping in once the last trick's gone, as the
+   applause plays */
 @keyframes bk-won {
   from {
     scale: 0.3;
@@ -757,43 +253,35 @@
 }
 
 .bk-won {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(calc(var(--cw) * 3.8), 160px);
+  width: var(--bk-won);
   margin: 0;
-  translate: -50% calc(-50% - var(--cw) * 1.35 - 20px);
   color: #ffd54f;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: max(calc(var(--cw) * 0.42), 20px);
+  font-size: var(--bk-won-text);
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
-  text-shadow:
-    0 2px 0 #8a6d00,
-    0 4px 16px rgba(0, 0, 0, 0.55);
+  text-shadow: var(--bk-won-shade);
   animation: bk-won 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 1.35s backwards;
 }
 
 .bk-won::before {
   content: "🏆";
   display: block;
-  margin-bottom: 4px;
-  font-size: 0.95em;
-  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  margin-bottom: var(--g2);
+  font-size: 95%;
+  text-shadow: var(--bk-cup-shade);
 }
 
 /* on a phone on its side, on one line just above the deck */
 @container (max-height: 560px) {
   .bk-won {
-    width: max-content;
     white-space: nowrap;
-    translate: -50% calc(-50% - var(--cw) * 0.56 - 22px);
   }
 
   .bk-won::before {
     display: inline;
-    margin: 0 0.25em 0 0;
+    margin: 0 var(--bk-cup) 0 0;
   }
 }
 
@@ -803,85 +291,4 @@
   .bk-next {
     animation: none;
   }
-}
-
-/* your hand, overlapping as it has to to fit the width; in two rows
-   (--rows) past seven cards, the first half above, the rest over its
-   lower part, each card's corner left to read and tap (a full hand's 13
-   in one row show a finger 19px each on a phone upright), none raised
-   then, so none hides the row above, the ones you can't play dimmed */
-.bk-hand {
-  /* how far apart: as wide as the board, less a margin,
-     for a row's cards (--per of them in two, spread a little wider) */
-  --step: min(
-    var(--cw) * (0.72 + var(--rows) * 0.14),
-    (100cqw - var(--t) * 1.8 - var(--cw)) /
-      max(var(--n) + (var(--per) - var(--n)) * var(--rows) - 1, 1)
-  );
-  grid-area: hand;
-  display: flex;
-  align-content: flex-end;
-  justify-content: center;
-  width: 100%;
-  padding-top: calc(var(--cw) * 0.2 * (1 - var(--rows)));
-  min-height: var(--hand);
-}
-
-.bk-table.rows .bk-hand {
-  flex-wrap: wrap;
-}
-
-.bk-hand .cd-card ~ .cd-card {
-  margin-left: calc(var(--step) - var(--cw));
-}
-
-/* the break between two rows (index.jsx): a line of its own, nothing in
-   one */
-.bk-row {
-  flex-basis: calc(100% * var(--rows));
-  height: 0;
-}
-
-.bk-row ~ .cd-card {
-  margin-top: calc(var(--cw) * -0.7 * var(--rows));
-}
-
-.bk-hand .bk-row + .cd-card {
-  margin-left: calc((var(--step) - var(--cw)) * (1 - var(--rows)));
-}
-
-/* a phone upright: the whole width, the cards as far apart as that lets them */
-@container (max-width: 600px) and (orientation: portrait) {
-  .bk-hand {
-    --step: min(
-      var(--cw),
-      (100cqw - 20px - var(--cw)) / max(var(--per) - 1, 1)
-    );
-    flex-wrap: wrap;
-  }
-}
-
-/* a card's key above its corner, clear of the card laid over its right,
-   in the site's letters, not the card's (Georgia's 0 is an o) */
-.tb-fit .bk-hand .cd-card kbd {
-  top: -10px;
-  right: auto;
-  left: calc(var(--cw) * 0.06);
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
-}
-
-/* your turn: the cards you can play raised (in one row), the rest dimmed */
-.bk-hand .cd-card.ok {
-  translate: 0 calc(var(--cw) * -0.2 * (1 - var(--rows)));
-}
-
-.bk-hand .cd-card.no {
-  filter: brightness(0.72);
-}
-
-/* a card picked ahead, played once it's your turn (Cards/pick.js) */
-.bk-hand .cd-card.picked {
-  translate: 0 calc(var(--cw) * -0.2 * (1 - var(--rows)));
-  box-shadow: 0 0 0 3px #ffd54f;
 }

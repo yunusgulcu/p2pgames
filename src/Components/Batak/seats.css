@@ -1,0 +1,234 @@
+/* Batak's seats (Felt.jsx): a plate each (Table's) with the face over its
+   left end, and round it on the felt what seats.float.css places */
+.bk-seat {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.bk-seat.top {
+  grid-area: top;
+}
+
+.bk-seat.me {
+  grid-area: me;
+}
+
+/* the top's and yours as wide as their plates, leaving room either side
+   for a bidder's chip and trumps (.bk-by) and a hand face down */
+.bk-seat.top,
+.bk-seat.me {
+  width: max-content;
+  min-width: min(var(--bk-seat), var(--bk-room));
+  max-width: var(--bk-room);
+}
+
+/* an empty one has no bidder's chip beside it */
+.bk-seat:is(.top, .me):has(.tb-sit) {
+  --bk-room: var(--bk-room-empty);
+}
+
+/* the two at the sides kept clear of the frame */
+.bk-seat.left {
+  grid-area: left;
+  /* and its face, over its plate's left end, clear of the screen's edge */
+  padding: 0 var(--clear) 0 var(--bk-side);
+}
+
+.bk-seat.right {
+  grid-area: right;
+  padding-left: var(--clear);
+}
+
+/* upright, the two at the sides out at the edges, under their hands, the
+   right one's face clear of the left one's plate */
+@container (max-width: 900px) and (orientation: portrait) {
+  .bk-seat.left,
+  .bk-seat.right {
+    justify-content: flex-start;
+    padding: calc(var(--bk-fan) + var(--bk-past)) 0 0 var(--bk-side);
+  }
+
+  .bk-seat.right {
+    justify-content: flex-end;
+  }
+}
+
+/* as wide as the name, the Sit and the score need, all of the name
+   showing where the seat has the room; never narrower than --bk-seat */
+.bk-at {
+  width: max-content;
+  min-width: min(var(--bk-seat), 100%);
+  max-width: 100%;
+}
+
+/* the face over the plate's left end, the name and score past it */
+.bk-at .tb-plate {
+  width: 100%;
+  height: var(--plate);
+  padding-left: calc(var(--face) + var(--g2));
+  border-radius: var(--pill);
+}
+
+/* an empty seat's Sit and bot are a finger's size (table.css): its plate that
+   high, over its row's edges, so nothing moves as the seat's taken */
+.bk-at .tb-plate:has(.tb-sit) {
+  gap: var(--g1);
+  height: var(--tb-plate);
+  margin-block: calc((var(--plate) - var(--tb-plate)) / 2);
+  padding-left: calc(var(--face) + var(--hairline));
+  padding-right: var(--g2);
+}
+
+.bk-at .tb-sit {
+  padding: 0 var(--g4);
+}
+
+/* narrow, the score of an empty seat is left out (table.css): its plate no
+   wider than what's left, not held open at the seat's width for it */
+@media (orientation: portrait) {
+  @container fit (max-width: 360px) {
+    .bk-seat:has(.tb-sit),
+    .bk-seat .bk-at:has(.tb-sit) {
+      min-width: 0;
+    }
+
+    /* the bot's circle as near the plate's end as the sides' are */
+    .bk-at .tb-plate:has(.tb-sit) {
+      padding-right: 0;
+    }
+
+    /* the sides' plates are too narrow for it up to here (table.css hides it
+       up to 357px wide, where the shared tables' plates have the room) */
+    .bk-at .tb-plate:has(.tb-sit) .tb-points {
+      display: none;
+    }
+  }
+}
+
+/* on the face: its tricks on its edge (the bidder's of the bid) */
+.bk-count {
+  display: grid;
+  place-items: center;
+  min-width: var(--bk-count);
+  height: var(--bk-count-tall);
+  padding: 0 var(--bk-count-pad);
+  border-radius: var(--pill);
+  background: #1c1c1c;
+  font-size: var(--bk-count-text);
+  font-weight: 800;
+}
+
+/* the bidder's chip and trumps, and your last bid's undo */
+.bk-by {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-by);
+}
+
+.bk-undo {
+  width: var(--bk-undo);
+  height: var(--bk-undo);
+}
+
+/* the trumps face up, as a card turned over by the bid */
+.bk-trumps {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--bk-trumps);
+  height: var(--bk-trumps-tall);
+  border: var(--hairline) solid #bbb;
+  border-radius: var(--bk-trumps-round);
+  background: #fffdf8;
+  color: #1c1c1c;
+  font-size: var(--bk-trumps-text);
+  line-height: 1;
+  rotate: -8deg;
+  box-shadow: var(--bk-trumps-lift);
+}
+
+.bk-at > .tb-trophy {
+  font-size: var(--bk-trophy);
+}
+
+/* a chip: the bid, the bidder's gold */
+.bk-chip {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--chip);
+  height: var(--chip);
+  padding: 0;
+  border: calc(var(--chip) * var(--bk-chip-edge)) dashed #2e7d32;
+  border-radius: 50%;
+  background: #fffdf8;
+  color: #1b5e20;
+  font-size: calc(var(--chip) * var(--bk-chip-text));
+  font-weight: 800;
+  line-height: 1;
+  box-shadow:
+    0 0 0 var(--g1) #fffdf8,
+    var(--bk-chip-lift);
+  transition:
+    translate 0.15s,
+    box-shadow 0.15s;
+}
+
+.bk-chip.gold {
+  width: calc(var(--chip) * var(--bk-gold));
+  height: calc(var(--chip) * var(--bk-gold));
+  border-color: #fff3c4;
+  background: #ffc928;
+  color: #3e2c00;
+  font-size: calc(var(--chip) * var(--bk-gold-text));
+  box-shadow:
+    0 0 0 var(--g1) #ffc928,
+    var(--bk-chip-lift);
+}
+
+.bk-chip.pass {
+  border-color: #bdbdbd;
+  background: #757575;
+  color: #fff;
+  font-size: calc(var(--chip) * var(--bk-pass-text));
+  box-shadow:
+    0 0 0 var(--g1) #757575,
+    var(--bk-chip-lift);
+}
+
+/* the four suits to name trumps from, as cards, a finger's size at least */
+.bk-suits {
+  display: flex;
+  gap: var(--bk-suits-gap);
+}
+
+.bk-suits button {
+  display: grid;
+  place-items: center;
+  width: var(--sw);
+  height: calc(var(--sw) * var(--card-tall));
+  padding: 0;
+  border: var(--hairline) solid #bbb;
+  border-radius: var(--bk-suit-round);
+  background: #fffdf8;
+  font-size: var(--bk-suit-text);
+  line-height: 1;
+  box-shadow: var(--bk-suit-lift);
+  transition:
+    translate 0.15s,
+    box-shadow 0.15s;
+}
+
+.bk-suits .cd-suit:not(.red) {
+  color: #1c1c1c;
+}
+
+.bk-suits button:enabled:hover {
+  translate: 0 calc(-1 * var(--bk-suit-up));
+  border-color: #e0a800;
+  box-shadow:
+    0 0 0 var(--cursor-ring) #ffd54f,
+    var(--bk-suit-high);
+}

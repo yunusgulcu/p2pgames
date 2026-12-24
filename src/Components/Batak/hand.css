@@ -1,0 +1,65 @@
+/* your hand at Batak (index.jsx), overlapping as it has to to fit the width;
+   in two rows (--rows) past seven cards, the first half above, the rest over
+   its lower part, each card's corner left to read and tap (a full hand's 13
+   in one row show a finger 19px each on a phone upright), none raised
+   then, so none hides the row above, the ones you can't play dimmed */
+.bk-hand {
+  grid-area: hand;
+  display: flex;
+  place-content: flex-end center;
+  width: 100%;
+  padding-top: var(--bk-raise);
+  min-height: var(--hand);
+}
+
+.bk-table.rows .bk-hand {
+  flex-wrap: wrap;
+}
+
+.bk-hand .cd-card ~ .cd-card {
+  margin-left: calc(var(--step) - var(--cw));
+}
+
+/* the break between two rows (index.jsx): a line of its own, nothing in
+   one */
+.bk-row {
+  flex-basis: calc(100% * var(--rows));
+  height: 0;
+}
+
+.bk-row ~ .cd-card {
+  margin-top: var(--bk-lap);
+}
+
+.bk-hand .bk-row + .cd-card {
+  margin-left: calc((var(--step) - var(--cw)) * (1 - var(--rows)));
+}
+
+/* a phone upright: always in two rows */
+@container (max-width: 600px) and (orientation: portrait) {
+  .bk-hand {
+    flex-wrap: wrap;
+  }
+}
+
+/* a card's key (batak.float.css) in the site's letters, not the card's
+   (Georgia's 0 is an o) */
+.tb-fit .bk-hand .cd-card kbd {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
+}
+
+/* your turn: the cards you can play raised (in one row), the rest dimmed */
+.bk-hand .cd-card.ok {
+  translate: 0 calc(-1 * var(--bk-raise));
+}
+
+.bk-hand .cd-card.no {
+  filter: brightness(0.72);
+}
+
+/* a card picked ahead, played once it's your turn (Cards/pick.js) */
+.bk-hand .cd-card.picked {
+  translate: 0 calc(-1 * var(--bk-raise));
+  box-shadow: 0 0 0 var(--cursor-ring) #ffd54f;
+}
