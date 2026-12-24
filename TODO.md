@@ -16,6 +16,7 @@
 
 ### Known
 
+- **Take and Call! on a short or upright phone** stand over the pile, as everywhere (`take.float.css`). A lower place was meant for them there: decide whether they move.
 - **The bot buttons covered on a phone upright** (Firefox on a phone; fine on its side). Not reproduced in headless Chromium, WebKit or Firefox at thirteen phone sizes: needs a screenshot or a report from the phone.
 - Sitting down or adding a bot mid-round replaces the table, so a move someone makes in that same moment is lost (their tile snaps back). A version that loses nothing: the joining page only takes the seat, and the page whose turn it is deals them in through their inbox, as out-of-turn takes do. Worth it once players report it.
 - From the README's old list, not seen since: with a bad connection, a tile drawn from the middle shows before it goes back; animations stopped after a long session and Chrome crashed (a memory leak?).
@@ -23,4 +24,4 @@
 ## Site
 
 - **The Content-Security-Policy** (`public/_headers`), on its first deploy: a voice message, an emote, a save file and Sentry, nothing refused in the console.
-- **A public room's other games:** the rest of the list (`src/publicRooms.js`) once those there have players enough.
+- **A public table for every game,** Draw and guess and Hangman too (`src/publicRooms.js`, seven so far), and the public tables' buttons out of the game picker (`links` in `Menu.jsx`).
