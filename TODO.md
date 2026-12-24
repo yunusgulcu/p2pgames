@@ -19,6 +19,5 @@
 
 ## Site
 
-- **A rate limit on `/api/sync`,** as on `/api/games`.
 - **The Content-Security-Policy** (`public/_headers`), on its first deploy: a voice message, an emote, a save file and Sentry, nothing refused in the console.
 - **A public room's other games:** the rest of the list (`src/publicRooms.js`) once those there have players enough.
