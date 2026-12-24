@@ -63,7 +63,17 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       checks: read
+      contents: read
     steps:
+      - uses: actions/checkout@v5
+      # what the new build needs of the live database, made before it's up
+      - run: |
+          grep -v '^ *--' db/schema.sql | jq -Rs '{sql: .}' |
+            curl -sS --fail-with-body "$D1" -H "Authorization: Bearer $TOKEN" \
+              -H "Content-Type: application/json" --data @-
+        env:
+          D1: ${{ secrets.CLOUDFLARE_D1 }}
+          TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
       - run: |
           asked=$(date -u +%s)
           since=$(date -u +%FT%TZ)

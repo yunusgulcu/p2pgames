@@ -1,6 +1,7 @@
 -- The D1 database bound as DB to the Pages project's production deploys
 -- (functions/api/games.js); its preview deploys have none.
--- Applied by hand: bunx wrangler d1 execute p2pgames --remote --file db/schema.sql
+-- Every deploy runs it whole (.github/workflows/test.yml), so it only makes
+-- what isn't there: a change to a table already live isn't made by it.
 
 -- Every player id seen in a game (bots aside). One person on several
 -- devices has an id on each: point them at one, and every query by
