@@ -13,7 +13,16 @@ export default defineConfig({
   // and then
   workers: "50%",
   ignoreSnapshots: true,
-  use: { baseURL: "http://localhost:5174" },
+  use: {
+    baseURL: "http://localhost:5174",
+    // no test goes to the network: a page finds no address but this
+    // machine's (*.local: how two pages here name themselves to each other)
+    launchOptions: {
+      args: [
+        "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE *.local",
+      ],
+    },
+  },
   // the dev server in e2e mode, which finds pages through a signaling
   // server here (src/constants.js), on a port of its own so a plain
   // `bun run dev` is never taken for it

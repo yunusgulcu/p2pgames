@@ -3994,28 +3994,6 @@ test("someone joining sits down by themselves, in the first free seat", async ({
     .toBe("Bora");
 });
 
-// the live signaling server, the one players find each other through (the
-// other tests have one of their own): two browsers meet at a table
-test("two browsers find each other through the live signaling server", async ({
-  page,
-  browser,
-}) => {
-  const live = () => sessionStorage.setItem("signaling", "live");
-  const bora = await (await browser.newContext()).newPage();
-  const sockets = [];
-  for (const p of [page, bora]) {
-    await p.addInitScript(live);
-    p.on("websocket", (ws) => sockets.push(new URL(ws.url()).host));
-  }
-  const room = await sitDown(page);
-  await sitDown(bora, { room, name: "Bora", sit: false });
-  await arrived(bora);
-  expect((await state(bora)).players[0].user.name).toBe("Ayşe");
-  // through the live one, not the e2e's
-  expect(sockets).toContain("webrtc-signaling.fly.dev");
-  expect(sockets).not.toContain("localhost:4444");
-});
-
 const BOT = /^(Add a bot|Bot ekle)$/;
 
 test("bots fill the table and play their turns @sizes", async ({ page }) => {
