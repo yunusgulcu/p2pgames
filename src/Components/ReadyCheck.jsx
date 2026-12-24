@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { t } from "../i18n";
 import Layer from "./Layer";
 import "./ReadyCheck.css";
-import "./ReadyPlate.css";
 import "./ReadyCheck.float.css";
 
 // While the check waits on this page and it's hidden (another tab or

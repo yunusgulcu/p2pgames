@@ -9,7 +9,6 @@ import { Thrown } from "./Table/Cube";
 import { useRattle } from "./Table/dice";
 import { THROW_MS } from "./Table/toss";
 import "./ReadyCheck.css";
-import "./ReadyPlate.css";
 import "./ReadyCheck.float.css";
 import "./StartRoll.css";
 

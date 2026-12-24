@@ -82,9 +82,20 @@
     rgba(0, 0, 0, 0.04) 11px 13px,
     transparent 13px 23px
   );
-  /* a ready check's plate (ReadyPlate.css): what it says, its names, the
+  /* a ready check's plate (ReadyCheck.css) and its Ready: in a middle, in a
+     short one (a phone on its side), its pulse's reach; what it says, its names, the
      mark by each (a dot or a tick) and the tick in it, the space between a
      mark and its name, and a name at its longest */
+  --plate-pad: 12px 18px;
+  --plate-pad-short: 6px 12px 6px 6px;
+  --plate-round: 18px;
+  --plate-title: 18px;
+  --ready-tall: 48px;
+  --ready-pad: 28px;
+  --ready-text: 20px;
+  --ready-pad-short: 22px;
+  --ready-text-short: 18px;
+  --ready-ring: 14px;
   --plate-says: 16px;
   --plate-text: 14px;
   --seat-mark: 16px;

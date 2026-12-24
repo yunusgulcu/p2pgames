@@ -1,25 +1,34 @@
-/* a ready check's plate (ReadyCheck.jsx), on its Layer */
+/* a ready check's plate (ReadyCheck.jsx), on its Layer: what it says, Ready,
+   and everyone it waits for; never wider than its layer, whose one cell
+   grows with what it holds */
 .ready-plate {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  padding: 12px 18px;
-  border-radius: 18px;
+  gap: var(--g4);
+  max-width: var(--layer-wide);
+  padding: var(--plate-pad);
+  border-radius: var(--plate-round);
   background: rgba(0, 0, 0, 0.7);
   color: #fff;
   text-align: center;
 }
 
+.ready-title {
+  margin: 0;
+  font-size: var(--plate-title);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .ready-plate button {
-  min-height: 48px;
-  padding: 0 28px;
+  min-height: var(--ready-tall);
+  padding: 0 var(--ready-pad);
   border: none;
-  border-radius: 24px;
+  border-radius: var(--pill);
   background: #fff;
   color: #1b5e20;
-  font-size: 20px;
+  font-size: var(--ready-text);
   font-weight: 700;
   white-space: nowrap;
   animation: ready-pulse 1.6s ease-out infinite;
@@ -37,37 +46,186 @@
   from {
     box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
   }
+
   to {
-    box-shadow: 0 0 0 14px rgba(255, 255, 255, 0);
+    box-shadow: 0 0 0 var(--ready-ring) rgba(255, 255, 255, 0);
+  }
+}
+
+.ready-moves {
+  display: flex;
+  align-items: center;
+  gap: var(--apart);
+}
+
+/* End: quiet beside Ready, a finger's size all the same */
+.ready-plate .ready-end {
+  min-height: var(--tap);
+  padding: 0 var(--plate-text);
+  border: var(--hairline) solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--pill);
+  background: none;
+  color: inherit;
+  font-size: var(--plate-text);
+  font-weight: 400;
+  opacity: 0.75;
+  animation: none;
+}
+
+.ready-says {
+  margin: 0;
+  font-size: var(--plate-says);
+  font-weight: 700;
+}
+
+/* everyone waited for, in lines as they fit, and how many have pressed */
+.ready-seats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--seat-gap) var(--apart);
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--plate-text);
+}
+
+.ready-seat {
+  display: flex;
+  align-items: center;
+  gap: var(--seat-gap);
+  min-width: 0;
+  opacity: 0.75;
+}
+
+/* a long name cut short */
+.ready-seat span {
+  max-width: var(--seat-name);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* not pressed yet: a dot that pulses; pressed: a tick on green, still */
+.ready-seat i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--seat-mark);
+  height: var(--seat-mark);
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.35);
+  font-size: var(--seat-tick);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  animation: ready-wait 1.2s ease-in-out infinite alternate;
+}
+
+.ready-seat.is-ready {
+  opacity: 1;
+}
+
+.ready-seat.is-ready i {
+  background: #2e7d32;
+  animation: none;
+}
+
+@keyframes ready-wait {
+  from {
+    opacity: 0.3;
+  }
+
+  to {
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ready-plate button {
+  .ready-plate button,
+  .ready-seat i {
     animation: none;
   }
 }
 
-.ready-title {
-  margin: 0;
-  white-space: nowrap;
-  font-size: 18px;
+.ready-count {
+  flex: none;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-/* a short middle (a phone held sideways): the names beside Ready */
+/* a short middle (a phone held sideways): Ready and the names side by
+   side, with no room for the words; the names on one line */
 @container layer (max-height: 140px) {
   .ready-plate {
     flex-direction: row;
-    gap: 10px;
-    padding: 6px 12px 6px 6px;
-    border-radius: 28px;
+    gap: var(--g5);
+    padding: var(--plate-pad-short);
+    border-radius: var(--pill);
   }
 
   .ready-plate button {
-    min-height: 44px;
-    padding: 0 22px;
-    border-radius: 22px;
-    font-size: 18px;
+    min-height: var(--tap);
+    padding: 0 var(--ready-pad-short);
+    font-size: var(--ready-text-short);
+  }
+
+  .ready-says {
+    display: none;
+  }
+
+  /* the names give way, cut short; the count stays whole, before them */
+  .ready-seats {
+    flex-wrap: nowrap;
+  }
+
+  .ready-seat span {
+    min-width: 0;
+    max-width: var(--seat-name-short);
+  }
+
+  .ready-count {
+    order: -1;
+  }
+}
+
+/* and narrow too (a small phone sideways): the marks alone, a name each
+   wouldn't have room for more than a letter */
+@container layer (max-height: 140px) and (max-width: 450px) {
+  .ready-seat span {
+    display: none;
+  }
+}
+
+/* a middle with room (a tablet, a computer): everything bigger, as it's
+   read from further away and must be hard to miss */
+@container layer (min-width: 560px) and (min-height: 300px) {
+  .ready-plate {
+    gap: var(--plate-gap-big);
+    padding: var(--plate-pad-big);
+  }
+
+  .ready-says {
+    font-size: var(--plate-says-big);
+  }
+
+  .ready-plate button {
+    min-height: var(--ready-tall-big);
+    padding: 0 var(--ready-pad-big);
+    font-size: var(--ready-text-big);
+  }
+
+  .ready-seats {
+    gap: var(--seat-gap) var(--plate-gap-big);
+    font-size: var(--plate-text-big);
+  }
+
+  .ready-seat i {
+    width: var(--seat-mark-big);
+    height: var(--seat-mark-big);
+    font-size: var(--plate-text);
   }
 }

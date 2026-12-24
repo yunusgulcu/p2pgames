@@ -98,7 +98,6 @@ export default {
     "src/Components/menu.css",
     "src/Components/Okey/rack.css",
     "src/Components/Okey/tile.css",
-    "src/Components/ReadyCheck.css",
     "src/Components/saves.css",
     "src/Components/ScoreSheet.css",
     "src/Components/Table/table.css",

@@ -1,5 +1,5 @@
 /* the roll for who starts (StartRoll.jsx), on a ready check's plate
-   (ReadyCheck.css, ReadyPlate.css): everyone and their dice, in order */
+   (ReadyCheck.css): everyone and their dice, in order */
 .roll-seats {
   display: flex;
   flex-wrap: wrap;
