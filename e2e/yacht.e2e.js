@@ -1,5 +1,15 @@
 import { expect, test } from "./test";
-import { BOT, NET, NEXT, SIT, START, drawn, enter, room } from "./seats";
+import {
+  BOT,
+  NET,
+  NEXT,
+  SIT,
+  START,
+  drawn,
+  enter,
+  room,
+  siteMenu,
+} from "./seats";
 
 // Yacht: two browsers, or against bots, its dice set through the dev-only
 // window.yacht.
@@ -85,6 +95,20 @@ test("yacht: dice rolled and kept in sight of both, a place marked, the most poi
     await expect(page.locator(".tb-says p").first()).toHaveText(/Bora/, NET);
   expect((await game(bora)).score.slice(0, 2)).toEqual([12, 68 + 50 + 35]);
   await expect(ayse.locator(".yt-sub .got").first()).toContainText("63");
+  // hers 6, the bonus crossed out, on its own line or the sum's
+  const crossed = ayse.locator(".yt-sub .missed, .yt-bonus s");
+  await expect(crossed).toHaveText(["6/63", "+35"]);
+  // kept in her stats: both their scores, the highest first
+  await siteMenu(ayse).click();
+  await ayse
+    .getByRole("button", { name: /^(Your stats|İstatistiklerin)$/ })
+    .click();
+  await expect(ayse.locator(".dialog.stats dl.wide > div")).toHaveText([
+    /^1\. Bora, .*153$/,
+    /^2\. Ayşe \((you|sen)\), .*12$/,
+  ]);
+  await ayse.keyboard.press("Escape");
+  await ayse.keyboard.press("Escape");
   await ayse.getByRole("button", { name: NEXT }).click();
   await expect(bora.locator(".tb-lobby")).toBeVisible(NET);
 });

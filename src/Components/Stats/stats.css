@@ -8,6 +8,11 @@
   margin: 16px 0 6px;
 }
 
+.dialog.stats h5 {
+  margin: 10px 0 4px;
+  font-weight: 700;
+}
+
 /* label and value, two to a line where they fit */
 .dialog.stats dl {
   display: grid;

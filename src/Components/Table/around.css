@@ -164,3 +164,36 @@
     border-bottom: var(--drop-line) solid var(--seat);
   }
 }
+
+/* a table of hidden hands: how many each holds, by their name, a back in
+   small before it */
+.tb-held {
+  display: inline-block;
+  width: var(--tb-held);
+  height: var(--tb-held-tall);
+  border: var(--hairline) solid #fffdf8;
+  border-radius: calc(var(--hairline) * 2);
+  background: #a92c3b;
+  vertical-align: middle;
+}
+
+/* on a small screen in place of their score, which the sheet has, so the
+   names have the room; six across too */
+@media (max-width: 1100px) {
+  .counts .tb-seat .tb-plate:has(.tb-counts) .tb-points {
+    display: none;
+  }
+}
+
+@media (orientation: portrait) {
+  .counts.playing .tb-seats:has(> :nth-child(4)) {
+    grid-auto-rows: var(--tb-held-plate);
+  }
+
+  .counts.playing
+    .tb-seats:has(> :nth-child(4))
+    .tb-plate
+    small:not(.away, .eyes) {
+    display: block;
+  }
+}

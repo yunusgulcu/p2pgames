@@ -92,6 +92,12 @@
     scale 0.15s;
 }
 
+/* one dragged, over the rest, right under the pointer */
+.ck-scene .ck-board .ck-squares .ck-dragged {
+  z-index: 3;
+  transition: scale 0.15s;
+}
+
 /* a king: a gold ring on its face */
 .ck-squares .bg-checker.king::after {
   content: "";

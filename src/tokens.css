@@ -387,6 +387,10 @@
   --tb-seat: minmax(0, 48px);
   --tb-seat-gap: clamp(2px, 0.8cqh, 6px);
   --tb-seat-name: 12px;
+  /* the back by how many a seat holds, and a plate with that under its name */
+  --tb-held: 10px;
+  --tb-held-tall: 14px;
+  --tb-held-plate: 44px;
   --wt-text: 14px;
   --wt-says: 16px;
   --wt-said-rows: 23px 20px;
@@ -410,6 +414,27 @@
   --mm-round: 1.6cqmin;
   --mm-ring: max(2px, 0.6cqmin);
   --mm-stripe: 1.4cqmin;
+  /* Pis yedili: a suit to name (PisYedili/), a finger's size and more; a
+     between the deck, its word wider than it, and the pile; what's beside
+     them, as wide as the next round's button */
+  --py-suit: 60px;
+  --py-suit-text: 38px;
+  --py-gap: 26px;
+  --py-beside: max(156px, 20cqw);
+  /* Dominoes (Dominoes/): a tile's edge and its ring, in halves of a tile;
+     one of yours lying beside the board, two across, a finger's height
+     while they fit, or standing under it upright; one dragged; the yard's;
+     one of what each had left */
+  --dm-line: 0.04px;
+  --dm-ring: 0.09px;
+  --dm-round: 0.14px;
+  --dm-lying: minmax(max(84px, 40%), 1fr);
+  --dm-row: minmax(0, clamp(var(--tap), 5cqw, 64px));
+  --dm-standing: clamp(88px, 14cqh, 120px);
+  --dm-ghost: 96px;
+  --dm-yard: 34px;
+  --dm-left: clamp(24px, 6.4cqh, 34px);
+  --dm-left-wide: 17px;
   /* beside a board upright: whose turn, or who won and the next game */
   --tb-says: 84px;
   /* Amiral battı's sea of your own, beside the other's (SeaBattle/) */
@@ -523,4 +548,23 @@
     60px
   );
   --tm-spread-card: calc(var(--tm-spread-cell) * 9.6 + 20px);
+}
+
+/* Pis yedili (PisYedili/), by the middle's box: a card, at least a finger's
+   width; the room over the hand, the deck's word under it too; a hand's card
+   from the next, seven in the width, and its `--rows` in the height left,
+   closer where they don't fit; what the last of each is past its place */
+.py-felt {
+  --py-card: clamp(46px, min(14cqh, 13cqw), 110px);
+  --py-tall: calc(var(--py-card) * 1.4);
+  --py-top: calc(var(--py-tall) + 34px);
+  --py-step: min(var(--py-card) + 6px, (100cqw - var(--py-card)) / 6);
+  --py-past: max(0px, var(--py-card) - var(--py-step));
+  --py-row: min(
+    var(--py-tall) + 6px,
+    (100cqh - var(--py-top) - var(--py-tall) - 4px) / max(var(--rows) - 1, 1)
+  );
+  --py-under: calc(max(0px, var(--py-tall) - var(--py-row)) + 4px);
+  --py-sign: calc(var(--py-card) * 0.6);
+  --py-owed: clamp(20px, 4cqmin, 34px);
 }

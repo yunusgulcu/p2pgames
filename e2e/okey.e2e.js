@@ -1390,11 +1390,15 @@ test("Start rolls for who starts, the bots by themselves", async ({ page }) => {
     );
   }).toPass();
   const name = await page.locator(".roll-seat.up > span").textContent();
+  const order = await page.locator(".roll-seat > span").allTextContents();
   await expect
     .poll(async () => (await state(page)).gameState, NET)
     .toBe("play");
   const { players, first } = await state(page);
   expect(name).toContain(players[first].user.name);
+  // everyone in the order they rolled, the highest in the first seat
+  expect(first).toBe(0);
+  expect(players.map((p) => p.user.name)).toEqual(order);
   await expect(page.locator(".roll-plate")).toHaveCount(0);
 });
 
@@ -3166,10 +3170,23 @@ test("the menu finds a game by name and goes to it", async ({ page }) => {
   const room = await sitDown(page);
   await siteMenu(page).click();
   const games = page.locator(".site-menu .games button");
-  await expect(games).toHaveCount(21);
+  await expect(games).toHaveCount(23);
   await expect(page.locator(".site-menu .games .active")).toHaveAccessibleName(
     "Okey",
   );
+  // every name within its button, on a narrow phone too
+  for (const width of [360, 1348]) {
+    await page.setViewportSize({ width, height: 870 });
+    const out = await games.evaluateAll((els) =>
+      els.flatMap((el) => {
+        const [box, words] = [el, document.createRange()];
+        words.selectNodeContents(el);
+        const [a, b] = [box, words].map((x) => x.getBoundingClientRect());
+        return b.left < a.left || b.right > a.right ? [el.textContent] : [];
+      }),
+    );
+    expect(out).toEqual([]);
+  }
   const footer = page.locator(".site-menu footer");
   await expect(footer).toBeVisible();
   await page.setViewportSize({ width: 1348, height: 250 });

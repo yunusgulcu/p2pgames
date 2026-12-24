@@ -7,7 +7,7 @@ demo: <https://p2p.yunusgulcu.com/>
 ### Features
 
 - You are given a room if you just visit the demo page. you can share this room link with your friends to let them join the same room.
-- A link can open a new room at a game: `/tictactoe`, `/supertictactoe`, `/dots`, `/sos`, `/backgammon` (`/tavla`), `/seabattle` (`/amiralbatti`), `/checkers`, `/dama`, `/chess`, `/okey`, `/batak`, `/go`, `/gomoku`, `/fourinarow`, `/mangala`, `/ludo` (`/kizmabirader`), `/memory` (`/hafiza`), `/snakes` (`/yilanmerdiven`), `/tombala`, `/yacht` (`/yat`), `/wordtiles`
+- A link can open a new room at a game: `/tictactoe`, `/supertictactoe`, `/dots`, `/sos`, `/backgammon` (`/tavla`), `/seabattle` (`/amiralbatti`), `/checkers`, `/dama`, `/chess`, `/okey`, `/batak`, `/pisyedili`, `/dominoes` (`/domino`), `/go`, `/gomoku`, `/fourinarow`, `/mangala`, `/ludo` (`/kizmabirader`), `/memory` (`/hafiza`), `/snakes` (`/yilanmerdiven`), `/tombala`, `/yacht` (`/yat`), `/wordtiles`
 - No sign-up and no name to type: a new browser plays at once under a name picked for it (Merry Stork, Çevik Tavşan), changed in ☰, which shows an orange dot till it is
 - See a list of all users in the current room
 - play TicTacToe on a sheet of squared paper
@@ -56,6 +56,8 @@ demo: <https://p2p.yunusgulcu.com/>
 - play Sea battle (Amiral battı): five ships laid out of the other's sight, a shot each in turn; a bot plays too
 - play Yacht, two to six at the table: five dice, three rolls, a card of twelve places; bots play too
 - play Memory, two to six at the table: eighteen pairs of pictures face down, two turned over a turn; bots play too
+- play Pis yedili, two to six at the table, by [Turkish Wikipedia's rules](https://tr.wikipedia.org/wiki/Pis_Yedili): 7s, 8s, 10s, jacks and aces with a power each; bots play too
+- play Dominoes, the [draw game](https://www.pagat.com/domino/line/draw.html), two to four at the table; bots play too
 - play Word tiles, two to six at the table, on a bigger board from four up: letter tiles laid as crossing words, scored by letter and square; in Turkish, English, or both mixed
   - its own board, tiles and letter values; every word is checked as it's laid, against ENABLE in English and [Vikisözlük](https://tr.wiktionary.org) in Turkish
   - ⋯ → Settings can give a turn a time: out of it, the word on the board is played, or the turn passed; someone without a seat can ask a player to watch their hand

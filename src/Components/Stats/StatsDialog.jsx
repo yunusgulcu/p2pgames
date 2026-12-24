@@ -19,6 +19,8 @@ const OKEY = [
   ["wrong", "Calls wrongly most"],
 ];
 // the Okey games someone needs with you before they can lead at anything
+// a game's high scores listed
+const TOP = 5;
 // one bar for every count; lower it if the lines stay empty too long
 const LEAD_GAMES = 3;
 
@@ -247,6 +249,16 @@ function Stats({ all, label }) {
   // each game's own: how it went for you, and what it alone counts
   const byGame = Object.entries(groupBy(all, label));
   const mine = (list, key) => sumBy(list, (s) => you(s)?.[key] ?? 0);
+  // everyone's scores there, bots left out, the highest first
+  const scoresOf = (list) =>
+    sortBy(
+      list.flatMap((s) =>
+        s.players
+          .filter((p) => !p.bot && Number.isFinite(p.score))
+          .map((p) => ({ ...p, you: isYou(s, p), end: s.end })),
+      ),
+      [(p) => -p.score, "end"],
+    );
   const extras = (list) => {
     const kind = list[0].kind;
     const titles = list.map((s) => you(s)?.title).filter(Boolean);
@@ -288,6 +300,7 @@ function Stats({ all, label }) {
       )}
       {sortBy(byGame, ([, list]) => -list.length).map(([name, list]) => {
         const c = countBy(list, (s) => you(s)?.result);
+        const scores = scoresOf(list);
         return (
           <section key={name}>
             <h4>{name}</h4>
@@ -297,10 +310,25 @@ function Stats({ all, label }) {
                 ["Won", c.won ?? 0],
                 ["Lost", c.lost ?? 0],
                 ["Drawn", c.drawn],
+                ["Your high score", scores.find((p) => p.you)?.score],
                 ["Time played", duration(sumBy(list, "ms"))],
                 ...extras(list),
               ]}
             />
+            {scores.length > 0 && (
+              <>
+                <h5>{t("High scores")}</h5>
+                <List
+                  wide
+                  rows={scores
+                    .slice(0, TOP)
+                    .map((p, i) => [
+                      `${i + 1}. ${p.name ?? "?"}${p.you ? ` (${t("you")})` : ""}, ${new Date(p.end).toLocaleDateString()}`,
+                      p.score,
+                    ])}
+                />
+              </>
+            )}
           </section>
         );
       })}

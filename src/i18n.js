@@ -65,6 +65,8 @@ const TR = [
   [/^Opens first most$/, "En çok ilk açan"],
   [/^(.+), ([\d.,]+) a game$/, "$1, oyun başına $2"],
   [/^Rounds finished$/, "Bitirilen el"],
+  [/^Your high score$/, "En yüksek skorun"],
+  [/^High scores$/, "En yüksek skorlar"],
   [/^Titles won$/, "Kazanılan unvanlar"],
   [/^Doubles$/, "Çift zar"],
   [/^Hits$/, "Kırılan pul"],
@@ -185,6 +187,26 @@ const TR = [
   [/^Places taken for 0$/, "0 yazdığı yer"],
   [/^Marked at the first roll$/, "İlk atışta yazdığı"],
   [/^Most points in one place$/, "Bir yere yazdığı en çok puan"],
+  [/^The Stinger$/, "Eşek Arısı"],
+  [/^Glutton for Punishment$/, "Yedikçe Yiyen"],
+  [/^Ace Up the Sleeve$/, "Asları Kolunda"],
+  [/^The Trendsetter$/, "Rengini Belli Eden"],
+  [/^Traffic Warden$/, "Trafik Polisi"],
+  [/^Hands Full$/, "Eli Dolu"],
+  [/^Cards drawn for their 7s$/, "7'leriyle çektirdiği kart"],
+  [/^Cards drawn for others' 7s$/, "Yediği 7'ler için çektiği kart"],
+  [/^Aces played$/, "Attığı as"],
+  [/^Suits named$/, "Değiştirdiği renk"],
+  [/^Players skipped$/, "Atlattığı oyuncu"],
+  [/^Most cards held at once$/, "Elinde tuttuğu en çok kart"],
+  [/^Seeing Double$/, "Çift Gören"],
+  [/^The Digger$/, "Define Avcısı"],
+  [/^Road Block$/, "Yol Kesen"],
+  [/^Jackpot$/, "Büyük İkramiye"],
+  [/^Doubles laid$/, "Koyduğu çift taş"],
+  [/^Tiles drawn from the yard$/, "Ortadan çektiği taş"],
+  [/^Turns others had to pass$/, "Diğerlerine geçirttiği sıra"],
+  [/^Most points in a round won$/, "Kazandığı bir elden en çok puan"],
   [/^The Matchmaker$/, "Çöpçatan"],
   [/^On a Roll$/, "Hızını Alamayan"],
   [/^Elephant Memory$/, "Fil Hafızalı"],
@@ -362,6 +384,64 @@ const TR = [
       "Everyone has a column on the sheet, whose turn it is in yellow. The most points win.",
       "Çizelgede herkesin bir sütunu var, sırası gelenin sütunu sarı. En çok puanı olan kazanır.",
     ],
+    ["Draw a card, or pass", "Kart çek ya da pas geç"],
+    [
+      "2 to 6 players, seven cards each; two decks from five players up. Be the first out of cards.",
+      "2-6 oyuncu, yedişer kart; beş kişiden itibaren iki deste. Amaç kartlarını ilk bitiren olmak.",
+    ],
+    [
+      "The round's first card is a club; its starter draws till there's one. That card has no power.",
+      "Elin ilk kartı sinektir; başlayanın sineği yoksa gelene kadar çeker. Bu kartın özelliği işlemez.",
+    ],
+    [
+      "In your turn, play a card of the same suit or the same number as the last one. Or draw one from the deck, then play or pass.",
+      "Sıran gelince son atılanla aynı renkten ya da aynı sayıdan bir kart at. Ya da desteden bir kart çek, sonra at veya pas geç.",
+    ],
+    [
+      "7: the next player draws three cards and loses the turn, or plays a 7 on it, and the one after draws three more.",
+      "7: sıradaki oyuncu üç kart çeker ve sırası geçer; ya da üstüne 7 atar, ondan sonraki üç kart fazla çeker.",
+    ],
+    [
+      "8: the next player is skipped. 10: the turn goes the other way round.",
+      "8: sıradaki oyuncu atlanır. 10: oyunun yönü değişir.",
+    ],
+    [
+      "J: goes on any card but a J, or a 7 waiting to be answered; you name the suit to follow.",
+      "Vale: vale ve cevap bekleyen 7 dışında her kartın üstüne atılır; devam edilecek rengi sen seçersin.",
+    ],
+    [
+      "A: everyone else draws a card, and you play again. You can't go out on an ace.",
+      "As: diğer herkes bir kart çeker, sen bir daha oynarsın. Son kartın as olamaz.",
+    ],
+    [
+      "The others count the cards they're left with: A 11, J 25, Q and K 10, the rest their number. Before that, each 7 in hand draws three more and each A one.",
+      "Biten olunca diğerleri elinde kalanı sayar: as 11, vale 25, kız ve papaz 10, diğerleri üstündeki sayı. Önce eldeki her 7 için üç, her as için bir kart daha çekilir.",
+    ],
+    [
+      "Going out on a J doubles everyone's points, on a 7 triples them. After four rounds the fewest points win.",
+      "Valeyle bitilirse herkesin puanı ikiye, 7'yle bitilirse üçe katlanır. Dört elin sonunda en az puanı olan kazanır.",
+    ],
+    ["Dominoes", "Domino"],
+    [
+      "2 to 4 players, seven tiles each of the 28; the rest are the yard, face down.",
+      "2-4 oyuncu, 28 taştan yedişer; kalanlar kapalı olarak ortada durur.",
+    ],
+    [
+      "Lay a tile at either end of the line, its number touching the same number. Tap it, and the end if it fits both, or drag it there.",
+      "Dizinin iki ucundan birine, sayısı aynı sayıya değecek şekilde taş koy. Taşa dokun, iki uca da uyuyorsa ucu da seç, ya da oraya sürükle.",
+    ],
+    [
+      "With none that fits, draw from the yard till one does. Once the yard's empty, your turn is passed.",
+      "Uyan taşın yoksa gelene kadar ortadan çek. Ortada taş kalmadıysa sıran geçer.",
+    ],
+    [
+      "Out of tiles first, you win the round. If no one can play, whoever holds the fewest dots does; as few each, nobody.",
+      "Taşlarını ilk bitiren eli kazanır. Kimse oynayamıyorsa elinde en az nokta kalan kazanır; eşitlikte kimse kazanmaz.",
+    ],
+    [
+      "The winner scores every dot left in the players' hands, and starts the next round. The first to 100 points wins.",
+      "Kazanan, ellerde kalan bütün noktaları puan olarak alır ve sonraki ele başlar. 100 puana ilk ulaşan kazanır.",
+    ],
     ["Memory", "Hafıza"],
     [
       "2 to 6 players, eighteen pairs of pictures face down.",
@@ -379,14 +459,6 @@ const TR = [
       "Once every pair's found, the most pairs win.",
       "Bütün çiftler bulununca en çok çifti olan kazanır.",
     ],
-    [
-      "A bot remembers only the last few cards turned.",
-      "Bot yalnızca son açılan birkaç kartı hatırlar.",
-    ],
-    [
-      "Come in the middle of a game? Join it from ⋯, level with whoever's last.",
-      "Oyunun ortasında mı geldin? ⋯ menüsünden katıl, sonuncuyla eşit başlarsın.",
-    ],
     ["Dots and boxes", "Kare kapmaca"],
     [
       "Take turns drawing a line between two dots, side by side or one over the other: tap between them. The other starts the next game.",
@@ -401,10 +473,6 @@ const TR = [
       "Bütün çizgiler çizilince 25 karenin çoğunu alan oyunu ve bir puanı kazanır.",
     ],
     [
-      "Too far behind to win? Call it a game in ⋯, and it goes to the other.",
-      "Kazanma şansın kalmadı mı? ⋯ menüsünden oyunu bitir, oyunu rakibin kazanır.",
-    ],
-    [
       "Take turns writing an S or an O: pick the letter below the squares, then tap an empty one. The other starts the next game.",
       "Sırayla S ya da O yazın: karelerin altından harfi seç, sonra boş bir kareye dokun. Sonraki oyuna diğeri başlar.",
     ],
@@ -416,12 +484,11 @@ const TR = [
       "Once every square's full, the most SOS wins the game and a point; as many each is a draw.",
       "Bütün kareler dolunca en çok SOS yapan oyunu ve bir puanı kazanır; eşitse berabere.",
     ],
-    ["Lost already? Resign in ⋯.", "Oyun gitti mi? ⋯ menüsünden terk et."],
     ["Pick the letter", "Harfi seç"],
     ["Chess", "Satranç"],
     [
-      "Tap a piece, then where it goes. White moves first, and you swap colours each game.",
-      "Bir taşa, sonra gideceği yere dokun. Önce beyaz oynar, her oyunda renkler değişir.",
+      "Tap a piece, then where it goes, or drag it there. White moves first, and you swap colours each game.",
+      "Bir taşa, sonra gideceği yere dokun ya da taşı oraya sürükle. Önce beyaz oynar, her oyunda renkler değişir.",
     ],
     [
       "Attack the other's king so that it can't get away, checkmate, to win the game and a point. A king in check has to be made safe at once.",
@@ -439,10 +506,6 @@ const TR = [
       "A draw: no move left with the king not in check, the same position three times, 50 moves each with no pawn moved and nothing taken, or too few pieces left to win.",
       "Berabere: şah çekilmemişken oynayacak hamle kalmaması (pat), aynı konumun üç kez gelmesi, piyon sürülmeden ve taş alınmadan geçen kişi başı 50 hamle ya da mat etmeye yetmeyen taş kalması.",
     ],
-    [
-      "Lost already? Resign in ⋯. Agreed on a draw? Start a new game there.",
-      "Oyun gitti mi? ⋯ menüsünden terk et. Beraberlikte mi anlaştınız? Oradan yeni oyun başlatın.",
-    ],
     // Tombala
     [
       "Any number of players, a card each: three rows of five numbers from 1 to 90.",
@@ -459,12 +522,8 @@ const TR = [
       "Sıradaki sayıyı masadaki herkes çekebilir: küçük kaba bir top düşene kadar kolu çevir, sonra onu en üste getir. Ya da dokun, çark kendi döner.",
     ],
     [
-      "Cover the numbers drawn on your card yourself: tap one, tap again to uncover it. The disc hides its number: drag it aside to check.",
-      "Çekilen sayıları kartında kendin kapat: bir sayıya dokun, açmak için yine dokun. Pul sayıyı gizler: bakmak için kenara sürükle.",
-    ],
-    [
-      "On a small screen, tap the ball for every number drawn so far.",
-      "Küçük bir ekranda, şimdiye dek çekilen bütün sayılar için topa dokun.",
+      "Cover the numbers drawn on your card yourself: tap one, tap again to uncover it.",
+      "Çekilen sayıları kartında kendin kapat: bir sayıya dokun, açmak için yine dokun.",
     ],
     [
       "Your card is yours alone till you call: any call, right or wrong, shows it to everyone, checked together.",
@@ -479,22 +538,6 @@ const TR = [
       "Aynı sayıda ilk diyenle birlikte diyen, ödülü onunla paylaşır. Yanlış demenin cezası yok, olsa olsa gülerler.",
     ],
     [
-      "In ⋯ → Settings, the table can write down what each line and Tombala win.",
-      "⋯ → Ayarlar'da masa her çinkonun ve tombalanın ödülünü yazabilir.",
-    ],
-    [
-      "🤖 seats a bot, as many as you like: it covers and calls, a little slower than you could, and leaves the drawing to you.",
-      "🤖 masaya bir bot oturtur, istediğin kadar: kartını kendi kapatır, çinko der, ama senden biraz yavaştır; sayıları çekmek sana kalır.",
-    ],
-    [
-      "When the game ends, everyone's card shows as they left it, the closest first.",
-      "Oyun bitince herkesin kartı bıraktığı gibi görünür, bitirmeye en yakın olan önde.",
-    ],
-    [
-      "Open the room on a TV without sitting down: it shows the numbers drawn and every call. In ⋯ → Settings it can read them aloud.",
-      "Odayı oturmadan bir televizyonda aç: çekilen sayıları ve her çinkoyu gösterir. ⋯ → Ayarlar'dan bunları sesli de okuyabilir.",
-    ],
-    [
       "Type a number on your card to cover it, or uncover it",
       "Kartındaki bir sayıyı yazarak kapat ya da aç",
     ],
@@ -507,8 +550,8 @@ const TR = [
     ["Tombala's reward", "Tombalanın ödülü"],
     ["None", "Yok"],
     [
-      "Tap a checker, then where it goes, or drag it there; two quick taps on it and the game moves it.",
-      "Bir pula, sonra gideceği yere dokun ya da pulu oraya sürükle; pula art arda iki kez dokunursan oyun onu oynar.",
+      "Tap a checker, then where it goes, or drag it there.",
+      "Bir pula, sonra gideceği yere dokun ya da pulu oraya sürükle.",
     ],
     ["Word tiles", "Kelime taşları"],
     ["Move over the board, and turn the word", "Tahtada gez, kelimeyi çevir"],
@@ -534,14 +577,6 @@ const TR = [
     [
       "Each letter scores its number. A square's bonus counts once, for the tile laid on it: 2L and 3L the letter, 2W and 3W the word. All seven tiles at once: 50 more.",
       "Her harf üstündeki sayı kadar puandır. Karenin katı bir kez, üstüne konan taş için sayılır: H2 ve H3 harfi, K2 ve K3 kelimeyi katlar. Yedi taş birden: 50 puan daha.",
-    ],
-    [
-      "Try a word while the others play, and drag your tiles along the rack to arrange them: only you see it.",
-      "Diğerleri oynarken kelimeni dene, taşlarını ıstakada sürükleyerek diz: yalnız sen görürsün.",
-    ],
-    [
-      "A bot plays about as well as you do.",
-      "Bot aşağı yukarı senin kadar iyi oynar.",
     ],
     [
       "★ stands for any letter, and scores nothing.",
@@ -598,10 +633,6 @@ const TR = [
       "Koz çıkmadan koz açılmaz. Eli en büyük koz alır, koz yoksa yerdeki rengin en büyüğü; eli alan sonrakini açar.",
     ],
     [
-      "Tap a card before your turn and it's played once your turn comes, if it may be; tap it again to keep it.",
-      "Sıran gelmeden bir karta dokun, sıran gelince atılabiliyorsa atılır; vazgeçmek için yine dokun.",
-    ],
-    [
       "Each trick is a point. A bidder short of their bid, or anyone else who takes none, goes down: they lose the bid instead.",
       "Her el bir puan. İhaleyi alan, söylediği kadar el alamazsa batar; diğerleri de hiç el alamazsa batar. Batan, ihale kadar puan kaybeder.",
     ],
@@ -651,10 +682,6 @@ const TR = [
     [
       "A win is a point; a mars, the other having borne none off, is two. A die each decides who starts the first game; its winner starts the next.",
       "Kazanan bir puan alır; rakip hiç pul toplayamadıysa mars olur, iki puan. İlk oyuna kimin başlayacağını birer zar belirler; sonrakine kazanan başlar.",
-    ],
-    [
-      "Too far behind to win once you've passed each other? Call it a game in ⋯, and it goes to the other.",
-      "Pullar birbirini geçti ve yetişemeyecek kadar geride misin? ⋯ menüsünden oyunu bitir, oyunu rakibin kazanır.",
     ],
     [
       "Men step diagonally forward on the dark squares; black moves first, and you swap colours each game.",
@@ -1213,6 +1240,30 @@ const TR = [
   [/^hit$/, "isabet"],
   [/^miss$/, "ıska"],
   [/^sunk$/, "battı"],
+  // Pis yedili, Dominoes
+  [/^The first card is a club$/, "İlk kart sinek olmalı"],
+  [/^Play a 7, or draw the cards$/, "7 at ya da kartları çek"],
+  [/^No jack on a jack$/, "Valenin üstüne vale atılmaz"],
+  [/^Play the same suit or number$/, "Aynı renkten ya da aynı sayıdan at"],
+  [/^Draw a card$/, "Kart çek"],
+  [/^Draw (\d+) cards$/, "$1 kart çek"],
+  [/^Spades$/, "Maça"],
+  [/^Hearts$/, "Kupa"],
+  [/^Clubs$/, "Sinek"],
+  [/^Diamonds$/, "Karo"],
+  [/^The way round$/, "Oyunun yönü"],
+  [/^Cards in hand$/, "Elindeki kart"],
+  [/^This round$/, "Bu el"],
+  [/^Nobody wins the round$/, "Eli kazanan yok"],
+  [/^(.+) wins the round$/, "Eli $1 kazandı"],
+  [/^You have a tile to play$/, "Oynayabileceğin taş var"],
+  [/^It fits neither end$/, "İki uca da uymuyor"],
+  [/^The line's right end$/, "Dizinin sağ ucu"],
+  [/^The line's left end$/, "Dizinin sol ucu"],
+  [/^Tiles left to draw$/, "Ortada kalan taş"],
+  [/^Tiles in hand$/, "Elindeki taş"],
+  [/^Played to$/, "Kaça kadar"],
+  [/^Next round$/, "Sonraki el"],
   // Memory
   [/^Card face down$/, "Kapalı kart"],
   // Dots and boxes, SOS
@@ -1386,6 +1437,15 @@ const TR = [
     /^Turn the crank till a ball drops in the small cup, then bring it to the top$/,
     "Küçük kaba bir top düşene kadar kolu çevir, sonra onu en üste getir",
   ],
+  [/^Join the game in play from ⋯$/, "Süren oyuna ⋯ menüsünden katıl"],
+  [
+    /^Tap the ball for every number drawn$/,
+    "Çekilen bütün sayılar için topa dokun",
+  ],
+  [
+    /^Open this room on a TV to show the numbers drawn$/,
+    "Çekilen sayıları göstermek için bu odayı televizyonda aç",
+  ],
   [
     /^Tap the bare table twice to knock$/,
     "Masaya vurmak için boş yere iki kez dokun",
@@ -1541,19 +1601,6 @@ const TR = [
     "Mesajı kaçırdın mı? Hepsi, seninkini yazdığın kutuda duruyor",
   ],
   [/^Tap your name to say something$/, "Bir şey söylemek için adına dokun"],
-  [/^Tap your name to say something\.$/, "Bir şey söylemek için adına dokun."],
-  [
-    /^Tap the speech bubble to say something\.$/,
-    "Bir şey söylemek için konuşma balonuna dokun.",
-  ],
-  [
-    /^It goes to everyone in the room then, and no one who joins later; your browser keeps it till you close the tab\.$/,
-    "O an odadaki herkese gider, sonradan katılana gitmez; sekmeyi kapatana kadar tarayıcında durur.",
-  ],
-  [
-    /^With three or more, pick who it's for, or tap their name: it goes to their device alone\.$/,
-    "Üç kişi ve üstünde kime gideceğini seç ya da adına dokun: yalnız onun cihazına gider.",
-  ],
   [/^Keep it open$/, "Açık tut"],
   [/^Desktop notifications$/, "Masaüstü bildirimleri"],
   [/^Your turn$/, "Sıra sende"],
@@ -1562,6 +1609,18 @@ const TR = [
     "Tarayıcın bu sitenin bildirimlerini engelliyor",
   ],
   [/^The highest starts$/, "En yüksek atan başlar"],
+  [
+    /^The highest to the lowest play in turn$/,
+    "Sıra en yüksek atandan en düşüğe gider",
+  ],
+  [/^The opening roll picks$/, "Baştaki zar neyi belirlesin"],
+  [/^The order$/, "Sırayı"],
+  [/^Who starts$/, "Başlayanı"],
+  [/^Between two draws$/, "İki çekiliş arası"],
+  [
+    /^Pick your next move while the other thinks$/,
+    "Rakibin düşünürken sonraki hamleni seç",
+  ],
   [/^Undo$/, "Geri al"],
   [/^Score$/, "Skor"],
   [/^Reset score$/, "Skoru sıfırla"],

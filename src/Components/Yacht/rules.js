@@ -55,6 +55,9 @@ export const worth = (place, dice) => PLACES[place][1](dice);
 export const GOAL = 63;
 export const BONUS = 35;
 export const upper = (card) => sum(card.slice(0, 6));
+// all six filled, and not enough
+export const missed = (card) =>
+  !card.slice(0, 6).includes(null) && upper(card) < GOAL;
 const total = (card) => sum(card) + (upper(card) >= GOAL ? BONUS : 0);
 
 export const newGame = (prev, ids, mode, rolled) => ({

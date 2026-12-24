@@ -20,15 +20,10 @@ const REACH = 30;
 export default function Board({ state, table }) {
   const { live, mine, act } = table;
   const { quarter, turn } = state;
-  const { ms, moving } = useSteps(
-    state.last,
-    live,
-    STEP_MS,
-    showMs(state.last),
-  );
+  const { ms } = useSteps(state.last, live, STEP_MS, showMs(state.last));
   const pieces = shownAt(state, ms);
   const yours = turn !== null && mine.includes(turn);
-  const can = yours && !moving ? movable(state) : [];
+  const can = yours && !table.showing ? movable(state) : [];
   const go = (piece) => act(move(state, turn, piece));
   const els = useRef({});
   useBoardKeys(can.length > 1, `${turn}-${can[0]}`);

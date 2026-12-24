@@ -1,5 +1,5 @@
 import { expect, test } from "./test";
-import { BOT, MENU, NET, START, enter, reopen, room } from "./seats";
+import { BOT, MENU, NET, START, enter, reopen, room, settings } from "./seats";
 
 // Tombala at the table: players who cover their own cards and call, and a
 // page that only watches, as a TV would. Its state through the
@@ -278,4 +278,29 @@ test("bots take cards, cover and call by themselves, and a game with them goes o
     cards[2].rows.flat().filter((n) => n !== null),
   );
   await expect.poll(async () => (await game(back)).winners, NET).toEqual([2]);
+});
+
+test("how far apart the draws are is the table's to pick", async ({
+  browser,
+}, info) => {
+  const page = await enter(browser, info, room("tombala"), "tombala", "Ayşe");
+  const gap = page.getByLabel(/^(Between two draws|İki çekiliş arası)/);
+  await settings(page);
+  await expect(gap).toHaveValue("10");
+  await gap.selectOption("20");
+  await page.keyboard.press("Escape");
+  await pick(page, 3).click();
+  await page.getByRole("button", { name: BOT }).first().click();
+  await page.getByRole("button", { name: START }).click();
+  await expect.poll(async () => !!(await game(page)), NET).toBe(true);
+  await page.getByRole("button", { name: DRAW }).click();
+  // the first by itself, the next the picked time after it
+  await expect.poll(async () => (await game(page)).drawn.length).toBe(1);
+  const [first] = (await game(page)).drawn;
+  await expect(page.locator(".tm-ball")).toHaveText(ball(first), NET);
+  await page.getByRole("button", { name: DRAW }).click();
+  await expect.poll(async () => (await game(page)).drawn.length).toBe(2);
+  const { spin } = (await game(page)).last;
+  expect(spin).toBeGreaterThan(15000);
+  expect(spin).toBeLessThanOrEqual(20000);
 });

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { made } from "../../hooks/useStore";
 import Cube from "../Table/Cube";
 import { useRattle } from "../Table/dice";
-import { toss } from "../Table/toss";
+import { TOSS_MS, toss } from "../Table/toss";
 import {
   BAR,
   OFF,
@@ -16,8 +16,8 @@ import {
   whyNot,
 } from "./rules";
 import { t } from "../../i18n";
-import { holdTouch, letGo } from "../holdTouch";
 import Spot, { useBoardKeys } from "../Table/Spot";
+import { useDrag } from "../../hooks/useDrag";
 import { useHolds } from "../../hooks/useHolds";
 import { useKey } from "../../hooks/useKey";
 import { useWake } from "../../hooks/useWake";
@@ -243,8 +243,6 @@ function Dice({ state, viewer, still, leans, onLand }) {
   return shown.map((d, i) => <Die key={i} {...d} toss={throws?.[i]} />);
 }
 
-// how a dragged checker follows the pointer before it counts as a drag
-const SLOP = 6;
 // two taps on a checker this close together move it
 const TWICE_MS = 400;
 
@@ -271,8 +269,6 @@ export default function Board({
   const tell = (why) => told(why, away(me));
   const thrown = useRattle();
   const [picked, setPicked] = useState(null);
-  const [drag, setDrag] = useState(null);
-  const dragged = useRef(false);
   const tapped = useRef({});
   const scene = useRef();
   // the move this page put down by hand: it goes where it's dropped
@@ -342,48 +338,22 @@ export default function Board({
   };
 
   // a checker dragged from a point it can leave, dropped where it can go
-  const down = (e, pos) => {
-    if (!playing || !from.includes(pos) || e.button > 0) return;
-    const start = { x: e.clientX, y: e.clientY };
-    dragged.current = false;
-    const moveTo = (ev) => {
-      const far = Math.hypot(ev.clientX - start.x, ev.clientY - start.y);
-      if (!dragged.current && far < SLOP) return;
-      dragged.current = true;
-      setPicked(pos);
-      // on the board, where the pointer is
-      const { left, top } = scene.current.getBoundingClientRect();
-      setDrag({ pos, x: ev.clientX - left, y: ev.clientY - top });
-    };
-    const up = (ev) => {
-      removeEventListener("pointermove", moveTo);
-      removeEventListener("pointerup", up);
-      removeEventListener("pointercancel", up);
-      letGo();
-      setDrag(null);
-      if (!dragged.current) return;
-      // past the click, if any, that this pointerup sends
-      setTimeout(() => (dragged.current = false));
-      if (ev.type === "pointercancel") return;
-      const at = document
-        .elementFromPoint(ev.clientX, ev.clientY)
-        ?.closest("[data-pos]");
-      const dest = at && own(Number(at.dataset.pos));
-      const steps = at && targets(state, pos).get(dest);
-      if (steps) {
+  const { drag, down, dragged } = useDrag({
+    scene,
+    at: "pos",
+    lift: setPicked,
+    drop: (pos, on) => {
+      const dest = on !== null && own(on);
+      if (on !== null && playing && targets(state, pos).has(dest)) {
         dropped.current = state.last.n + 1;
         act(move(state, me, pos, dest));
-      } else if (at && dest !== pos) {
+      } else if (on !== null && playing && dest !== pos) {
         const why = whyNot(state, pos, dest);
         if (why) tell(why);
       }
       setPicked(null);
-    };
-    addEventListener("pointermove", moveTo);
-    addEventListener("pointerup", up);
-    addEventListener("pointercancel", up);
-    holdTouch();
-  };
+    },
+  });
   // a drag that ends on its own point sends a click: not a tap
   const click = (pos) => !dragged.current && tap(pos);
   // a point as the viewer counts it (data-pos), as the one to move does:
@@ -394,7 +364,7 @@ export default function Board({
     as: "div",
     id: pos,
     "data-pos": pos,
-    onPointerDown: (e) => down(e, own(pos)),
+    onPointerDown: (e) => from.includes(own(pos)) && down(e, own(pos)),
     onClick: () => click(own(pos)),
   });
 
@@ -507,17 +477,23 @@ export default function Board({
   // the right one when the far player threw
   const rolled = state.dice.length > 0;
   const freeRight = rolled && state.by !== viewer;
+  const passed =
+    state.last.kind === "roll" && state.turn !== state.by && rolled;
+  // not over the other's last play: their checker still on its way, or dice
+  // with nothing to play still rolling
+  const seen = Math.max(still, passed ? rolledAt + TOSS_MS : 0);
+  const showing = Date.now() < seen;
+  useWake(showing ? seen : null);
   const canRoll =
     me !== undefined &&
     state.turn === me &&
     !state.left.length &&
     !lying &&
+    !showing &&
     !state.winner;
   // the one who rolled takes back, the turn passed or not
   const canUndo =
     mine.includes(state.by) && state.undo.length > 0 && !state.winner;
-  const passed =
-    state.last.kind === "roll" && state.turn !== state.by && rolled;
   const name = (seat) => names[seat];
   const won = state.winner;
   // Space rolls, as the Roll button; N, once it's won, or a tap on the

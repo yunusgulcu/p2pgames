@@ -145,6 +145,7 @@ test("3-2 also offers 5, played in one go, seen by the other", async ({
   await expect(black.locator(".bg-checker.came")).toHaveCount(1);
   await expect(black.locator(".bg-was")).toHaveCount(1);
   await expect(white.locator(".bg-checker.came, .bg-was")).toHaveCount(0);
+  await expect(black.locator(".bg-roll")).toBeVisible();
   await black.keyboard.press("Space");
   await expect(black.locator(".bg-checker.came, .bg-was")).toHaveCount(0);
 });
@@ -257,6 +258,7 @@ test("keys: Space throws the dice, N deals the next game", async ({
   await point(white, 13).click();
   await point(white, 8).click();
   await expect.poll(async () => (await game(black)).turn, NET).toBe(1);
+  await expect(black.locator(".bg-roll")).toBeVisible();
   await black.keyboard.press("Space");
   await expect.poll(async () => (await game(white)).by, NET).toBe(1);
   await setUp(white, { 1: 1, 0: 14 }, { 19: 15 }, [1, 2]);
@@ -477,6 +479,7 @@ test("a cocked die is thrown again before anything's played", async ({
     await page.evaluate(() => (sessionStorage.cocked = "1"));
   }
   await white.evaluate(() => (window.backgammon.dice = [3, 1]));
+  await expect(white.locator(".bg-roll")).toBeVisible();
   await white.keyboard.press("Space");
   for (const page of [white, black]) {
     await expect(page.locator(".bg-die.leans")).toHaveCount(1, NET);

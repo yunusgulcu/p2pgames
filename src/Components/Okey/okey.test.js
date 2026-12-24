@@ -1947,3 +1947,17 @@ test("the rounds go on round from whoever the roll picked", () => {
   }
   assert.deepEqual(starts, [4, 1, 2]);
 });
+
+test("seated in the order they rolled, an empty seat staying empty", () => {
+  const s = okey.sit(seated(2), 4, { id: "c", name: "Can" }, 3);
+  const who = (x) => x.players.slice(0, 4).map((p) => p.user?.name ?? null);
+  const [a, b, none, c] = who(s);
+  const now = okey.sitAsRolled(s, [4, 1, 2]);
+  assert.deepEqual(who(now), [c, a, none, b]);
+  assert.deepEqual(
+    now.players.map((p) => p.id),
+    s.players.map((p) => p.id),
+  );
+  assert.equal(now.players[0].userKey, 3);
+  assert.equal(okey.startGame(now).currentPlayer, 1);
+});

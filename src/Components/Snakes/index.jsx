@@ -28,6 +28,7 @@ export default function Snakes() {
     min: 2,
     closeSeat,
     joinSeat,
+    shows: showMs,
   });
   const { game, seats, mine } = table;
   const tok = useTok();
@@ -42,8 +43,8 @@ export default function Snakes() {
     },
     tok,
   );
-  const yours = game && mine.includes(game.turn);
-  const next = game && game.turn === null && table.deal;
+  const yours = game && !table.showing && mine.includes(game.turn);
+  const next = game && !table.showing && game.turn === null && table.deal;
   useKey("n", next);
   return (
     <Table

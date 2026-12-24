@@ -47,6 +47,14 @@ export function useWaitAll() {
   return [room.get("waitAll")?.wait ?? WAITS, set];
 }
 
+// Whether the roll before a game (useRoll.js) seats everyone in the order they
+// rolled, till someone picks only who goes first; the table's own for two
+export function useRollOrder() {
+  useMap("room");
+  const room = useDoc().getMap("room");
+  return [room.get("rollFirst") !== true, (on) => room.set("rollFirst", !on)];
+}
+
 // Keeps the room and this device agreed (agree), once the room's state is
 // known (root.jsx), and says a switch on the table, but not to the one who
 // made it, nor as a page arrives.

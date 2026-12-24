@@ -232,6 +232,22 @@ export const movable = (state) => [...new Set(moves(state).map((m) => m.from))];
 export const targets = (state, from) =>
   moves(state).flatMap((m) => (m.from === from ? [m.to] : []));
 
+// where the piece on `from` could go once the other has moved, whatever
+// stands in its way now: a move planned ahead of the turn
+export function plans({ cells, castle }, from) {
+  const p = cells[from];
+  const beside = (i) =>
+    Math.abs(colOf(i) - colOf(from)) === 1 &&
+    rowOf(i) === rowOf(from) + ahead(p.seat);
+  // alone on the board, but for what a pawn might take
+  const cleared = cells.map((_, i) => {
+    if (i === from) return p;
+    return p.kind === "p" && beside(i) ? { ...p, seat: other(p.seat) } : null;
+  });
+  const alone = { cells: cleared, turn: p.seat, castle, passed: null };
+  return reach(alone).map((m) => m.to);
+}
+
 // whether the pawn on `from` turns into something else at `to`
 export const promotes = ({ cells, turn }, from, to) =>
   cells[from]?.kind === "p" && rowOf(to) === lastRow(turn);

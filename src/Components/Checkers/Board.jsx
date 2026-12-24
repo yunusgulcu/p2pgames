@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Undo, tell, useChangedAt } from "../Table";
 import { t } from "../../i18n";
+import { useDrag } from "../../hooks/useDrag";
 import { useHolds } from "../../hooks/useHolds";
-import { useKey } from "../../hooks/useKey";
+import { useEscape, useKey } from "../../hooks/useKey";
+import { made } from "../../hooks/useStore";
 import { useWake } from "../../hooks/useWake";
 import * as checkers from "./rules";
 import "./checkers.css";
@@ -42,10 +44,14 @@ const disc = (p) => ({
 });
 
 // The game on its board (`table`, Table's useTable): the seat to move taps
-// a piece and where it goes, a hop at a time, jumping on while it must;
+// a piece and where it goes, or drags it there, a hop at a time, jumping on
+// while it must;
 // the turn is its mover's to take back till the other moves; once it's
 // over, a tap on the board starts the next game.
-// Another game of the same squares (Chess) has its own `rules`; `draw`, a
+// Another game of the same squares (Chess) has its own `rules`, with
+// `plans(state, from)` where a move can be picked while the other's to move:
+// this page's alone, made as the turn comes if it still can be, let go by a
+// tap anywhere else, Escape or an Undo; `draw`, a
 // piece as it's drawn, { className, children }; `lit(i)`, a square's class;
 // `beside(seat)`, what's at a seat's side; and `Asks`, what a move that
 // needs a choice is asked by ({ seat, over, pick(choice), close }).
@@ -65,15 +71,20 @@ export default function Board({
   const away = (seat) => across && seat !== near;
   const [picked, setPicked] = useState(null);
   const from = playing ? movable(state) : [];
+  const waits = !!rules.plans && !playing && mine.length && state.turn !== null;
+  const yours = (i) => state.cells[i]?.seat === me;
   // mid-jump, or the only piece that can go, it's picked already
   const up = !state.jumping && from.includes(picked) ? picked : null;
   const sel = !playing
-    ? null
+    ? waits && picked !== null && yours(picked)
+      ? picked
+      : null
     : state.jumping
       ? state.jumping.at
       : (up ?? (from.length === 1 ? from[0] : null));
   const held = useHolds(table, up);
-  const to = sel === null ? [] : targets(state, sel);
+  const goes = (i) => (waits ? rules.plans(state, i) : targets(state, i));
+  const to = sel === null ? [] : goes(sel);
 
   // pieces slide only for a hop seen happen, and are simply in place once
   // they have, or when the game arrives or the board turns
@@ -89,22 +100,65 @@ export default function Board({
     setPicked(null);
     setAsked(null);
   };
+  // the move planned for the next turn, in this game; a pawn's on the last
+  // row makes a queen
+  const [plan, setPlan] = useState(null);
+  const planned = plan?.game === table.game?.id ? plan : null;
+  useEffect(() => {
+    if (!planned || !playing || table.check.open) return;
+    setPlan(null);
+    if (targets(state, planned.from).includes(planned.to))
+      go(planned.from, planned.to);
+  }, [planned, playing, table.check.open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const forget = () => {
+    setPicked(null);
+    setPlan(null);
+  };
+  useEscape(waits && (planned || sel !== null) ? forget : null);
+  // the piece on `from` sent to `to`, where it can go there
+  const send = (from, to) => {
+    if (!goes(from).includes(to)) return false;
+    if (waits) {
+      made("plan");
+      setPicked(null);
+      setPlan({ from, to, game: table.game.id });
+    } else if (rules.promotes?.(state, from, to))
+      setAsked({ from, to, n: state.last.n });
+    else go(from, to);
+    return true;
+  };
   const tap = (i) => {
+    if (sel !== null && send(sel, i)) return;
+    if (waits) {
+      setPlan(null);
+      setPicked(yours(i) && i !== sel ? i : null);
+    }
     if (!playing) return;
-    if (sel !== null && to.includes(i)) {
-      if (rules.promotes?.(state, sel, i))
-        setAsked({ from: sel, to: i, n: state.last.n });
-      else go(sel, i);
-    } else if (from.includes(i)) {
+    if (from.includes(i)) {
       setPicked(i === sel ? null : i);
     } else {
-      const why =
-        state.cells[i]?.seat === me
-          ? whyNot(state, i)
-          : sel !== null && whyNot(state, sel, i);
+      const why = yours(i)
+        ? whyNot(state, i)
+        : sel !== null && whyNot(state, sel, i);
       if (why) tell(why, away(me));
     }
   };
+  const scene = useRef();
+  const { drag, down, dragged } = useDrag({
+    scene,
+    at: "at",
+    lift: (i) => {
+      setPlan(null);
+      setPicked(i);
+    },
+    drop: (i, on) => {
+      setPicked(null);
+      if (on === null || on === i || !yours(i) || send(i, on) || !playing)
+        return;
+      const why = whyNot(state, i, on);
+      if (why) tell(why, away(me));
+    },
+  });
 
   const over = state.turn === null && state.last.kind !== "new";
   const said = state.winner
@@ -126,7 +180,7 @@ export default function Board({
         canUndo && back === seat
           ? () => {
               act(undo(state, back));
-              setPicked(null);
+              forget();
             }
           : null
       }
@@ -144,25 +198,34 @@ export default function Board({
       <Spot
         key={i}
         id={i}
-        className={`ck-square${dark ? " dark" : ""}${to.includes(i) ? " target" : ""}${lit?.(i) ?? ""}`}
+        className={`ck-square${dark ? " dark" : ""}${to.includes(i) ? " target" : ""}${i === planned?.from || i === planned?.to ? " planned" : ""}${lit?.(i) ?? ""}`}
         style={{ "--x": x, "--y": y }}
         data-at={i}
         aria-label={String.fromCharCode(97 + colOf(i)) + (8 - rowOf(i))}
-        onClick={() => tap(i)}
+        onPointerDown={(e) =>
+          (waits ? yours(i) : from.includes(i)) && down(e, i)
+        }
+        onClick={() => !dragged.current && tap(i)}
       />,
     );
     if (!p) return;
     const { className, children } = draw(p);
     const cls = [
       className,
-      i === (playing ? sel : held) && "picked",
+      (i === sel || (!playing && i === held)) && "picked",
       sel === null && from.includes(i) && "movable",
+      drag?.pos === i && "ck-dragged",
     ];
+    // its middle under the pointer, in squares
+    const q = drag?.pos === i && scene.current.clientWidth / 8;
+    const [left, top] = q
+      ? [drag.x / q - 0.46, drag.y / q - 0.46]
+      : [x + 0.04, y + 0.04];
     pieces.push(
       <div
         key={p.id}
         className={cls.filter(Boolean).join(" ")}
-        style={{ "--x": x + 0.04, "--y": y + 0.04 }}
+        style={{ "--x": left, "--y": top }}
       >
         {children}
       </div>,
@@ -175,7 +238,7 @@ export default function Board({
     <div className="ck-scene">
       {side(far, true)}
       <div className={`ck-board${sliding ? " sliding" : ""}`}>
-        <div className="ck-squares">
+        <div className="ck-squares" ref={scene}>
           {squares}
           {pieces}
         </div>

@@ -81,6 +81,8 @@ const FIRST = {
   batak: /^Batak$/,
   mangala: /^Mangala$/,
   tombala: /^Tombala$/,
+  pisyedili: /^Pis yedili$/,
+  dominoes: /^(Dominoes|Domino)$/,
   wordtiles: /^(Word tiles|Kelime taşları)$/,
 };
 const made = new Set();

@@ -1,4 +1,5 @@
-import { suitOf } from "../Cards/cards";
+import { rankOf, suitOf } from "../Cards/cards";
+import { TILES } from "../Dominoes/rules";
 import {
   countBy,
   groupBy,
@@ -521,6 +522,54 @@ function memoryCounts(prev, view, add, ms, memo) {
   else if (!knew(first)) add(by, "luck");
 }
 
+// Pis yedili: cards drawn for 7s, by whom and for whose, the special ones
+// played, rounds gone out of, and the most cards held at once
+function sevenCounts(prev, view, add, ms, memo) {
+  const { kind, seat, card, count, n } = view.last;
+  if (n !== prev.last.n + 1) return;
+  if (kind === "play") {
+    const rank = rankOf(card % 52);
+    if (prev.pile.length) {
+      if (rank === 14) add(seat, "aces");
+      if (rank === 11) add(seat, "jacks");
+      if (rank === 8) add(seat, "skips");
+    }
+    if (rank === 7) memo.by = seat;
+  }
+  if (kind === "draw") {
+    if (prev.owed) {
+      add(seat, "eaten", count);
+      add(memo.by ?? null, "stung", count);
+    }
+    add(seat, "handful", view.hands[seat].length);
+  }
+  roundCounts(prev, view, add);
+}
+
+// a round won, of a game of them
+function roundCounts(prev, view, add) {
+  if (view.rows.length !== prev.rows.length + 1) return;
+  const { by, points } = view.rows.at(-1);
+  if (by === null) return;
+  add(by, "finished");
+  if (points[by]) add(by, "jackpot", points[by]);
+}
+
+// Dominoes: doubles laid, tiles drawn, turns the others had to pass after
+// one's play, rounds won and the most points in one
+function dominoCounts(prev, view, add) {
+  const { kind, seat, tile, passed, n } = view.last;
+  if (n !== prev.last.n + 1) return;
+  if (kind === "draw") add(seat, "drawn");
+  if (kind === "play") {
+    const [a, b] = TILES[tile];
+    if (a === b) add(seat, "twins");
+    const others = (passed ?? []).filter((s) => s !== seat).length;
+    if (others) add(seat, "blocked", others);
+  }
+  roundCounts(prev, view, add);
+}
+
 // at every table but Okey, whose turns have a wait in them: a turn's time,
 // from the one before it, a Batak card a turn of its own (whoever takes a
 // trick leads the next); not one seen in part, across a gap.
@@ -590,6 +639,8 @@ const COUNTS = {
   snakes: snakesCounts,
   seabattle: seabattleCounts,
   yacht: yachtCounts,
+  pisyedili: sevenCounts,
+  dominoes: dominoCounts,
   ...Object.fromEntries(
     ROWS.map((kind) => [
       kind,
@@ -604,7 +655,7 @@ export const gameOf = (kind, mode) =>
 
 // the stats a game's summary has, worked out again for every game recorded
 // whenever this changes
-export const VERSION = 8;
+export const VERSION = 9;
 
 // The titles, in the order the full table shows them (Awards.jsx), each
 // for whoever did the most of it at that game's table: `of`, a player's
@@ -621,6 +672,8 @@ const EVERY = [
     "snakes",
     "seabattle",
     "yacht",
+    "pisyedili",
+    "dominoes",
   ],
   ...ROWS,
 ];
@@ -637,7 +690,7 @@ export const TITLES = {
   first: { name: "Early Bird" },
   big: { name: "Big Opener" },
   built: { name: "The Builder" },
-  finished: { name: "The Closer" },
+  finished: { name: "The Closer", in: ["okey", "pisyedili", "dominoes"] },
   late: { name: "Late Bloomer" },
   flourish: { name: "Showstopper" },
   missed: { name: "Missed It", in: ["okey", ...ROWS] },
@@ -698,6 +751,16 @@ export const TITLES = {
   zeros: { name: "Sunk Cost", in: ["yacht"] },
   firsts: { name: "First Time Lucky", in: ["yacht"] },
   topmark: { name: "Big Fish", amount: true, in: ["yacht"] },
+  stung: { name: "The Stinger", in: ["pisyedili"] },
+  eaten: { name: "Glutton for Punishment", in: ["pisyedili"] },
+  aces: { name: "Ace Up the Sleeve", in: ["pisyedili"] },
+  jacks: { name: "The Trendsetter", in: ["pisyedili"] },
+  skips: { name: "Traffic Warden", in: ["pisyedili"] },
+  handful: { name: "Hands Full", amount: true, in: ["pisyedili"] },
+  twins: { name: "Seeing Double", in: ["dominoes"] },
+  drawn: { name: "The Digger", in: ["dominoes"] },
+  blocked: { name: "Road Block", in: ["dominoes"] },
+  jackpot: { name: "Jackpot", amount: true, in: ["dominoes"] },
   struck: { name: "Sharpshooter", in: ["seabattle"] },
   splash: { name: "Making Waves", in: ["seabattle"] },
   volley: { name: "Dead Eye", amount: true, in: ["seabattle"] },
@@ -833,6 +896,13 @@ const between = (views, i) =>
 const sameName = (a, b) =>
   !!a && !!b && a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
 
+// the games whose score stands by itself, whoever it was played against: kept
+// for the high scores (StatsDialog.jsx)
+const SCORED = ["yacht", "wordtiles"];
+// in the game with nothing scored yet: whoever joins in the middle, or takes
+// a bot's seat, starts from points that aren't theirs
+const fromStart = (view, seat) => !!view.players?.[seat] && !view.score[seat];
+
 // Everyone who sat at the game, with what they did while sitting there (a
 // count goes to whoever had the seat then) and how it went for whoever had
 // each seat at the end; someone who left before it, none. A name that
@@ -865,7 +935,12 @@ function people(kind, views) {
   };
   views.forEach(({ view, gap }, i) => {
     for (const [seat, u] of Object.entries(seatsIn(kind, view))) {
-      const p = (byId[u.id] ??= { ids: [u.id], first: i, n: {} });
+      const p = (byId[u.id] ??= {
+        ids: [u.id],
+        first: i,
+        whole: SCORED.includes(kind) && fromStart(view, seat),
+        n: {},
+      });
       Object.assign(p, { name: u.name, bot: !!u.bot, seat: Number(seat) });
       p.last = i;
       lastIn[seat] = p;
@@ -910,13 +985,14 @@ function people(kind, views) {
     Object.assign(same, { name: p.name, seat: p.seat, last: p.last });
     same.result = p.result ?? same.result;
   }
-  return merged.map(({ ids, name, bot, seat, result, n }) => ({
+  return merged.map(({ ids, name, bot, seat, result, whole, n }) => ({
     id: ids[0],
     ids,
     name,
     bot,
     seat,
     result: result ?? null,
+    ...(whole && result && { score: end.score[seat] }),
     ...n,
   }));
 }

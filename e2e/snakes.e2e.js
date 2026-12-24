@@ -11,6 +11,7 @@ import {
   join,
   reopen,
   room,
+  settings,
 } from "./seats";
 
 // Snakes and ladders: two browsers, or against bots, its throws made to
@@ -209,4 +210,103 @@ test("an empty seat stops the game at its turn till it's closed in ⋯", async (
   await expect(
     page.getByRole("button", { name: /^(Close seat|Yeri kapat)/ }),
   ).toHaveCount(0);
+});
+
+test("the turn passes once the piece has stopped, for both", async ({
+  browser,
+}, info) => {
+  const at = room("snakes");
+  const ayse = await enter(browser, info, at, "snakes", "Ayşe");
+  await sit(ayse, 0);
+  const bora = await enter(browser, info, at, "snakes", "Bora");
+  await sit(bora, 1);
+  await expect(seat(ayse, 1)).toContainText("Bora", NET);
+  await ayse.getByRole("button", { name: START }).click();
+  await expect.poll(() => game(bora), NET).toBeTruthy();
+  await throws(ayse, 5);
+  // each look at Bora's page while it's hers to see: whose turn it says, and
+  // where the piece is, as their die comes to be theirs
+  const seen = bora.evaluate(
+    () =>
+      new Promise((done) => {
+        const looks = [];
+        const look = () => {
+          const said = document.querySelector(".tb-says p").textContent;
+          const piece = document.querySelector('[data-piece="0"]');
+          const at = Number(piece.dataset.square);
+          const theirs = !document.querySelector(".tb-die").disabled;
+          looks.push({ said, at, theirs });
+          if (theirs) done(looks);
+          else requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
+  await die(ayse).click();
+  const looks = await seen;
+  for (const { said, at, theirs } of looks) {
+    if (at < 6) expect([theirs, /Ayşe/.test(said)]).toEqual([false, true]);
+  }
+  expect(looks.some(({ at }) => at > 1 && at < 6)).toBe(true);
+  expect(looks.at(-1)).toMatchObject({ at: 6, theirs: true });
+  expect(looks.at(-1).said).not.toMatch(/Ayşe/);
+});
+
+// the roll before a game on, as on the site (useRoll.js)
+const rolls = () => (sessionStorage.roll = "1");
+const ROLL_FOR = /^(The opening roll picks|Baştaki zar neyi belirlesin)/;
+
+test("everyone sits in the order they rolled, or only the first is picked", async ({
+  browser,
+}, info) => {
+  const at = room("snakes");
+  const pages = [];
+  for (const [s, name] of ["Ayşe", "Bora", "Can"].entries()) {
+    const page = await enter(browser, info, at, "snakes", name, rolls);
+    await sit(page, s);
+    pages.push(page);
+  }
+  const [ayse, bora, can] = pages;
+  await expect(seat(ayse, 2)).toContainText("Can", NET);
+  const rolled = async (page, n) => {
+    const button = page.locator(".roll-plate button");
+    await expect(button).toBeVisible(NET);
+    await page.evaluate((n) => {
+      const was = Math.random;
+      Math.random = () => (n - 0.5) / 6;
+      document.querySelector(".roll-plate button").click();
+      Math.random = was;
+    }, n);
+  };
+  const names = (page) =>
+    page.evaluate(() => window.snakes.get().players.length) &&
+    page.locator(".tb-seat .name").allTextContents();
+  await ayse.getByRole("button", { name: START }).click();
+  // Can's the highest; the two level throw again
+  await rolled(ayse, 2);
+  await rolled(bora, 2);
+  await rolled(can, 5);
+  await rolled(ayse, 1);
+  await rolled(bora, 3);
+  await expect.poll(() => game(ayse), NET).toBeTruthy();
+  for (const page of pages)
+    await expect
+      .poll(async () => (await names(page)).join(), NET)
+      .toMatch(/Can.*Bora.*Ayşe/);
+  expect((await game(ayse)).turn).toBe(0);
+  await expect(die(can)).toBeEnabled(NET);
+  await expect(die(ayse)).toBeDisabled();
+
+  // only who goes first: the seats stay
+  await settings(ayse);
+  await ayse.getByLabel(ROLL_FOR).selectOption("first");
+  await ayse.keyboard.press("Escape");
+  await ayse.evaluate(() => window.snakes.set(null));
+  await bora.getByRole("button", { name: START }).click();
+  await rolled(can, 1);
+  await rolled(bora, 1);
+  await rolled(ayse, 4);
+  await expect.poll(() => game(can), NET).toBeTruthy();
+  expect((await game(can)).turn).toBe(2);
+  expect((await names(can)).join()).toMatch(/Can.*Bora.*Ayşe/);
 });

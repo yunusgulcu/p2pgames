@@ -864,3 +864,40 @@ test("sitting down moves nothing on the table @sizes", async ({
   );
   expect(Math.max(...moved)).toBeLessThan(1.5);
 });
+
+// the roll before a game on, as on the site (useRoll.js)
+test("everyone sits in the order they rolled, the highest speaking first", async ({
+  browser,
+}, info) => {
+  const rolls = () => {
+    sessionStorage.roll = "1";
+    sessionStorage.botPace = "200";
+  };
+  const page = await enter(
+    browser,
+    info,
+    room("batak"),
+    "batak",
+    "Ayşe",
+    rolls,
+  );
+  const at = (s) => page.locator(`[data-seat="${s}"]`);
+  await at(0).getByRole("button", { name: SIT }).click();
+  for (const s of [1, 2, 3])
+    await at(s).getByRole("button", { name: BOT }).click();
+  await page.getByRole("button", { name: START }).click();
+  const roll = page.locator(".roll-plate button");
+  await expect(async () => {
+    if (await roll.count()) await roll.click({ timeout: 300 });
+    await expect(page.locator(".ready-says")).toHaveText(
+      / (starts|başlıyor)$/,
+      { timeout: 300 },
+    );
+  }).toPass({ timeout: 20000 });
+  const order = await page.locator(".roll-seat > span").allTextContents();
+  await expect.poll(() => game(page), NET).toBeTruthy();
+  // the last of them deals, so the first speaks first
+  expect((await game(page)).dealer).toBe(3);
+  for (const [s, name] of order.entries())
+    await expect(at(s)).toContainText(name.replace("🤖 ", ""));
+});

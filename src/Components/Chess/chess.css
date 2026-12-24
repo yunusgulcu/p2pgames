@@ -32,6 +32,12 @@
   background: linear-gradient(135deg, #a98a3c, #96782f);
 }
 
+/* a move picked for the next turn, where from and where to */
+.ck-square.planned,
+.ck-square.dark.planned {
+  background: linear-gradient(135deg, #7fb0d6, #5d93bd);
+}
+
 /* the king in check */
 .ck-square.check,
 .ck-square.dark.check {

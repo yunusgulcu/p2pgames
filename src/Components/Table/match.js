@@ -41,4 +41,11 @@ export const givenTo = (state, seat, kind) => ({
 export const winsOf = (state, name) =>
   t(matchOver(state) ? `${name} wins the match!` : `${name} wins!`);
 export const nextOf = (state) =>
-  t(matchOver(state) ? "New match" : "Next game");
+  t(
+    // a game of rounds (Table's `hand`), still going
+    state?.phase === "over" && state.turn !== null
+      ? "Next round"
+      : matchOver(state)
+        ? "New match"
+        : "Next game",
+  );

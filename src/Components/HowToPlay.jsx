@@ -9,7 +9,8 @@ import { PRESETS } from "./Okey/rulesets";
 
 // How each game is played, as briefly as it goes, for anyone who comes
 // across the site with no one to teach them: what you're after, a turn,
-// how it's scored and how it ends; the mode being played's only. Opened
+// how it's scored and how it ends; the mode being played's only, and nothing
+// else: what more the table can do is a hint (Hint.jsx). Opened
 // by the corner's ? (root.jsx), at the Okey table from its ⋯
 // (TableMenu.jsx).
 const TTT =
@@ -35,12 +36,10 @@ const WORDS = {
   lines: [
     "2 to 6 players, seven tiles each. In your turn, lay a word in one line, joined to those on the board; the first goes over the middle.",
     "Drag your tiles to the board, or tap a square, then the word's letters; tap the square again to write down instead of across.",
-    "Try a word while the others play, and drag your tiles along the rack to arrange them: only you see it.",
     "Every word your tiles make has to be in the word list: Vikisözlük's words in Turkish, without endings, every form of a word in English, either in mixed.",
     "Each letter scores its number. A square's bonus counts once, for the tile laid on it: 2L and 3L the letter, 2W and 3W the word. All seven tiles at once: 50 more.",
     "★ stands for any letter, and scores nothing.",
     "Or swap any of your tiles, while the bag has seven, or pass.",
-    "A bot plays about as well as you do.",
     "It ends when someone's out of tiles and the bag's empty: they gain what the others hold, and the others lose it. Or after two turns each with no word. The highest score wins.",
   ],
 };
@@ -78,15 +77,6 @@ const KEYS = [
   ["M", "Say something"],
   ["Tab", "As you write: finish an emote's name, then on to the next match"],
 ];
-// what's said at the table (Talk.jsx), and who can read it: at every one,
-// and where there are more than two
-export const TALK =
-  "It goes to everyone in the room then, and no one who joins later; your browser keeps it till you close the tab.";
-export const ALONE =
-  "With three or more, pick who it's for, or tap their name: it goes to their device alone.";
-// at a table for more or fewer players
-export const JOIN =
-  "Come in the middle of a game? Join it from ⋯, level with whoever's last.";
 // where the card sits at the side, the table in view (how.float.css)
 const ASIDE = "(hover: hover) and (pointer: fine) and (orientation: landscape)";
 
@@ -120,7 +110,6 @@ export const RULES = {
         "Take turns drawing a line between two dots, side by side or one over the other: tap between them. The other starts the next game.",
         "Draw a box's fourth side and it's yours, and you draw again.",
         "Once every line's drawn, the most of the 25 boxes wins the game and a point.",
-        "Too far behind to win? Call it a game in ⋯, and it goes to the other.",
       ],
     },
   },
@@ -163,7 +152,6 @@ export const RULES = {
         "Take turns shooting at a square of the other's sea: red is a hit, white a miss. A finger's first tap aims, the second fires.",
         "A ship is sunk once every square of it's hit, and then it shows. Sink all five to win the game and a point.",
         "The other shoots first in the next game.",
-        "Lost already? Resign in ⋯.",
       ],
     },
   },
@@ -190,7 +178,36 @@ export const RULES = {
         "In your turn, turn two cards over. Everyone sees them.",
         "A pair is yours, and you go again. Two that differ are turned back, and the turn passes: remember where they are.",
         "Once every pair's found, the most pairs win.",
-        "A bot remembers only the last few cards turned.",
+      ],
+    },
+  },
+  pisyedili: {
+    pisyedili: {
+      title: "Pis yedili",
+      keys: [["D", "Draw a card, or pass"], ...BOARD_KEYS],
+      lines: [
+        "2 to 6 players, seven cards each; two decks from five players up. Be the first out of cards.",
+        "The round's first card is a club; its starter draws till there's one. That card has no power.",
+        "In your turn, play a card of the same suit or the same number as the last one. Or draw one from the deck, then play or pass.",
+        "7: the next player draws three cards and loses the turn, or plays a 7 on it, and the one after draws three more.",
+        "8: the next player is skipped. 10: the turn goes the other way round.",
+        "J: goes on any card but a J, or a 7 waiting to be answered; you name the suit to follow.",
+        "A: everyone else draws a card, and you play again. You can't go out on an ace.",
+        "The others count the cards they're left with: A 11, J 25, Q and K 10, the rest their number. Before that, each 7 in hand draws three more and each A one.",
+        "Going out on a J doubles everyone's points, on a 7 triples them. After four rounds the fewest points win.",
+      ],
+    },
+  },
+  dominoes: {
+    dominoes: {
+      title: "Dominoes",
+      keys: [["D", "Draw a tile"], ...BOARD_KEYS],
+      lines: [
+        "2 to 4 players, seven tiles each of the 28; the rest are the yard, face down.",
+        "Lay a tile at either end of the line, its number touching the same number. Tap it, and the end if it fits both, or drag it there.",
+        "With none that fits, draw from the yard till one does. Once the yard's empty, your turn is passed.",
+        "Out of tiles first, you win the round. If no one can play, whoever holds the fewest dots does; as few each, nobody.",
+        "The winner scores every dot left in the players' hands, and starts the next round. The first to 100 points wins.",
       ],
     },
   },
@@ -202,7 +219,6 @@ export const RULES = {
         "Take turns writing an S or an O: pick the letter below the squares, then tap an empty one. The other starts the next game.",
         "Make S-O-S in a line, across, down or diagonally, with any letters there, and it's yours, and you write again.",
         "Once every square's full, the most SOS wins the game and a point; as many each is a draw.",
-        "Lost already? Resign in ⋯.",
       ],
     },
   },
@@ -213,11 +229,10 @@ export const RULES = {
       lines: [
         "Race your 15 checkers round to your home, the last six points, then bear them off. The first to bear off all 15 wins.",
         "Tap Roll to throw the dice. Each die moves a checker that many points; a double moves four times. Every die that can be played must be.",
-        "Tap a checker, then where it goes, or drag it there; two quick taps on it and the game moves it.",
+        "Tap a checker, then where it goes, or drag it there.",
         "Two or more of the other's checkers close a point. A lone one is a blot: land on it to hit it, and it goes to the bar.",
         "A checker on the bar comes back in on the other's home board before anything else moves.",
         "A win is a point; a mars, the other having borne none off, is two. A die each decides who starts the first game; its winner starts the next.",
-        "Too far behind to win once you've passed each other? Call it a game in ⋯, and it goes to the other.",
       ],
     },
     checkers: {
@@ -246,12 +261,11 @@ export const RULES = {
       title: "Chess",
       keys: BOARD_KEYS,
       lines: [
-        "Tap a piece, then where it goes. White moves first, and you swap colours each game.",
+        "Tap a piece, then where it goes, or drag it there. White moves first, and you swap colours each game.",
         "Attack the other's king so that it can't get away, checkmate, to win the game and a point. A king in check has to be made safe at once.",
         "Castle by moving the king two squares towards a rook, with nothing between them and neither moved yet, unless the king is in check or crosses one.",
         "A pawn that has just gone two squares can be taken by one beside it as if it had gone one. A pawn reaching the far row becomes the piece you pick.",
         "A draw: no move left with the king not in check, the same position three times, 50 moves each with no pawn moved and nothing taken, or too few pieces left to win.",
-        "Lost already? Resign in ⋯. Agreed on a draw? Start a new game there.",
       ],
     },
   },
@@ -319,15 +333,10 @@ export const RULES = {
         "Any number of players, a card each: three rows of five numbers from 1 to 90.",
         "To play, pick your card from the spread before the game, by its colour or a number you like; it stays yours for the next games, or pick another. Tap it again to put it back.",
         "Anyone at the table turns the cage for the next number: its crank, till a ball drops into the small cup, then on till that's at the top. Or a tap, and it turns by itself.",
-        "Cover the numbers drawn on your card yourself: tap one, tap again to uncover it. The disc hides its number: drag it aside to check.",
-        "On a small screen, tap the ball for every number drawn so far.",
+        "Cover the numbers drawn on your card yourself: tap one, tap again to uncover it.",
         "Your card is yours alone till you call: any call, right or wrong, shows it to everyone, checked together.",
         "Call when a whole row is covered: the first to call takes the first line; then two rows take the second line, and the whole card Tombala, which ends the game.",
         "A call made on the same draw as the first shares the prize. A wrong call costs nothing but a laugh.",
-        "In ⋯ → Settings, the table can write down what each line and Tombala win.",
-        "🤖 seats a bot, as many as you like: it covers and calls, a little slower than you could, and leaves the drawing to you.",
-        "When the game ends, everyone's card shows as they left it, the closest first.",
-        "Open the room on a TV without sitting down: it shows the numbers drawn and every call. In ⋯ → Settings it can read them aloud.",
       ],
     },
   },
@@ -339,7 +348,6 @@ export const RULES = {
         "Bid in turn the tricks you'll take, at least 5 and more than the last bid, or pass, out for the deal. The last one in names trumps and leads; if everyone passes, the first to bid takes it at 4.",
         "Follow the suit led, higher than the highest of it on the table if you can. With none of it, trump, higher than a trump on the table if you can; with neither, play anything.",
         "No trump is led till one's been played. The highest trump takes the trick, or with none, the highest of the suit led; whoever takes it leads the next.",
-        "Tap a card before your turn and it's played once your turn comes, if it may be; tap it again to keep it.",
         "Each trick is a point. A bidder short of their bid, or anyone else who takes none, goes down: they lose the bid instead.",
         "Round each face a ring fills a trick at a time, the bidder's cut into their bid; anyone else still on none once tricks are being taken is ringed red. Trumps' cards have a gold edge.",
         "A game is 8 deals, or 4, 12, 16, 32 or endless (∞, till someone ends it in ⋯), as picked in ⋯ before it starts, each dealing in turn. The most points at the end wins.",
@@ -450,27 +458,6 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
           {lines.map((line) => (
             <li key={line}>{t(line)}</li>
           ))}
-          <li>
-            {t(
-              game === "okey"
-                ? "Tap your name to say something."
-                : "Tap the speech bubble to say something.",
-            )}{" "}
-            {t(TALK)}
-          </li>
-          {[
-            "okey",
-            "batak",
-            "tombala",
-            "wordtiles",
-            "memory",
-            "ludo",
-            "snakes",
-            "yacht",
-          ].includes(game) && <li>{t(ALONE)}</li>}
-          {["wordtiles", "memory", "ludo", "snakes", "yacht"].includes(
-            game,
-          ) && <li>{t(JOIN)}</li>}
         </ul>
         {hints && (
           <>

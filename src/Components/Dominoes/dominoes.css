@@ -1,0 +1,190 @@
+/* Dominoes (index.jsx), laid out as Table/around.css has it: the line on the
+   felt between the players and your tiles. Names start with dm-, clear of
+   Bootstrap 3's. */
+.dm-board {
+  grid-area: 1 / 1;
+  width: var(--wt-board);
+  height: var(--wt-board);
+}
+
+/* a domino (Tile.jsx), in units of half its length */
+.dm-body {
+  rx: var(--dm-round);
+  fill: #fbf6e8;
+  stroke: #8d7a55;
+  stroke-width: var(--dm-line);
+}
+
+.dm-tile path {
+  stroke: #8d7a55;
+  stroke-width: var(--dm-line);
+}
+
+.dm-tile circle {
+  fill: #222;
+}
+
+.dm-last .dm-body {
+  stroke: #ffd54f;
+  stroke-width: var(--dm-ring);
+}
+
+.dm-in {
+  animation: dm-in 0.25s ease-out;
+}
+
+@keyframes dm-in {
+  from {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+
+.dm-back .dm-body {
+  fill: #6d4c41;
+  stroke: #3e2723;
+}
+
+.dm-back path {
+  stroke: none;
+}
+
+/* where the tile picked could go, and what takes the tap there */
+.dm-would {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.dm-would .dm-body {
+  stroke: #ffd54f;
+  stroke-width: var(--dm-ring);
+}
+
+.dm-end {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.dm-says {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tb-gap);
+  font-size: var(--wt-text);
+}
+
+.dm-says p {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.dm-says p > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dm-says p > b {
+  font-size: var(--wt-says);
+}
+
+.dm-yard,
+.dm-yard:is(:hover, :active) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--tb-gap);
+  min-height: var(--tap);
+  padding: 0 var(--apart);
+  border-radius: var(--apart);
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+  color: #fff;
+  font-size: var(--wt-says);
+  transform: none;
+}
+
+.dm-yard svg {
+  width: var(--dm-yard);
+}
+
+/* your tiles lying two across or more, less tall where they're many */
+.dm-hand {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--dm-lying));
+  grid-auto-rows: var(--dm-row);
+  gap: var(--tb-gap);
+  min-height: 0;
+}
+
+.dm-hand button,
+.dm-hand button:is(:hover, :active) {
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--apart);
+  background: none;
+  box-shadow: none;
+  transform: none;
+  touch-action: none;
+}
+
+.dm-hand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(var(--wt-lift));
+}
+
+.dm-hand .no {
+  filter: brightness(0.62);
+}
+
+.dm-hand .gone {
+  opacity: 0.25;
+}
+
+.dm-hand .picked .dm-body {
+  stroke: #ffd54f;
+  stroke-width: var(--dm-ring);
+}
+
+/* the round over: what each had left */
+.dm-left {
+  --face: var(--wt-left);
+
+  display: grid;
+  gap: var(--tb-seat-gap);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dm-left li {
+  display: flex;
+  align-items: center;
+  gap: var(--tb-gap-up);
+  min-height: var(--dm-left);
+}
+
+.dm-left svg {
+  flex: 0 1 var(--dm-left-wide);
+  min-width: 0;
+  height: var(--dm-left);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-in {
+    animation: none;
+  }
+}
+
+/* upright: your tiles standing, seven across */
+@media (orientation: portrait) {
+  .dm-hand {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-auto-rows: var(--dm-standing);
+    gap: var(--tb-gap-up);
+  }
+}

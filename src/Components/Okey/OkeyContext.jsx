@@ -5,7 +5,12 @@ import { toast } from "react-hot-toast";
 import useSound from "use-sound";
 import { useParams } from "react-router-dom";
 import { useAuthStore, useVolume, made } from "../../hooks/useStore";
-import { useReadyCheck, useTogether, WAIT_READY } from "../../hooks/useRoom";
+import {
+  useReadyCheck,
+  useTogether,
+  WAIT_READY,
+  useRollOrder,
+} from "../../hooks/useRoom";
 import { useTurnNotice } from "../../hooks/useNotice";
 import * as okey from "./okey";
 import Drawing from "../Drawing";
@@ -26,7 +31,7 @@ import { useKnock } from "../knock";
 import Talk from "../Talk";
 import { useBell } from "../../hooks/useBell";
 import { useTestGame } from "../../hooks/useTestGame";
-import { useRoll } from "../../hooks/useRoll";
+import { order, useRoll } from "../../hooks/useRoll";
 import { botPace } from "../../utils/botPace";
 import { useSample } from "../../hooks/useSample";
 import { useWatch } from "../../hooks/useWatch";
@@ -321,6 +326,7 @@ export function OkeyProvider({ children }) {
   const deals = need.length
     ? startsHere
     : inIt.length > 0 && inIt[0].userKey === localID;
+  const [rollOrder] = useRollOrder();
   const [rolling, beginRoll] = useRoll({
     map,
     who:
@@ -335,10 +341,10 @@ export function OkeyProvider({ children }) {
     hold: paused || inIt.some((p) => !p.user),
     go: (roll, starter) => {
       const next = okey.startGame(
-        okeyState,
+        roll.ranked ? okey.sitAsRolled(okeyState, order(roll)) : okeyState,
         undefined,
         setupOf(okeyState),
-        roll.seats.indexOf(starter),
+        roll.ranked ? 0 : roll.seats.indexOf(starter),
       );
       if (next.gameState === "play") replaceState(map, next);
       else {
@@ -633,10 +639,15 @@ export function OkeyProvider({ children }) {
       const next = okey.startGame(okeyState, undefined, rules);
       // a failed start would still replace the table, seats and all
       if (next.gameState !== "play") toast(t(next.message));
-      else if (beginRoll) beginRoll(next.players.map((p) => p.id));
+      else if (beginRoll)
+        // partners picked each other: only who starts
+        beginRoll(
+          next.players.map((p) => p.id),
+          rollOrder && !rules.partners,
+        );
       else replaceState(map, next);
     },
-    [map, okeyState, paused, beginRoll],
+    [map, okeyState, paused, beginRoll, rollOrder],
   );
 
   // a tap on a tile of your rack picks it, or drops it from the pick

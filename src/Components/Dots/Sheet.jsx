@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { t } from "../../i18n";
 import { useChangedAt } from "../Table";
 import Spot, { useBoardKeys } from "../Table/Spot";
@@ -18,11 +18,15 @@ const INK_MS = 1000;
 const INK = ["x", "o"];
 const at = (x, y) => [X0 + CELL * x, Y0 + CELL * y];
 
+// a line's two dots
+const endsOf = (i) => {
+  const { x, y, down } = placeOf(i);
+  return [at(x, y), down ? at(x, y + 1) : at(x + 1, y)];
+};
+const straight = (i) => `M${endsOf(i).join("L")}`;
+
 function Line({ i, seat, fresh }) {
-  const [d] = useState(() => {
-    const { x, y, down } = placeOf(i);
-    return line(...at(x, y), ...(down ? at(x, y + 1) : at(x + 1, y)), 0.5);
-  });
+  const [d] = useState(() => line(...endsOf(i).flat(), 0.5));
   return (
     <g className={`tt-ink ${INK[seat]}${fresh ? " fresh" : ""}`}>
       <path className="db-line" d={d} pathLength="1" />
@@ -108,15 +112,17 @@ export default function Sheet({ state, table }) {
           ),
       )}
       {lines.map((seat, i) => (
-        <Spot
-          key={i}
-          id={i}
-          as="polygon"
-          className={`db-reach${playing && seat === null ? ` open ${INK[me]}` : ""}`}
-          data-line={i}
-          points={reachOf(i)}
-          onClick={() => playing && act(draw(state, me, i))}
-        />
+        <Fragment key={i}>
+          <Spot
+            id={i}
+            as="polygon"
+            className={`db-reach${playing && seat === null ? ` open ${INK[me]}` : ""}`}
+            data-line={i}
+            points={reachOf(i)}
+            onClick={() => playing && act(draw(state, me, i))}
+          />
+          <path className="db-would" d={straight(i)} />
+        </Fragment>
       ))}
       {lines.map(
         (seat, i) =>

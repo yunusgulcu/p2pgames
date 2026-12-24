@@ -23,8 +23,9 @@ Two-player board games can sit at the shared table (`Table/`), as Backgammon, Ch
 
 - **İsim Şehir Hayvan.** A letter drawn, everyone writes a name, a city, an animal… starting with it; a word someone else wrote too scores less. To settle: who judges a word.
 - **Adam asmaca (Hangman).** On Tic-tac-toe's paper, with its pen.
+- **Nine Men's Morris (Dokuz taş).** Two players, nine pieces each on three nested squares: three in a row takes one of the other's. To settle: whether a player down to three pieces may fly anywhere.
+- **A race across the board with walls.** First to the other side of a nine-by-nine board, for two or four: a turn moves your piece a square or puts up a wall two squares long, never one that leaves someone no way across. To settle: its name, in English and Turkish.
 - **Mahjong.** Four players and tiles, Okey's cousin. A big one: many tiles, and scoring with many rules.
-- **Crazy Eights.** Cards matched by suit or number, an eight changes the suit.
 - **Poker (Texas hold'em).** Chips, not money. Hands hidden as Okey's are.
 - **Papaz kaçtı (Old Maid).** Cards drawn from each other's hands, pairs laid down; whoever is left with the odd king loses. For kids.
 - **21 (Blackjack).** Against a dealer: a bot, or a player who deals. Chips, not money, as Poker's.
@@ -35,7 +36,6 @@ Two-player board games can sit at the shared table (`Table/`), as Backgammon, Ch
 - **Draw and guess.** One player draws a word, the others guess it. On Tic-tac-toe's paper, with its pen. To settle: the word lists, in English and Turkish.
 - **Card games: Pişti, King.** On Batak's deck, deal, card face, trick taker and sounds (`Cards/`), at the shared table seating four (`Table/`), each hand shown only to its player. To settle: what else they share (King's tricks are Batak's).
 - **Batak, more of it.** Eşli (partners across), two or three players, the ×10 scores some apps keep, and a match to a points target as well as a number of deals.
-- **Dominoes.** Tiles laid end to end, matching numbers, for two to four players. To settle: which game (block, draw, or one scored by the ends, like All Fives), partners at four as in Okey's eşli, and what it takes from the Okey table (tiles in a rack, the seats round a table).
 
 ## Site
 

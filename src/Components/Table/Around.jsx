@@ -13,7 +13,7 @@ export const nameAt = (table, s) =>
 
 // whose turn it is, or who won, in a few words
 export function saysOf(table) {
-  const { game, mine } = table;
+  const { shown: game, mine } = table;
   if (!game) return null;
   const { winners, turn } = game;
   if (winners)
@@ -31,24 +31,41 @@ export function saysOf(table) {
 export const listed = ({ game, seats, seated }) =>
   !game || seats.some((u, s) => game.players[s] && (!u || (u.bot && !seated)));
 
+// a plate's `info` (Table) at a table that `counts`: how many a seat holds,
+// `title` what of, or a round over, what it brought them (`points`)
+export const held = (n, title) => ({
+  value: (
+    <span className="tb-counts">
+      <i className="tb-held" /> {n}
+    </span>
+  ),
+  title,
+});
+export const brought = (points) => ({
+  value: <span className="tb-counts">+{points}</span>,
+  title: t("This round"),
+});
+
 // A table of two to six round a board (around.css), in Table's box: the
 // players' plates (`plate`), in a game those in it (its `players`) and
 // whoever's come for the next; `children`, the board (.tb-middle) and
 // what's beside it (.tb-side). `playing`: this page has a hand in it.
 // `colours`: whose what is on the board is told by their colour. `bare`: the
-// players' plates only when `listed`.
+// players' plates only when `listed`. `counts`: hands are hidden, and how many
+// each holds is on their plate (`held`).
 export default function Around({
   table,
   plate,
   playing,
   colours,
+  counts,
   bare,
   children,
 }) {
   const { game, seats } = table;
   return (
     <div
-      className={`tb-around${playing ? " playing" : ""}${colours ? " colours" : ""}`}
+      className={`tb-around${playing ? " playing" : ""}${colours ? " colours" : ""}${counts ? " counts" : ""}`}
       data-felt=""
     >
       {(!bare || listed(table)) && (

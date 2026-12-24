@@ -72,9 +72,11 @@ test("let go with a ball in the holder, the turn left to the top brings it out, 
   }
 });
 
-test("asked for right after a number, the drum turns longer: fifteen seconds apart", () => {
-  assert.equal(spinFor(0), 15000);
-  assert.equal(spinFor(2000), 13000);
+test("asked for right after a number, the drum turns longer: as far apart as the table picked", () => {
+  assert.equal(spinFor(0), 10000);
+  assert.equal(spinFor(2000), 8000);
+  assert.equal(spinFor(2000, 20), 18000);
+  assert.equal(spinFor(0, 5), 5000);
   assert.equal(spinFor(60000), 5000);
 });
 

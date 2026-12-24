@@ -5,6 +5,7 @@ import { Face } from "../Table/Face";
 import NextTap from "../Table/NextTap";
 import Start from "../Table/Start";
 import Die from "../Table/Die";
+import { THROW_MS } from "../Table/toss";
 import Board from "./Board";
 import bot from "./bot";
 import { closeSeat, joinSeat, movable, move, newGame, roll } from "./rules";
@@ -22,6 +23,7 @@ export default function Ludo() {
     min: 2,
     closeSeat,
     joinSeat,
+    shows: (last) => (last.kind === "roll" ? THROW_MS : showMs(last)),
   });
   const { game, seats, mine } = table;
   const state = game ?? EMPTY;
@@ -35,7 +37,8 @@ export default function Ludo() {
     tok,
   );
   // yours to throw; thrown, with one piece it can move, a tap moves that
-  const can = game && mine.includes(game.turn) ? movable(game) : null;
+  const yours = game && !table.showing && mine.includes(game.turn);
+  const can = yours ? movable(game) : null;
   const press = !can
     ? null
     : game.die === null
@@ -43,7 +46,7 @@ export default function Ludo() {
       : can.length === 1
         ? () => table.act(move(game, game.turn, can[0]))
         : null;
-  const next = game && game.turn === null && table.deal;
+  const next = game && !table.showing && game.turn === null && table.deal;
   useKey("n", next);
   return (
     <Table

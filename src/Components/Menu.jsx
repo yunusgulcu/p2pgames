@@ -73,106 +73,16 @@ const tile = (
     </text>
   </>
 );
-// `links`: the addresses that open a new room at it (main.jsx)
+// the ones most likely picked first, a guess. `links`: the addresses that open
+// a new room at it (main.jsx)
 export const PLAYS = [
   {
-    game: "tictactoe",
-    mode: "classic",
-    links: ["tictactoe", "xox"],
-    name: t("Tic-tac-toe"),
-    kind: t("Classic"),
-    icon: (
-      <>
-        {paper}
-        {x([8, 8], 10, 3)}
-        {o([27, 27], 6, 3)}
-      </>
-    ),
-  },
-  {
-    game: "tictactoe",
-    mode: "super",
-    links: ["supertictactoe", "superxox"],
-    name: t("Tic-tac-toe"),
-    kind: t("Super"),
-    icon: (
-      <>
-        {paper}
-        <path
-          d="M14 3v34M26 3v34M3 14h34M3 26h34"
-          stroke="#333"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        {x([5, 5], 5, 1.8)}
-        {o([20, 20], 3, 1.8)}
-        {x([29, 29], 5, 1.8)}
-        {o([32, 8], 3, 1.8)}
-      </>
-    ),
-  },
-  // on the same paper
-  {
-    game: "dots",
-    links: ["dots", "dotsandboxes"],
-    name: t("Dots and boxes"),
-    icon: (
-      <>
-        {paper}
-        <path
-          d="M10.5 12l8 1.5-8 2 8 1.5-8 2M20.5 12l8 1.5-8 2 8 1.5-8 2"
-          fill="none"
-          stroke="#c62828"
-          strokeWidth="1.4"
-          opacity="0.6"
-        />
-        <path
-          d="M10 10h20M10 20h20M10 10v20M20 10v10M30 10v10"
-          stroke="#2747a0"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        {[10, 20, 30].flatMap((x) =>
-          [10, 20, 30].map((y) => (
-            <circle key={`${x}-${y}`} cx={x} cy={y} r="2" fill="#333" />
-          )),
-        )}
-      </>
-    ),
-  },
-  {
-    game: "sos",
-    links: ["sos"],
-    name: "SOS",
-    icon: (
-      <>
-        {paper}
-        {[
-          ["S", 5, "#2747a0"],
-          ["O", 15, "#c62828"],
-          ["S", 25, "#2747a0"],
-        ].map(([l, at, fill]) => (
-          <text
-            key={at}
-            x={at + 5}
-            y={at + 9}
-            textAnchor="middle"
-            fontSize="13"
-            fontWeight="800"
-            fill={fill}
-          >
-            {l}
-          </text>
-        ))}
-        <path
-          d="M4 3.5 36 35.5"
-          stroke="#2747a0"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          opacity="0.7"
-        />
-      </>
-    ),
+    // its rules picked in its lobby (⋯ → Rules), Americano's till then
+    game: "okey",
+    links: PUBLIC.okey,
+    name: "Okey",
+    kinds: { americano: t("Americano"), classic: t("Classic"), 101: "101" },
+    icon: tile,
   },
   {
     game: "backgammon",
@@ -189,63 +99,6 @@ export const PLAYS = [
         <circle cx="26" cy="29" r="5.5" fill="#2a2a2a" stroke="#000" />
       </>
     ),
-  },
-  {
-    game: "backgammon",
-    mode: "checkers",
-    links: ["checkers"],
-    name: t("Checkers"),
-    icon: (
-      <>
-        <rect width="40" height="40" fill="#ead9c0" />
-        <path
-          d="M10 0h10v10H10zM30 0h10v10H30zM0 10h10v10H0zM20 10h10v10H20zM10 20h10v10H10zM30 20h10v10H30zM0 30h10v10H0zM20 30h10v10H20z"
-          fill="#5a3820"
-        />
-        {black(25, 15)}
-        {white(15, 25)}
-      </>
-    ),
-  },
-  {
-    game: "backgammon",
-    mode: "dama",
-    links: ["dama"],
-    name: t("Dama"),
-    icon: (
-      <>
-        <rect width="40" height="40" fill="#e2c48f" />
-        <path
-          d="M10 0v40M20 0v40M30 0v40M0 10h40M0 20h40M0 30h40"
-          stroke="#8a6436"
-        />
-        {black(15, 15)}
-        {black(25, 15)}
-        {white(15, 25)}
-        {white(25, 25)}
-      </>
-    ),
-  },
-  // two squares' pieces
-  {
-    game: "chess",
-    links: ["chess", "satranc"],
-    name: t("Chess"),
-    icon: (
-      <>
-        <rect width="40" height="40" fill="#ead9c0" />
-        <path d="M20 0h20v20H20zM0 20h20v20H0z" fill="#6e4b33" />
-        <image href={king} x="1" y="1" width="38" height="38" />
-      </>
-    ),
-  },
-  {
-    // its rules picked in its lobby (⋯ → Rules), Americano's till then
-    game: "okey",
-    links: PUBLIC.okey,
-    name: "Okey",
-    kinds: { americano: t("Americano"), classic: t("Classic"), 101: "101" },
-    icon: tile,
   },
   {
     // its mode, a match's length, picked at the table (⋯), as Go's size
@@ -296,54 +149,134 @@ export const PLAYS = [
       </>
     ),
   },
-  // two rows of pits, glass stones in them, and the stores
+  // two squares' pieces
   {
-    game: "mangala",
-    links: ["mangala"],
-    name: "Mangala",
+    game: "chess",
+    links: ["chess", "satranc"],
+    name: t("Chess"),
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#ead9c0" />
+        <path d="M20 0h20v20H20zM0 20h20v20H0z" fill="#6e4b33" />
+        <image href={king} x="1" y="1" width="38" height="38" />
+      </>
+    ),
+  },
+  {
+    // how many rounds, picked at the table (⋯)
+    game: "pisyedili",
+    links: ["pisyedili"],
+    name: "Pis yedili",
+    // a seven on the felt, another under it
     icon: (
       <>
         <rect width="40" height="40" fill="#2a6a1f" />
-        <rect x="2" y="9" width="36" height="22" rx="5" fill="#7a4c2a" />
-        <g fill="#3f2511">
-          <rect x="4" y="12" width="5" height="16" rx="2.5" />
-          <rect x="31" y="12" width="5" height="16" rx="2.5" />
-          {[13, 20, 27].flatMap((x) =>
-            [15.5, 24.5].map((y) => (
-              <circle key={`${x}-${y}`} cx={x} cy={y} r="3" />
-            )),
-          )}
+        <g stroke="#bbb" strokeWidth="0.8" fill="#fffdf8">
+          <rect
+            x="7"
+            y="7"
+            width="18"
+            height="26"
+            rx="2"
+            transform="rotate(-14 16 20)"
+          />
+          <rect x="15" y="7" width="18" height="26" rx="2" />
         </g>
+        <text
+          x="24"
+          y="21"
+          textAnchor="middle"
+          fontSize="15"
+          fontWeight="800"
+          fill="#1c1c1c"
+        >
+          7
+        </text>
+        <text x="24" y="31" textAnchor="middle" fontSize="11" fill="#1c1c1c">
+          ♣
+        </text>
+      </>
+    ),
+  },
+  {
+    game: "yacht",
+    links: PUBLIC.yacht,
+    name: t("Yacht"),
+    // a sail of a die over the water
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#4fc3f7" />
+        <path d="M0 31q5-3 10 0t10 0 10 0 10 0v9H0z" fill="#1565c0" />
+        <path d="M7 27h26l-4 6H11z" fill="#6d4c41" />
+        <rect x="10" y="5" width="20" height="20" rx="4" fill="#fffdf6" />
+        <path d="M20 25v3" stroke="#6d4c41" strokeWidth="2" />
         {[
-          [12, 15, "#5cc4e8"],
-          [14.2, 16.3, "#f2b134"],
-          [20, 24.5, "#ef7d6d"],
-          [26, 15, "#7dcf6b"],
-          [28, 16.5, "#5cc4e8"],
-          [33.5, 17, "#f2b134"],
-          [33.2, 21, "#ef7d6d"],
-          [6.5, 23, "#7dcf6b"],
-        ].map(([x, y, fill]) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" fill={fill} />
+          [15, 10],
+          [25, 10],
+          [20, 15],
+          [15, 20],
+          [25, 20],
+        ].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="2" fill="#222" />
         ))}
       </>
     ),
   },
-  // its board's size picked at the table (its ⋯): the rules are the same
   {
-    game: "go",
-    links: ["go"],
-    name: "Go",
+    // its language picked at the table, before Start: at first the one the
+    // page of whoever opens it is in
+    game: "wordtiles",
+    links: ["wordtiles", "kelime"],
+    first: () => (turkish ? "tr" : "en"),
+    name: t("Word tiles"),
+    kinds: { tr: t("Turkish"), en: t("English"), mixed: t("Mixed") },
+    // two letter tiles on its board
     icon: (
       <>
-        <rect width="40" height="40" fill="#dcb06b" />
-        <path
-          d="M8 0v40M20 0v40M32 0v40M0 8h40M0 20h40M0 32h40"
-          stroke="#7a5626"
-        />
-        <circle cx="20" cy="20" r="7" fill="#1c1c1c" />
-        <circle cx="18" cy="18" r="2" fill="#555" />
-        <circle cx="32" cy="32" r="7" fill="#f7f5ee" stroke="#bbb" />
+        <rect width="40" height="40" fill="#eadfc8" />
+        <path d="M0 10h40M0 30h40M20 0v40" stroke="#5b3a1e" strokeWidth="0.8" />
+        {["A", "Z"].map((l, i) => (
+          <g key={l} transform={`translate(${i * 18} 0)`}>
+            <rect x="3" y="12" width="16" height="17" rx="2.5" fill="#cbb68a" />
+            <rect x="3" y="11" width="16" height="16" rx="2.5" fill="#fbf6e8" />
+            <text
+              x="11"
+              y="23.5"
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="800"
+              fill="#222"
+            >
+              {l}
+            </text>
+          </g>
+        ))}
+      </>
+    ),
+  },
+  {
+    // to how many points, picked at the table (⋯)
+    game: "dominoes",
+    links: ["dominoes", "domino"],
+    name: t("Dominoes"),
+    // two tiles end to end, five to five
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#2a6a1f" />
+        <g fill="#fbf6e8" stroke="#8d7a55" strokeWidth="0.8">
+          <rect x="3" y="4" width="15" height="30" rx="2.5" />
+          <rect x="18.5" y="19" width="18.5" height="15" rx="2.5" />
+        </g>
+        <path d="M5 19h11" stroke="#8d7a55" />
+        {[
+          [10.5, 11.5],
+          ...[6.5, 14.5].flatMap((x) => [22.5, 30.5].map((y) => [x, y])),
+          [10.5, 26.5],
+          ...[22, 33.5].flatMap((x) => [22.5, 30.5].map((y) => [x, y])),
+          [27.75, 26.5],
+        ].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" fill="#222" />
+        ))}
       </>
     ),
   },
@@ -363,6 +296,34 @@ export const PLAYS = [
         <circle cx="20" cy="33" r="5" fill="#f7f5ee" />
         <circle cx="20" cy="20" r="5" fill="#1c1c1c" />
         <circle cx="33" cy="33" r="5" fill="#f7f5ee" />
+      </>
+    ),
+  },
+  {
+    game: "seabattle",
+    links: ["seabattle", "amiralbatti"],
+    name: t("Sea battle"),
+    // a ship on its sea, hit once
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#1d5f8a" />
+        <path
+          d="M10 0v40M20 0v40M30 0v40M0 10h40M0 20h40M0 30h40"
+          stroke="#fff"
+          strokeWidth="0.6"
+          opacity="0.35"
+        />
+        <path
+          d="M5 15.5h21q6 1 9 4.5-3 3.5-9 4.5H5q-2-4.5 0-9z"
+          fill="#b9c2c9"
+          stroke="#37474f"
+        />
+        <circle cx="11" cy="20" r="2" fill="#78868f" />
+        <path
+          d="M22 13l2 4.5 5-1.5-2.5 4 3.5 3.5-5-.3L22 28l-2-4.8-5 .3 3.5-3.5L16 16l4 1.5z"
+          fill="#e53935"
+          stroke="#ffd54f"
+        />
       </>
     ),
   },
@@ -403,6 +364,25 @@ export const PLAYS = [
     ),
   },
   {
+    game: "backgammon",
+    mode: "dama",
+    links: ["dama"],
+    name: t("Dama"),
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#e2c48f" />
+        <path
+          d="M10 0v40M20 0v40M30 0v40M0 10h40M0 20h40M0 30h40"
+          stroke="#8a6436"
+        />
+        {black(15, 15)}
+        {black(25, 15)}
+        {white(15, 25)}
+        {white(25, 25)}
+      </>
+    ),
+  },
+  {
     game: "ludo",
     links: ["ludo", "kizmabirader"],
     name: t("Ludo"),
@@ -429,6 +409,53 @@ export const PLAYS = [
             <path d="M-7 11c0-6 4-7 4-11h6c0 4 4 5 4 11z" />
             <circle cy="-3" r="5" />
           </g>
+        ))}
+      </>
+    ),
+  },
+  {
+    game: "tictactoe",
+    mode: "classic",
+    links: ["tictactoe", "xox"],
+    name: t("Tic-tac-toe"),
+    kind: t("Classic"),
+    icon: (
+      <>
+        {paper}
+        {x([8, 8], 10, 3)}
+        {o([27, 27], 6, 3)}
+      </>
+    ),
+  },
+  // two rows of pits, glass stones in them, and the stores
+  {
+    game: "mangala",
+    links: ["mangala"],
+    name: "Mangala",
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#2a6a1f" />
+        <rect x="2" y="9" width="36" height="22" rx="5" fill="#7a4c2a" />
+        <g fill="#3f2511">
+          <rect x="4" y="12" width="5" height="16" rx="2.5" />
+          <rect x="31" y="12" width="5" height="16" rx="2.5" />
+          {[13, 20, 27].flatMap((x) =>
+            [15.5, 24.5].map((y) => (
+              <circle key={`${x}-${y}`} cx={x} cy={y} r="3" />
+            )),
+          )}
+        </g>
+        {[
+          [12, 15, "#5cc4e8"],
+          [14.2, 16.3, "#f2b134"],
+          [20, 24.5, "#ef7d6d"],
+          [26, 15, "#7dcf6b"],
+          [28, 16.5, "#5cc4e8"],
+          [33.5, 17, "#f2b134"],
+          [33.2, 21, "#ef7d6d"],
+          [6.5, 23, "#7dcf6b"],
+        ].map(([x, y, fill]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" fill={fill} />
         ))}
       </>
     ),
@@ -462,58 +489,6 @@ export const PLAYS = [
     ),
   },
   {
-    game: "seabattle",
-    links: ["seabattle", "amiralbatti"],
-    name: t("Sea battle"),
-    // a ship on its sea, hit once
-    icon: (
-      <>
-        <rect width="40" height="40" fill="#1d5f8a" />
-        <path
-          d="M10 0v40M20 0v40M30 0v40M0 10h40M0 20h40M0 30h40"
-          stroke="#fff"
-          strokeWidth="0.6"
-          opacity="0.35"
-        />
-        <path
-          d="M5 15.5h21q6 1 9 4.5-3 3.5-9 4.5H5q-2-4.5 0-9z"
-          fill="#b9c2c9"
-          stroke="#37474f"
-        />
-        <circle cx="11" cy="20" r="2" fill="#78868f" />
-        <path
-          d="M22 13l2 4.5 5-1.5-2.5 4 3.5 3.5-5-.3L22 28l-2-4.8-5 .3 3.5-3.5L16 16l4 1.5z"
-          fill="#e53935"
-          stroke="#ffd54f"
-        />
-      </>
-    ),
-  },
-  {
-    game: "yacht",
-    links: PUBLIC.yacht,
-    name: t("Yacht"),
-    // a sail of a die over the water
-    icon: (
-      <>
-        <rect width="40" height="40" fill="#4fc3f7" />
-        <path d="M0 31q5-3 10 0t10 0 10 0 10 0v9H0z" fill="#1565c0" />
-        <path d="M7 27h26l-4 6H11z" fill="#6d4c41" />
-        <rect x="10" y="5" width="20" height="20" rx="4" fill="#fffdf6" />
-        <path d="M20 25v3" stroke="#6d4c41" strokeWidth="2" />
-        {[
-          [15, 10],
-          [25, 10],
-          [20, 15],
-          [15, 20],
-          [25, 20],
-        ].map(([x, y]) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r="2" fill="#222" />
-        ))}
-      </>
-    ),
-  },
-  {
     game: "memory",
     links: ["memory", "hafiza"],
     name: t("Memory"),
@@ -540,34 +515,82 @@ export const PLAYS = [
     ),
   },
   {
-    // its language picked at the table, before Start: at first the one the
-    // page of whoever opens it is in
-    game: "wordtiles",
-    links: ["wordtiles", "kelime"],
-    first: () => (turkish ? "tr" : "en"),
-    name: t("Word tiles"),
-    kinds: { tr: t("Turkish"), en: t("English"), mixed: t("Mixed") },
-    // two letter tiles on its board
+    game: "sos",
+    links: ["sos"],
+    name: "SOS",
     icon: (
       <>
-        <rect width="40" height="40" fill="#eadfc8" />
-        <path d="M0 10h40M0 30h40M20 0v40" stroke="#5b3a1e" strokeWidth="0.8" />
-        {["A", "Z"].map((l, i) => (
-          <g key={l} transform={`translate(${i * 18} 0)`}>
-            <rect x="3" y="12" width="16" height="17" rx="2.5" fill="#cbb68a" />
-            <rect x="3" y="11" width="16" height="16" rx="2.5" fill="#fbf6e8" />
-            <text
-              x="11"
-              y="23.5"
-              textAnchor="middle"
-              fontSize="12"
-              fontWeight="800"
-              fill="#222"
-            >
-              {l}
-            </text>
-          </g>
+        {paper}
+        {[
+          ["S", 5, "#2747a0"],
+          ["O", 15, "#c62828"],
+          ["S", 25, "#2747a0"],
+        ].map(([l, at, fill]) => (
+          <text
+            key={at}
+            x={at + 5}
+            y={at + 9}
+            textAnchor="middle"
+            fontSize="13"
+            fontWeight="800"
+            fill={fill}
+          >
+            {l}
+          </text>
         ))}
+        <path
+          d="M4 3.5 36 35.5"
+          stroke="#2747a0"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          opacity="0.7"
+        />
+      </>
+    ),
+  },
+  // on Tic-tac-toe's paper
+  {
+    game: "dots",
+    links: ["dots", "dotsandboxes"],
+    name: t("Dots and boxes"),
+    icon: (
+      <>
+        {paper}
+        <path
+          d="M10.5 12l8 1.5-8 2 8 1.5-8 2M20.5 12l8 1.5-8 2 8 1.5-8 2"
+          fill="none"
+          stroke="#c62828"
+          strokeWidth="1.4"
+          opacity="0.6"
+        />
+        <path
+          d="M10 10h20M10 20h20M10 10v20M20 10v10M30 10v10"
+          stroke="#2747a0"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        {[10, 20, 30].flatMap((x) =>
+          [10, 20, 30].map((y) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r="2" fill="#333" />
+          )),
+        )}
+      </>
+    ),
+  },
+  {
+    game: "backgammon",
+    mode: "checkers",
+    links: ["checkers"],
+    name: t("Checkers"),
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#ead9c0" />
+        <path
+          d="M10 0h10v10H10zM30 0h10v10H30zM0 10h10v10H0zM20 10h10v10H20zM10 20h10v10H10zM30 20h10v10H30zM0 30h10v10H0zM20 30h10v10H20z"
+          fill="#5a3820"
+        />
+        {black(25, 15)}
+        {white(15, 25)}
       </>
     ),
   },
@@ -589,6 +612,46 @@ export const PLAYS = [
         ))}
         <circle cx="12" cy="20" r="3.6" fill="#f7f5ee" stroke="#bbb" />
         <circle cx="28" cy="28" r="3.6" fill="#f7f5ee" stroke="#bbb" />
+      </>
+    ),
+  },
+  // its board's size picked at the table (its ⋯): the rules are the same
+  {
+    game: "go",
+    links: ["go"],
+    name: "Go",
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#dcb06b" />
+        <path
+          d="M8 0v40M20 0v40M32 0v40M0 8h40M0 20h40M0 32h40"
+          stroke="#7a5626"
+        />
+        <circle cx="20" cy="20" r="7" fill="#1c1c1c" />
+        <circle cx="18" cy="18" r="2" fill="#555" />
+        <circle cx="32" cy="32" r="7" fill="#f7f5ee" stroke="#bbb" />
+      </>
+    ),
+  },
+  {
+    game: "tictactoe",
+    mode: "super",
+    links: ["supertictactoe", "superxox"],
+    name: t("Tic-tac-toe"),
+    kind: t("Super"),
+    icon: (
+      <>
+        {paper}
+        <path
+          d="M14 3v34M26 3v34M3 14h34M3 26h34"
+          stroke="#333"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        {x([5, 5], 5, 1.8)}
+        {o([20, 20], 3, 1.8)}
+        {x([29, 29], 5, 1.8)}
+        {o([32, 8], 3, 1.8)}
       </>
     ),
   },

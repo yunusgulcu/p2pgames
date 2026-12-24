@@ -207,8 +207,9 @@
   display: none;
 }
 
-/* what Ones to Sixes come to, and the bonus: greyed, lit once it's got; in
-   halves one line of numbers, as the totals' beside it */
+/* what Ones to Sixes come to, and the bonus: greyed, lit once it's got,
+   crossed out once it's missed; in halves one line of numbers, as the
+   totals' beside it */
 .yt-line.yt-sub > * {
   background: #dddccb;
 }
@@ -217,6 +218,14 @@
   background: #c8e6c9;
   color: #1b5e20;
   font-weight: 700;
+}
+
+.yt-sub .missed {
+  text-decoration: line-through;
+}
+
+.yt-sub :is(.missed, s) {
+  color: #6b6a5e;
 }
 
 .yt-sub .yt-name small {
@@ -294,6 +303,12 @@
 
   .yt-sub .yt-mark small {
     display: inline;
+  }
+
+  /* the bonus has a line of its own to be crossed out in */
+  .yt-sub .missed {
+    color: inherit;
+    text-decoration: none;
   }
 
   .yt-head button {

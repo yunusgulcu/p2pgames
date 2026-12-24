@@ -18,6 +18,8 @@ import * as ludo from "../Ludo/rules";
 import * as snakes from "../Snakes/rules";
 import * as seabattle from "../SeaBattle/rules";
 import * as yacht from "../Yacht/rules";
+import * as pisyedili from "../PisYedili/rules";
+import * as dominoes from "../Dominoes/rules";
 import { JOKER } from "../WordTiles/letters";
 import * as words from "../WordTiles/rules";
 import {
@@ -937,6 +939,66 @@ test("ludo: pieces sent back, by whom and whose, sixes, and rolls that moved not
   assert.deepEqual([b.returned, b.stuck, b.sent], [1, 1, undefined]);
 });
 
+test("pis yedili: cards drawn for 7s, aces and jacks, rounds won", () => {
+  const states = [];
+  const go = (s) => states.push(s) && s;
+  const of = (s) => ({
+    ...s,
+    seats: ["a", "b"].map((id) => ({ id, name: id })),
+  });
+  let s = pisyedili.newGame(null, ["a", "b"], "1", { starter: 0 });
+  // 7♠ A♠ J♥ 2♦, 4♠ 5♦ and the 9♠ on the table
+  const deck = [20, 21, 22, 23, 24, 25, 26, 27];
+  s = go(
+    of({
+      ...s,
+      hands: [
+        [5, 12, 22 + 0, 39],
+        [2, 42],
+      ],
+      pile: [7],
+      suit: 0,
+      deck,
+    }),
+  );
+  s = go(of(pisyedili.play(s, 0, 5)));
+  s = go(of(pisyedili.draw(s, 1)));
+  s = go(of(pisyedili.play(s, 0, 12)));
+  s = go(of(pisyedili.play(s, 0, 22, 3)));
+  s = go(of(pisyedili.play(s, 1, 42)));
+  go(of(pisyedili.play(s, 0, 39)));
+  const { players } = summarize(
+    { id: "py", kind: "pisyedili", mode: "1", me: "a" },
+    record("pisyedili", states),
+  );
+  const [a, b] = players;
+  assert.deepEqual([a.stung, a.aces, a.jacks, a.finished], [3, 1, 1, 1]);
+  assert.deepEqual([b.eaten, b.handful], [3, 5]);
+});
+
+test("dominoes: doubles, tiles drawn, turns blocked, the most won at once", () => {
+  const states = [];
+  const go = (s) => states.push(s) && s;
+  const of = (s) => ({
+    ...s,
+    seats: ["a", "b"].map((id) => ({ id, name: id })),
+  });
+  let s = dominoes.newGame(null, ["a", "b"], "50", { starter: 0 });
+  // 1-1 and 1-2, then 0-0 on its own, with 6-6 to draw
+  s = go(of({ ...s, hands: [[7, 8, 13], [0]], yard: [27] }));
+  s = go(of(dominoes.play(s, 0, 7, 1)));
+  s = go(of(dominoes.draw(s, 1)));
+  s = go(of(dominoes.play(s, 0, 8, 1)));
+  go(of(dominoes.play(s, 0, 13, 1)));
+  const { players } = summarize(
+    { id: "dm", kind: "dominoes", mode: "50", me: "a" },
+    record("dominoes", states),
+  );
+  const [a, b] = players;
+  assert.deepEqual([a.twins, a.blocked, a.jackpot], [2, 1, 12]);
+  assert.equal(b.drawn, 1);
+});
+
 test("yacht: yachts, straights, places for 0, first rolls, the best mark", () => {
   const seats = [ayse, { id: "b", name: "Bora" }];
   let s = yacht.newGame(null, ["a", "b"]);
@@ -962,6 +1024,30 @@ test("yacht: yachts, straights, places for 0, first rolls, the best mark", () =>
   const [a, b] = [0, 1].map((seat) => players.find((p) => p.seat === seat));
   assert.deepEqual([a.yachts, a.zeros, a.firsts, a.topmark], [1, 1, 2, 50]);
   assert.deepEqual([b.straights, b.firsts, b.topmark], [1, 1, 15]);
+  assert.deepEqual([a.score, b.score], s.score);
+});
+
+test("a score's kept for who played it from the start, not for one come in the middle", () => {
+  let s = yacht.newGame(null, ["a", "b", null]);
+  const seats = [ayse, { id: "x", name: "Tonton", bot: true }];
+  const states = [{ ...s, seats }];
+  const go = (next, who = states.at(-1).seats) =>
+    states.push({ ...(s = next), seats: who });
+  for (const seat of [0, 1]) {
+    go(yacht.roll(s, seat, () => 6));
+    go(yacht.mark(s, seat, 5));
+  }
+  // Bora in the bot's place, and Can in a new one
+  const both = [ayse, { id: "b", name: "Bora" }, { id: "c", name: "Can" }];
+  go(yacht.joinSeat(s, 2, "c"), both);
+  const { players } = summarize(
+    { id: "yj", kind: "yacht", mode: null, me: "a" },
+    record("yacht", states),
+  );
+  const scores = players.map((p) => [p.name, p.score]);
+  assert.deepInclude(scores, ["Ayşe", 30]);
+  assert.deepInclude(scores, ["Bora", undefined]);
+  assert.deepInclude(scores, ["Can", undefined]);
 });
 
 test("seabattle: shots that hit, in the water, and the longest run of hits", () => {

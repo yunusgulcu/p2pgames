@@ -4,11 +4,12 @@ import { sum, uniqBy } from "lodash-es";
 import { toast } from "react-hot-toast";
 import { OkeyContext } from "./OkeyContext";
 import * as okey from "./okey";
-import { allRulesets } from "./rulesets";
+import { allRulesets, setupOf } from "./rulesets";
 import { LobbyRules, TableSettings } from "./GameSettings";
 import { t } from "../../i18n";
 import { Confirm, Pick } from "../Confirm";
 import { Dialog, SavedGames, useAutoSave } from "../Saves";
+import RollFor from "../RollFor";
 import Settings from "../Settings";
 import { LendItems, WatchItems, WatcherItems } from "../Watching";
 import DotsMenu from "../DotsMenu";
@@ -392,7 +393,12 @@ export default function TableMenu() {
         <LobbyRules onClose={() => setDialog(null)} />
       )}
       {dialog === "settings" && (
-        <Settings watching={watching} onClose={() => setDialog(null)} />
+        <Settings
+          // with partners it's only for who starts (OkeyContext.jsx)
+          everyone={!setupOf(okeyState).partners && <RollFor />}
+          watching={watching}
+          onClose={() => setDialog(null)}
+        />
       )}
     </>
   );

@@ -56,6 +56,19 @@ test("dots and boxes: a box closed is its closer's, who draws again; the most wi
   await expect(red.locator(".db-line")).toHaveCount(0, NET);
 });
 
+test("dots and boxes: under the pointer, the line it would draw", async ({
+  browser,
+}, info) => {
+  const [blue] = await two(browser, info, "dots");
+  const ink = () =>
+    blue
+      .locator('[data-line="8"] + .db-would')
+      .evaluate((el) => getComputedStyle(el).stroke);
+  expect(await ink()).toBe("rgba(0, 0, 0, 0)");
+  await blue.locator('[data-line="8"]').hover();
+  await expect.poll(ink).toBe("rgba(31, 61, 153, 0.35)");
+});
+
 test("SOS: the letter picked is written, S-O-S is its maker's, who writes again @sizes", async ({
   browser,
 }, info) => {

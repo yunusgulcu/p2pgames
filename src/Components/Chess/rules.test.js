@@ -128,3 +128,19 @@ test("the bot mates in one, takes what's free, and plays to an end", () => {
   for (let i = 0; i < 40 && s.turn !== null; i++) s = bot.play(s, s.turn, 5);
   assert.isAbove(s.last.n, 10);
 }, 30000);
+
+test("a move planned ahead goes as the piece does, whatever's in its way now", () => {
+  const goes = (fen, on) =>
+    rules
+      .plans(from(fen), sq(on))
+      .map((i) => String.fromCharCode(97 + (i % 8)) + (8 - Math.floor(i / 8)))
+      .sort();
+  const start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq";
+  assert.deepEqual(goes(start, "e2"), ["d3", "e3", "e4", "f3"]);
+  assert.deepEqual(goes(start, "a7"), ["a5", "a6", "b6"]);
+  assert.equal(goes(start, "a1").length, 14);
+  // castling, while it still might
+  assert.include(goes(start, "e1"), "g1");
+  const moved = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w kq";
+  assert.notInclude(goes(moved, "e1"), "g1");
+});

@@ -1,4 +1,4 @@
-import { cloneDeep, max, omit, shuffle, sortBy, sum } from "lodash-es";
+import { cloneDeep, max, omit, pick, shuffle, sortBy, sum } from "lodash-es";
 import * as game from "./game";
 import { nameOf } from "./game";
 import {
@@ -106,6 +106,21 @@ export function startGame(state, deal, rules = AMERICANO, first = 0) {
   // a new game, wrong calls forgotten (catchDiscard)
   const players = s.players.map((p) => omit(p, "calls"));
   return { ...s, players, first, round: 1, scores: {} };
+}
+
+// Whoever's in the seats `ids`, in that order, in the same seats from the
+// first: sat down as they rolled (useRoll.js)
+const SITS = ["user", "userKey", "away", "awayName"];
+export function sitAsRolled(state, ids) {
+  const to = ids.toSorted((a, b) => a - b);
+  return {
+    ...state,
+    players: state.players.map((p) => {
+      const from = ids[to.indexOf(p.id)];
+      if (from === undefined) return p;
+      return { ...omit(p, SITS), ...pick(seat(state, from), SITS) };
+    }),
+  };
 }
 
 // The round void, back to before it was dealt (its penalties too): seats can

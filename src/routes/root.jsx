@@ -47,6 +47,8 @@ const GAMES = {
   mangala: lazy(() => import("../Components/Mangala")),
   tombala: lazy(() => import("../Components/Tombala")),
   wordtiles: lazy(() => import("../Components/WordTiles")),
+  pisyedili: lazy(() => import("../Components/PisYedili")),
+  dominoes: lazy(() => import("../Components/Dominoes")),
 };
 
 // Whether the room's game is known: it's come over the network, or this

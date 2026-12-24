@@ -27,10 +27,12 @@ export default function StartRoll({ roll, name }) {
   const shown = useRef(null);
   if (!flying || !shown.current) shown.current = roll;
   if (!roll) return null;
-  const { dice, press } = roll;
+  const { dice, press, ranked } = roll;
   const { seats, up, starter } = shown.current;
   const says = press
-    ? "The highest starts"
+    ? ranked
+      ? "The highest to the lowest play in turn"
+      : "The highest starts"
     : starter !== null
       ? `${name(starter)} starts`
       : `${name(up)}'s turn`;

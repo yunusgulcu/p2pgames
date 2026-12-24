@@ -45,7 +45,8 @@ import {
   whyNotDraw,
 } from "./rules";
 import {
-  GAP_MS,
+  GAP,
+  GAPS,
   follow,
   moved,
   nearest,
@@ -455,6 +456,8 @@ export default function Tombala() {
   const rewards = PRIZES.map((_, i) =>
     String(map.get(`reward-${i}`) ?? "").slice(0, REWARD),
   );
+  // how far apart two numbers come out at least, in seconds
+  const gap = GAPS.includes(map.get("gap")) ? map.get("gap") : GAP;
   const setReward = (i, text) => map.set(`reward-${i}`, text.slice(0, REWARD));
   // no plates to sit at: a card picked from the spread is a seat taken,
   // the first free one, for a page not sitting yet; yours tapped again put
@@ -597,7 +600,7 @@ export default function Tombala() {
     const why = whyNotDraw(game);
     if (why) tell(why);
     else {
-      const spin = up ? 0 : spinFor(Date.now() - outAt);
+      const spin = up ? 0 : spinFor(Date.now() - outAt, gap);
       table.act(draw(game, me, up ?? crank.pick ?? undefined, spin));
     }
   };
@@ -669,7 +672,7 @@ export default function Tombala() {
   at.current = {
     rolling,
     choose: () =>
-      canDraw && Date.now() - outAt >= GAP_MS ? anyLeft(game) : null,
+      canDraw && Date.now() - outAt >= gap * 1000 ? anyLeft(game) : null,
     drawIt,
   };
   const turnOn = (deg) => {
@@ -827,8 +830,16 @@ export default function Tombala() {
     setBoard(false);
   };
   const off = () => !pano.current?.offsetParent;
-  const tapBall = () =>
+  const tapBall = () => {
+    if (off()) made("ball");
     setBoard((b) => !b && off() && performance.now() - closed.current > 500);
+  };
+  // someone's here to watch: the room's on a TV, or as good as
+  const tv =
+    !!game && [...table.here].some((id) => !seats.some((u) => u?.id === id));
+  useEffect(() => {
+    if (tv) made("tv");
+  }, [tv]);
   useKey("b", game ? () => setBoard((b) => !b && off()) : null);
 
   const last = shown.at(-1);
@@ -840,23 +851,43 @@ export default function Tombala() {
   return (
     <Table
       table={table}
-      tips={
-        me !== undefined && records[me].n.length ? ["peek", "crank"] : ["crank"]
-      }
+      tips={[
+        "crank",
+        "tv",
+        ...(me !== undefined && records[me].n.length ? ["peek"] : []),
+        ...(shown.length > 1 && off() ? ["ball"] : []),
+      ]}
       nameless
       mark={(s) => <Face seat={s} name={nameAt(table, s)} />}
-      everyone={PRIZES.map((name, i) => (
-        <label key={name}>
-          <span>{t(`${name}'s reward`)}</span>
-          <input
-            type="text"
-            value={rewards[i]}
-            maxLength={REWARD}
-            placeholder={t("None")}
-            onChange={(e) => setReward(i, e.target.value)}
-          />
-        </label>
-      ))}
+      everyone={
+        <>
+          <label>
+            <span>{t("Between two draws")}</span>
+            <select
+              value={gap}
+              onChange={(e) => map.set("gap", Number(e.target.value))}
+            >
+              {GAPS.map((n) => (
+                <option key={n} value={n}>
+                  {t(`${n} s`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {PRIZES.map((name, i) => (
+            <label key={name}>
+              <span>{t(`${name}'s reward`)}</span>
+              <input
+                type="text"
+                value={rewards[i]}
+                maxLength={REWARD}
+                placeholder={t("None")}
+                onChange={(e) => setReward(i, e.target.value)}
+              />
+            </label>
+          ))}
+        </>
+      }
       device={
         <label>
           <span>{t("Read the numbers aloud")}</span>

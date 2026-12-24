@@ -60,7 +60,7 @@ function Credits({ game }) {
     );
   }
   // the cards: put down, slid, shuffled; the table clapping, or "awww"
-  if (game === "batak") {
+  if (["batak", "pisyedili"].includes(game)) {
     return (
       <div style={{ flexDirection: "column" }}>
         {t("Sound Effects from")}{" "}

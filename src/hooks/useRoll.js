@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo } from "react";
+import { groupBy, sortBy } from "lodash-es";
 import { botPace } from "../utils/botPace";
 
 // The roll for who starts, before the first deal: everyone in turn, round
 // the table, throws a die, the highest starts, a tie at the top thrown again
 // by those in it. One value in the table's map, `roll`, written by whoever's
-// up: { who, seats, dice }, `who` naming everyone in it (a seat changing
-// hands ends it), `seats` their keys clockwise, `dice` each one's throws.
+// up: { who, seats, dice, ranked }, `who` naming everyone in it (a seat
+// changing hands ends it), `seats` their keys clockwise, `dice` each one's
+// throws. `ranked` (useRollOrder, where more than two can play): it's for
+// everyone's place in the order, the highest to the lowest, so any tie's
+// thrown again.
 
 // off in the e2e's, but for the tests of it (sessionStorage `roll`)
 const ROLLS =
@@ -16,8 +20,26 @@ const SHOWN_MS = 3000;
 
 const d6 = () => 1 + Math.floor(Math.random() * 6);
 
+// `seats` by their throws, the `n`th on: whose next is still to come, or
+// null once no two are level
+function level(seats, dice, n = 0) {
+  if (seats.length < 2) return null;
+  const up = seats.find((k) => !dice[k]?.[n]);
+  if (up !== undefined) return up;
+  const tied = sortBy(
+    groupBy(seats, (k) => dice[k][n]),
+    (g) => -dice[g[0]][n],
+  );
+  return tied.map((g) => level(g, dice, n + 1)).find((k) => k !== null) ?? null;
+}
+
 // who's to throw (`up`), or once it's settled who starts (`starter`)
-export function standing({ seats, dice }) {
+export function standing({ seats, dice, ranked }) {
+  if (ranked) {
+    const up = level(seats, dice);
+    const [starter] = up === null ? order({ seats, dice, ranked }) : [null];
+    return { up, starter };
+  }
   let left = seats;
   for (let n = 0; ; n++) {
     const up = left.find((k) => !dice[k]?.[n]);
@@ -28,12 +50,17 @@ export function standing({ seats, dice }) {
   }
 }
 
-// the seats as they'd play: the highest so far first, then clockwise
-export function order({ seats, dice }) {
+// the seats as they'd play: the highest so far first, then clockwise, or
+// `ranked` each by their own
+export function order({ seats, dice, ranked }) {
   const beats = (a = [], b = []) => {
     const n = a.findIndex((d, i) => d !== b[i]);
     return n >= 0 && a[n] > (b[n] ?? 0);
   };
+  if (ranked) {
+    const by = (a, b) => beats(dice[b], dice[a]) - beats(dice[a], dice[b]);
+    return seats.toSorted(by);
+  }
   const lead = seats.reduce((x, k) => (beats(dice[k], dice[x]) ? k : x));
   const at = seats.indexOf(lead);
   return [...seats.slice(at), ...seats.slice(0, at)];
@@ -51,7 +78,7 @@ export function cast(roll, n = d6()) {
 // whether this page, the one page, deals (`go`, given the roll and who
 // starts) once it's settled; not while `hold`.
 // Returns null while there's none, else { seats, dice, up, starter, press },
-// `press` null when it isn't this page's throw; and `begin(seats)`.
+// `press` null when it isn't this page's throw; and `begin(seats, ranked)`.
 export function useRoll({ map, who, mine, bots, starts, hold, go }) {
   const kept = map.get("roll");
   const roll = who && kept?.who === who ? kept : null;
@@ -73,7 +100,8 @@ export function useRoll({ map, who, mine, bots, starts, hold, go }) {
   }, [settled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const begin = useCallback(
-    (seats) => map.set("roll", { who, seats, dice: {} }),
+    (seats, ranked = false) =>
+      map.set("roll", { who, seats, dice: {}, ranked }),
     [map, who],
   );
   const canPress = !hold && mine.includes(up);
@@ -82,6 +110,7 @@ export function useRoll({ map, who, mine, bots, starts, hold, go }) {
       roll && {
         seats: order(roll),
         dice: roll.dice,
+        ranked: roll.ranked,
         up,
         starter,
         press: canPress ? press : null,

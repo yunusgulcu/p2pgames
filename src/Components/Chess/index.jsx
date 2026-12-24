@@ -119,6 +119,7 @@ export default function Chess() {
           ))
       }
       ending="Resign"
+      tips={playing && !mine.includes(game.turn) ? ["plan"] : []}
       draws={{
         area: ".ck-board",
         sent: { by: near },

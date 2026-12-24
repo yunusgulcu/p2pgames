@@ -16,7 +16,7 @@
 .roll-seat {
   display: flex;
   align-items: center;
-  gap: var(--seat-gap);
+  gap: var(--apart);
   min-width: 0;
   padding: 0 var(--apart);
   border-radius: var(--pill);

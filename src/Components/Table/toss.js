@@ -1,13 +1,15 @@
 // How a throw goes, every one its own way (Cube.jsx, cube.css).
 
-// a die's by itself, at a table that goes on once it's stopped, in ms
+// the longest one, in ms
+export const TOSS_MS = 1530;
+// a die's by itself, at a table that goes on once it's stopped
 export const THROW_MS = 1020;
 
 // A die's throw, from the thrower's side (`from`: 1 the viewer's, -1 the
 // other's): it flies in from a height, bounces on the felt as it tumbles
 // and comes to rest turned `yaw`, within `most` ms. `lands`: when it first
 // hits the felt, `over`: when it's stopped, in ms.
-export function toss(yaw, from, most = 1530) {
+export function toss(yaw, from, most = TOSS_MS) {
   const r = (a, b) => a + Math.random() * (b - a);
   // where it comes from, relative to where it stops: the thrower's side
   const fx = r(-2.4, 2.4);

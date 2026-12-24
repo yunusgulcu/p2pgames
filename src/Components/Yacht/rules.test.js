@@ -5,6 +5,7 @@ import {
   hold,
   joinSeat,
   mark,
+  missed,
   newGame,
   roll,
   worth,
@@ -125,4 +126,11 @@ test("one who joins has the card of whoever's last, unless it's full", () => {
   assert.isUndefined(
     joinSeat({ ...s, score: [30, 0, 0], cards: s.cards.with(2, full) }, 1, "c"),
   );
+});
+
+test("the bonus is missed once Ones to Sixes are filled with under 63", () => {
+  const card = [3, 6, 9, 12, 15, 18, ...Array(6).fill(null)];
+  assert.isFalse(missed(card), "63");
+  assert.isFalse(missed(card.with(5, null)), "one to go");
+  assert.isTrue(missed(card.with(0, 2)));
 });

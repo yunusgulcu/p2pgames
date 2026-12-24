@@ -41,12 +41,15 @@ export function turnBy(crank, deg, choose) {
   return out;
 }
 
-// Two numbers come out GAP_MS apart or more: one asked for sooner has the
+// Two numbers come out `gap` apart or more, one of GAPS, in seconds (⋯ →
+// Settings, everyone here): one asked for sooner has the
 // drum turn itself longer, SPIN_MS at least, `since` the last came out, in
 // ms; by hand none drops in till then
-export const GAP_MS = 15000;
+export const GAPS = [5, 8, 10, 15, 20, 30];
+export const GAP = 10;
 const SPIN_MS = 5000;
-export const spinFor = (since) => Math.max(SPIN_MS, GAP_MS - since);
+export const spinFor = (since, gap = GAP) =>
+  Math.max(SPIN_MS, gap * 1000 - since);
 
 // where the drum turning itself `turns` round, clockwise, stops: the holder
 // at the top

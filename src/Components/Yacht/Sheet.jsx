@@ -5,7 +5,7 @@ import { nameAt } from "../Table/Around";
 import { Face } from "../Table/Face";
 import Spot from "../Table/Spot";
 import { PIPS } from "../Table/dice";
-import { BONUS, GOAL, PLACES, mark, upper, worth } from "./rules";
+import { BONUS, GOAL, PLACES, mark, missed, upper, worth } from "./rules";
 
 // each place's sign: Ones to Sixes a die's face, the rest drawn in squares,
 // five by five, each one path so no gap shows between two side by side: a
@@ -142,7 +142,7 @@ export default function Sheet({ state, table, plate }) {
                   return (
                     <span
                       key={s}
-                      className={`yt-mark${sum >= GOAL ? " got" : ""}`}
+                      className={`yt-mark${sum >= GOAL ? " got" : ""}${missed(cards[s]) ? " missed" : ""}`}
                     >
                       {sum}
                       <small>/{GOAL}</small>
@@ -157,6 +157,7 @@ export default function Sheet({ state, table, plate }) {
                   return (
                     <b key={s} className={`yt-mark${got ? " got" : ""}`}>
                       {got && `+${BONUS}`}
+                      {missed(cards[s]) && <s>+{BONUS}</s>}
                     </b>
                   );
                 })}

@@ -1,0 +1,18 @@
+/* Dominoes' yard, the box its keycap is placed by */
+.dm-yard {
+  position: relative;
+}
+
+/* a tile dragged: under the finger, taking no touch itself */
+.dm-ghost {
+  position: absolute;
+  z-index: 30;
+  width: var(--dm-ghost);
+  translate: -50% -50%;
+  filter: drop-shadow(var(--tm-lift));
+  pointer-events: none;
+}
+
+.dm-ghost svg {
+  display: block;
+}
