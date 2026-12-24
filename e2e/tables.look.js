@@ -151,6 +151,14 @@ async function open(browser, info, name, game) {
 async function still(page) {
   await page.clock.runFor(8000);
   await drawn(page);
+  // Mangala's stones drawn afresh: one that slid here is kept as it was drawn
+  // on its way, a part of a pixel off
+  const stones = page.locator(".mg-stones");
+  if (!(await stones.count())) return;
+  await stones.evaluate((el) => (el.style.display = "none"));
+  await drawn(page);
+  await stones.evaluate((el) => (el.style.display = ""));
+  await drawn(page);
 }
 
 const shoot = async (page, name) => {
