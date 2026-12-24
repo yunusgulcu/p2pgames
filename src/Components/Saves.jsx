@@ -6,6 +6,7 @@ import { Confirm } from "./Confirm";
 import { SAVES, encodeSave } from "./saveCode";
 import { useEscape } from "../hooks/useKey";
 import "./saves.css";
+import "./saves.float.css";
 
 // Every device keeps the latest two games of each kind it saw (`name`:
 // okey, backgammon…), in any room, so they can be picked up again after a

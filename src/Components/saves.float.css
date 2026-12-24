@@ -1,0 +1,17 @@
+/* a dialog's backdrop (saves.css), over the site's corner buttons
+   (index.css) from the settings on body, and its × in its corner */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 202;
+}
+
+.dialog {
+  position: relative;
+}
+
+.dialog .close {
+  position: absolute;
+  top: var(--g4);
+  right: var(--g4);
+}

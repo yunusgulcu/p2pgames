@@ -1,11 +1,23 @@
 /* A dialog over the table (Saves.jsx): Okey's settings and set-up, every
    game's saved games */
 
+.dialog-backdrop {
+  display: grid;
+  place-items: center;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
 .dialog {
-  border-radius: 8px;
+  width: var(--dialog-wide);
+  max-height: var(--dialog-tall);
+  overflow: auto;
+  padding: var(--g6) var(--g7);
+  border-radius: var(--g4);
   background-color: #fff;
   color: #222;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  font-size: var(--dialog-text);
+  white-space: normal;
+  box-shadow: var(--menu-lift);
 }
 
 /* a second tap confirms */
@@ -14,9 +26,8 @@
   color: #fff;
 }
 
-/* Bootstrap 3 (src/vendor/bootstrap.css) sets the root font to 10px, so 1rem is tiny */
 .dialog :is(button, input, select, textarea) {
-  font-size: 15px;
+  font-size: var(--menu-text);
 }
 
 /* what's typed in stays selectable on a table that isn't: a pasted save
@@ -26,56 +37,29 @@
   user-select: text;
 }
 
-.dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  /* over the site's corner buttons (index.css), from the settings on body */
-  z-index: 202;
-  display: grid;
-  place-items: center;
-  background-color: rgba(0, 0, 0, 0.4);
-}
-
-.dialog {
-  position: relative;
-  width: min(460px, 92vw);
-  max-height: 90vh;
-  overflow: auto;
-  padding: 12px 16px;
-  font-size: 14px;
-  white-space: normal;
-}
-
 .dialog h3 {
-  margin: 0 32px 8px 0;
+  margin: 0 var(--dialog-close) var(--g4) 0;
 }
 
 .dialog h4 {
-  margin: 12px 0 4px;
-}
-
-.dialog .close {
-  position: absolute;
-  top: 8px;
-  right: 8px;
+  margin: var(--g6) 0 var(--g2);
 }
 
 .dialog textarea {
   width: 100%;
-  box-sizing: border-box;
 }
 
 /* a setting a line (Settings.jsx, Okey's GameSettings.jsx): what it does,
    then its switch, number or slider, in a column of their own */
 :is(.settings, .prefs) .group label {
   display: grid;
-  grid-template-columns: 1fr 70px;
+  grid-template-columns: 1fr var(--setting-switch);
   align-items: center;
-  gap: 12px;
+  gap: var(--g6);
   margin: 0;
-  padding: 5px 0;
-  border-top: 1px solid #eee;
-  font-weight: normal;
+  padding: var(--setting-pad) 0;
+  border-top: var(--hairline) solid #eee;
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -89,13 +73,13 @@
 
 :is(.settings, .prefs) .group input[type="checkbox"] {
   justify-self: center;
-  width: 18px;
-  height: 18px;
+  width: var(--setting-tick);
+  height: var(--setting-tick);
 }
 
 /* every table's settings: a slider and a board size want more room */
 .prefs .group label {
-  grid-template-columns: 1fr 110px;
+  grid-template-columns: 1fr var(--setting-pick);
 }
 
 .prefs .group input[type="text"] {
@@ -112,9 +96,9 @@
 .prefs .group .line {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 5px 0;
-  border-top: 1px solid #eee;
+  gap: var(--g6);
+  padding: var(--setting-pad) 0;
+  border-top: var(--hairline) solid #eee;
 }
 
 .prefs .group .line > :first-child {
@@ -132,7 +116,7 @@
 .dialog .saves {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--g4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -149,7 +133,7 @@
 }
 
 .dialog .seats {
-  margin: 4px 0 0;
-  padding-left: 18px;
-  font-size: 12px;
+  margin: var(--g2) 0 0;
+  padding-left: var(--dialog-list);
+  font-size: var(--dialog-small);
 }
