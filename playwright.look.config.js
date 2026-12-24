@@ -1,10 +1,16 @@
 import config from "./playwright.config.js";
 
 // The tables' screenshots, taken and compared (e2e/look.sh): the tests tagged
-// @look alone, on a server started for them, so never another copy's
+// @look alone, and every table's (*.look.js), at each size, on a server
+// started for them, so never another copy's
 export default {
   ...config,
-  projects: config.projects.map((p) => ({ ...p, grep: /@look\b/ })),
+  testMatch: ["*.e2e.js", "*.look.js"],
+  projects: config.projects.map((p) => ({
+    ...p,
+    grep: /@look\b/,
+    ...(p.testMatch && { testMatch: [...p.testMatch, "*.look.js"] }),
+  })),
   ignoreSnapshots: false,
   snapshotPathTemplate:
     "test-results-look/{projectName}-{testFileName}-{arg}{ext}",
