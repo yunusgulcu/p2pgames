@@ -1,18 +1,3 @@
-/* a piece on its square, slid there */
-.cs-piece {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  top: 0;
-  width: calc(var(--q) * var(--piece));
-  height: calc(var(--q) * var(--piece));
-  translate: calc(var(--q) * var(--x)) calc(var(--q) * var(--y));
-}
-
-.cs-piece.picked {
-  z-index: 2;
-}
-
 /* what a pawn becomes, asked over the board */
 .cs-becomes {
   position: absolute;

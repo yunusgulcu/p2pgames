@@ -1,3 +1,9 @@
+/* the boards it's a tap on, and what else floats over one is placed by */
+.ck-board,
+.tt-sheet {
+  position: relative;
+}
+
 /* the whole board the tap */
 .tb-next-board {
   position: absolute;

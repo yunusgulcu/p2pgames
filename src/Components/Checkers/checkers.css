@@ -1,60 +1,54 @@
 /* The back of the backgammon case (Board.jsx): eight by eight squares,
    ash and walnut, framed in the case's wood, each player's side beside it:
    right of the board and left for the one across (the screen held flat
-   between two), or below and above on a screen held upright. In --q, a
-   square. Names start with ck-, clear of Bootstrap 3's. */
+   between two), or below and above on a screen held upright. Sizes in --q,
+   a square (tokens.css). Names start with ck-, clear of Bootstrap 3's. */
 /* the room it takes, for the players' names to have the rest (table.css) */
 .tb-fit:has(.ck-scene) {
-  --board-aspect: calc(14.4 / 8.8);
+  --board-aspect: var(--ck-aspect);
 }
 
 .ck-scene {
-  --q: min(100cqw / 14.4, 100cqh / 8.8);
   display: grid;
-  grid-template-columns:
-    calc(var(--q) * 2.8) calc(var(--q) * 8.8)
-    calc(var(--q) * 2.8);
-  grid-template-rows: calc(var(--q) * 8.8);
+  grid-template: var(--ck-board) / var(--ck-side) var(--ck-board) var(--ck-side);
 }
 
 @container (aspect-ratio < 1) {
   .ck-scene {
-    --q: min(100cqw / 8.8, 100cqh / 14.4);
-    grid-template-columns: calc(var(--q) * 8.8);
-    grid-template-rows:
-      calc(var(--q) * 2.8) calc(var(--q) * 8.8)
-      calc(var(--q) * 2.8);
+    grid-template: var(--ck-side) var(--ck-board) var(--ck-side) / var(
+        --ck-board
+      );
   }
 }
 
 /* the case's walnut round the squares, as on its inside */
 .ck-board {
-  position: relative;
-  padding: calc(var(--q) * 0.4);
-  border-radius: calc(var(--q) * 0.12);
+  padding: var(--ck-frame);
+  border-radius: var(--ck-round);
   background: linear-gradient(160deg, #4d3226, #3b2419 50%, #2d1a11);
-  box-shadow:
-    inset calc(var(--q) * 0.03) calc(var(--q) * 0.04) calc(var(--q) * 0.03)
-      rgba(255, 220, 180, 0.25),
-    calc(var(--q) * 0.15) calc(var(--q) * 0.25) calc(var(--q) * 0.6)
-      rgba(0, 0, 0, 0.6);
+  box-shadow: var(--ck-lift);
 }
 
-/* the squares, and the backgammon checkers on them (--p, a square) */
+/* the squares, and the backgammon checkers on them (--p, a square), all in
+   its one cell, each --x and --y squares from its corner: tracks would round
+   one by one, and the seams land a pixel off the pieces */
 .ck-squares {
   --p: var(--q);
-  position: relative;
+  display: grid;
   width: calc(var(--q) * 8);
   height: calc(var(--q) * 8);
   isolation: isolate;
 }
 
+.ck-squares > * {
+  grid-area: 1 / 1;
+}
+
 .ck-square {
-  position: absolute;
-  left: calc(var(--q) * var(--x));
-  top: calc(var(--q) * var(--y));
+  display: grid;
   width: var(--q);
   height: var(--q);
+  margin: calc(var(--q) * var(--y)) 0 0 calc(var(--q) * var(--x));
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -74,15 +68,10 @@
 /* where the picked piece can go */
 .ck-square.target::after {
   content: "";
-  position: absolute;
-  inset: 34%;
-  border: calc(var(--q) * 0.05) dashed #a87b00;
+  margin: 34%;
+  border: var(--ck-dash) dashed #a87b00;
   border-radius: 50%;
   background: rgba(255, 213, 79, 0.7);
-}
-
-.ck-squares .bg-checker {
-  position: absolute;
 }
 
 /* a hop seen happen slides, over the pieces standing */
@@ -103,9 +92,9 @@
   content: "";
   width: 44%;
   height: 44%;
-  border: calc(var(--p) * 0.07) solid #d9a520;
+  border: var(--ck-crown) solid #d9a520;
   border-radius: 50%;
-  box-shadow: 0 0 calc(var(--p) * 0.06) rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 var(--ck-crown-shade) rgba(0, 0, 0, 0.35);
 }
 
 /* a side: its word, the modes and Undo, as Go's (go.css) */
@@ -114,8 +103,8 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  gap: calc(var(--q) * 0.3);
-  padding: calc(var(--q) * 0.3);
+  gap: var(--ck-gap);
+  padding: var(--ck-gap);
   min-width: 0;
 }
 
@@ -144,15 +133,15 @@
 .ck-said {
   margin: 0;
   color: #fff;
-  font-size: max(calc(var(--q) * 0.36), 12px);
+  font-size: var(--ck-says);
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  text-shadow: var(--st-shade);
 }
 
 .ck-undo {
   flex: none;
-  width: max(calc(var(--q) * 0.9), 32px);
-  height: max(calc(var(--q) * 0.9), 32px);
+  width: var(--ck-undo);
+  height: var(--ck-undo);
 }

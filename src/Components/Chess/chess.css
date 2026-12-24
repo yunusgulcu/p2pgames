@@ -1,7 +1,12 @@
 /* Chess on the checkers' board (checkers.css): its pieces, what's lit on
    the squares, and what each side has taken */
 .cs-piece {
+  z-index: 1;
   display: grid;
+  width: calc(var(--q) * var(--piece));
+  height: calc(var(--q) * var(--piece));
+  /* from the first square (checkers.css) to its own */
+  translate: calc(var(--q) * var(--x)) calc(var(--q) * var(--y));
   pointer-events: none;
   transition: scale 0.15s;
 }
@@ -20,6 +25,7 @@
 }
 
 .cs-piece.picked {
+  z-index: 2;
   scale: 1.15;
 }
 
@@ -47,7 +53,7 @@
 /* a piece that can be taken: a ring round it, where an empty square has a
    dot (checkers.css) */
 .ck-square.full.target::after {
-  inset: 0;
+  margin: 0;
   border: var(--take-ring) solid #ffc93d;
   background: none;
 }

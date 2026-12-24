@@ -2,7 +2,6 @@ import { useKey } from "../../hooks/useKey";
 import { Undo } from "../Table";
 import NextTap from "../Table/NextTap";
 import "./tictactoe.css";
-import "./paper.float.css";
 
 // A sheet of squared paper on the table, `children` drawn on it (an SVG's,
 // in hundredths of its width, W by H), a margin above and below what's
