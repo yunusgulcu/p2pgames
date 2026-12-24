@@ -93,6 +93,9 @@ function said({ last, hand, kinds, broken }, seat) {
   return kinds[seat] === "solid" ? t("Yours: 1 to 7") : t("Yours: 9 to 15");
 }
 
+// the table before a game, racked once: not again each time it's drawn
+const EMPTY = { ...newGame(null, []), turn: null };
+
 // Pool, eight-ball, at the table for two (rules.js)
 export default function Pool() {
   const table = useTable("pool", newGame, ["Red", "Blue"], null, bot, {
@@ -100,7 +103,7 @@ export default function Pool() {
   });
   const { game, mine, live, act, showing, across, near } = table;
   const upright = useUpright();
-  const state = game ?? { ...newGame(null, []), turn: null };
+  const state = game ?? EMPTY;
   const { turn } = state;
   const can = !showing && mine.includes(turn);
   const shot = useShot({
