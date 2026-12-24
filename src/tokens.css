@@ -168,8 +168,22 @@
   --mg-said: max(calc(var(--mg-u) * 0.32), 12px);
   --mg-undo: max(calc(var(--mg-u) * 0.7), var(--tap));
 
-  /* on the squared paper (TicTacToe/Paper.jsx), in hundredths of its width:
-     Undo in its margin, SOS's two letters to write, and how far in they are */
+  /* the squared paper (TicTacToe/Paper.jsx), by the room it's in: as wide as
+     leaves its corners inside, turned; its corners, its squares and their
+     lines, its shadow */
+  --tt-wide: min(97cqw, 98cqh * 100 / 124);
+  --tt-round: 0.6cqw;
+  --tt-square: 5cqw;
+  --tt-rule: 0.25cqw;
+  --tt-lift:
+    0 0.4cqw 0.8cqw rgba(0, 0, 0, 0.25), 0 2cqw 5cqw rgba(0, 0, 0, 0.35);
+  /* on it, in hundredths of its width: a margin over and under what's drawn
+     and the words in it, its glow; Undo in a margin, SOS's two letters to
+     write, and how far in they are */
+  --tt-margin: 23cqw;
+  --tt-says: 6cqw;
+  --tt-gap: 1.5cqw;
+  --tt-glow: 0 0 3cqw 1cqw;
   --tt-undo: max(9cqw, var(--tap));
   --tt-undo-low: clamp(3px, 21cqw - var(--tt-undo), 7cqw);
   --so-pick: max(11cqw, var(--tap));

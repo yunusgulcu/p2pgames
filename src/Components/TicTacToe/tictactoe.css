@@ -1,32 +1,37 @@
 /* A sheet of squared paper on the felt, as big as the room left fits and
-   a little askew, the grid in pencil, X in blue ink and O in red. Sizes in
-   cqw, hundredths of the sheet's width, as Sheet.jsx draws in. Names start
-   with tt-, clear of Bootstrap 3's. */
+   a little askew, the grid in pencil, X in blue ink and O in red. Everything
+   on it lies in its one cell, the whole sheet: what's drawn, the margins'
+   words and Undo. Names start with tt-, clear of Bootstrap 3's. */
 /* the room it takes, for the players' names to have the rest (table.css) */
 .tb-fit:has(.tt-sheet) {
   --board-aspect: calc(100 / 124);
 }
 
 .tt-sheet {
-  position: relative;
+  display: grid;
+  grid-template: 100% / 100%;
   container-type: inline-size;
   /* turned a little, its corners still inside the box */
-  width: min(97cqw, 98cqh * 100 / 124);
+  width: var(--tt-wide);
   aspect-ratio: 100 / 124;
   rotate: -1.2deg;
-  border-radius: 0.6cqw;
+  border-radius: var(--tt-round);
   background:
-    linear-gradient(#d3e3f3 0.25cqw, transparent 0.25cqw) 0 0 / 5cqw 5cqw,
-    linear-gradient(90deg, #d3e3f3 0.25cqw, transparent 0.25cqw) 0 0 / 5cqw 5cqw,
+    linear-gradient(#d3e3f3 var(--tt-rule), transparent var(--tt-rule)) 0 0 /
+      var(--tt-square) var(--tt-square),
+    linear-gradient(90deg, #d3e3f3 var(--tt-rule), transparent var(--tt-rule)) 0
+      0 / var(--tt-square) var(--tt-square),
     #fdfbf4;
-  box-shadow:
-    0 0.4cqw 0.8cqw rgba(0, 0, 0, 0.25),
-    0 2cqw 5cqw rgba(0, 0, 0, 0.35);
+  box-shadow: var(--tt-lift);
 }
 
-.tt-sheet svg {
-  position: absolute;
-  inset: 0;
+.tt-sheet > *,
+.tt-sheet::after {
+  grid-area: 1 / 1;
+}
+
+.tt-sheet > svg,
+.tt-undo svg {
   width: 100%;
   height: 100%;
 }
@@ -139,53 +144,54 @@
 /* a word in the margin, below the grid, or above it turned to the one
    across the table (.over) */
 .tt-margin {
-  position: absolute;
-  inset: auto 0 0;
+  /* over the next-game tap (.tt-next), letting it through */
+  z-index: 1;
+  align-self: end;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 1.5cqw;
-  height: 23cqw;
+  gap: var(--tt-gap);
+  height: var(--tt-margin);
   color: #2b2b2b;
-  font-size: 6cqw;
+  font-size: var(--tt-says);
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
+  pointer-events: none;
 }
 
 .tt-margin.over {
-  inset: 0 0 auto;
-}
-
-/* over the next-game tap (.tt-next), letting it through */
-.tt-margin {
-  z-index: 1;
-  pointer-events: none;
+  align-self: start;
 }
 
 .tt-margin p {
   margin: 0;
 }
 
-/* in the margin of the one who can take back, at their right */
+/* the word beside Undo wraps clear of it */
+.tt-sheet:has(.tt-undo) .tt-margin {
+  padding-inline: calc(var(--tt-undo) + var(--paper-in));
+}
+
+/* in the margin of the one who can take back, at their right: a finger's
+   size, off what's drawn above it */
 .tt-undo {
-  position: absolute;
-  right: 5cqw;
+  place-self: end;
+  width: var(--tt-undo);
+  height: var(--tt-undo);
+  margin: var(--tt-undo-low) var(--paper-in);
 }
 
 .tt-undo.over {
-  right: auto;
-  left: 5cqw;
+  place-self: start;
 }
 
 /* the game's over: the sheet glows, a tap on it starts the next */
 .tt-sheet.ready::after {
   content: "";
-  position: absolute;
-  inset: 0;
   border-radius: inherit;
-  box-shadow: 0 0 3cqw 1cqw #ffd54f;
+  box-shadow: var(--tt-glow) #ffd54f;
   animation: tb-call 1.2s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -204,7 +210,7 @@
 
 /* the seats' marks on the players' plates: ink on a scrap of the paper */
 .tt-glyph {
-  border-radius: 4px;
+  border-radius: var(--g2);
   background: #fdfbf4;
   fill: none;
   stroke: var(--ink);

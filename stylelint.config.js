@@ -101,7 +101,6 @@ export default {
     "src/Components/saves.css",
     "src/Components/ScoreSheet.css",
     "src/Components/Table/table.css",
-    "src/Components/TicTacToe/tictactoe.css",
   ],
   rules: {
     ...Object.fromEntries(mistakes.map((rule) => [rule, true])),
