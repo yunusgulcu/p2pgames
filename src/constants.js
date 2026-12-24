@@ -1,6 +1,6 @@
-// where pages find each other. The e2e tests' dev server (vite --mode e2e,
-// playwright.config.js) has y-webrtc's own on this machine: no test goes to
-// the network
+// where pages find each other. The dev server's, the e2e tests' too
+// (playwright.config.js), is y-webrtc's own on this machine: no page being
+// worked on comes to the live site's tables, and no test goes to the network
 const live = "wss://webrtc-signaling.fly.dev";
 // WebRTC turned off (Firefox's media.peerconnection.enabled) or missing: no
 // one to reach, so none, as each page announced there would throw making
@@ -13,8 +13,8 @@ export const webrtc = !!(
 );
 export const signalingServers = !webrtc
   ? []
-  : import.meta.env.MODE === "e2e"
-    ? ["ws://localhost:4444"]
+  : import.meta.env.DEV || import.meta.env.MODE === "e2e"
+    ? [`ws://${globalThis.location?.hostname}:4444`]
     : [live];
 
 // simple-peer's options, through y-webrtc: its own STUN servers until

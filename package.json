@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "vite",
-    "dev": "vite",
+    "dev": "node node_modules/y-webrtc/bin/server.js & vite",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest",
