@@ -551,6 +551,10 @@
   /* a puzzle for everyone at once (Table/together.css): beside it */
   --pz-high: 100cqh;
   --jg-own: min(100%, 260px);
+  /* a key's QR code (keyqr.css), whole on a low screen */
+  --key-qr: min(100%, 240px, 65dvh);
+  --key-gap: 8px;
+  --key-in: 18px;
   --jg-gap: 8px;
   --pz-square: 24px;
   --pz-lift: 0 2px 5px rgba(0, 0, 0, 0.25), 0 12px 30px rgba(0, 0, 0, 0.35);

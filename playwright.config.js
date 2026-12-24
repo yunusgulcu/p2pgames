@@ -66,7 +66,8 @@ export default defineConfig({
     },
     // a phone held upright, as most are, the browser's bars taking their
     // share of the screen: Batak, Dominoes, Okey, Pis yedili, Word tiles,
-    // Yacht and the games added after them, laid out for it
+    // Yacht and the games added after them, laid out for it, and a key's QR
+    // code
     {
       name: "upright",
       grep: /@sizes\b|upright: /,
@@ -77,6 +78,7 @@ export default defineConfig({
         "dominoes.e2e.js",
         "okey-upright.e2e.js",
         "pisyedili.e2e.js",
+        "qr.e2e.js",
         "shots.e2e.js",
         "together.e2e.js",
         "wordtiles.e2e.js",

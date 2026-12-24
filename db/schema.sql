@@ -46,6 +46,26 @@ CREATE TABLE IF NOT EXISTS plays (
   PRIMARY KEY (game, poster, id)
 );
 
+-- A player's games and saves, for their other devices (functions/api/
+-- sync.js): `item`, game:<id> or save:<table>:<game>; `at`, when it was
+-- played; `data`, what's kept of it; `steps`, a finished game's, those of
+-- each player's latest alone. `n` goes up with every write: a device asks
+-- for what came after the last it saw.
+-- A player whose browser lost their key, once sure it's them: their games to
+-- the id their browser has now (their new key's, up to its dot), copied, as
+-- only new rows come down to it:
+--   INSERT OR IGNORE INTO kept (player, item, at, data, steps)
+--   SELECT 'new-id', item, at, data, steps FROM kept WHERE player = 'old-id';
+CREATE TABLE IF NOT EXISTS kept (
+  n INTEGER PRIMARY KEY AUTOINCREMENT,
+  player TEXT NOT NULL,
+  item TEXT NOT NULL,
+  at INTEGER NOT NULL,
+  data TEXT NOT NULL,
+  steps TEXT,
+  UNIQUE (player, item)
+);
+
 -- plays by person, under the name their id last had, with their game's
 -- kind, mode and time; `name`, what they were called in that game. One
 -- account of each player's game: their own device's where it posted one.

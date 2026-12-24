@@ -18,6 +18,7 @@ import {
   room,
   siteMenu,
   SAVED,
+  KEPT,
 } from "./seats";
 
 // Labels in English (desktop) or Turkish (phones)
@@ -4057,9 +4058,10 @@ test("keeping the site's storage is asked for only when the player keeps somethi
   await page
     .getByRole("button", { name: /^(Your stats|İstatistiklerin)$/ })
     .click();
+  await page.getByRole("button", { name: KEPT }).click();
   await page
     .getByRole("checkbox", {
-      name: /^(Keep every game's recording on this device|Her oyunun kaydını bu cihazda sakla)$/,
+      name: /^(Keep every game's recording|Her oyunun kaydı dursun)/,
     })
     .check();
   await expect.poll(asked).toBe(1);

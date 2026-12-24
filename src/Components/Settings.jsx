@@ -10,6 +10,7 @@ import {
 } from "../hooks/useStore";
 import { useWaitAll } from "../hooks/useRoom";
 import { Dialog } from "./Saves";
+import YourGames from "./YourGames";
 import { inPublic } from "../publicRooms";
 
 // Every table's settings (its ⋯ → Settings), by whom they change things
@@ -87,6 +88,9 @@ export default function Settings({ device, everyone, watching, onClose }) {
           </label>
         )}
         {device}
+        <div className="line">
+          <YourGames />
+        </div>
       </div>
       {/* a public room plays by its own */}
       {!watching && !inPublic() && (

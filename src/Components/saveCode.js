@@ -23,3 +23,13 @@ export async function decodeSave(code) {
     return null;
   }
 }
+
+// The latest games of each kind a device keeps (Saves.jsx), and a table's
+// with another device's among them (cloud.js), the latest first
+export const SAVES = 2;
+export const withSave = (list, save) =>
+  list.some((s) => s.game === save.game && s.at >= save.at)
+    ? list
+    : [save, ...list.filter((s) => s.game !== save.game)]
+        .sort((a, b) => b.at - a.at)
+        .slice(0, SAVES);

@@ -30,6 +30,9 @@ export const GO_ON = /^(Go on without waiting|Beklemeden devam et)$/;
 export const SOUND = /^(Sound|Ses)$/;
 export const LANGUAGE = /^(Language|Dil)$/;
 
+// where your games are kept (YourGames.jsx), from there or the stats
+export const KEPT = /^(Where your games are kept|Oyunların nerede duruyor)$/;
+
 // a table's ⋯ → Settings (Settings.jsx, Okey's too), closed with Escape
 export async function settings(page) {
   await page.getByRole("button", { name: MENU }).click();

@@ -277,14 +277,6 @@ export const TR = [
   [/^Stones taken$/, "Alınan taş"],
   [/^Export$/, "Dışa aktar"],
   [/^Import$/, "İçe aktar"],
-  [
-    /^Keep every game's recording on this device$/,
-    "Her oyunun kaydını bu cihazda sakla",
-  ],
-  [
-    /^An export has the last 100 games' recordings, and every game's stats$/,
-    "Dışa aktarılan dosyada son 100 oyunun kaydı ve her oyunun istatistikleri olur",
-  ],
   [/^Games added: (\d+)$/, "Eklenen oyun: $1"],
   [/^That's not a stats file$/, "Bu bir istatistik dosyası değil"],
   [
@@ -2253,6 +2245,75 @@ export const TR = [
   ],
   [/^To$/, "Kime"],
   [/^To everyone$/, "Herkese"],
+  [
+    /^Keep games, saves and stats on the site$/,
+    "Oyunlar, kayıtlar ve istatistikler sitede dursun",
+  ],
+  [/^Where your games are kept$/, "Oyunların nerede duruyor"],
+  [/^Your games$/, "Oyunların"],
+  [/^On every device$/, "Her cihazında"],
+  [/^On this device$/, "Bu cihazda"],
+  [/^As a file$/, "Dosya olarak"],
+  [/^Keep every game's recording$/, "Her oyunun kaydı dursun"],
+  [
+    /^Off: only the last 100 games' recordings; every game's stats stay$/,
+    "Kapalıyken yalnız son 100 oyunun kaydı; istatistiklerin hepsi durur",
+  ],
+  [/^A copy of your finished games$/, "Biten oyunlarının bir kopyası"],
+  [
+    /^Saved games aren't in it; everything here stays$/,
+    "Kayıtlı oyunlar içinde yok; buradakiler durur",
+  ],
+  [/^Add a file's games to these$/, "Dosyadaki oyunları buradakilere ekle"],
+  [
+    /^None here is lost, but they can't be taken out again: only your own file$/,
+    "Buradakiler silinmez ama eklenenler geri çıkarılamaz: yalnız kendi dosyan",
+  ],
+  [
+    /^Be that key's player on this device\?$/,
+    "Bu cihazda o anahtarın oyuncusu olunsun mu?",
+  ],
+  [
+    /^This device's games and stats go to them$/,
+    "Bu cihazdaki oyunlar ve istatistikler ona geçer",
+  ],
+  [
+    /^Saved games here may be lost: each game keeps only the two latest$/,
+    "Buradaki kayıtlı oyunlar silinebilir: her oyunun yalnız son iki kaydı durur",
+  ],
+  [
+    /^This device's own key is replaced: copy it first if you may want it back$/,
+    "Bu cihazın kendi anahtarının yerini alır: geri isteyebilirsen önce onu kopyala",
+  ],
+  [/^Only ever use a key of your own$/, "Yalnızca kendi anahtarını kullan"],
+  [/^Copy$/, "Kopyala"],
+  [/^Your key: whoever has it is you$/, "Anahtarın: kimdeyse o sensin"],
+  [/^Key from your other device$/, "Öbür cihazındaki anahtar"],
+  [/^Use$/, "Kullan"],
+  [
+    /^Save it somewhere: without it, a cleared browser can't get your games back$/,
+    "Bir yere kaydet: tarayıcı temizlenirse oyunların onsuz geri gelmez",
+  ],
+  [/^Show QR$/, "QR göster"],
+  [/^Scan QR$/, "QR okut"],
+  [/^QR code$/, "QR kod"],
+  [
+    /^Scan it with your other device; let no one else see it$/,
+    "Öbür cihazınla okut; başkası görmesin",
+  ],
+  [
+    /^Point it at the QR code in your other device's Settings$/,
+    "Öbür cihazının Ayarlar'ındaki QR koda tut",
+  ],
+  [/^The camera is blocked$/, "Kamera engelli"],
+  [/^Delete what's on the site$/, "Sitedekileri sil"],
+  [
+    /^Deleted from the site; this device keeps its own$/,
+    "Siteden silindi; bu cihazdakiler duruyor",
+  ],
+  [/^Couldn't reach the site: try again$/, "Siteye ulaşılamadı: yeniden dene"],
+  [/^That isn't a key$/, "Bu bir anahtar değil"],
+  [/^No player has that key$/, "Bu anahtar kimsenin değil"],
   // your own microphone, on a voice call
   [/^Mute yourself$/, "Mikrofonunu kapat"],
   [/^Unmute yourself$/, "Mikrofonunu aç"],

@@ -43,18 +43,6 @@
   text-align: right;
 }
 
-.dialog.stats .io {
+.dialog.stats .kept {
   margin: 16px 0 0;
-}
-
-/* keeping every game's recording (store.js) */
-.dialog.stats label.keep {
-  display: block;
-  margin: 16px 0 0;
-  font-weight: 400;
-}
-
-.dialog.stats small.keep {
-  display: block;
-  color: #666;
 }

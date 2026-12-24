@@ -5,17 +5,33 @@
 // adds its own account of the game beside the others' (plays, by poster),
 // and names another's id only till that id has posted.
 const MAX = 32 * 1024;
-const id = (v) => typeof v === "string" && /^[\w-]{1,64}$/.test(v);
-const text = (v, n) => typeof v === "string" && v.length <= n;
+export const id = (v) => typeof v === "string" && /^[\w-]{1,64}$/.test(v);
+export const text = (v, n) => typeof v === "string" && v.length <= n;
 
-const bad = (status) => new Response(null, { status });
+export const bad = (status) => new Response(null, { status });
 
-async function hash(secret) {
+export const isPlayer = (p) =>
+  id(p?.id) && text(p.name, 64) && text(p.secret, 128) && p.secret.length >= 16;
+
+export async function hash(secret) {
   const bytes = new TextEncoder().encode(secret);
   const sum = await crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(sum)]
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
+}
+
+// whether it's that player, by their secret; the first to come with an id has it
+export async function owns(env, player) {
+  const secret = await hash(player.secret);
+  const kept = await env.DB.prepare(
+    `INSERT INTO ids (id, name, secret, seen) VALUES (?1, ?2, ?3, ?4)
+     ON CONFLICT (id) DO UPDATE SET name = ?2, secret = ?3, seen = ?4
+     WHERE ids.secret IS NULL OR ids.secret = ?3`,
+  )
+    .bind(player.id, player.name, secret, Date.now())
+    .run();
+  return !!kept.meta.changes;
 }
 
 export async function onRequestPost({ request, env }) {
@@ -36,10 +52,7 @@ export async function onRequestPost({ request, env }) {
     (mode == null || text(mode, 64)) &&
     Number.isFinite(build) &&
     Number.isFinite(at) &&
-    id(player?.id) &&
-    text(player.name, 64) &&
-    text(player.secret, 128) &&
-    player.secret.length >= 16 &&
+    isPlayer(player) &&
     Array.isArray(players) &&
     players.length <= 16 &&
     players.every(
@@ -56,16 +69,8 @@ export async function onRequestPost({ request, env }) {
     // only a player of the game posts it
     players.some((p) => p?.id === player.id || p?.ids?.includes(player.id));
   if (!ok) return bad(400);
-  const secret = await hash(player.secret);
   const now = Date.now();
-  const kept = await env.DB.prepare(
-    `INSERT INTO ids (id, name, secret, seen) VALUES (?1, ?2, ?3, ?4)
-     ON CONFLICT (id) DO UPDATE SET name = ?2, secret = ?3, seen = ?4
-     WHERE ids.secret IS NULL OR ids.secret = ?3`,
-  )
-    .bind(player.id, player.name, secret, now)
-    .run();
-  if (!kept.meta.changes) return bad(403);
+  if (!(await owns(env, player))) return bad(403);
   const people = players.filter((p) => !p.bot && p.id !== player.id);
   await env.DB.batch([
     env.DB.prepare(

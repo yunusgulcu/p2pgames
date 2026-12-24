@@ -1,0 +1,47 @@
+/* A key's QR code, and the camera that reads one (KeyQr.jsx), in the
+   settings. The code is black on white whatever's around it, for cameras. */
+.key-qr {
+  display: grid;
+  justify-items: center;
+  gap: var(--key-gap);
+  padding-block: var(--key-gap);
+}
+
+.key-qr :is(svg, video) {
+  width: var(--key-qr);
+  aspect-ratio: 1;
+  background: #fff;
+}
+
+.key-qr video {
+  object-fit: cover;
+}
+
+.key-qr p {
+  margin: 0;
+  text-align: center;
+}
+
+/* a key about to be taken: what it does here, in the page or a toast */
+.key-ask {
+  display: grid;
+  gap: var(--key-gap);
+  padding-block: var(--key-gap);
+}
+
+.key-ask ul {
+  margin: 0;
+  padding-inline-start: var(--key-in);
+}
+
+.key-ask div {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--key-gap);
+}
+
+@media (pointer: coarse) {
+  .key-ask button {
+    min-height: var(--tap);
+  }
+}

@@ -28,6 +28,7 @@ import {
   player,
   siteMenu,
   SAVED,
+  KEPT,
 } from "./seats";
 
 // Tic-tac-toe at the table: two browsers, or one device playing both
@@ -1080,6 +1081,7 @@ test("the stats count a game once, and one lost while its page was closed", asyn
   await stats(back);
   // O's record taken to another browser as a file, and brought in there
   // twice: the game once
+  await back.getByRole("button", { name: KEPT }).click();
   const saved = back.waitForEvent("download");
   await back.getByRole("button", { name: /^(Export|Dışa aktar)$/ }).click();
   const file = await (await saved).path();
@@ -1097,17 +1099,36 @@ test("the stats count a game once, and one lost while its page was closed", asyn
     "tictactoe",
     "Can",
   );
+  await stats(there);
+  await there.keyboard.press("Escape");
+  await there.keyboard.press("Escape");
+  // begun there too and never seen finished: the finished one takes its place
+  await there.evaluate(
+    ({ id, kind, me }) =>
+      new Promise((resolve) => {
+        indexedDB.open("stats").onsuccess = (e) => {
+          const tx = e.target.result.transaction("games", "readwrite");
+          tx.objectStore("games").put({ id, kind, me, over: false, at: 1 });
+          tx.oncomplete = resolve;
+        };
+      }),
+    data.games[0],
+  );
   stat = await stats(there);
-  const input = there.locator('.dialog.stats input[type="file"]');
+  await there.getByRole("button", { name: KEPT }).click();
+  const input = there.locator('.dialog.where input[type="file"]');
   await input.setInputFiles(file);
   await expect(
     there.getByText(/^(Games added: 1|Eklenen oyun: 1)$/),
   ).toBeVisible();
-  await expect(stat(/^(Lost|Kaybedilen)$/)).toHaveText("1");
   await input.setInputFiles(file);
   await expect(
     there.getByText(/^(Games added: 0|Eklenen oyun: 0)$/),
   ).toBeVisible();
+  // back to the stats, the game in them
+  await there.keyboard.press("Escape");
+  await expect(there.locator(".dialog.where")).toHaveCount(0);
+  await expect(stat(/^(Lost|Kaybedilen)$/)).toHaveText("1");
   await expect(stat(/^(Games|Oyun)$/)).toHaveText("1");
 });
 
@@ -1203,9 +1224,12 @@ for (const [how, refuse] of [
         /^(This browser isn't keeping data for this site|Bu tarayıcı bu site için veri saklamıyor)/,
       ),
     ).toBeVisible();
+    // nothing to take to a file either, said as plainly
+    await page.getByRole("button", { name: KEPT }).click();
+    await page.getByRole("button", { name: /^(Export|Dışa aktar)$/ }).click();
     await expect(
-      page.getByRole("button", { name: /^(Export|Dışa aktar)$/ }),
-    ).toHaveCount(0);
+      page.getByRole("status").getByText(/isn't keeping|veri saklamıyor/),
+    ).toBeVisible();
   });
 }
 

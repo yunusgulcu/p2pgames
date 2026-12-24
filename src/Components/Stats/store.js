@@ -162,7 +162,7 @@ async function read(id) {
 }
 
 // a summary written: the pages showing one read it again
-const useStatsTick = create(() => ({ n: 0 }));
+export const useStatsTick = create(() => ({ n: 0 }));
 
 // game `id`'s summary from its steps once it's over, kept; null till then.
 // An Okey game's counts as the room put them together at its end
@@ -258,6 +258,13 @@ async function latest() {
     .sort((a, b) => (end.get(b.id) ?? 0) - (end.get(a.id) ?? 0));
 }
 
+// game `id`'s steps written one by one gone
+function dropSteps(tx, id) {
+  const steps = tx.objectStore("steps");
+  steps.index("game").getAllKeys(id).onsuccess = (e) =>
+    e.target.result.forEach((key) => steps.delete(key));
+}
+
 // the steps of finished games past the last KEPT gone, their summaries
 // kept; and games never finished gone whole (unfinishedGone)
 async function prune() {
@@ -265,17 +272,13 @@ async function prune() {
   const open = unfinishedGone(await getAll("games"));
   if (!old.length && !open.length) return;
   const tx = (await db()).transaction(["games", "steps"], "readwrite");
-  const steps = tx.objectStore("steps");
-  const dropSteps = (id) =>
-    (steps.index("game").getAllKeys(id).onsuccess = (e) =>
-      e.target.result.forEach((key) => steps.delete(key)));
   for (const g of old) {
-    dropSteps(g.id);
+    dropSteps(tx, g.id);
     const { packed, ...rest } = g; // eslint-disable-line no-unused-vars
     tx.objectStore("games").put({ ...rest, pruned: true });
   }
   for (const g of open) {
-    dropSteps(g.id);
+    dropSteps(tx, g.id);
     tx.objectStore("games").delete(g.id);
   }
   await committed(tx);
@@ -406,15 +409,19 @@ async function keepPosts(id, posts) {
   const now = posts.map(([k, players]) => [k, players, VERSION]);
   if (!meta || !now.length || isEqual(meta.posts, now)) return;
   const tx = (await db()).transaction("games", "readwrite");
-  tx.objectStore("games").put({ ...meta, posts: now });
+  tx.objectStore("games").put({ ...meta, posts: now, sent: null });
   await committed(tx);
   const summary = await summarizeGame(id);
   if (summary) report(meta, summary);
 }
 
-// every finished game's summary, those from older stats worked out again
-// where their steps are kept (a game that can't be is passed over)
-export async function summaries() {
+// every finished game's summary as it's kept, by today's stats or older
+export const summaries = () => getAll("summaries");
+
+// Those from older stats worked out again where their steps are kept (a game
+// that can't be is passed over), while `wanted()`: how many were. A hundred
+// games take a computer half a minute, so what's kept is shown meanwhile.
+export async function rework(wanted) {
   const [games, kept] = await Promise.all([
     getAll("games"),
     getAll("summaries"),
@@ -425,12 +432,13 @@ export async function summaries() {
   );
   // one by one: a long Okey game takes a phone a second or so (missed.js),
   // and the page goes on between them
+  let done = 0;
   for (const g of stale) {
-    const s = await summarizeGame(g.id).catch(() => null);
-    if (s) byId.set(s.id, s);
+    if (!wanted()) break;
+    if (await summarizeGame(g.id).catch(() => null)) done++;
     await new Promise((next) => setTimeout(next));
   }
-  return [...byId.values()];
+  return done;
 }
 
 // To take to another device: every game's summary, and the steps of the
@@ -483,7 +491,36 @@ const isSummary = (s) =>
 export async function importAll(file) {
   if (file?.stats !== 1 || !Array.isArray(file.games)) return null;
   keepForGood();
-  const have = new Set((await getAll("games")).map((g) => g.id));
+  return add(file);
+}
+
+// the finished games not sent to the site as player `me`'s yet
+// (src/cloud.js), each { game, summary }, and `sent`, once they are
+export async function unsent(me) {
+  if (!stores) return [];
+  const games = (await getAll("games")).filter((g) => g.over && g.sent !== me);
+  if (!games.length) return [];
+  const kept = new Map((await getAll("summaries")).map((s) => [s.id, s]));
+  return games.flatMap((game) => {
+    const summary = kept.get(game.id);
+    return summary ? [{ game, summary }] : [];
+  });
+}
+export async function sent(ids, me) {
+  const tx = (await db()).transaction("games", "readwrite");
+  const games = tx.objectStore("games");
+  for (const id of ids) {
+    games.get(id).onsuccess = (e) =>
+      e.target.result && games.put({ ...e.target.result, sent: me });
+  }
+  await committed(tx);
+}
+
+// a file's finished games in with this device's: one begun here and
+// finished on another takes the place of what was seen of it here
+export async function add(file) {
+  const here = await getAll("games");
+  const have = new Set(here.filter((g) => g.over).map((g) => g.id));
   const games = file.games.filter(
     (g) => isGame(g) && g.over && !have.has(g.id),
   );
@@ -501,6 +538,7 @@ export async function importAll(file) {
     "readwrite",
   );
   for (const { packed, ...g } of games) {
+    dropSteps(tx, g.id);
     tx.objectStore("games").put({
       ...g,
       ...(typeof packed === "string" && { packed }),

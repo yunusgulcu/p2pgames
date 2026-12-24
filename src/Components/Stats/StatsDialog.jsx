@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { countBy, groupBy, maxBy, sortBy, sumBy } from "lodash-es";
-import { toast } from "react-hot-toast";
 import { Dialog } from "../Saves";
 import { t } from "../../i18n";
 import { TITLES, identities } from "./history";
-import { exportAll, importAll, summaries, useKeepAll } from "./store";
+import { rework, summaries } from "./store";
+import YourGames from "../YourGames";
 import "./stats.css";
 
 // who does each most at the Okey table, as it's said
@@ -41,23 +41,26 @@ const most = (values) =>
 const isYou = (s, p) => p.ids.includes(s.me);
 const you = (s) => s.players.find((p) => isYou(s, p));
 
-// Your stats, worked out as they open from every game recorded on this
+// Your stats, added up as they open from every game recorded on this
 // device (store.js): how your games went, the people you play with (who
 // does what most at the Okey table) and each game's own; and
-// the record taken to another device as a file (Export), or brought from
-// one (Import). `plays`: the ways to play (Menu.jsx), for the games' names.
+// the way to where they're kept (YourGames.jsx). `plays`: the ways to play (Menu.jsx), for the games' names.
 export default function StatsDialog({ plays, onClose }) {
   const [all, setAll] = useState();
-  const file = useRef(null);
-  const keepAll = useKeepAll((s) => s.all);
-  const setKeepAll = useKeepAll((s) => s.setAll);
   const load = () =>
     summaries()
       .then(setAll)
       // the browser keeps this site from storing anything
       .catch(() => setAll(null));
+  // what's kept at once, then again once those from older stats are worked
+  // out anew, which stops with the dialog closed and goes on the next time
   useEffect(() => {
+    let open = true;
     load();
+    rework(() => open)
+      .then((done) => done && open && load())
+      .catch(() => {});
+    return () => (open = false);
   }, []);
 
   const label = (s) => {
@@ -67,33 +70,6 @@ export default function StatsDialog({ plays, onClose }) {
     if (!p) return s.kind;
     const kind = p.kinds?.[s.mode] ?? (p.mode === s.mode && p.kind);
     return [p.name, kind].filter(Boolean).join(" ");
-  };
-
-  const save = async () => {
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(await exportAll())], {
-        type: "application/json",
-      }),
-    );
-    Object.assign(document.createElement("a"), {
-      href: url,
-      download: `p2pgames-stats-${new Date().toISOString().slice(0, 10)}.json`,
-    }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-  const bring = async (file) => {
-    let added = null;
-    try {
-      added = await importAll(JSON.parse(await file.text()));
-    } catch {
-      // not JSON, or not ours
-    }
-    toast(
-      added === null
-        ? t("That's not a stats file")
-        : t(`Games added: ${added}`),
-    );
-    load();
   };
 
   return (
@@ -113,39 +89,9 @@ export default function StatsDialog({ plays, onClose }) {
         </p>
       )}
       {all?.length > 0 && <Stats all={all} label={label} />}
-      {all !== null && (
-        <>
-          <label className="keep">
-            <input
-              type="checkbox"
-              checked={keepAll}
-              onChange={(e) => setKeepAll(e.target.checked)}
-            />{" "}
-            {t("Keep every game's recording on this device")}
-          </label>
-          <small className="keep">
-            {t(
-              "An export has the last 100 games' recordings, and every game's stats",
-            )}
-          </small>
-          <p className="io">
-            <button onClick={save}>{t("Export")}</button>{" "}
-            <button onClick={() => file.current.click()}>{t("Import")}</button>
-            <input
-              ref={file}
-              type="file"
-              accept=".json,application/json"
-              // Bootstrap shows file inputs, hidden or not
-              style={{ display: "none" }}
-              onChange={(e) => {
-                const [chosen] = e.target.files;
-                e.target.value = ""; // the same file again is a change too
-                if (chosen) bring(chosen);
-              }}
-            />
-          </p>
-        </>
-      )}
+      <p className="kept">
+        <YourGames onClose={load} />
+      </p>
     </Dialog>
   );
 }

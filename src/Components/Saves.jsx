@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { t } from "../i18n";
 import { Confirm } from "./Confirm";
-import { encodeSave } from "./saveCode";
+import { SAVES, encodeSave } from "./saveCode";
 import { useEscape } from "../hooks/useKey";
 import "./saves.css";
 
@@ -12,7 +12,6 @@ import "./saves.css";
 // reset, a closed tab or another night: each as it last was, a third game
 // pushing out the oldest. They're kept as save codes (saveCode.js), so the
 // hands aren't sitting in plain sight in the browser's storage either.
-const SAVES = 2;
 const key = (name) => `${name}-save`;
 
 function readSaves(name) {

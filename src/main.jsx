@@ -21,6 +21,11 @@ import { peerOpts, webrtc } from "./constants";
 import { t } from "./i18n";
 import { useAuthStore } from "./hooks/useStore";
 import { publicRoom } from "./publicRooms";
+import { linkedKey, startCloud } from "./cloud";
+import { offerKey } from "./Components/YourGames";
+
+// a key from another device's QR code, asked about once the page is up
+const key = linkedKey();
 
 // a TURN relay login, for players whose networks block a direct connection.
 // y-webrtc reads peerOpts as it connects to someone, after the login page.
@@ -32,6 +37,8 @@ const relay = fetch("/api/turn")
     return !!iceServers;
   })
   .catch(() => false); // the dev server has no /api: STUN only
+
+startCloud();
 
 // a browser that can't reach anyone (constants.js) says so, till tapped
 if (!webrtc) {
@@ -155,3 +162,4 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   </DocumentProvider>,
   // </React.StrictMode>
 );
+if (key) offerKey(key);
