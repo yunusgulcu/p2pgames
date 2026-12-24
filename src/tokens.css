@@ -38,7 +38,16 @@
      (timer.float.css) */
   --ring-reach: 0.13;
 
-  /* The chrome's, in pixels: the same on every screen */
+  /* The chrome's, in pixels: the same on every screen. The spaces in a
+     menu, a dialog or a plate are one of these steps */
+  --g1: 2px;
+  --g2: 4px;
+  --g3: 6px;
+  --g4: 8px;
+  --g5: 10px;
+  --g6: 12px;
+  --g7: 16px;
+  --g8: 20px;
   --hairline: 1px;
   /* buttons never nearer each other than this (Apple's HIG) */
   --apart: 8px;
@@ -229,6 +238,10 @@
   --hint-corners: 240px;
   --hint-aside: 124px;
 
+  /* your stats (Stats/stats.css): the dialog, and a label and its value, two
+     to a line where they fit */
+  --stats-wide: min(560px, 100vw - 24px);
+  --stat-least: 220px;
   /* a game's titles in full (Stats/awards.css): the dialog's width, its
      column of titles (more than a third, eight players sharing the rest)
      and the room round each number */

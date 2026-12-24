@@ -1,23 +1,23 @@
 /* Your stats (StatsDialog.jsx), in a dialog of Saves.jsx's */
 
 .dialog.stats {
-  width: min(560px, calc(100vw - 24px));
+  width: var(--stats-wide);
 }
 
 .dialog.stats h4 {
-  margin: 16px 0 6px;
+  margin: var(--g7) 0 var(--g3);
 }
 
 .dialog.stats h5 {
-  margin: 10px 0 4px;
+  margin: var(--g5) 0 var(--g2);
   font-weight: 700;
 }
 
 /* label and value, two to a line where they fit */
 .dialog.stats dl {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 2px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(var(--stat-least), 1fr));
+  gap: var(--g1) var(--g7);
   margin: 0;
 }
 
@@ -28,9 +28,9 @@
 .dialog.stats dl > div {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
-  padding: 2px 0;
-  border-bottom: 1px solid #eee;
+  gap: var(--g4);
+  padding: var(--g1) 0;
+  border-bottom: var(--hairline) solid #eee;
 }
 
 .dialog.stats dt {
@@ -44,5 +44,5 @@
 }
 
 .dialog.stats .kept {
-  margin: 16px 0 0;
+  margin: var(--g7) 0 0;
 }

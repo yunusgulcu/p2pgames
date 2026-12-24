@@ -101,7 +101,6 @@ export default {
     "src/Components/ReadyCheck.css",
     "src/Components/saves.css",
     "src/Components/ScoreSheet.css",
-    "src/Components/Stats/stats.css",
     "src/Components/Table/table.css",
     "src/Components/TicTacToe/tictactoe.css",
   ],
