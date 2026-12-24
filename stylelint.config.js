@@ -91,7 +91,6 @@ export default {
     "src/index.css",
     "src/Components/Backgammon/backgammon.css",
     "src/Components/Batak/batak.css",
-    "src/Components/Cards/cards.css",
     "src/Components/menu.css",
     "src/Components/Okey/rack.css",
     "src/Components/Table/table.css",

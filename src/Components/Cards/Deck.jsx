@@ -1,5 +1,6 @@
 import { t } from "../../i18n";
 import "./cards.css";
+import "./cards.float.css";
 
 // Cards face down on the table, in the backs a dealt card flies in
 // (cards.css): the deck, the dealer's mark and another player's hand.

@@ -1,17 +1,17 @@
 /* a card face up (Card.jsx), sized by --cw, its width; names start with
    cd-, clear of Bootstrap 3's global classes */
 .cd-card {
-  position: relative;
   flex: none;
-  display: block;
+  display: grid;
+  grid-template: 100% / 100%;
   width: var(--cw);
-  height: calc(var(--cw) * 1.4);
+  height: calc(var(--cw) * var(--card-tall));
   padding: 0;
-  border: 1px solid #bbb;
-  border-radius: calc(var(--cw) * 0.09);
+  border: var(--hairline) solid #bbb;
+  border-radius: calc(var(--cw) * var(--card-round));
   background: #fffdf8;
   color: #1c1c1c;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--card-lift);
   font-family: Georgia, "Times New Roman", serif;
   line-height: 1;
 }
@@ -23,32 +23,37 @@
 
 /* the rank and suit in the corner, all a fanned hand shows of it, and the
    suit large across the rest */
+.cd-card > *,
+.cd-card::after {
+  grid-area: 1 / 1;
+}
+
 .cd-card b,
 .cd-card i {
-  position: absolute;
-  left: calc(var(--cw) * 0.08);
-  font-size: calc(var(--cw) * 0.34);
+  place-self: start;
+  margin-left: calc(var(--cw) * var(--card-in));
+  font-size: calc(var(--cw) * var(--card-rank));
   font-style: normal;
   font-weight: 700;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--card-tight);
 }
 
 .cd-card b {
-  top: calc(var(--cw) * 0.08);
+  margin-top: calc(var(--cw) * var(--card-in));
 }
 
 /* in the card's colour: the site greys every <i> */
 .cd-card i {
-  top: calc(var(--cw) * 0.44);
+  margin-top: calc(var(--cw) * var(--card-suit));
   color: inherit;
 }
 
 .cd-card::after {
   content: attr(data-suit);
-  position: absolute;
-  right: calc(var(--cw) * 0.1);
-  bottom: calc(var(--cw) * 0.06);
-  font-size: calc(var(--cw) * 0.62);
+  place-self: end;
+  margin: 0 calc(var(--cw) * var(--card-big-in))
+    calc(var(--cw) * var(--card-big-up)) 0;
+  font-size: calc(var(--cw) * var(--card-big));
 }
 
 .cd-suit {
@@ -57,57 +62,39 @@
 }
 
 /* a card face down: one dealt to someone else as it flies to them
-   (deal.js), the deck, the dealer's mark, another's hand (Deck.jsx); its
-   stripes --stripe wide */
+   (deal.js), the deck, the dealer's mark, another's hand (Deck.jsx) */
 .cd-back,
 .cd-card.back {
-  border: calc(var(--cw, 60px) * 0.05) solid #fffdf8;
+  border: var(--back-edge) solid #fffdf8;
   background: repeating-linear-gradient(
     45deg,
-    #8e1f2c 0 var(--stripe, 4px),
-    #a92c3b var(--stripe, 4px) calc(var(--stripe, 4px) * 2)
+    #8e1f2c 0 var(--back-stripe),
+    #a92c3b var(--back-stripe) calc(var(--back-stripe) * 2)
   );
-}
-
-/* the cards dealt fly over the page, in screen pixels (deal.js) */
-.cd-flights {
-  position: fixed;
-  inset: 0;
-  /* under the top row and what opens from it */
-  z-index: 29;
-  pointer-events: none;
-}
-
-.cd-flights .cd-card {
-  position: absolute;
-  left: 0;
-  top: 0;
 }
 
 /* the deck in the middle (Deck.jsx): four backs, each a little higher and
    to the left, a deck's edge */
 .cd-deck {
-  position: relative;
-  display: block;
-  width: calc(var(--cw) * 0.8);
-  height: calc(var(--cw) * 1.12);
+  display: grid;
+  width: calc(var(--cw) * var(--deck-wide));
+  height: calc(var(--cw) * var(--deck-tall));
   transition: translate 0.15s;
 }
 
 .cd-deck i {
-  position: absolute;
-  inset: 0;
-  border-radius: calc(var(--cw) * 0.08);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-  translate: calc(var(--i) * -2px) calc(var(--i) * -3px);
+  grid-area: 1 / 1;
+  border-radius: calc(var(--cw) * var(--card-in));
+  box-shadow: var(--wt-lift);
+  translate: calc(var(--i) * var(--deck-left)) calc(var(--i) * var(--deck-up));
 }
 
 /* a deck to tap glows, and lifts under the pointer */
 @keyframes cd-deck-glow {
   50% {
     box-shadow:
-      0 0 0 3px #ffd54f,
-      0 0 26px rgba(255, 213, 79, 0.85);
+      0 0 0 var(--deck-ring) #ffd54f,
+      0 0 var(--glow-blur) rgba(255, 213, 79, 0.85);
   }
 }
 
@@ -116,78 +103,68 @@ button .cd-deck i:last-child {
 }
 
 button:hover .cd-deck {
-  translate: 0 -6px;
+  translate: 0 calc(-1 * var(--g3));
 }
 
 /* pressed while the table waits for everyone: no glow, marked ready */
 button[aria-pressed="true"] .cd-deck i:last-child {
   animation: none;
-  box-shadow: 0 0 0 3px #b9f6ca;
+  box-shadow: 0 0 0 var(--deck-ring) #b9f6ca;
 }
 
 @media (prefers-reduced-motion: reduce) {
   button .cd-deck i:last-child {
     animation: none;
-    box-shadow: 0 0 0 3px #ffd54f;
+    box-shadow: 0 0 0 var(--deck-ring) #ffd54f;
   }
 }
 
-/* what a tap on it does, under it, the deck itself kept in the middle */
+/* what a tap on it does, under it (cards.float.css) */
 .cd-deck-word {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
-  translate: -50% 0;
-  white-space: nowrap;
   color: #fffdf8;
-  font-size: max(calc(var(--cw) * 0.2), 13px);
+  font-size: max(var(--cw) * var(--deck-word), var(--deck-word-least));
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  letter-spacing: var(--deck-word-apart);
+  text-shadow: var(--deck-word-shade);
+  white-space: nowrap;
 }
 
 /* the dealer's mark: two backs, the top one up and left */
 .cd-dealer {
-  position: relative;
-  display: inline-block;
+  display: inline-grid;
   flex: none;
-  width: 16px;
-  height: 22px;
-  --stripe: 2px;
+  width: var(--dealer-wide);
+  height: var(--dealer-tall);
 }
 
 .cd-dealer i {
-  position: absolute;
-  inset: 0;
-  border-width: 1.5px;
-  border-radius: 3px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  grid-area: 1 / 1;
+  border-radius: var(--dealer-round);
+  box-shadow: var(--dealer-lift);
 }
 
 .cd-dealer i:last-child {
-  translate: -2px -2px;
+  translate: calc(-1 * var(--g1)) calc(-1 * var(--g1));
 }
 
-/* another's hand (Deck.jsx): its backs --back wide (a table's own, 36px
-   if it sets none), fanned 7° apart round a point below their feet, from
-   its foot's middle */
+/* another's hand (Deck.jsx): its backs --back wide (a table's own, else
+   --fan's), fanned 7° apart round a point below their feet, from its foot's
+   middle: no wider than that, so what's beside it is as near whatever's in
+   it (--reach) */
 .cd-fan {
-  --stripe: calc(var(--back, 36px) / 12);
-  position: relative;
-  display: block;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: end center;
   width: 0;
-  height: calc(var(--back, 36px) * 1.62);
+  height: var(--fan-tall);
 }
 
 .cd-fan i {
-  position: absolute;
-  bottom: 0;
-  left: calc(var(--back, 36px) / -2);
-  width: var(--back, 36px);
-  height: calc(var(--back, 36px) * 1.44);
-  border-width: max(1px, calc(var(--back, 36px) / 18));
-  border-radius: calc(var(--back, 36px) / 9);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  grid-area: 1 / 1;
+  width: var(--fan);
+  height: var(--fan-back);
+  border-radius: var(--fan-round);
+  box-shadow: var(--fan-lift);
   transform-origin: 50% 130%;
   rotate: var(--a);
 }

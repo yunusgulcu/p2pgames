@@ -1,5 +1,6 @@
 import { SUITS, rankName, red, suitOf } from "./cards";
 import "./cards.css";
+import "./cards.float.css";
 
 // A card face up, its rank in the corner and its suit large; a button when
 // it can be played (`onClick`), `children` on it (a keycap). Sized by the

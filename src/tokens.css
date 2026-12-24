@@ -594,6 +594,35 @@
   --hm-typed: clamp(17px, 3cqh, 28px);
   --hm-missed: 6.5px;
   --hm-paper: min(100cqw - var(--hm-key) * 6 - 20px, 98cqh * 100 / 124);
+  /* a card (Cards/cards.css), in its width, --cw: its height, its corners;
+     its rank and suit in from its edges, how big, and the suit under the
+     rank; the suit large across the rest, in from its corner; its shadow */
+  --card-tall: 1.4;
+  --card-round: 0.09;
+  --card-in: 0.08;
+  --card-rank: 0.34;
+  --card-tight: -0.05em;
+  --card-suit: 0.44;
+  --card-big: 0.62;
+  --card-big-in: 0.1;
+  --card-big-up: 0.06;
+  --card-lift: 0 1px 3px rgba(0, 0, 0, 0.45);
+  /* the deck, smaller; each back to the left of the one under it and up; the
+     ring round one to tap; the word under it */
+  --deck-wide: 0.8;
+  --deck-tall: 1.12;
+  --deck-left: -2px;
+  --deck-up: -3px;
+  --deck-ring: 3px;
+  --deck-word: 0.2;
+  --deck-word-least: 13px;
+  --deck-word-apart: 0.04em;
+  --deck-word-shade: 0 1px 3px rgba(0, 0, 0, 0.55);
+  /* the dealer's mark */
+  --dealer-wide: 16px;
+  --dealer-tall: 22px;
+  --dealer-round: 3px;
+  --dealer-lift: 0 1px 2px rgba(0, 0, 0, 0.5);
   /* a card table (Cards/felt.css): its words, a button's least width and
      words, a bet's slider, a ring round a winning hand */
   --cd-says: clamp(13px, 2.4cqmin, 18px);
@@ -915,6 +944,34 @@
     --hm-key: clamp(40px, 11.6cqw, 56px);
     --hm-paper: min(97cqw, (100cqh - var(--hm-key) * 4 - 24px) * 100 / 124);
   }
+}
+
+/* A card's back (Cards/cards.css): its white edge, by the card's width, and
+   its stripes; the dealer's mark's, and those of another's hand by its
+   backs' width: a back, the hand's height with the ends' feet under it, its
+   corners and shadow */
+.cd-back,
+.cd-card.back {
+  --back-edge: calc(var(--cw, 60px) * 0.05);
+  --back-stripe: 4px;
+}
+
+.cd-dealer i {
+  --back-edge: 1.5px;
+  --back-stripe: 2px;
+}
+
+.cd-fan {
+  --fan: var(--back, 36px);
+  --fan-back: calc(var(--fan) * 1.44);
+  --fan-tall: calc(var(--fan) * 1.62);
+  --fan-round: calc(var(--fan) / 9);
+  --fan-lift: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.cd-fan i {
+  --back-edge: max(1px, var(--fan) / 18);
+  --back-stripe: calc(var(--fan) / 12);
 }
 
 /* A card table (Cards/felt.css), by the middle's box: a card, at least a

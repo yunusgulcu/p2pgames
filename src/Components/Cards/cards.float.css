@@ -1,0 +1,28 @@
+/* a card (cards.css), the box a keycap's placed by; one over the next as they
+   come in a hand, the ones dimmed too */
+.cd-card {
+  position: relative;
+}
+
+/* the cards dealt fly over the page, in screen pixels (deal.js), under the
+   top row and what opens from it */
+.cd-flights {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+}
+
+.cd-flights .cd-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* the word under a deck, the deck itself kept in the middle */
+.cd-deck-word {
+  position: absolute;
+  top: calc(100% + var(--g3));
+  left: 50%;
+  translate: -50% 0;
+}
