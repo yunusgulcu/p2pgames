@@ -1,0 +1,44 @@
+/* chips (Chips.jsx); names start with ch-, clear of Bootstrap 3's */
+.ch-n {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wt-pad);
+  vertical-align: middle;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ch-chip {
+  width: var(--ch-small);
+  height: var(--ch-small);
+  border: var(--ch-edge) dashed #fffdf8;
+  border-radius: 50%;
+  background: #c62828;
+}
+
+/* over any table's own look for its buttons */
+.ch-big.ch-big,
+.ch-big.ch-big:is(:hover, :active) {
+  width: var(--ch-big);
+  min-width: 0;
+  height: var(--ch-big);
+  padding: 0;
+  border: var(--ch-edge) dashed #fffdf8;
+  border-radius: 50%;
+  background: var(--chip);
+  box-shadow: var(--tm-lift);
+  color: #fffdf8;
+  font-size: var(--ch-text);
+  font-weight: 800;
+}
+
+.ch-big.ch-big:disabled {
+  opacity: 0.4;
+}
+
+/* so many digits by the names on a phone's side: the faces make them room */
+@media (max-width: 1100px) and (orientation: landscape) {
+  .tb-around:has(.ch-n) .tb-seat .tb-mark {
+    display: none;
+  }
+}

@@ -1,0 +1,37 @@
+/* Pool's table (index.jsx), its balls and bed in Table/billiards.css. Names
+   start with pl-, clear of Bootstrap 3's. */
+.tb-fit:has(.pl-board) {
+  --board-aspect: calc(280 / 153);
+  --beside: var(--trio);
+}
+
+.pl-line {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.4;
+  opacity: 0.25;
+}
+
+/* brass round a pocket */
+.pl-ring {
+  fill: #6d5220;
+  stroke: #d9b65c;
+  stroke-width: 0.9;
+}
+
+.pl-pocket {
+  fill: #050505;
+  stroke: #1c1408;
+  stroke-width: 0.8;
+}
+
+.pl-number {
+  font-size: var(--pl-number);
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.pl-kind {
+  width: 100%;
+  height: 100%;
+}

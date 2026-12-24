@@ -1,0 +1,77 @@
+/* 21 on the card felt (index.jsx, Cards/felt.css). Names start with to-,
+   clear of Bootstrap 3's. */
+.to-word {
+  display: grid;
+  justify-items: center;
+}
+
+.to-name {
+  overflow: hidden;
+  max-width: var(--kg-name);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.to-bets {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--wt-pad) var(--tm-gap);
+  min-height: var(--ps-word);
+}
+
+.to-circle {
+  display: grid;
+  place-items: center;
+  width: var(--to-circle);
+  height: var(--to-circle);
+  border: var(--drop-line) dashed rgba(255, 253, 248, 0.7);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.18);
+  font-size: var(--ps-made);
+  font-weight: 800;
+}
+
+/* a hand of more cards laid closer, each one's corner showing */
+.to-others .cd-card + .cd-card {
+  margin-left: calc(var(--cw) / -2);
+}
+
+.to-own .cd-row:has(.cd-card:nth-child(4)) .cd-card + .cd-card {
+  margin-left: calc(var(--cw) / -2);
+}
+
+/* a phone's side: the words beside the cards, for the height, and the
+   others in one row */
+@media (max-width: 1100px) and (orientation: landscape) {
+  .to-others {
+    flex-wrap: nowrap;
+    gap: 0;
+    width: 100%;
+  }
+
+  /* each its share of the row, its name cut to it */
+  .to-others .cd-row {
+    flex: 0 1 auto;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    padding: 0 var(--hairline);
+  }
+
+  .to-others .to-word {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    max-width: 100%;
+  }
+
+  .to-others .cd-card + .cd-card {
+    margin-left: var(--to-over);
+  }
+
+  .to-row,
+  .to-own .cd-row {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: var(--apart);
+  }
+}

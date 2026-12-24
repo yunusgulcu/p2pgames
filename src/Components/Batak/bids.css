@@ -35,6 +35,22 @@
   font-weight: 700;
 }
 
+.bk-bury {
+  justify-self: center;
+  min-width: var(--nc-done);
+  height: var(--chip);
+  border-radius: var(--pill);
+  background: #ffc928;
+  color: #3b2a00;
+  font-size: var(--bk-asks);
+  font-weight: 700;
+}
+
+.bk-bury:disabled {
+  background: #757575;
+  color: #fff;
+}
+
 @media (hover: hover) {
   .bk-bids button:hover {
     background: #ffc928;

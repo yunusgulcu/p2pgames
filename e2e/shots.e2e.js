@@ -1,0 +1,88 @@
+import { expect, test } from "./test";
+import { NET, againstBot, room, setState, sitDown, stateOf } from "./seats";
+
+// The games shot across a table (Table/Shot.jsx): Pool, Three-cushion and
+// Carrom, aimed and let go by a drag, or by the keys
+const lying = ({ balls, discs }) => balls ?? discs;
+const shots = (page, game) => page.evaluate((g) => window[g].get()?.last, game);
+
+// the strength drawn along its bar and let go
+async function shoot(page, much = 0.7) {
+  const bar = page.locator(".sh-power");
+  await bar.waitFor();
+  const { x, y, width, height } = await bar.boundingBox();
+  const wide = width > height;
+  const at = (k) =>
+    wide ? [x + width * k, y + height / 2] : [x + width / 2, y + height * k];
+  await page.mouse.move(...at(0.04));
+  await page.mouse.down();
+  await page.mouse.move(...at(much / 2));
+  await page.mouse.move(...at(much));
+  await page.mouse.up();
+}
+
+for (const [game, title] of [
+  ["pool", "pool"],
+  ["threecushion", "three-cushion"],
+  ["carrom", "carrom"],
+])
+  test(`${title}: a shot rolls the same on both pages, and the other plays after it @sizes`, async ({
+    browser,
+  }, info) => {
+    test.slow();
+    const at = room(game);
+    const ayse = await sitDown(browser, info, at, game, "Ayşe", 0);
+    const bora = await sitDown(browser, info, at, game, "Bora", 1);
+    await expect
+      .poll(async () => (await shots(bora, game))?.kind, NET)
+      .toBe("new");
+    await expect
+      .poll(async () => (await shots(ayse, game))?.kind, NET)
+      .toBe("new");
+    const { turn } = await stateOf(ayse, game);
+    const [first, second] = turn === 0 ? [ayse, bora] : [bora, ayse];
+    await shoot(first);
+    await expect
+      .poll(async () => (await shots(second, game)).kind, NET)
+      .toBe("shot");
+    // it's drawn rolling, and then lies as the state has it on both
+    const { ms } = await shots(second, game);
+    expect(ms).toBeGreaterThan(100);
+    await second.waitForTimeout(ms + 300);
+    const [a, b] = [await stateOf(first, game), await stateOf(second, game)];
+    expect(lying(a)).toEqual(lying(b));
+    const drawnAt = (page) =>
+      page
+        .locator(".sh-disc")
+        .evaluateAll((all) => all.map((d) => d.getAttribute("transform")));
+    expect(await drawnAt(first)).toEqual(await drawnAt(second));
+    expect(await drawnAt(first)).toHaveLength(lying(a).filter(Boolean).length);
+    // whoever's turn it is now has the bar, the other none
+    const [now, then] = a.turn === 0 ? [ayse, bora] : [bora, ayse];
+    await expect(now.locator(".sh-power")).toBeVisible();
+    await expect(then.locator(".sh-power")).toHaveCount(0);
+  });
+
+test("three-cushion: hit off its middle by W A S D, shot with Space, a bot answers", async ({
+  browser,
+}, info) => {
+  test.slow();
+  const game = "threecushion";
+  const page = await againstBot(browser, info, room(game), game);
+  await expect
+    .poll(async () => (await shots(page, game))?.kind, NET)
+    .toBe("new");
+  await setState(page, game, { turn: 0 });
+  await page.keyboard.press("d");
+  await page.keyboard.press("d");
+  await page.keyboard.press("w");
+  await page.keyboard.press("Space");
+  await expect.poll(async () => (await shots(page, game)).kind).toBe("shot");
+  const { spin, n } = await shots(page, game);
+  expect(spin[0]).toBeCloseTo(0.1);
+  expect(spin[1]).toBeCloseTo(0.05);
+  if ((await stateOf(page, game)).turn !== 1) return;
+  await expect
+    .poll(async () => (await shots(page, game)).n, NET)
+    .toBeGreaterThan(n);
+});

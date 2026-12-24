@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useKey } from "../hooks/useKey";
-import { made } from "../hooks/useStore";
+import { made, muted } from "../hooks/useStore";
 import "./knock.float.css";
 
 // A knock on the table, at every table: two quick taps on the felt
@@ -141,7 +141,8 @@ export function useKnock(awareness, players, me, volume, onKnock) {
         // a page that has just come keeps its last knock to itself
         const fresh = heard.has(id) && k && k.at !== heard.get(id);
         heard.set(id, k?.at);
-        if (fresh) hear.current(k);
+        const by = awareness.getStates().get(id)?.user?.id;
+        if (fresh && !muted(by)) hear.current(k);
       }
     };
     awareness.on("change", onChange);

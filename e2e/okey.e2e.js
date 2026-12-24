@@ -3062,7 +3062,7 @@ test("a link to a game opens a new room at it", async ({ browser }) => {
   for (const [link, table] of [
     ["tombala", ".tm-card"],
     ["Dama", ".ck-board"],
-    ["tavla", ".bg-board"],
+    ["adamasmaca", ".hm-scene"],
     ["superxox", ".tt-sheet.super"],
     ["go", ".go-board, .tb-wrap"],
   ]) {
@@ -3170,7 +3170,7 @@ test("the menu finds a game by name and goes to it", async ({ page }) => {
   const room = await sitDown(page);
   await siteMenu(page).click();
   const games = page.locator(".site-menu .games button");
-  await expect(games).toHaveCount(23);
+  await expect(games).toHaveCount(41);
   await expect(page.locator(".site-menu .games .active")).toHaveAccessibleName(
     "Okey",
   );

@@ -1,3 +1,3 @@
-import { WebrtcProvider } from 'y-webrtc'
+import { WebrtcProvider } from "y-webrtc";
 
-export type Provider = WebrtcProvider
+export type Provider = WebrtcProvider;

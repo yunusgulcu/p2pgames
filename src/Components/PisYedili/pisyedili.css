@@ -1,5 +1,6 @@
 /* Pis yedili (index.jsx), laid out as Table/around.css has it: the deck and
-   the cards played over your hand, in rows of seven. Names start with py-,
+   the cards played over your hand, in rows of seven,
+   thirteen on a big screen. Names start with py-,
    clear of Bootstrap 3's. The sizes are in tokens.css, by the middle's own
    box and the hand's rows. */
 

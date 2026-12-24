@@ -71,13 +71,14 @@
   box-shadow: inset 0 0 0 1px #ddd;
 }
 
-/* four across, three rows (a tile's 89px), then it scrolls */
+/* four across, three rows (a tile's 89px) or what a tall screen has room
+   for, then it scrolls */
 .site-menu .games {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-content: start;
   gap: 8px 2px;
-  max-height: min(292px, 50dvh);
+  max-height: min(max(292px, 100dvh - 400px), 50dvh);
   margin: -4px -6px;
   padding: 4px 6px;
   overflow-y: auto;
@@ -129,13 +130,14 @@
 /* the public rooms, a tap each */
 .site-menu .open-rooms {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 13px;
 }
 
 .site-menu .open-rooms span {
-  flex: 1;
+  flex: 1 0 100%;
   color: #666;
 }
 

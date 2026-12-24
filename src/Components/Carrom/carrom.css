@@ -1,0 +1,87 @@
+/* Carrom's board (index.jsx). Names start with cr-, clear of Bootstrap 3's. */
+.cr-frame {
+  fill: url("#cr-wood");
+  stroke: #2b1407;
+  stroke-width: 0.3;
+}
+
+.cr-ply {
+  fill: url("#cr-light");
+  stroke: #2b1407;
+  stroke-width: 0.5;
+}
+
+.cr-edge {
+  fill: #2b1407;
+  fill-rule: evenodd;
+  filter: url("#cr-soft");
+  opacity: 0.55;
+}
+
+.cr-lines {
+  fill: none;
+  stroke: #33261a;
+  stroke-width: 0.25;
+  stroke-linecap: round;
+}
+
+.cr-lines .cr-end {
+  fill: #e9c58c;
+}
+
+.cr-lines .cr-red,
+.cr-lines .cr-petal {
+  fill: #b3392f;
+  stroke: none;
+}
+
+.cr-pocket {
+  fill: #0e0b09;
+  stroke: #2e1a0e;
+  stroke-width: 0.4;
+}
+
+.cr-shade {
+  fill: #000;
+  opacity: 0.35;
+}
+
+.cr-piece {
+  fill: #fbf0d5;
+}
+
+.cr-piece .cr-rim {
+  fill: none;
+  stroke: #b99b62;
+  stroke-width: 0.16;
+}
+
+.cr-piece.black {
+  fill: #2b2624;
+}
+
+.cr-piece.black .cr-rim {
+  stroke: #6f6560;
+}
+
+.cr-piece.queen {
+  fill: #d0312d;
+}
+
+.cr-piece.queen .cr-rim {
+  stroke: #ff9e8f;
+}
+
+.cr-piece.striker {
+  fill: #f8fbff;
+}
+
+.cr-piece.striker .cr-rim {
+  stroke: #1565c0;
+  stroke-width: 0.25;
+}
+
+.cr-kind {
+  width: 100%;
+  height: 100%;
+}

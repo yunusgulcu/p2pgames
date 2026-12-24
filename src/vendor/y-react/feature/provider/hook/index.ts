@@ -1,1 +1,1 @@
-export { useWebRtc } from './useWebRtc'
+export { useWebRtc } from "./useWebRtc";

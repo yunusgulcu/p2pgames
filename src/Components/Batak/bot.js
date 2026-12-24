@@ -1,5 +1,15 @@
 import { rankOf, suitOf, takes } from "../Cards/cards";
-import { bid, bidsOpen, dealNext, legal, play, trump } from "./rules";
+import {
+  BURIED,
+  bid,
+  bidsOpen,
+  bury,
+  dealNext,
+  legal,
+  play,
+  seatsOf,
+  trump,
+} from "./rules";
 
 // A bot at the Batak table: it bids what its hand looks good for, names
 // its strongest suit trumps, and plays the lowest card that takes the
@@ -27,23 +37,38 @@ const bestSuit = (hand) =>
 // low cards first, a trump only after every other suit's
 const cheap = (c, t) => (suitOf(c) === t ? 100 : 0) + rankOf(c);
 
+// what's to be had beside its own hand: a partner's tricks, the four aside
+// and the cards out of play
+const besides = ({ pairs }, n) => (n === 2 ? 3 : n === 3 ? 2 : pairs ? 3 : 0);
+
 export default {
   play(state, seat) {
     if (state.phase === "over") return dealNext(state, seat);
     const hand = state.hands[seat];
     if (state.phase === "bid") {
-      const worth = Math.floor(strength(hand, bestSuit(hand)));
+      const more = besides(state, seatsOf(state).length);
+      const worth = Math.floor(strength(hand, bestSuit(hand)) + more);
       const open = bidsOpen(state);
       const n = open.find((b) => b > 0 && b <= worth) ?? open[0];
       return bid(state, seat, n);
     }
     if (state.phase === "trump") return trump(state, seat, bestSuit(hand));
+    if (state.phase === "bury") {
+      const low = [...hand].sort(
+        (a, b) => cheap(a, state.trump) - cheap(b, state.trump),
+      );
+      return bury(state, seat, low.slice(0, BURIED));
+    }
     // a copy: legal() may hand back the hand itself
     const cards = [...legal(state, seat)].sort(
       (a, b) => cheap(a, state.trump) - cheap(b, state.trump),
     );
     // leading: its highest, an ace or king while it has one
     if (!state.trick.length) return play(state, seat, cards.at(-1));
+    // its partner's trick already: its lowest
+    const { trick, pairs } = state;
+    if (pairs && takes(trick, state.trump).seat === (seat + 2) % 4)
+      return play(state, seat, cards[0]);
     const wins = cards.filter(
       (c) =>
         takes([...state.trick, { seat, card: c }], state.trump).seat === seat,

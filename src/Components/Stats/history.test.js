@@ -999,6 +999,61 @@ test("dominoes: doubles, tiles drawn, turns blocked, the most won at once", () =
   assert.equal(b.drawn, 1);
 });
 
+test("the games played in rounds: bots' whole games give their titles", async () => {
+  const games = {
+    king: [await import("../King/rules"), await import("../King/bot"), 4],
+    pisti: [await import("../Pisti/rules"), await import("../Pisti/bot"), 4],
+    poker: [await import("../Poker/rules"), await import("../Poker/bot"), 6],
+    twentyone: [
+      await import("../TwentyOne/rules"),
+      await import("../TwentyOne/bot"),
+      6,
+    ],
+    oldmaid: [
+      await import("../OldMaid/rules"),
+      await import("../OldMaid/bot"),
+      6,
+    ],
+    wallrace: [
+      await import("../WallRace/rules"),
+      await import("../WallRace/bot"),
+      4,
+    ],
+    mahjong: [
+      await import("../Mahjong/rules"),
+      await import("../Mahjong/bot"),
+      4,
+    ],
+  };
+  for (const [kind, [rules, bot, seated]] of Object.entries(games)) {
+    const ids = Array.from({ length: seated }, (_, i) => `p${i}`);
+    const seats = ids.map((id) => ({ id, name: id, bot: true }));
+    let s = { ...rules.newGame(null, ids), seats };
+    const states = [s];
+    for (let i = 0; i < 4000 && s.turn !== null && !s.winner; i++) {
+      const next =
+        s.phase === "over"
+          ? (rules.dealNext ?? rules.betNext)(s)
+          : await bot.default.play(s, s.turn);
+      assert.ok(next, `${kind} goes on`);
+      states.push((s = { ...next, seats }));
+    }
+    const { players } = summarize(
+      { id: kind, kind, mode: s.mode, me: "p0" },
+      record(kind, states),
+    );
+    // fewer than at a table of people: a bot has no pace of its own
+    const titled = players.filter((p) => p.title).length;
+    assert.isAtLeast(titled, kind === "wallrace" ? 1 : 3, kind);
+    if (kind !== "wallrace") continue;
+    const plays = players.reduce(
+      (n, p) => n + (p.walls ?? 0) + (p.steps ?? 0),
+      0,
+    );
+    assert.equal(plays, states.length - 1);
+  }
+});
+
 test("yacht: yachts, straights, places for 0, first rolls, the best mark", () => {
   const seats = [ayse, { id: "b", name: "Bora" }];
   let s = yacht.newGame(null, ["a", "b"]);

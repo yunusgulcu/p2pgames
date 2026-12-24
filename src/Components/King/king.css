@@ -1,0 +1,77 @@
+/* King's trick over your hand (index.jsx, Cards/felt.css), and what's named.
+   Names start with kg-, clear of Bootstrap 3's. */
+.kg-trick {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--wt-pad);
+}
+
+.kg-trick .cd-row {
+  min-width: 0;
+}
+
+.kg-trick .cd-word {
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+}
+
+.kg-name {
+  overflow: hidden;
+  max-width: var(--kg-name);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kg-trick .cd-word b {
+  padding: 0 var(--wt-pad);
+  border-radius: var(--pill);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.kg-calls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--apart);
+  width: 100%;
+  max-width: var(--kg-calls);
+}
+
+.kg-calls button {
+  display: grid;
+  place-content: center;
+  min-height: var(--kg-tall);
+  padding: var(--wt-pad);
+  border-radius: var(--apart);
+  background: #fffdf8;
+  color: #1c1c1c;
+  line-height: 1.15;
+}
+
+.kg-calls button:disabled {
+  opacity: 0.35;
+}
+
+.kg-calls b {
+  font-size: var(--kg-call);
+}
+
+.kg-calls small {
+  font-size: var(--kg-cost);
+}
+
+.kg-calls .cd-suit {
+  font-size: var(--kg-suit);
+  line-height: 1;
+}
+
+/* what each costs, on the help page too, where a phone's side has no room */
+@media (max-width: 1100px) and (orientation: landscape) {
+  .kg-calls small {
+    display: none;
+  }
+}
+
+.kg-row {
+  white-space: nowrap;
+}

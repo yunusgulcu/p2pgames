@@ -1,0 +1,145 @@
+/* Mahjong's tiles and what lies on its table (index.jsx), over a hand laid
+   out as Cards/felt.css has it. Names start with mj-, clear of Bootstrap
+   3's. */
+.mj-tile {
+  display: grid;
+  width: var(--cw);
+  height: var(--mj-high);
+  padding: var(--mj-rim);
+  border-radius: var(--mj-round);
+  background: linear-gradient(#fffef8, #f3ecd8);
+  box-shadow: var(--mj-thick);
+}
+
+.mj-tile.down {
+  background: linear-gradient(#2f8f55, #1d6a3c);
+}
+
+.mj-tile > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.mj-sign {
+  font-family:
+    "Songti SC", "Noto Serif CJK SC", "Noto Sans CJK SC", SimSun, serif;
+  font-size: var(--mj-sign);
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.mj-sign.big {
+  font-size: var(--mj-big);
+}
+
+.mj-index {
+  font-size: var(--mj-index);
+  font-weight: 800;
+}
+
+.cd-hand .mj-tile:disabled {
+  opacity: 1;
+}
+
+.cd-hand .mj-tile.picked {
+  outline: var(--cursor-ring) solid #ffd54f;
+  translate: 0 calc(-1 * var(--apart));
+}
+
+@media (hover: hover) {
+  .cd-hand .mj-tile:not(:disabled):hover {
+    translate: 0 calc(-1 * var(--apart));
+  }
+}
+
+.mj-line,
+.mj-river {
+  --cw: var(--mj-small);
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--mj-gap);
+}
+
+.mj-line {
+  gap: var(--apart);
+}
+
+.mj-river {
+  max-width: var(--mj-river);
+}
+
+/* whose each was, along its foot */
+.mj-river .mj-tile:not(.down) {
+  border-bottom: var(--drop-line) solid var(--seat);
+}
+
+.mj-river .mj-tile.lit,
+.mj-set .mj-tile.lit {
+  outline: var(--cursor-ring) solid #ffd54f;
+}
+
+.mj-river .mj-tile.asked {
+  --cw: var(--mj-asked);
+
+  outline: var(--cursor-ring) solid #ffd54f;
+  animation: cd-in 0.2s ease-out;
+}
+
+.mj-set {
+  display: flex;
+  gap: var(--mj-gap);
+}
+
+.mj-laid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--apart);
+  padding: var(--wt-pad);
+  border-bottom: var(--drop-line) solid var(--seat);
+  border-radius: var(--apart);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.mj-wall .mj-tile {
+  --cw: var(--mj-mark);
+}
+
+.mj-won {
+  display: grid;
+  justify-items: center;
+  gap: var(--tm-gap);
+}
+
+.mj-won .mj-line {
+  --cw: var(--mj-shown);
+}
+
+.mj-won p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--apart);
+  margin: 0;
+}
+
+.cd-acts:has(.mj-tile) button,
+.cd-acts button:has(.mj-tile) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--apart);
+}
+
+.cd-acts .mj-tile {
+  --cw: var(--mj-mark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mj-river .mj-tile.asked {
+    animation: none;
+  }
+}

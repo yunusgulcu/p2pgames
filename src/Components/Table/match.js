@@ -43,7 +43,7 @@ export const winsOf = (state, name) =>
 export const nextOf = (state) =>
   t(
     // a game of rounds (Table's `hand`), still going
-    state?.phase === "over" && state.turn !== null
+    ["over", "judge"].includes(state?.phase) && state.turn !== null
       ? "Next round"
       : matchOver(state)
         ? "New match"

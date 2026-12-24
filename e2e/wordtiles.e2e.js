@@ -11,6 +11,7 @@ import {
   pick,
   room,
   siteMenu,
+  turnLeft,
 } from "./seats";
 
 // Word tiles at the table: two browsers, or one against the bot. Its state
@@ -453,16 +454,17 @@ test("a turn out of time plays the word on the board, or passes", async ({
   await expect(ayse.locator(".tb-time:not(.stands)")).toHaveCount(2);
   await expect(bora.locator(".tb-time:not(.stands)")).toHaveCount(1, NET);
   // her turn from here, a second and a half of its time left
-  const short = (hand) =>
-    ayse.evaluate((hand) => {
+  const short = async (hand) => {
+    const { id, last } = await game(ayse);
+    await turnLeft(ayse, `${id}.${last.n + 1}`, 1500);
+    await ayse.evaluate((hand) => {
       const g = window.wordtiles.get();
       const n = g.last.n + 1;
-      const count = { key: `${g.id}.${n}`, left: 1500 };
-      localStorage.setItem("turn-time", JSON.stringify(count));
       const last = { n, kind: "pass" };
       const hands = g.hands.with(0, [...hand]);
       window.wordtiles.set({ ...g, hands, turn: 0, last, since: n });
     }, hand);
+  };
   await deal(ayse, ["cat", "dog"]);
   await square(ayse, MIDDLE - 1).click();
   await ayse.keyboard.type("cat");

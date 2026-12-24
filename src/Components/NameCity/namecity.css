@@ -1,0 +1,174 @@
+/* İsim Şehir Hayvan (index.jsx) on a sheet of paper: what's asked and room to
+   write it, then everyone's words side by side. Names start with nc-, clear
+   of Bootstrap 3's. */
+.nc-sheet {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--tm-gap);
+  align-items: center;
+  width: 100%;
+  max-width: var(--nc-wide);
+  max-height: 100%;
+  padding: var(--nc-pad);
+}
+
+.nc-sheet header {
+  display: grid;
+  justify-items: center;
+  gap: var(--wt-pad);
+}
+
+.nc-sheet p {
+  margin: 0;
+  font-size: var(--cd-says);
+  text-align: center;
+}
+
+.nc-letter {
+  display: grid;
+  place-items: center;
+  width: var(--nc-letter);
+  height: var(--nc-letter);
+  border-radius: var(--tm-gap);
+  background: linear-gradient(160deg, #3a5fc4, #1f3d99 60%, #17307c);
+  color: #fff;
+  font-size: var(--nc-big);
+  font-weight: 800;
+  line-height: 1;
+  animation: cd-in 0.3s ease-out;
+}
+
+.nc-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--apart) var(--tm-gap);
+}
+
+.nc-form label {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  font-size: var(--nc-asked);
+  font-weight: 700;
+}
+
+.nc-form label span {
+  color: #6f6759;
+}
+
+.nc-form input {
+  width: 100%;
+  min-width: 0;
+  height: var(--nc-line);
+  padding: 0 var(--wt-pad);
+  border: 0 solid #9db7dd;
+  border-bottom-width: var(--drop-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #1f3d99;
+  font-size: var(--nc-word);
+  font-weight: 700;
+}
+
+.nc-form input:focus {
+  border-color: #1f3d99;
+  outline: none;
+}
+
+.nc-form button {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-width: var(--nc-done);
+  height: var(--tap);
+  border-radius: var(--pill);
+  background: #1b5e20;
+  color: #fff;
+  font-size: var(--nc-word);
+  font-weight: 700;
+}
+
+.nc-scroll {
+  overflow: auto;
+  max-height: var(--nc-scroll);
+}
+
+.nc-words {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--nc-asked);
+}
+
+.nc-words th {
+  padding: 0 var(--wt-pad);
+  color: #6f6759;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.nc-words thead th {
+  color: #26221c;
+  text-align: center;
+}
+
+.nc-words td {
+  padding: 0;
+  border-bottom: var(--hairline) solid #c9d8ef;
+  text-align: center;
+}
+
+.nc-words td button {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: var(--wt-pad);
+  width: 100%;
+  min-width: var(--nc-cell);
+  height: var(--nc-row);
+  padding: 0 var(--wt-pad);
+  background: none;
+  color: #1f3d99;
+  font-size: var(--nc-said);
+  font-weight: 700;
+  line-height: 1;
+  align-content: center;
+  flex-wrap: wrap;
+}
+
+.nc-words td button:disabled {
+  opacity: 1;
+}
+
+.nc-words td button span {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.nc-words td button.out span {
+  color: #b8322a;
+  text-decoration: line-through;
+}
+
+.nc-words small {
+  color: #6f6759;
+}
+
+.nc-sum td {
+  border: 0;
+  font-size: var(--nc-said);
+  font-weight: 800;
+}
+
+@media (orientation: portrait) {
+  .nc-sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nc-sheet header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--tm-gap);
+  }
+}

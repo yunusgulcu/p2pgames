@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useDismiss, useKey } from "../../hooks/useKey";
-import { useUpright } from "../Okey/constants";
+import { useMedia, useUpright } from "../Okey/constants";
 import {
   Table,
   tell,
@@ -34,11 +34,14 @@ import {
   play,
   whyNot,
 } from "./rules";
+import "../Cards/felt.css"; // its middle's inlaid line
 import "./pisyedili.css";
 import "./pisyedili.float.css";
 
-// a hand's cards in rows of so many, each a finger's width showing
+// a hand's cards in rows of so many, each a finger's width showing, and on
+// a big screen
 const ACROSS = 7;
+const WIDE = 13;
 
 // The score sheet: a row a round, what each was left with
 export function sheetOf({ players, rows, score }, best) {
@@ -111,6 +114,7 @@ function Felt({ table }) {
   const take = () => yours && act(draw(game, me));
   useKey("d", yours && take);
   useBoardKeys(open, hand[0] ?? "deck");
+  const most = useMedia("(max-width: 1100px)") ? ACROSS : WIDE;
   const inIt = game.players.filter(Boolean).length;
   const top = pile.at(-1);
   // the way round: down the list of the players or up it, along it upright
@@ -119,7 +123,7 @@ function Felt({ table }) {
     <div
       className="py-felt"
       data-felt=""
-      style={{ "--rows": Math.ceil(hand.length / ACROSS) || 1 }}
+      style={{ "--rows": Math.ceil(hand.length / most) || 1, "--most": most }}
     >
       <div className="py-piles" data-felt="">
         <Spot
@@ -165,7 +169,7 @@ function Felt({ table }) {
       <div
         className="py-hand"
         data-private=""
-        style={{ "--across": Math.min(hand.length, ACROSS) || 1 }}
+        style={{ "--across": Math.min(hand.length, most) || 1 }}
       >
         {hand.map((card) => (
           <Spot

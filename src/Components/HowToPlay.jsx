@@ -24,6 +24,93 @@ const OKEY = [
 // played by keys (Okey's keys.js), under its rules: each key and what it
 // does, on this device's keyboard (a Mac's, or the others')
 const MAC = MOD === "⌘";
+// a board's (Table/Spot.jsx)
+const BOARD_KEYS = [
+  ["← → ↑ ↓", "Move over the board"],
+  ["Space", "Tap where you are"],
+];
+const WORD_SEARCH = {
+  title: "Word search",
+  keys: BOARD_KEYS,
+  lines: [
+    "Ten words are hidden among the letters, in a line any way, backwards too.",
+    "Everyone at the table looks at once, no turns.",
+    "Drag from a word's first letter to its last, or tap the two. It's in the colour of whoever found it.",
+  ],
+};
+const MAHJONG = {
+  title: "Mahjong",
+  lines: [
+    "Four players, 13 tiles each: characters, circles and bamboos from 1 to 9, four winds and three dragons, four of each. Draw a tile, throw one, till your hand is four sets of three and a pair.",
+    "A set is three alike (a pung) or three in a row of one kind (a chow); four alike are a kong, with a tile more to draw for it.",
+    "A tile thrown can be claimed: by anyone to win with it, or for a pung or kong, by the next player for a chow. The set's laid open. A win goes before a pung, a pung before a chow.",
+    "A hand is worth its faan: all chows 1, all pungs 3, one suit with winds and dragons 3, one suit alone 7, a pung of dragons, of your own wind or the round's 1 each, nothing laid down 1, self-drawn 1. The rarest are worth 10 or 13.",
+    "No faan is 1 point, and each doubles it up to 4, then every two do. Whoever threw the tile pays it all; if you drew it, all three pay half each.",
+    "The dealer is East, and deals again after winning or if no one does. A game ends once everyone's dealt; four rounds, and a least faan to win with, are in ⋯ → Settings.",
+  ],
+};
+const POOL = {
+  title: "Pool",
+  lines: [
+    "Tap where the white's to go, or drag to turn the aim; then drag the strength along its bar and let go. By keys: ← → turn it, , and . finely, ↑ ↓ the strength, Space shoots.",
+    "Drag the dot on the small ball to hit yours off its middle: high and it follows on, low and it comes back, to a side and it turns off the cushions. A tap puts the dot back. By keys: W A S D.",
+    "One has the balls 1 to 7, the other 9 to 15: the first ball in after the break says whose are whose. Pot all of yours, then the 8, and you win.",
+    "Pot one of yours and you play on.",
+    "A foul: the white goes in, meets no ball or not one of yours first, or no ball goes in and none touches a cushion after. The other puts the white where they like: drag it.",
+    "The 8 in before the rest of yours, or with a foul, loses the game. On the break it's just put back.",
+  ],
+};
+const THREE_CUSHION = {
+  title: "Three-cushion",
+  lines: [
+    "Tap where your ball's to go, or drag to turn the aim; then drag the strength along its bar and let go. By keys: ← → turn it, , and . finely, ↑ ↓ the strength, Space shoots.",
+    "Drag the dot on the small ball to hit yours off its middle: high and it follows on, low and it comes back, to a side and it turns off the cushions. A tap puts the dot back. By keys: W A S D.",
+    "One plays the white, the other the yellow. A point: your ball meets both others, and touches the cushions three times or more before it meets the second one. The same cushion counts again.",
+    "Score and you play on. Miss, and it's the other's turn.",
+    "The opening shot has to meet the red first.",
+    "A cushion your ball lies against doesn't count if you play straight into it.",
+    "The first to 5 points wins. The opening shot changes sides each game.",
+  ],
+};
+const CARROM = {
+  title: "Carrom",
+  lines: [
+    "Drag the striker along your line, tap where it's to go or drag to turn the aim, then drag the strength along its bar and let go. By keys: Shift with ← → moves it, ← → turn the aim, ↑ ↓ the strength, Space shoots.",
+    "Send your nine pieces into the pockets. Pot one of yours and you strike again. White starts.",
+    "The red queen can go in once one of yours has, and is yours if you pot one of your own with her or right after. If not, she's back in the middle.",
+    "The striker in a pocket is a foul: what you potted with it comes back, and one more of yours.",
+    "All of yours in takes the board: a point for each of the other's still out, 3 more for the queen, till you've 22. The first to 25 wins, or whoever leads after eight boards.",
+  ],
+};
+const NAME_CITY = {
+  title: "Name, city, animal",
+  lines: [
+    "2 to 6 players, all writing at once. A letter's drawn: write a name, a city, an animal, a plant, a thing and a country starting with it.",
+    "The first one done gives the others a minute more.",
+    "Then everyone's words are out. Tap one that's wrong to strike it out: it counts for nothing once more than half of the others have.",
+    "A word is 10 points, 5 if someone else wrote it too, 20 if you're the only one with a word there.",
+    "The most points after five letters win.",
+  ],
+};
+const DRAW_GUESS = {
+  title: "Draw and guess",
+  lines: [
+    "2 to 6 players. In your turn, pick one of three words and draw it, with no letters or numbers.",
+    "The others write what they think it is, as many times as they like, in 80 seconds. Two of its letters show on the way.",
+    "The first to find it has 10 points, each one after 2 less, down to 4. Whoever drew it has 4 for each.",
+    "Everyone draws twice, then the most points win.",
+  ],
+};
+const HANGMAN = {
+  title: "Hangman",
+  keys: [["A … Z", "Guess a letter"]],
+  lines: [
+    "One thinks of a word, the other finds it, a letter at a time.",
+    "A letter in the word shows everywhere it is. One that isn't draws a line of the man.",
+    "Find the word before the sixth, his last leg, to win the game and a point. If not, they're the other's.",
+    "The other thinks of the word in the next game.",
+  ],
+};
 const WORDS = {
   title: "Word tiles",
   keys: [
@@ -64,11 +151,6 @@ const OKEY_KEYS = [
     "Ctrl",
     "Spread the discards, while it's held, where they can be looked through",
   ],
-];
-// a board's (Table/Spot.jsx)
-const BOARD_KEYS = [
-  ["← → ↑ ↓", "Move over the board"],
-  ["Space", "Tap where you are"],
 ];
 // and at every table
 const KEYS = [
@@ -211,6 +293,194 @@ export const RULES = {
       ],
     },
   },
+  oldmaid: {
+    oldmaid: {
+      title: "Old Maid",
+      keys: BOARD_KEYS,
+      lines: [
+        "2 to 6 players. Three of the four kings are taken out, and the rest of the cards dealt.",
+        "Two cards of the same number are a pair, laid down at once.",
+        "In your turn, take a card from the hand the player before you holds out. If it makes a pair, the pair is laid down; then you hold out yours to the next.",
+        "Out of cards, you're safe. Whoever is left with the king has a point against them.",
+        "Once someone has three, the game's over, and the fewest win.",
+      ],
+    },
+  },
+  pisti: {
+    pisti: {
+      title: "Pişti",
+      keys: BOARD_KEYS,
+      lines: [
+        "2 to 4 players; four play as partners, across from each other. Four cards on the table, the last face up, and four each.",
+        "In your turn, play a card on the pile. The same number as the top one, or a jack, takes the whole pile.",
+        "Once everyone's cards are played, four more each, till the deck's out. What's left on the table goes to whoever took last.",
+        "Taking a single card with its own number is a pişti: 10 points, or 20 for a jack with a jack. The deal's last card makes none.",
+        "Each ace and each jack is a point, the two of clubs 2, the ten of diamonds 3, and the most cards 3.",
+        "The first to 151 points wins.",
+      ],
+    },
+  },
+  king: {
+    king: {
+      title: "King",
+      keys: BOARD_KEYS,
+      lines: [
+        "4 players, each on their own, 13 cards each, the ace high; twenty hands.",
+        "Each player names what's played in five of the hands: trumps twice, and three penalties. No penalty is named more than twice in a game.",
+        "Follow the suit led; the highest of it takes the trick, or the highest trump. Whoever takes it leads the next.",
+        "Trumps: every trick is 50 points. With none of the suit led, you have to play a trump.",
+        "Penalties: every trick −50; every heart −30; every king and jack −60; every queen −100; Rıfkı, the king of hearts, −320; the last two tricks −180 each.",
+        "At a penalty, its cards go first: thrown when you're out of the suit led, and played under a higher one. At No hearts and Rıfkı no heart is led till one's been thrown.",
+        "The most points after twenty hands win.",
+      ],
+    },
+  },
+  poker: {
+    poker: {
+      title: "Poker",
+      keys: [
+        ["C", "Check or call"],
+        ["B", "Bet or raise"],
+        ["F", "Fold"],
+      ],
+      lines: [
+        "2 to 6 players, 1000 chips each, no money. Two cards each, yours alone to see, and five on the table for everyone.",
+        "The two players after the dealer put in the small and the big blind. They go up every 8 hands.",
+        "There's a round of betting on your two cards, then after the first three on the table, the fourth and the fifth.",
+        "In your turn, call to put in as much as the others have, raise to put in more, or fold and leave the hand. With nothing to call, check.",
+        "At the end the best five of your two and the table's five win the pot; or everyone else has folded.",
+        "From the lowest: a pair, two pairs, three of a kind, a straight (five in a row), a flush (five of a suit), a full house (three and two), four of a kind, a straight flush.",
+        "All in with less than the others, you can win only as much from each as you put in. Whoever ends up with all the chips wins.",
+      ],
+    },
+  },
+  twentyone: {
+    twentyone: {
+      title: "21",
+      keys: [
+        ["Enter", "Bet"],
+        ["H", "Hit"],
+        ["S", "Stay"],
+        ["D", "Double"],
+        ["P", "Split"],
+      ],
+      lines: [
+        "1 to 6 players, each against the dealer, 1000 chips each, no money. Come closer to 21 than the dealer without going over.",
+        "K, Q and J are 10, an ace 1 or 11, the rest their number.",
+        "Everyone bets, then has two cards. Hit for another card, or stay.",
+        "On your first two cards you can double: twice the bet, and one more card. Two of the same worth can be split into two hands, once.",
+        "The dealer draws up to 16 and stands on 17.",
+        "A win pays as much as you bet; an ace and a ten at once, a blackjack, half as much again. Level, you get your bet back.",
+        "After ten rounds the most chips win.",
+      ],
+    },
+  },
+  morris: {
+    morris: {
+      title: "Nine men's morris",
+      keys: BOARD_KEYS,
+      lines: [
+        "Nine pieces each. First take turns putting them down on the points, one at a time.",
+        "Then move one along a line to the next point: tap it, then where it goes, or drag it there.",
+        "Three of yours in a row along a line are a mill: take one of the other's pieces, one out of a mill if there is one.",
+        "With three pieces left, yours can go to any empty point, unless ⋯ → Settings says otherwise.",
+        "The other down to two pieces, or with no move left, you win the game and a point. The same position three times, or 50 moves each with nothing taken, is a draw.",
+      ],
+    },
+  },
+  wallrace: {
+    wallrace: {
+      title: "Wall race",
+      keys: BOARD_KEYS,
+      lines: [
+        "2 to 4 players, each starting in the middle of a side. The first to any square of the side across wins.",
+        "In your turn, step to the next square, or put up a wall two squares long between squares: tap there to see it, then again to put it up.",
+        "Walls stay for good. They can't cross each other, or leave anyone with no way across.",
+        "Jump over a piece next to yours. With a wall behind it, go to either side of it instead.",
+        "Two players have ten walls each, three have six, and four have five.",
+      ],
+    },
+  },
+  mahjong: {
+    0.1: MAHJONG,
+  },
+  pool: {
+    tr: POOL,
+    en: POOL,
+  },
+  threecushion: {
+    tr: THREE_CUSHION,
+    en: THREE_CUSHION,
+  },
+  carrom: {
+    tr: CARROM,
+    en: CARROM,
+  },
+  namecity: {
+    tr: NAME_CITY,
+    en: NAME_CITY,
+  },
+  drawguess: {
+    tr: DRAW_GUESS,
+    en: DRAW_GUESS,
+  },
+  sudoku: {
+    sudoku: {
+      title: "Sudoku",
+      keys: [
+        ["← → ↑ ↓", "Move over the board"],
+        ["1 … 9", "Write a digit"],
+        ["P", "Pencil"],
+        ["⌫", "Rub out"],
+      ],
+      lines: [
+        "Everyone at the table solves the same one at once, no turns.",
+        "Each row, each column and each box of nine has the digits 1 to 9, once each.",
+        "Tap a square, then a digit. With the pencil, note the ones it could be.",
+        "A digit twice in a row, a column or a box shows red.",
+      ],
+    },
+  },
+  minesweeper: {
+    minesweeper: {
+      title: "Minesweeper",
+      keys: [
+        ["← → ↑ ↓", "Move over the board"],
+        ["Space", "Open the square"],
+        ["F", "Put a flag up, or take it down"],
+      ],
+      lines: [
+        "Everyone at the table plays the same board at once, no turns.",
+        "A number says how many of the eight squares round it have a mine.",
+        "Tap a square to open it. Open every one without a mine to win; one mine opened, and everyone loses.",
+        "Hold a square, or right-click it, to put a flag where a mine is.",
+        "Tap a number with all its flags up to open the rest round it.",
+      ],
+    },
+  },
+  wordsearch: {
+    tr: WORD_SEARCH,
+    en: WORD_SEARCH,
+  },
+  jigsaw: {
+    jigsaw: {
+      title: "Jigsaw",
+      keys: [
+        ["← → ↑ ↓", "Move over the pieces, or the one in hand"],
+        ["Space", "Pick a piece up, or put it down"],
+      ],
+      lines: [
+        "Everyone at the table puts the same picture together at once, no turns.",
+        "Drag a piece onto the frame. Let go near its own place, it stays there.",
+        "The pieces are all the right way up.",
+        "A picture of your own can be the puzzle: ⋯, Settings.",
+      ],
+    },
+  },
+  hangman: {
+    tr: HANGMAN,
+    en: HANGMAN,
+  },
   sos: {
     sos: {
       title: "SOS",
@@ -350,7 +620,11 @@ export const RULES = {
         "No trump is led till one's been played. The highest trump takes the trick, or with none, the highest of the suit led; whoever takes it leads the next.",
         "Each trick is a point. A bidder short of their bid, or anyone else who takes none, goes down: they lose the bid instead.",
         "Round each face a ring fills a trick at a time, the bidder's cut into their bid; anyone else still on none once tricks are being taken is ringed red. Trumps' cards have a gold edge.",
-        "A game is 8 deals, or 4, 12, 16, 32 or endless (∞, till someone ends it in ⋯), as picked in ⋯ before it starts, each dealing in turn. The most points at the end wins.",
+        "A game is 8 deals, each dealing in turn, or as many or to as many points as picked in ⋯ → Settings before it starts (∞: till someone ends it in ⋯). The most points at the end wins.",
+        "With partners (⋯ → Settings), those across from each other count their tricks together: the least bid is 8, and if everyone passes the dealer takes it at 7.",
+        "Three have 16 cards each and four are put aside: the least bid is 8. The bidder names trumps, takes the four up and buries any four. Anyone else who takes fewer than two goes down.",
+        "Two have 13 cards each, the rest unseen: the least bid is 7.",
+        "Scores ×10: a bid made is 10 a trick bid and 1 for each more, one missed loses 10 a trick bid; everyone else has 10 a trick.",
       ],
     },
   },

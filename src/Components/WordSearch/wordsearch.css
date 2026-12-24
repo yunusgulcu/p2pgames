@@ -1,0 +1,65 @@
+/* The word search (index.jsx): letters on paper, the words to find beside
+   them. Names start with ws-, clear of Bootstrap 3's. */
+.ws-sheet {
+  padding: var(--ws-pad);
+}
+
+.ws-grid {
+  display: grid;
+  grid-template-columns: repeat(11, var(--ws-letter));
+  grid-auto-rows: var(--ws-letter);
+}
+
+.ws-grid line {
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.ws-letter,
+.ws-letter:is(:hover, :active) {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: #26221c;
+  font-size: var(--ws-text);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.ws-letter:disabled {
+  opacity: 1;
+}
+
+.ws-words {
+  display: grid;
+  gap: var(--wt-pad);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-words li {
+  padding: var(--ws-word) var(--tm-gap);
+  border-radius: var(--pill);
+  background: rgba(0, 0, 0, 0.28);
+  font-size: var(--cd-says);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.ws-words .found {
+  text-decoration: line-through;
+}
+
+@media (orientation: portrait) {
+  .ws-words {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

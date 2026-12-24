@@ -108,6 +108,27 @@
   box-shadow: none;
 }
 
+/* words, then what's to press beside them */
+.prefs .group .line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  border-top: 1px solid #eee;
+}
+
+.prefs .group .line > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* a finger's size */
+@media (pointer: coarse) {
+  .prefs .group .line :is(button, input) {
+    min-height: var(--tap);
+  }
+}
+
 .dialog .saves {
   display: flex;
   flex-direction: column;

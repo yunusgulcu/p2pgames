@@ -1,0 +1,82 @@
+/* A board for two on the felt (Stage.jsx), in Table's box (.tb-wrap), with a
+   strip under it for a word and Undo, and face to face one over it too */
+.tb-fit:has(.tb-stage) {
+  --board-aspect: 1;
+
+  /* as tall as the room, it's clear of 💬 too */
+  --beside: var(--trio);
+}
+
+.tb-stage {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+}
+
+.tb-board {
+  width: var(--st-wide);
+  height: var(--st-tall);
+}
+
+.tb-strip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--tm-gap);
+  width: var(--st-wide);
+  height: var(--st-strip);
+}
+
+.tb-strip p {
+  margin: 0;
+  font-size: var(--st-says);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-shadow: var(--st-shade);
+}
+
+.tb-back {
+  width: var(--tap);
+  height: var(--tap);
+}
+
+/* the game's over: the board glows, a tap on it starts the next */
+.tb-board.ready::after {
+  content: "";
+  border-radius: inherit;
+  box-shadow: var(--st-glow) #ffd54f;
+  animation: tb-call 1.2s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+/* the frame of a wooden one */
+.tb-wood {
+  display: grid;
+  border-radius: var(--tm-gap);
+  background:
+    repeating-linear-gradient(
+      91deg,
+      rgba(120, 70, 20, 0.07) 0 var(--st-grain),
+      transparent 0 var(--st-grains)
+    ),
+    radial-gradient(ellipse at 30% 20%, #f1cd8a, #dcae64 60%, #c99a52);
+  box-shadow: var(--st-wood);
+}
+
+.tb-board > svg {
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-board.ready::after {
+    animation: none;
+  }
+}
+
+/* Undo beside a board for more (Round.jsx) */
+.tb-back-alone {
+  align-self: center;
+}

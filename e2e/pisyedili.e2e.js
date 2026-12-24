@@ -141,10 +141,12 @@ test("pis yedili: against five bots, played by the keys, a hand of 21 on the scr
   const hand = page.locator(".py-hand .cd-card");
   await expect(hand).toHaveCount(21);
   await fits(page, ".tb-seat, .top-row button, .py-deck, .py-pile, .py-hand");
+  // in rows of seven, thirteen on the desktop
+  const across = info.project.name === "desktop" ? 13 : 7;
   const [a, b, below] = [
     await hand.nth(0).boundingBox(),
     await hand.nth(1).boundingBox(),
-    await hand.nth(7).boundingBox(),
+    await hand.nth(across).boundingBox(),
   ];
   expect(b.x - a.x).toBeGreaterThanOrEqual(43);
   expect(below.y - a.y).toBeGreaterThanOrEqual(43);

@@ -103,15 +103,16 @@ function ToRoom() {
 
 // A public room (publicRooms.js), its players reached through the relay
 // alone, so none learns another's address: not before there's a login for
-// it, and with none, nobody's reached. The dev server has no relay, and no
-// strangers.
+// it, and with none, nobody's reached. The dev server has no strangers, and
+// no relay but a test's own (e2e/relay.js).
 function PublicRoom() {
-  const [ready, setReady] = useState(import.meta.env.DEV);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (import.meta.env.DEV) return;
-    peerOpts.config.iceTransportPolicy = "relay";
     relay.then((there) => {
-      if (!there) toast(t("Can't reach other players now, only bots"));
+      if (there || !import.meta.env.DEV) {
+        peerOpts.config.iceTransportPolicy = "relay";
+        if (!there) toast(t("Can't reach other players now, only bots"));
+      }
       setReady(true);
     });
   }, []);

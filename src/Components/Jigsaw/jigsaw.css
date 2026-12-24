@@ -1,0 +1,79 @@
+/* The jigsaw (index.jsx), all of it one drawing, in pieces. Names start with
+   jg-, clear of Bootstrap 3's. */
+.jg-scene {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.jg-frame {
+  fill: #123d0b;
+  stroke: #5a3318;
+  stroke-width: 0.12;
+}
+
+.jg-piece {
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.2s;
+}
+
+.jg-piece.held {
+  cursor: grabbing;
+  transition: none;
+}
+
+.jg-piece.placed {
+  cursor: default;
+}
+
+.jg-edge {
+  fill: none;
+  stroke: rgba(20, 14, 6, 0.75);
+  stroke-width: 0.025;
+}
+
+.jg-piece.placed .jg-edge {
+  stroke-width: 0.012;
+  opacity: 0.5;
+}
+
+.jg-piece:is(.held, .spot-on) .jg-edge {
+  stroke: #ffd54f;
+  stroke-width: 0.06;
+}
+
+.jg-name {
+  opacity: 0.85;
+}
+
+/* your own picture, seen before it's shared (OwnPicture.jsx) */
+.jg-own {
+  display: grid;
+  gap: var(--jg-gap);
+  padding-block: var(--jg-gap);
+}
+
+/* its button opens it */
+.line .jg-file {
+  display: none;
+}
+
+.jg-own img {
+  width: var(--jg-own);
+  margin-inline: auto;
+}
+
+.jg-own p {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jg-piece {
+    transition: none;
+  }
+}

@@ -1,0 +1,97 @@
+/* Nine men's morris: its lines burnt into the wood, its men turned of it
+   (Board.jsx, in units of its own). Names start with mo-, clear of
+   Bootstrap 3's. */
+.mo-line {
+  fill: none;
+  stroke: #5b3416;
+  stroke-width: 0.16;
+  stroke-linejoin: round;
+}
+
+.mo-point {
+  fill: #5b3416;
+}
+
+.mo-mill {
+  stroke: #ffd54f;
+  stroke-width: 0.5;
+  stroke-linecap: round;
+}
+
+.mo-man.white {
+  --man: #f7f1e1;
+  --man-rim: #cbbd9d;
+  --man-edge: #a8987a;
+}
+
+.mo-man.black {
+  --man: #35302c;
+  --man-rim: #5d544d;
+  --man-edge: #14110f;
+}
+
+.mo-man circle {
+  fill: var(--man);
+  stroke: var(--man-edge);
+  stroke-width: 0.06;
+}
+
+.mo-man .mo-under {
+  fill: rgba(0, 0, 0, 0.4);
+  stroke: none;
+}
+
+.mo-man .mo-rim {
+  fill: none;
+  stroke: var(--man-rim);
+  stroke-width: 0.1;
+}
+
+.mo-man.last .mo-rim {
+  stroke: #e0a800;
+}
+
+.mo-man.held circle:not(.mo-under) {
+  stroke: #ffd54f;
+  stroke-width: 0.16;
+}
+
+.mo-man.take circle:not(.mo-under) {
+  stroke: #d32f2f;
+  stroke-width: 0.16;
+}
+
+.mo-tap {
+  fill: transparent;
+}
+
+.mo-tap.open {
+  cursor: pointer;
+}
+
+/* where the piece picked can go */
+.mo-tap.to {
+  fill: rgba(255, 213, 79, 0.45);
+}
+
+@media (hover: hover) {
+  .mo-tap.puts:hover {
+    fill: rgba(247, 241, 225, 0.7);
+  }
+
+  .mo-tap.puts.black:hover {
+    fill: rgba(53, 48, 44, 0.6);
+  }
+}
+
+/* a man on a player's plate */
+.mo-dot {
+  border-radius: 50%;
+  background: #f7f1e1;
+  box-shadow: var(--mo-dot) #cbbd9d;
+}
+
+.mo-dot.black {
+  background: #35302c;
+  box-shadow: var(--mo-dot) #5d544d;
+}

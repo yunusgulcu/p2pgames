@@ -1,7 +1,7 @@
 import { useTurnTimer } from "../../hooks/useTurnTimer";
-import { awaited, discardTile } from "./okey";
+import { awaited, discardTile, standUp } from "./okey";
 import * as bots from "./bot";
-import { PUBLIC_SECONDS, inPublic } from "../../publicRooms";
+import { PUBLIC_SECONDS, giveUp, inPublic } from "../../publicRooms";
 
 const waitedFor = (s) => {
   const id = s.gameState === "play" ? awaited(s) : null;
@@ -45,5 +45,12 @@ export function useOkeyTimer({
           : bots.timeOut(okeyState, me);
       if (next) setOkeyState(next);
     },
+    idle: inPublic()
+      ? () =>
+          giveUp(() => {
+            const next = standUp(okeyState, me);
+            if (next) setOkeyState(next);
+          })
+      : undefined,
   });
 }

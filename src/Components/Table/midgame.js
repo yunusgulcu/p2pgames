@@ -29,3 +29,12 @@ export const seatIn = (state, seat, id) => ({
 // the least `by`
 export const lastOf = (state, by = (s) => state.score[s]) =>
   minBy(inGame(state), by);
+
+// the next seat round the table from `seat`, of those `inIt` says are
+export function after(seats, seat, inIt = Boolean) {
+  const n = seats.length;
+  for (let i = 1; i <= n; i++) {
+    const to = (seat + i) % n;
+    if (inIt(seats[to], to)) return to;
+  }
+}

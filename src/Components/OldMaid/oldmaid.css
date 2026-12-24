@@ -1,0 +1,34 @@
+/* Papaz kaçtı (index.jsx): the hand held out over your own (Cards/felt.css).
+   Names start with om-, clear of Bootstrap 3's. */
+.om-out {
+  display: grid;
+  justify-items: center;
+  gap: var(--apart);
+}
+
+/* up to thirteen, each a finger's width to take */
+.om-hand {
+  --cw: var(--om-card);
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--wt-pad);
+}
+
+.om-hand.open .cd-card {
+  cursor: pointer;
+  transition: translate 0.15s;
+}
+
+@media (hover: hover) {
+  .om-hand.open .cd-card:hover {
+    translate: 0 calc(-1 * var(--apart));
+    transform: none;
+  }
+}
+
+/* as tall with a pair as without, so nothing shifts under a tap */
+.om-laid {
+  min-height: var(--om-laid);
+}

@@ -1,0 +1,165 @@
+/* A table of balls or pieces, and the strength of a shot (Shot.jsx). Names
+   start with sh-, clear of Bootstrap 3's. */
+/* the cue lies over the frame, and past it (Bootstrap 3's svg:not(:root)
+   cuts it off) */
+svg.sh-table {
+  overflow: visible;
+}
+
+/* the names over it */
+.tb-fit:has(.sh-table) .tb-head {
+  z-index: 1;
+}
+
+.sh-table.aims {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.sh-sight {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.6;
+  opacity: 0.75;
+}
+
+.sh-disc > g {
+  transition:
+    transform 0.16s ease-in,
+    opacity 0.16s ease-in;
+}
+
+.sh-disc.in > g {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+/* the one shot can be moved */
+.sh-free {
+  fill: none;
+  stroke: #ffd54f;
+  stroke-width: 0.6;
+  stroke-dasharray: 2 1.4;
+  cursor: grab;
+}
+
+/* where the one played went, and what's counted along it */
+.sh-trail {
+  fill: none;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.sh-count > g {
+  opacity: 0;
+  transform: scale(2);
+}
+
+.sh-count.on > g {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    transform 0.25s ease-out,
+    opacity 0.15s;
+}
+
+.sh-count circle {
+  fill: #ffd54f;
+  stroke: #5d4037;
+  stroke-width: 0.5;
+}
+
+.sh-count text {
+  fill: #3e2723;
+  font-size: var(--sh-count);
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+/* the row under it, or over it face to face: the cue lies under it, and the
+   ball held up in it over the table */
+.tb-strip:has(.sh-power) {
+  z-index: 1;
+  width: var(--sh-row);
+}
+
+.sh-tool {
+  pointer-events: none;
+}
+
+.sh-spin {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  cursor: grab;
+  touch-action: none;
+}
+
+.sh-spin svg {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--pill);
+  box-shadow: var(--st-shade);
+  transition: transform 0.12s ease-out;
+}
+
+/* held up over the finger, as big as Spin's HELD */
+.sh-spin.held svg {
+  transform: translateY(-130%) scale(2.6);
+}
+
+.sh-ball {
+  fill: #fdfbf3;
+}
+
+.sh-reach,
+.sh-cross {
+  fill: none;
+  stroke: #b9b3a3;
+  stroke-width: 0.03;
+}
+
+.sh-tip {
+  fill: #1565c0;
+}
+
+.sh-power {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  overflow: hidden;
+  min-width: var(--sh-least);
+  max-width: var(--sh-power);
+  height: var(--tap);
+  border-radius: var(--pill);
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: var(--sh-inner);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.sh-power > * {
+  grid-area: 1 / 1;
+}
+
+.sh-power i {
+  height: 100%;
+  background: linear-gradient(90deg, #81c784, #ffd54f 55%, #e53935) 0 0 /
+    var(--sh-power) 100%;
+}
+
+.sh-power span {
+  font-size: var(--nc-asked);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: var(--st-shade);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-count.on > g {
+    transition: none;
+  }
+}

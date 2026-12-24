@@ -1,0 +1,44 @@
+/* A puzzle for everyone at once (Together.jsx): its board has the width
+   between the players and what's said, all of it. Names start with pz-,
+   clear of Bootstrap 3's. */
+.tb-around:has(.pz) {
+  grid-template-columns: var(--tb-side) minmax(0, 1fr) var(--pz-beside);
+}
+
+.pz {
+  grid-area: 1 / 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--tm-gap);
+  width: 100%;
+  height: var(--pz-high);
+}
+
+/* a sheet of paper on the table */
+.pz-paper {
+  border-radius: var(--wt-pad);
+  background: #fffdf8;
+  box-shadow: var(--pz-lift);
+  color: #26221c;
+}
+
+/* squared, as the paper of the games drawn on it */
+.pz-paper:is(.ws-sheet, .nc-sheet) {
+  background:
+    linear-gradient(#dfeaf6 var(--hairline), transparent var(--hairline)) 0 0 /
+      var(--pz-square) var(--pz-square),
+    linear-gradient(90deg, #dfeaf6 var(--hairline), transparent var(--hairline))
+      0 0 / var(--pz-square) var(--pz-square),
+    #fdfbf4;
+}
+
+@media (orientation: portrait) {
+  .tb-around:has(.pz) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pz {
+    flex-direction: column;
+  }
+}

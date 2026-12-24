@@ -1,0 +1,153 @@
+/* Draw and guess (index.jsx): a sheet of paper, its pens beside it for
+   whoever draws. Names start with dg-, clear of Bootstrap 3's. */
+.dg-side {
+  display: flex;
+  align-items: center;
+  gap: var(--tm-gap);
+}
+
+/* where a guess is written, under it */
+.dg-side.guesses {
+  flex-direction: column;
+  gap: var(--apart);
+}
+
+.dg-guess {
+  width: var(--dg-wide);
+}
+
+.dg-paper {
+  width: var(--dg-wide);
+  height: var(--dg-high);
+}
+
+.dg-paper svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dg-paper svg.draws {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.dg-word {
+  margin: 0;
+  font-size: var(--dg-word);
+  font-weight: 800;
+  letter-spacing: var(--dg-apart);
+  text-align: center;
+}
+
+.dg-pick {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--apart);
+}
+
+.dg-pick p {
+  margin: 0;
+  font-size: var(--cd-says);
+  font-weight: 700;
+}
+
+.dg-pick button {
+  min-width: var(--dg-pick);
+  height: var(--sd-tap);
+  border-radius: var(--pill);
+  background: #1f3d99;
+  color: #fff;
+  font-size: var(--nc-word);
+  font-weight: 700;
+}
+
+.dg-pens {
+  display: grid;
+  grid-template-columns: repeat(var(--dg-pens), var(--dg-pen));
+  grid-auto-rows: var(--dg-pen);
+  gap: var(--wt-pad);
+}
+
+.dg-pens button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: var(--ms-line) solid #fffdf8;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #26221c;
+  font-size: var(--nc-word);
+  line-height: 1;
+}
+
+.dg-pens button[aria-pressed="true"] {
+  outline: var(--cursor-ring) solid #ffd54f;
+}
+
+/* a rubber's two colours */
+.dg-pens .rubber {
+  background: linear-gradient(135deg, #f48fb1 50%, #90caf9 50%);
+}
+
+.dg-pens .word {
+  background: #fffdf8;
+}
+
+.dg-pens .word:disabled {
+  opacity: 0.45;
+}
+
+.dg-guess input {
+  width: 100%;
+  height: var(--tap);
+  padding: 0 var(--tm-gap);
+  border: var(--drop-line) solid #1f3d99;
+  border-radius: var(--pill);
+  background: #fff;
+  color: #1f3d99;
+  font-size: var(--nc-word);
+  font-weight: 700;
+}
+
+.dg-left {
+  align-self: center;
+  font-size: var(--dg-left);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.dg-said {
+  display: grid;
+  gap: var(--wt-pad);
+  margin: 0;
+  padding: 0;
+  font-size: var(--nc-asked);
+  list-style: none;
+}
+
+.dg-said li {
+  overflow-wrap: anywhere;
+}
+
+.dg-said li b {
+  padding: 0 var(--wt-pad);
+  border-radius: var(--wt-pad);
+}
+
+.dg-said .right {
+  color: #b9f6ca;
+}
+
+@media (orientation: portrait) {
+  .dg-side {
+    flex-direction: column;
+  }
+
+  .dg-said {
+    grid-template-columns: 1fr 1fr;
+  }
+}

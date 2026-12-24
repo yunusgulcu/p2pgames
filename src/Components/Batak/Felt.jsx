@@ -3,7 +3,7 @@ import { Dealer, Fan } from "../Cards/Deck";
 import { Face, Ring } from "../Table/Face";
 import { Trophy } from "../Table/Trophy";
 import { t } from "../../i18n";
-import { bidsOpen, highest } from "./rules";
+import { BURIED, bidsOpen, highest, onBid, tricksOf, wayOf } from "./rules";
 
 // What lies on the Batak table round the cards (index.jsx): each seat's
 // face, the bidder's chip and trumps, the others' hands, the frame round
@@ -12,19 +12,20 @@ import { bidsOpen, highest } from "./rules";
 // A seat's face on its plate (Table's mark): its tricks a ring round it,
 // the bidder's cut in as many arcs as the bid, the count on its edge; a
 // seat still on none once tricks are being taken ringed salmon, going down
-const playing = (phase) => phase === "trump" || phase === "play";
+const playing = (phase) => ["trump", "bury", "play"].includes(phase);
 export function SeatFace({ state, s, name }) {
-  const { phase, bidder, contract, taken, dealer } = state;
-  const warn =
-    phase === "play" && s !== bidder && !taken[s] && taken.some(Boolean);
+  const { phase, contract, taken, dealer } = state;
+  // with a partner's, as they're counted
+  const n = phase === "none" ? 0 : tricksOf(state, s);
+  const bid = onBid(state, s);
+  const least = phase === "none" ? 1 : wayOf(state).least;
+  const warn = phase === "play" && !bid && !n && taken.some(Boolean);
   return (
     <Face seat={s} name={name}>
-      {playing(phase) && (
+      {playing(phase) && state.players[s] && (
         <>
-          <Ring n={taken[s]} of={s === bidder ? contract : 1} warn={warn} />
-          <span className="bk-count">
-            {s === bidder ? `${taken[s]}/${contract}` : taken[s]}
-          </span>
+          <Ring n={n} of={bid ? contract : least} warn={warn} />
+          <span className="bk-count">{bid ? `${n}/${contract}` : n}</span>
         </>
       )}
       {phase !== "none" && s === dealer && <Dealer />}
@@ -62,7 +63,9 @@ export function SeatFelt({ state, s, fan, undo }) {
           )}
         </span>
       )}
-      {phase === "over" && turn === null && <Trophy score={score} seat={s} />}
+      {phase === "over" && turn === null && state.players[s] && (
+        <Trophy score={score} seat={s} />
+      )}
     </>
   );
 }
@@ -71,7 +74,7 @@ export function SeatFelt({ state, s, fan, undo }) {
 // a deal's end what it was worth to each seat on its border by them, the
 // bidder's gold if made, red if not; gone once the match is won
 export function Frame({ state, place }) {
-  const { phase, trump, points, bidder, turn } = state;
+  const { phase, trump, points, turn, players } = state;
   if (
     ["none", "bid", "trump"].includes(phase) ||
     (phase === "over" && turn === null)
@@ -83,14 +86,18 @@ export function Frame({ state, place }) {
         <Suit suit={trump} />
       </span>
       {phase === "over" &&
-        points.map((p, s) => (
-          <span
-            key={s}
-            className={`bk-points at-${place(s)} ${p > 0 ? "made" : "down"}${s === bidder ? " bidder" : ""}`}
-          >
-            {p > 0 ? `+${p}` : p}
-          </span>
-        ))}
+        points.map(
+          (p, s) =>
+            players[s] &&
+            p !== 0 && (
+              <span
+                key={s}
+                className={`bk-points at-${place(s)} ${p > 0 ? "made" : "down"}${onBid(state, s) ? " bidder" : ""}`}
+              >
+                {p > 0 ? `+${p}` : p}
+              </span>
+            ),
+        )}
     </div>
   );
 }
@@ -136,6 +143,17 @@ export function Speaks({ seat, name }) {
       <Face seat={seat} name={name} />
       <span>{t(`${name}'s turn`)}</span>
     </p>
+  );
+}
+
+// the four cards the bidder of three buries, picked in their hand
+export function Bury({ picked, onBury }) {
+  return (
+    <Ask what="Pick four cards to bury">
+      <button className="bk-bury" disabled={picked !== BURIED} onClick={onBury}>
+        {t("Bury")} {picked}/{BURIED}
+      </button>
+    </Ask>
   );
 }
 

@@ -48,7 +48,31 @@ export default function Sea({
 }) {
   return (
     <svg viewBox={`0 0 ${SIDE} ${SIDE}`} {...props}>
+      <defs>
+        <radialGradient id="bs-deep" cx="0.4" cy="0.3" r="0.9">
+          <stop offset="0" stopColor="#3f94bd" />
+          <stop offset="0.55" stopColor="#1f6a96" />
+          <stop offset="1" stopColor="#0f4066" />
+        </radialGradient>
+        <linearGradient id="bs-steel" x2="0" y2="1">
+          <stop offset="0" stopColor="#e3e9ed" />
+          <stop offset="0.5" stopColor="#b4bec5" />
+          <stop offset="1" stopColor="#7f8b93" />
+        </linearGradient>
+        <pattern
+          id="bs-waves"
+          width="2.5"
+          height="1.25"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            className="bs-wave"
+            d="M0.2 0.4q0.25 -0.18 0.5 0t0.5 0M1.450 1q0.25 -0.18 0.5 0t0.5 0"
+          />
+        </pattern>
+      </defs>
       <rect className="bs-water" width={SIDE} height={SIDE} />
+      <rect fill="url(#bs-waves)" width={SIDE} height={SIDE} />
       <path
         className="bs-lines"
         d={ALL.slice(1, SIDE)

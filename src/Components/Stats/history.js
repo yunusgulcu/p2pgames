@@ -419,6 +419,7 @@ function batakCounts(prev, view, add) {
   const { bidder, contract, points } = view.rows.at(-1);
   add(bidder, "high", contract);
   view.taken.forEach((n, s) => {
+    if (view.players && !view.players[s]) return;
     if (n) add(s, "tricks", n);
     if (s === bidder) add(s, points[s] > 0 ? "made" : "broke");
     else if (!n) add(s, "none");
@@ -570,6 +571,104 @@ function dominoCounts(prev, view, add) {
   roundCounts(prev, view, add);
 }
 
+// a round of a game that scores each: whoever did best at it alone, how much
+// it brought them, and whoever did worst
+function bestOf(prev, view, add) {
+  if (view.rows.length !== prev.rows.length + 1) return;
+  const { points } = view.rows.at(-1);
+  const all = points.flatMap((n, s) => (view.players[s] ? [[s, n ?? 0]] : []));
+  const [most, least] = [Math.max, Math.min].map((of) =>
+    of(...all.map(([, n]) => n)),
+  );
+  if (most === least) return;
+  const top = all.filter(([, n]) => n === most);
+  if (top.length === 1) add(top[0][0], "finished");
+  for (const [s] of top) if (most > 0) add(s, "jackpot", most);
+  for (const [s, n] of all) if (n === least) add(s, "lows");
+}
+
+// What a play itself was, by its game: `of(last, view)` the counts it adds
+// to whoever made it, [name, how many]
+const playCounts = (of, rounds) => (prev, view, add) => {
+  if (rounds) bestOf(prev, view, add);
+  const { last } = view;
+  if (last.n !== prev.last.n + 1) return;
+  const by = last.by ?? last.seat ?? prev.turn;
+  for (const [what, n] of of(last, view)) if (n) add(by, what, Number(n));
+};
+const rolled = ({ kind, potted, foul }) =>
+  kind === "shot"
+    ? [
+        ["potted", potted?.length],
+        ["fouls", !!foul],
+      ]
+    : [];
+const PLAYED = {
+  king: playCounts(({ kind }) => [["tricks", kind === "trick"]], true),
+  pisti: playCounts(
+    ({ bonus, took }) => [
+      ["pistis", !!bonus],
+      ["swept", took],
+    ],
+    true,
+  ),
+  poker: playCounts(
+    ({ kind, allin }) => [
+      ["folds", kind === "fold"],
+      ["raises", kind === "raise"],
+      ["allins", !!allin],
+    ],
+    true,
+  ),
+  twentyone: playCounts(
+    ({ kind }) => [
+      ["asked", kind === "hit"],
+      ["dared", kind === "double"],
+    ],
+    true,
+  ),
+  oldmaid: (prev, view, add) => {
+    playCounts(({ kind, pair, card }) =>
+      kind === "take"
+        ? [
+            ["pairs", !!pair],
+            ["misfits", !pair],
+            ["visits", rankOf(card) === 13],
+          ]
+        : [],
+    )(prev, view, add);
+    if (view.rows.length === prev.rows.length + 1)
+      add(view.rows.at(-1).by, "widowed");
+  },
+  wallrace: playCounts(({ kind }) => [
+    ["walls", kind === "wall"],
+    ["steps", kind === "step"],
+  ]),
+  mahjong: (prev, view, add) => {
+    playCounts(
+      ({ kind }) => [["claims", ["kong", "pung", "chow"].includes(kind)]],
+      true,
+    )(prev, view, add);
+    if (view.rows.length !== prev.rows.length + 1) return;
+    const { from } = view.rows.at(-1);
+    if (from != null) add(from, "crowned");
+  },
+  namecity: bestOf,
+  drawguess: bestOf,
+  pool: playCounts(rolled),
+  threecushion: playCounts(({ kind, made, met, rails }) =>
+    kind === "shot"
+      ? [
+          ["caroms", !!made],
+          ["rails", rails],
+          ["almost", !made && met === 2],
+        ]
+      : [],
+  ),
+  carrom: playCounts(rolled),
+  morris: playCounts(({ mill }) => [["mills", !!mill]]),
+};
+
 // at every table but Okey, whose turns have a wait in them: a turn's time,
 // from the one before it, a Batak card a turn of its own (whoever takes a
 // trick leads the next); not one seen in part, across a gap.
@@ -577,7 +676,12 @@ function dominoCounts(prev, view, add) {
 // check with the game if a title goes wrong by it
 function turnCounts(kind, prev, view, add, ms, memo) {
   const player = prev.turn;
-  if (prev.id !== view.id || player === null || prev.phase === "over") {
+  if (
+    prev.id !== view.id ||
+    player === null ||
+    player < 0 ||
+    prev.phase === "over"
+  ) {
     memo.turn = 0;
     return;
   }
@@ -641,6 +745,7 @@ const COUNTS = {
   yacht: yachtCounts,
   pisyedili: sevenCounts,
   dominoes: dominoCounts,
+  ...PLAYED,
   ...Object.fromEntries(
     ROWS.map((kind) => [
       kind,
@@ -655,7 +760,7 @@ export const gameOf = (kind, mode) =>
 
 // the stats a game's summary has, worked out again for every game recorded
 // whenever this changes
-export const VERSION = 9;
+export const VERSION = 10;
 
 // The titles, in the order the full table shows them (Awards.jsx), each
 // for whoever did the most of it at that game's table: `of`, a player's
@@ -675,7 +780,16 @@ const EVERY = [
     "pisyedili",
     "dominoes",
   ],
+  ...["oldmaid", "pisti", "king", "poker", "twentyone"],
+  ...["morris", "wallrace", "hangman"],
+  ...["mahjong", "pool", "threecushion", "carrom", "namecity", "drawguess"],
+  ...["sudoku", "minesweeper", "wordsearch", "jigsaw"],
   ...ROWS,
+];
+// those played in rounds, each scored (bestOf)
+const ROUNDS = [
+  ...["king", "pisti", "poker", "twentyone", "mahjong"],
+  ...["namecity", "drawguess"],
 ];
 const pace = (p) => (p.bot || !p.turns ? null : p.turnMs / p.turns);
 export const TITLES = {
@@ -685,12 +799,15 @@ export const TITLES = {
   caught: { name: "Hawk-eye" },
   dropped: { name: "Butterfingers" },
   wrong: { name: "Cries Wolf" },
-  crowned: { name: "Kingmaker" },
+  crowned: { name: "Kingmaker", in: ["okey", "mahjong"] },
   burned: { name: "Money to Burn" },
   first: { name: "Early Bird" },
   big: { name: "Big Opener" },
   built: { name: "The Builder" },
-  finished: { name: "The Closer", in: ["okey", "pisyedili", "dominoes"] },
+  finished: {
+    name: "The Closer",
+    in: ["okey", "pisyedili", "dominoes", ...ROUNDS],
+  },
   late: { name: "Late Bloomer" },
   flourish: { name: "Showstopper" },
   missed: { name: "Missed It", in: ["okey", ...ROWS] },
@@ -729,7 +846,7 @@ export const TITLES = {
   boxes: { name: "Landowner", in: ["dots"] },
   sos: { name: "Mayday", in: ["sos"] },
   promoted: { name: "Rags to Riches", in: ["chess"] },
-  tricks: { name: "Trick Magnet", in: ["batak"] },
+  tricks: { name: "Trick Magnet", in: ["batak", "king"] },
   high: { name: "The Gambler", amount: true, in: ["batak"] },
   made: { name: "True to Their Word", in: ["batak"] },
   broke: { name: "Big Talker", in: ["batak"] },
@@ -760,7 +877,7 @@ export const TITLES = {
   twins: { name: "Seeing Double", in: ["dominoes"] },
   drawn: { name: "The Digger", in: ["dominoes"] },
   blocked: { name: "Road Block", in: ["dominoes"] },
-  jackpot: { name: "Jackpot", amount: true, in: ["dominoes"] },
+  jackpot: { name: "Jackpot", amount: true, in: ["dominoes", ...ROUNDS] },
   struck: { name: "Sharpshooter", in: ["seabattle"] },
   splash: { name: "Making Waves", in: ["seabattle"] },
   volley: { name: "Dead Eye", amount: true, in: ["seabattle"] },
@@ -768,11 +885,31 @@ export const TITLES = {
   slides: { name: "Snake Charmer", in: ["snakes"] },
   fall: { name: "Freefall", amount: true, in: ["snakes"] },
   stuck: { name: "Going Nowhere", in: ["ludo"] },
-  pairs: { name: "The Matchmaker", in: ["memory"] },
+  pairs: { name: "The Matchmaker", in: ["memory", "oldmaid"] },
   run: { name: "On a Roll", amount: true, in: ["memory"] },
   recalled: { name: "Elephant Memory", in: ["memory"] },
   luck: { name: "Beginner's Luck", in: ["memory"] },
   forgot: { name: "In One Ear", in: ["memory"] },
+  lows: { name: "Room to Grow", in: ROUNDS },
+  pistis: { name: "The Pouncer", in: ["pisti"] },
+  swept: { name: "The Vacuum", in: ["pisti"] },
+  folds: { name: "Better Safe", in: ["poker"] },
+  raises: { name: "Turning Up the Heat", in: ["poker"] },
+  allins: { name: "All or Nothing", in: ["poker"] },
+  asked: { name: "Hit Me", in: ["twentyone"] },
+  dared: { name: "Double Dare", in: ["twentyone"] },
+  misfits: { name: "Mismatched", in: ["oldmaid"] },
+  visits: { name: "Royal Visit", in: ["oldmaid"] },
+  widowed: { name: "Left with the King", in: ["oldmaid"] },
+  walls: { name: "The Mason", in: ["wallrace"] },
+  steps: { name: "The Runner", in: ["wallrace"] },
+  claims: { name: "I'll Have That", in: ["mahjong"] },
+  potted: { name: "The Shark", in: ["pool", "carrom"] },
+  fouls: { name: "Oops", in: ["pool", "carrom"] },
+  caroms: { name: "Good Angles", in: ["threecushion"] },
+  rails: { name: "The Long Way Round", in: ["threecushion"] },
+  almost: { name: "Just Short", in: ["threecushion"] },
+  mills: { name: "The Miller", in: ["morris"] },
 };
 
 // the titles given at `game` (gameOf); a game with none of its own has none

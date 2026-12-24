@@ -9,9 +9,24 @@ import { createPortal } from "react-dom";
 import { toast } from "react-hot-toast";
 import { create } from "zustand";
 import { useDismiss, useKey } from "../hooks/useKey";
-import { computer, made, useAuthStore } from "../hooks/useStore";
+import {
+  computer,
+  made,
+  muted,
+  useAuthStore,
+  useMuted,
+} from "../hooks/useStore";
 import { t } from "../i18n";
 import { inPublic } from "../publicRooms";
+import {
+  callIn,
+  canCall,
+  heardCall,
+  joinCall,
+  leaveCall,
+  setMic,
+  useCall,
+} from "./call";
 import { direct } from "./direct";
 import { EMOTES, found, lastWord, offered, wordsOf, withEmote } from "./emotes";
 import { seatColors } from "./Okey/constants";
@@ -22,7 +37,7 @@ import "./talk.float.css";
 // Talking at the table, at every table: 💬 in the top row (at Okey, whose row
 // is full, your own name: `talks`), or M, opens a plate at it with a few quick reactions, 7TV's emotes (emotes.js), a line to write, a voice
 // message to hold a button for, heard before it's sent if you like, and what's
-// been said so far. Another player's name opens it at theirs, to them alone;
+// been said so far, and a voice call to join (call.js). Another player's name opens it at theirs, to them alone;
 // with two of them or more, who it's for is picked on it too, everyone each
 // time 💬 opens it. What's said shows as a bubble at its sayer's seat for a
 // while (`Talk`), or in from the screen's edge, with their name, where they
@@ -30,7 +45,8 @@ import "./talk.float.css";
 // never into the room's state: a page that comes later never has it, nor any
 // save or stat. Each tab keeps what it heard, through a reload, till it's
 // closed or goes to another room. One said to a player alone goes to their
-// device and no other's, or not at all.
+// device and no other's, or not at all. Whoever's name it's opened at can be
+// muted there, on this device alone.
 const REACTIONS = ["👍", "👏", "😂", "😮", "😭", "⏳"];
 const MOST = 80; // letters
 const KEPT = 100; // messages
@@ -41,7 +57,7 @@ const lasts = ({ text, clip }) => (clip ? 20000 : 4000 + 60 * text.length);
 const GAP = 10; // px between a seat's name and its bubble, or the edge
 
 // `open`: where the plate's at, "own" (💬, or your name) or another's seat; `to`: the player it's for, one of
-// `others`, null for everyone; `list`: all said and heard, each { by (a seat, or the id of a user without one), from, to (whoIn, or
+// `others`, null for everyone; `list`: all said and heard, each { by (a seat, or the id of a user without one), user (its sayer's id), from, to (whoIn, or
 // null), at, text or clip }; `now`: the one at each seat; `draft`: a clip recorded, not sent; `playing`: the
 // clip heard now
 const useTalk = create(() => ({
@@ -87,11 +103,21 @@ export const talks = (seat, user) => ({
 
 // on your own name at Okey, to say it's one to tap; the other tables have a
 // button for it in the top row (TopRow.jsx)
-export const TalkSign = () => (
-  <svg className="talk-mark" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M4 4h16v12h-9l-5 4v-4H4z" />
-  </svg>
-);
+// It shows a voice call: one to join, one you're in, or are silent in
+export const TalkSign = () => {
+  const { on, mic, who } = useCall();
+  const call = on ? (mic ? "on" : "silent") : who.length ? "there" : undefined;
+  return (
+    <svg
+      className="talk-mark"
+      data-call={call}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path d="M4 4h16v12h-9l-5 4v-4H4z" />
+    </svg>
+  );
+};
 
 export const TalkButton = () => (
   <button className="talk-toggle" aria-label={t("Say something")} {...talks()}>
@@ -115,10 +141,16 @@ const Who = ({ name, tint }) => (
 // What another page says it said, or null. It's other people's writing: only
 // words, no more than fit, and a clip that is one.
 export function heardOf(said) {
-  const { by, from, to = null, text, clip } = said ?? {};
-  const someone = typeof by === "string" && by && by.length < 100;
+  const { by, user, from, to = null, text, clip } = said ?? {};
+  const isId = (v) => typeof v === "string" && v && v.length < 100;
+  const someone = isId(by);
   if (!Number.isInteger(by) && !someone) return null;
-  const who = { by, from: whoIn(from), to: to && whoIn(to) };
+  const who = {
+    by,
+    ...(isId(user) && { user }),
+    from: whoIn(from),
+    to: to && whoIn(to),
+  };
   if (isClip(clip)) {
     const { type, secs, data } = clip;
     return { ...who, clip: { type, secs, data } };
@@ -153,16 +185,35 @@ function keptIn(room) {
 // the room it goes round, one a page, outliving the table: a message heard
 // while the game's changed isn't lost
 let line = null;
+// the same line for what else goes only to the pages here now (the jigsaw's
+// own picture): `send(said, to)`, and `hear`, who takes what's said under
+// each name
+export const straight = {
+  send: (said, to) => line?.send(said, to) ?? false,
+  hear: {},
+};
 function tune(provider) {
   // a lost room's copy (Reconnect.jsx) has no one to talk to: the room's own
   // line waits for it to come back
   if (!provider.on || line?.provider === provider) return;
   line?.close();
   const hear = (said) => {
+    if (said?.call) return void heardCall(said.call);
+    if (said?.picture) return void straight.hear.picture?.(said.picture);
     const message = heardOf(said);
-    if (message && (!inPublic() || plain(message))) add(message);
+    if (!message || muted(message.user)) return;
+    if (!inPublic() || plain(message)) add(message);
   };
-  line = { provider, ...direct(provider, hear) };
+  const { send, close } = direct(provider, hear);
+  const hangUp = callIn(provider, send);
+  line = {
+    provider,
+    send,
+    close() {
+      hangUp();
+      close();
+    },
+  };
   useTalk.setState({ list: keptIn(provider.roomName), now: {}, draft: null });
 }
 
@@ -199,6 +250,8 @@ function listen(clip) {
 // lines, in the text's own colour: the emoji are dark, as the plate is
 const MIC =
   "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3";
+const HANG_UP =
+  "M3 14c5-5 13-5 18 0l-3 3-4-2v-3c-1.300-.3-2.700-.3-4 0v3l-4 2z";
 const BIN = "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5";
 const Icon = ({ d }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -374,6 +427,73 @@ function useMic() {
   return { secs, note, hold, letGo };
 }
 
+// The voice call (call.js): who's in it, each name a tap to mute them on this
+// device, someone without a seat too, and joining it, or being silent in it
+// and leaving; nobody's in it who didn't press for it here
+function Call({ others }) {
+  const { on, mic, who } = useCall();
+  const { ids: mutes, toggle } = useMuted();
+  const [note, setNote] = useState(null);
+  if (!canCall() || !(on || who.length || others.length)) return null;
+  const join = () =>
+    joinCall().then(
+      () => setNote(null),
+      () => setNote("The microphone is blocked"),
+    );
+  const mute = t(mic ? "Mute yourself" : "Unmute yourself");
+  const leave = t("Leave the call");
+  return (
+    <div className="call" role="group" aria-label={t("Voice call")}>
+      {(on || who.length > 0) && (
+        <p>
+          {who.length
+            ? who.map(({ id, name }) => (
+                <button
+                  key={id}
+                  type="button"
+                  title={t(`${mutes.includes(id) ? "Unmute" : "Mute"} ${name}`)}
+                  aria-pressed={mutes.includes(id)}
+                  onClick={() => toggle(id)}
+                >
+                  <Who {...(others.find((o) => o.id === id) ?? { name })} />
+                  {mutes.includes(id) && " 🔇"}
+                </button>
+              ))
+            : t("Just you so far")}
+        </p>
+      )}
+      {on ? (
+        <>
+          <button
+            type="button"
+            className={mic ? undefined : "silent"}
+            aria-label={mute}
+            title={mute}
+            onClick={() => setMic(!mic)}
+          >
+            <Icon d={mic ? MIC : `${MIC}M4 3l16 18`} />
+          </button>
+          <button
+            type="button"
+            className="leave"
+            aria-label={leave}
+            title={leave}
+            onClick={leaveCall}
+          >
+            <Icon d={HANG_UP} />
+          </button>
+        </>
+      ) : (
+        <button type="button" className="join" onClick={join}>
+          {t(
+            note ?? (who.length ? "Join the voice call" : "Start a voice call"),
+          )}
+        </button>
+      )}
+    </div>
+  );
+}
+
 const BATCH = 24; // emotes drawn at a time, a few rows of them
 
 // the emotes to pick from, more of them drawn as they're scrolled to
@@ -412,6 +532,7 @@ function Emotes({ names, at = -1, pick }) {
 
 function Plate({ others, say, close }) {
   const { open, to, list, draft } = useTalk();
+  const { ids: mutes, toggle } = useMuted();
   const ref = usePlaceBy(
     open === "own" ? '[data-talk="own"]' : `[data-says="${open}"]`,
   );
@@ -484,10 +605,17 @@ function Plate({ others, say, close }) {
               onClick={() => useTalk.setState({ to: o })}
             >
               {o ? <Who {...o} /> : t("To everyone")}
+              {o && mutes.includes(o.id) && " 🔇"}
             </button>
           ))}
         </div>
       )}
+      {to !== null && (
+        <button type="button" className="mute" onClick={() => toggle(to.id)}>
+          {t(`${mutes.includes(to.id) ? "Unmute" : "Mute"} ${to.name}`)}
+        </button>
+      )}
+      <Call others={others} />
       <div className="reactions">
         {REACTIONS.map((r) => (
           <button key={r} type="button" onClick={() => say({ text: r })}>
@@ -615,6 +743,7 @@ export default function Talk({
     const { id, name } = useAuthStore.getState().currentUser;
     const said = {
       by: me ?? id,
+      user: id,
       from: { name, tint },
       to: to && { name: to.name, tint: to.tint },
       ...what,

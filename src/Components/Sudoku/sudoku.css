@@ -1,0 +1,117 @@
+/* Sudoku (index.jsx) as a paper prints it, the digits to write beside it.
+   Names start with sd-, clear of Bootstrap 3's. */
+.sd-grid {
+  display: grid;
+  grid-template-columns: repeat(9, var(--sd-square));
+  grid-template-rows: repeat(9, var(--sd-square));
+  padding: var(--sd-edge);
+  background: #26221c;
+}
+
+.sd-square,
+.sd-square:is(:hover, :active) {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0 solid #a59c8d;
+  border-width: 0 var(--hairline) var(--hairline) 0;
+  border-radius: 0;
+  background: #fffdf8;
+  color: #1f3d99;
+  font-size: var(--sd-digit);
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* the boxes of nine, a thick line between */
+.sd-square:nth-child(3n):not(:nth-child(9n)) {
+  border-right: var(--sd-edge) solid #26221c;
+}
+
+.sd-square:nth-child(n + 19):nth-child(-n + 27),
+.sd-square:nth-child(n + 46):nth-child(-n + 54) {
+  border-bottom: var(--sd-edge) solid #26221c;
+}
+
+.sd-square.given {
+  color: #26221c;
+  font-weight: 700;
+}
+
+.sd-square:disabled {
+  opacity: 1;
+}
+
+.sd-square.near {
+  background: #f2ecdd;
+}
+
+.sd-square.same {
+  background: #ffe9a8;
+}
+
+.sd-square.twice {
+  background: #ffd3cc;
+  color: #c62828;
+}
+
+.sd-square.at {
+  background: #ffd54f;
+}
+
+.sd-notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  color: #6f6759;
+  font-size: var(--sd-note);
+}
+
+.sd-notes i {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+}
+
+.sd-pad {
+  display: grid;
+  grid-template-columns: repeat(3, var(--sd-key));
+  grid-auto-rows: var(--sd-key);
+  gap: var(--wt-pad);
+}
+
+.sd-pad button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: var(--apart);
+  background: #fffdf8;
+  color: #1f3d99;
+  font-size: var(--sd-digit);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sd-pad button:disabled {
+  opacity: 0.35;
+}
+
+.sd-pad .rub {
+  grid-column: span 2;
+}
+
+.sd-pad .pencil[aria-pressed="true"] {
+  background: #ffd54f;
+}
+
+@media (orientation: portrait) {
+  .sd-pad {
+    grid-template-columns: repeat(6, var(--sd-key));
+  }
+
+  .sd-pad .rub {
+    grid-column: span 2;
+  }
+}

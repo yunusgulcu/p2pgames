@@ -7,7 +7,7 @@ import { seatColors } from "../Okey/constants";
 import { HOME, TRACK, YARD, movable, move } from "./rules";
 import { SIZE, STEP_MS, showMs, shownAt, spotOf, yardOf } from "./show";
 
-const colorOf = (seat) => (seat < 0 ? "#8a8a8a" : seatColors[tint(seat)]);
+const colorOf = (seat) => (seat < 0 ? "#a88f66" : seatColors[tint(seat)]);
 const FOUR = [0, 1, 2, 3];
 const range = (from, to) =>
   Array.from({ length: to - from }, (_, i) => from + i);

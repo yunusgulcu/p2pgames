@@ -1,0 +1,11 @@
+/* Three-cushion's table (index.jsx), its balls and bed in
+   Table/billiards.css. Names start with tc-, clear of Bootstrap 3's. */
+.tb-fit:has(.tc-board) {
+  --board-aspect: calc(314 / 172);
+  --beside: var(--trio);
+}
+
+.tc-ball {
+  width: 100%;
+  height: 100%;
+}

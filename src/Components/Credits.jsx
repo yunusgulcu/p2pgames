@@ -15,7 +15,21 @@ function Credits({ game }) {
   }
   // the stones: backgammon's wooden toks (Tombala's numbers and Word tiles'
   // words, and their clapping: Okey's, from Pixabay)
-  if (["tombala", "wordtiles"].includes(game)) {
+  if (
+    [
+      "tombala",
+      "wordtiles",
+      "mahjong",
+      "pool",
+      "threecushion",
+      "carrom",
+      "namecity",
+      "sudoku",
+      "minesweeper",
+      "wordsearch",
+      "jigsaw",
+    ].includes(game)
+  ) {
     return (
       <div style={{ flexDirection: "column" }}>
         {t("Sound Effects from")}{" "}
@@ -60,7 +74,17 @@ function Credits({ game }) {
     );
   }
   // the cards: put down, slid, shuffled; the table clapping, or "awww"
-  if (["batak", "pisyedili"].includes(game)) {
+  if (
+    [
+      "batak",
+      "pisyedili",
+      "oldmaid",
+      "pisti",
+      "king",
+      "poker",
+      "twentyone",
+    ].includes(game)
+  ) {
     return (
       <div style={{ flexDirection: "column" }}>
         {t("Sound Effects from")}{" "}

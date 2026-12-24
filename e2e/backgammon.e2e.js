@@ -20,6 +20,7 @@ import {
   room,
   settings,
   sitDown as sit,
+  turnLeft,
 } from "./seats";
 
 const LEFT = /^(Home on the left|Ev solda)$/;
@@ -577,10 +578,9 @@ test("a turn out of time plays what's left of its roll, and the bell calls the o
     .selectOption("30");
   await white.keyboard.press("Escape");
   await setUp(white, { 13: 2, 8: 2 }, { 13: 2, 8: 2 }, [2, 1]);
+  await turnLeft(white, `${(await game(white)).id}.99`, 4000);
   await white.evaluate(() => {
     const g = window.backgammon.get();
-    const key = `${g.id}.99`;
-    localStorage.setItem("turn-time", JSON.stringify({ key, left: 4000 }));
     window.backgammon.set({ ...g, since: 99 });
   });
   await expect.poll(async () => (await game(black)).since, NET).toBe(99);

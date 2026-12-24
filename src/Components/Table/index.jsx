@@ -61,7 +61,7 @@ import "./top.float.css";
 import { useMedia } from "../Okey/constants";
 import DotsMenu from "../DotsMenu";
 import { useGone } from "../../hooks/useGone";
-import { PUBLIC_SECONDS, inPublic } from "../../publicRooms";
+import { PUBLIC_SECONDS, giveUp, inPublic } from "../../publicRooms";
 import ReportItem from "../ReportItem";
 import TurnTime from "./TurnTime";
 import { useWatch } from "../../hooks/useWatch";
@@ -103,7 +103,8 @@ const TURN_SECONDS = [0, 30, 60, 90, 120, 180];
 // a full table deals only at a player's Start (`start`), and a new game
 // goes back to that. `min`: the players a table plays with,
 // its seats not all taken (Tombala's), every seat when not given.
-// `turns`: false where nobody starts (Tombala's). For two, the players may
+// `turns`: false where nobody starts (Tombala's), and `sits` where whoever
+// comes sits down by themselves all the same (does.js). For two, the players may
 // play a match (match.js), its length `match` in the map; `points(mode)`:
 // where it's played to points (Backgammon's).
 // `timeOut(game, seat)`: the move made for a turn out of its time (⋯ →
@@ -128,6 +129,7 @@ export function useTable(
     lobby,
     min = sides.length,
     turns = true,
+    sits = turns,
     points = () => false,
     timeOut = turns ? bot.play : null,
     holds,
@@ -341,7 +343,7 @@ export function useTable(
     seat: mine[0] ?? null,
     table: game?.id ?? null,
     // where a seat's taken some other way (Tombala's cards), not by itself
-    ready: turns && (map.size > 0 || heard),
+    ready: sits && (map.size > 0 || heard),
     kept: (i) => !!seats[i],
     pick: () => (lent < 0 ? freeSeat : null),
     sit,
@@ -520,10 +522,12 @@ export function useTable(
       states.size <= 1 &&
       seats.some((u) => u && !u.bot && u.id !== currentUser.id),
     paused: check.open || !!rolling || showing,
-    move: () => {
-      const next = timeOut(map.get("game"), game.turn);
-      if (next) put({ ...next, touched: true });
+    move: async () => {
+      const now = map.get("game");
+      const next = await timeOut(now, game.turn);
+      if (next && map.get("game") === now) put({ ...next, touched: true });
     },
+    idle: open ? () => giveUp(() => leave(game.turn)) : undefined,
   });
 
   // a newer build of the site, offered in ⋯
@@ -563,7 +567,12 @@ export function useTable(
       }),
       seats.map((u, i) => u && { id: ids[i], bot: u.bot, seat: u }),
     );
-  useAutoSave(name, game?.last.kind !== "new" && kept, game?.id);
+  useAutoSave(
+    name,
+    (game?.last.kind !== "new" || asides.some((a) => a?.id === game.id)) &&
+      kept,
+    game?.id,
+  );
   // every game played here recorded on the device, for the stats, with
   // who sits in each seat as it goes
   useRecord(
@@ -603,7 +612,9 @@ export function useTable(
         [play(s).name, play(s).kind].filter(Boolean).join(" "),
         s.game.winner
           ? t(`${sat(s, s.game.winner.seat)} wins!`)
-          : s.game.turn !== null && t(`${sat(s, s.game.turn)}'s turn`),
+          : s.game.turn !== null &&
+            s.game.turn >= 0 &&
+            t(`${sat(s, s.game.turn)}'s turn`),
         sides
           .flatMap((_, i) =>
             s.seats[i] ? [`${sat(s, i)} ${s.game.score[i]}`] : [],
@@ -1075,7 +1086,8 @@ export function Table({
   const score = game?.score ?? seats.map(() => 0);
   // once it's over, everyone's title: by their name on its score sheet, or
   // with no sheet a trophy in the top row
-  const over = game && (game.winner || game.winners || game.turn === null);
+  const { shown } = table;
+  const over = shown && (shown.winner || shown.winners || shown.turn === null);
   const titles = useTitles(
     over ? game.id : null,
     gameOf(table.name, game?.mode),
@@ -1102,8 +1114,8 @@ export function Table({
       user={seats[s]}
       // whose turn it is, or who's won
       turn={
-        game &&
-        (game.winners?.includes(s) ?? (game.winner?.seat ?? game.turn) === s)
+        shown &&
+        (shown.winners?.includes(s) ?? (shown.winner?.seat ?? shown.turn) === s)
       }
       here={seats[s]?.bot || table.here.has(seats[s]?.id)}
       ready={table.ready.includes(s)}

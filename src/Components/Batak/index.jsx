@@ -20,18 +20,26 @@ import { t } from "../../i18n";
 import { spotOf } from "../knock";
 import bot from "./bot";
 import {
+  BURIED,
   DEALS,
+  TARGETS,
   bid,
+  bury,
+  closeSeat,
   dealNext,
   endMatch,
+  joinSeat,
   legal,
+  modeOf,
   newGame,
+  optsOf,
   play,
+  seatsOf,
   trump,
   undo,
   whyNot,
 } from "./rules";
-import { Bids, Frame, SeatFace, SeatFelt, Speaks, Trumps } from "./Felt";
+import { Bids, Bury, Frame, SeatFace, SeatFelt, Speaks, Trumps } from "./Felt";
 import "./batak.css";
 import "./bids.css";
 import "./bids.float.css";
@@ -67,8 +75,10 @@ const nameAt = (table, s) =>
 // those to come, blank (an endless match's: none); the most points leading
 function sheetOf(state) {
   const { rows, deals, score, phase, bidder, contract, trump } = state;
+  const seats = seatsOf(state);
   const running = phase === "over" ? -1 : rows.length;
   return {
+    seats,
     rows: Array.from(
       { length: deals || rows.length + (running < 0 ? 0 : 1) },
       (_, i) => {
@@ -85,10 +95,10 @@ function sheetOf(state) {
           key: i,
           label: i + 1,
           className: r ? "" : i === running ? "running" : "later",
-          cells: [0, 1, 2, 3].map((s) =>
+          cells: seats.map((s) =>
             r ? (
               <>
-                {s === r.bidder && <Suit suit={r.trump} />} {r.points[s]}
+                {s === r.bidder && <Suit suit={r.trump} />} {r.points[s] || ""}
               </>
             ) : (
               bid(s)
@@ -97,7 +107,9 @@ function sheetOf(state) {
         };
       },
     ),
-    lead: score.some((v) => v !== score[0]) && Math.max(...score),
+    lead:
+      seats.some((s) => score[s] !== score[seats[0]]) &&
+      Math.max(...seats.map((s) => score[s])),
   };
 }
 
@@ -115,7 +127,7 @@ const GATHER_MS = 1000;
 // card played comes from its player; a trick taken lies 1 s, its taking
 // card lit, then slides to its taker: only as this page sees it happen, so
 // a page that comes later finds the felt bare.
-function Middle({ state, table, place, dealing, from }) {
+function Middle({ state, table, place, dealing, from, away }) {
   const { phase, turn, trick, lastTrick, last } = state;
   const yours = turn !== null && table.mine.includes(turn);
   const act = (next) => table.act(next);
@@ -156,10 +168,17 @@ function Middle({ state, table, place, dealing, from }) {
   // the bids once the cards are dealt (Cards/deal.js), then the trumps: yours
   // to pick on your turn, but while a ready check holds the table (its
   // plate's over the middle), else whose turn it is
-  if ((phase === "bid" && !dealing) || phase === "trump") {
+  if ((phase === "bid" && !dealing) || ["trump", "bury"].includes(phase)) {
     if (!yours || table.check.open) {
       return <Speaks seat={turn} name={nameAt(table, turn)} />;
     }
+    if (phase === "bury")
+      return (
+        <Bury
+          picked={away.length}
+          onBury={() => act(bury(state, turn, away))}
+        />
+      );
     return phase === "bid" ? (
       <Bids state={state} onBid={(n) => act(bid(state, turn, n))} />
     ) : (
@@ -222,12 +241,18 @@ function CardKey({ k, press }) {
 // the viewer's hand, along the bottom, sorted by suit: a tap plays a card
 // when it's their turn, the ones they can't play dimmed, the ones they can
 // a number key each (KEYS); before it, picks one to play once it is
-function Hand({ state, table, seat, from }) {
+function Hand({ state, table, seat, from, away, setAway }) {
   const cards = state.hands[seat] ?? [];
   // another's, only watched: nothing in it to tap
   const own = table.mine.includes(seat);
   const turn = own && state.phase === "play" && state.turn === seat;
   const ok = turn ? legal(state, seat) : cards;
+  // the four to bury, picked by a tap, back by another
+  const buries = own && state.phase === "bury" && state.turn === seat;
+  const pick = (card) => {
+    if (away.includes(card)) setAway(away.filter((c) => c !== card));
+    else if (away.length < BURIED) setAway([...away, card]);
+  };
   const playable = turn ? cards.filter((c) => ok.includes(c)) : [];
   const hand = useRef(null);
   const throwIt = (card) => {
@@ -272,14 +297,20 @@ function Hand({ state, table, seat, from }) {
             card={card}
             className={[
               turn && (ok.includes(card) ? "ok" : "no"),
-              card === picked && "picked",
+              (buries ? away.includes(card) : card === picked) && "picked",
             ]
               .filter(Boolean)
               .join(" ")}
             data-legal={turn && ok.includes(card) ? "" : undefined}
-            aria-pressed={open && !turn ? card === picked : undefined}
+            aria-pressed={
+              buries
+                ? away.includes(card)
+                : open && !turn
+                  ? card === picked
+                  : undefined
+            }
             disabled={!own}
-            onClick={() => tap(card)}
+            onClick={() => (buries ? pick(card) : tap(card))}
           >
             {k && <CardKey k={k} press={() => tap(card)} />}
           </Card>,
@@ -290,14 +321,17 @@ function Hand({ state, table, seat, from }) {
 }
 
 export default function Batak() {
-  // the mode: how many deals a match is
+  // the mode: how it's played (optsOf)
   const table = useTable("batak", newGame, SIDES, "8", bot, {
     hand: {
       over: (s) => s.phase === "over" && s.turn !== null,
       next: (s) => dealNext(s, s.turn),
     },
     lobby: true,
-    holds: () => true,
+    min: 2,
+    holds: (g, s) => !!g.players[s],
+    closeSeat,
+    joinSeat,
   });
   const state = table.game ?? EMPTY;
   // everyone hears a card put down, a trick slid to its taker, and at a
@@ -346,7 +380,9 @@ export default function Batak() {
     const g = table.game;
     const el = board.current;
     if (!dealtAt || g?.last.kind !== "new" || !el) return;
-    const order = [1, 2, 3, 4].map((k) => (g.dealer + k) % 4);
+    const order = [1, 2, 3, 4]
+      .map((k) => (g.dealer + k) % 4)
+      .filter((s) => g.players[s]);
     const hands = order.map((s) =>
       s === viewer && shows
         ? { cards: [...el.querySelectorAll(".bk-hand .cd-card")] }
@@ -365,6 +401,16 @@ export default function Batak() {
     const timer = setTimeout(() => setDealing(false), ms);
     return () => clearTimeout(timer);
   }, [dealtAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  // an empty seat's shown only before a game
+  const seen = [0, 1, 2, 3].filter(
+    (s) => !g || g.turn === null || table.seats[s] || g.players[s],
+  );
+  // the cards picked to bury, this deal's
+  const [aside, setAside] = useState(null);
+  const away = aside?.at === dealtAt ? aside.cards : [];
+  const opts = optsOf(table.mode);
+  const set = (more) => table.setMode(modeOf({ ...opts, ...more }));
+  const length = opts.target ? `to ${opts.target}` : String(opts.deals);
   // your hand in two rows on this device, if you'd like (batak.css)
   const { rows, setRows } = useHandRows();
   // the others' lines turned as each sits, as their knocks are
@@ -394,19 +440,48 @@ export default function Batak() {
       // everyone's
       everyone={
         table.setMode && (
-          <label>
-            <span>{t("Deals")}</span>
-            <select
-              value={DEALS.includes(Number(table.mode)) ? table.mode : "8"}
-              onChange={(e) => table.setMode(e.target.value)}
-            >
-              {DEALS.map((n) => (
-                <option key={n} value={n}>
-                  {n || "∞"}
-                </option>
-              ))}
-            </select>
-          </label>
+          <>
+            <label>
+              <span>{t("Match")}</span>
+              <select
+                value={length}
+                onChange={({ target: { value } }) =>
+                  set(
+                    value.startsWith("to ")
+                      ? { target: Number(value.slice(3)) }
+                      : { target: 0, deals: Number(value) },
+                  )
+                }
+              >
+                {DEALS.map((n) => (
+                  <option key={n} value={n}>
+                    {n ? t(`${n} deals`) : "∞"}
+                  </option>
+                ))}
+                {TARGETS.map((n) => (
+                  <option key={`to ${n}`} value={`to ${n}`}>
+                    {t(`To ${n * (opts.x10 ? 10 : 1)} points`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>{t("Partners, with four")}</span>
+              <input
+                type="checkbox"
+                checked={opts.pairs}
+                onChange={(e) => set({ pairs: e.target.checked })}
+              />
+            </label>
+            <label>
+              <span>{t("Scores ×10")}</span>
+              <input
+                type="checkbox"
+                checked={opts.x10}
+                onChange={(e) => set({ x10: e.target.checked })}
+              />
+            </label>
+          </>
         )
       }
       sheet={g?.rows && sheetOf(g)}
@@ -420,7 +495,7 @@ export default function Batak() {
           data-felt=""
           ref={board}
         >
-          {[0, 1, 2, 3].map((s) => (
+          {seen.map((s) => (
             <div
               key={s}
               className={`bk-seat ${place(s)}`}
@@ -435,9 +510,7 @@ export default function Batak() {
                   // a hand face down for each but the one you hold, not
                   // while it's being dealt
                   fan={
-                    state.phase !== "none" &&
-                    !dealing &&
-                    !(s === viewer && shows)
+                    !!state.players?.[s] && !dealing && !(s === viewer && shows)
                   }
                   undo={
                     back &&
@@ -460,10 +533,18 @@ export default function Batak() {
               place={place}
               dealing={dealing}
               from={from}
+              away={away}
             />
           </div>
           {shows && (
-            <Hand state={state} table={table} seat={viewer} from={from} />
+            <Hand
+              state={state}
+              table={table}
+              seat={viewer}
+              from={from}
+              away={away}
+              setAway={(cards) => setAside({ at: dealtAt, cards })}
+            />
           )}
         </div>
       )}

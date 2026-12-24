@@ -1,0 +1,9 @@
+/* the word typed in, over the squares where it will be */
+.hm-think {
+  position: absolute;
+  inset: 61% 8% auto;
+}
+
+.hm-next .tb-next {
+  position: static;
+}

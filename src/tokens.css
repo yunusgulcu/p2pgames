@@ -181,6 +181,7 @@
   --talk-mark-lift: 0 1px 3px rgba(0, 0, 0, 0.45);
   /* what's been said, over it: a few lines, the rest scrolled to */
   /* with the emotes, the plate whole on a phone on its side */
+  --talk-tall: calc(100vh - 20px);
   --talk-list-tall: min(30vh, 260px, max(60px, 100vh - 260px));
   --emote: 1.6em;
   --emote-alone: 56px;
@@ -337,6 +338,10 @@
   --tm-face: 20px;
   /* a piece's shadow on the felt: the cage, a ball, a card */
   --tm-lift: 0 3px 6px rgba(0, 0, 0, 0.4);
+  /* a wooden rim round a board drawn to its edge */
+  --board-rim:
+    0 0 0 1px #2b1407, 0 0 0 clamp(3px, 0.9cqmin, 8px) #6b3d1f,
+    0 0 0 calc(clamp(3px, 0.9cqmin, 8px) + 1px) #2b1407;
   /* a number's size in its cell, a ball's in it */
   --tm-text: 0.46;
   /* between one thing and the next, wide enough that a face on a card's
@@ -478,6 +483,120 @@
   --yt-roll: 116px;
   --yt-roll-tall: 56px;
   --yt-roll-text: 20px;
+  /* a board for two (Table/stage.css), `--ratio` its width over its height,
+     by the box it's in: the strip under it (one over it too, face to face)
+     for a word and Undo, a finger's size; its glow; a wooden one's grain,
+     edge and shadow */
+  --st-strip: 52px;
+  --st-says: clamp(14px, 3cqmin, 22px);
+  --st-shade: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --st-glow: 0 0 24px 6px;
+  --st-grain: 2px;
+  --st-grains: 13px;
+  --st-wood:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.25), 0 4px 16px rgba(0, 0, 0, 0.5);
+  /* Hangman (Hangman/): a letter's button, a finger's size, six across
+     beside the paper or eight under it on a 390px phone, and the paper in
+     the room that leaves */
+  --hm-key: clamp(var(--tap), 9.5cqh, 64px);
+  --hm-between: 1px;
+  --hm-letter: 20px;
+  --hm-typed: clamp(17px, 3cqh, 28px);
+  --hm-missed: 6.5px;
+  --hm-paper: min(100cqw - var(--hm-key) * 6 - 20px, 98cqh * 100 / 124);
+  /* a card table (Cards/felt.css): its words, a button's least width and
+     words, a bet's slider, a ring round a winning hand */
+  --cd-says: clamp(13px, 2.4cqmin, 18px);
+  --cd-act: 76px;
+  --cd-act-text: 16px;
+  --cd-slide: 120px;
+  --cd-lit: 0 0 0 2px;
+  --cd-gap: clamp(6px, 1.6cqmin, 16px);
+  /* a card table's middle on a big screen: how wide, off its top and the
+     hand, its line, its corners, and its shade */
+  --cd-table: min(100%, 900px);
+  --cd-inlay: 20px;
+  --cd-line: 2px;
+  --cd-round: 48px;
+  --cd-sunk: inset 0 2px 18px rgba(0, 0, 0, 0.22);
+  /* Papaz kaçtı (OldMaid/): a card held out, seven across a phone; the last
+     pair laid, its word under it */
+  --om-card: clamp(44px, min(14cqh, 7cqw), 88px);
+  --om-laid: calc(clamp(34px, min(11cqh, 9cqw), 72px) * 1.4 + 32px);
+  /* Pişti (Pisti/): a line under the pile; your points in the deal */
+  --ps-word: 1.3em;
+  --ps-made: 1.7em;
+  /* chips (Table/Chips.jsx) by how many a seat has; one to bet, a finger's
+     size; its edge */
+  --ch-small: 14px;
+  --ch-big: clamp(var(--tap), 9cqmin, 60px);
+  --ch-edge: 3px;
+  --ch-text: 15px;
+  /* Poker (Poker/): the raise's slider and its shares of the pot */
+  --pk-raise: 480px;
+  /* 21 (TwentyOne/): the circle a bet goes in */
+  --to-over: calc(clamp(34px, min(11cqh, 9cqw), 88px) * -0.62);
+  --to-circle: clamp(76px, 24cqh, 170px);
+  --pk-part: 58px;
+  --pk-slide: 60px;
+  --pk-dealer: 18px;
+  /* King (King/): a name under its card; a penalty to name, what it costs,
+     a suit */
+  --kg-name: 9ch;
+  --kg-call: clamp(13px, 2.4cqmin, 17px);
+  --kg-cost: clamp(11px, 1.7cqmin, 14px);
+  --kg-tall: clamp(var(--tap), 9cqh, 76px);
+  --kg-suit: 24px;
+  --kg-calls: 760px;
+  /* a puzzle for everyone at once (Table/together.css): beside it */
+  --pz-high: 100cqh;
+  --jg-own: min(100%, 260px);
+  --jg-gap: 8px;
+  --pz-square: 24px;
+  --pz-lift: 0 2px 5px rgba(0, 0, 0, 0.25), 0 12px 30px rgba(0, 0, 0, 0.35);
+  --pz-beside: max(120px, 14cqw);
+  /* İsim Şehir Hayvan (NameCity/): its sheet, the letter, a line to write
+     on, and each player's words */
+  --nc-wide: 900px;
+  --nc-pad: clamp(8px, 3cqmin, 28px);
+  --nc-letter: clamp(48px, 18cqmin, 130px);
+  --nc-big: clamp(30px, 12cqmin, 88px);
+  --nc-line: clamp(34px, 8cqh, 62px);
+  --nc-word: clamp(18px, 2.8cqmin, 24px);
+  --nc-asked: clamp(13px, 2cqmin, 16px);
+  --nc-done: 140px;
+  --nc-cell: 84px;
+  --nc-row: clamp(var(--tap), 8cqh, 56px);
+  --nc-said: clamp(15px, 2.4cqmin, 19px);
+  --nc-scroll: 86cqh;
+  /* Mahjong's: a tile's writing, in its face's own units, those between two,
+     and one beside a word */
+  --mj-sign: 16px;
+  --mj-big: 24px;
+  --mj-index: 7.5px;
+  --mj-gap: 3px;
+  --mj-mark: 20px;
+  /* a shot's strength, the cushions counted (Table/Shot.jsx), Pool's numbers */
+  --sh-count: 5.6px;
+  --sh-power: 420px;
+  /* what's said beside it wraps before it's shorter */
+  --sh-least: 150px;
+  --sh-inner: inset 0 1px 4px rgba(0, 0, 0, 0.5);
+  --pl-number: 1.8px;
+  /* Draw and guess (DrawGuess/): the word, one to pick, the seconds left */
+  --dg-word: clamp(16px, 5cqmin, 32px);
+  --dg-pick: 180px;
+  --dg-apart: 1px;
+  --sd-tap: clamp(var(--tap), 9cqh, 60px);
+  --dg-left: 34px;
+  --ms-line: 3px;
+  /* a wall's shadow, a square of the board one unit (WallRace/) */
+  --wr-lift: 0 0.05px 0.06px rgba(0, 0, 0, 0.6);
+  /* a wall in small, by how many a player has left (WallRace/) */
+  --wr-left: 4px;
+  --wr-left-tall: 16px;
+  /* a man at Nine men's morris on a plate: the ring turned in it */
+  --mo-dot: inset 0 0 0 4px;
   /* a game's one die: its square, and the die's unit on it (.tb-cube) */
   --die: clamp(68px, 9.5cqw, 112px);
   --die-p: calc(var(--die) * 0.78);
@@ -552,13 +671,16 @@
 
 /* Pis yedili (PisYedili/), by the middle's box: a card, at least a finger's
    width; the room over the hand, the deck's word under it too; a hand's card
-   from the next, seven in the width, and its `--rows` in the height left,
+   from the next, its `--most` in the width, and its `--rows` in the height left,
    closer where they don't fit; what the last of each is past its place */
 .py-felt {
   --py-card: clamp(46px, min(14cqh, 13cqw), 110px);
   --py-tall: calc(var(--py-card) * 1.4);
   --py-top: calc(var(--py-tall) + 34px);
-  --py-step: min(var(--py-card) + 6px, (100cqw - var(--py-card)) / 6);
+  --py-step: min(
+    var(--py-card) + 6px,
+    (100cqw - var(--py-card)) / (var(--most) - 1)
+  );
   --py-past: max(0px, var(--py-card) - var(--py-step));
   --py-row: min(
     var(--py-tall) + 6px,
@@ -567,4 +689,159 @@
   --py-under: calc(max(0px, var(--py-tall) - var(--py-row)) + 4px);
   --py-sign: calc(var(--py-card) * 0.6);
   --py-owed: clamp(20px, 4cqmin, 34px);
+}
+
+/* A board for two in its room (Table/stage.css) */
+.tb-stage {
+  --st-wide: min(100cqw, (100cqh - var(--st-strip)) * var(--ratio));
+  --st-tall: calc(var(--st-wide) / var(--ratio));
+
+  /* the row a shot's strength is in (Shot.jsx), all the width there is
+     upright; a billiard table's corners, across and down */
+  --sh-row: var(--st-wide);
+  --sh-round: 2.6% / 4.7%;
+}
+
+.tb-stage.across {
+  --st-wide: min(100cqw, (100cqh - var(--st-strip) * 2) * var(--ratio));
+}
+
+@media (orientation: portrait) {
+  .tb-stage {
+    --sh-row: 100cqw;
+    --sh-round: 4.7% / 2.6%;
+  }
+
+  .hm-scene {
+    --hm-key: clamp(40px, 11.6cqw, 56px);
+    --hm-paper: min(97cqw, (100cqh - var(--hm-key) * 4 - 24px) * 100 / 124);
+  }
+}
+
+/* A card table (Cards/felt.css), by the middle's box: a card, at least a
+   finger's width, a small one, and how tall one is; a hand's card from the
+   next, `--across` in the width, and its `--rows` in half the height, closer
+   where they don't fit; what the last of each is past its place */
+.cd-felt {
+  --cd-card: clamp(46px, min(18cqh, 13cqw), 144px);
+  --cd-small: clamp(34px, min(11cqh, 9cqw), 88px);
+  --cd-step: min(
+    var(--cd-card) + 6px,
+    (100cqw - var(--cd-card) - 4px) / max(var(--across) - 1, 1)
+  );
+  --cd-past: max(0px, var(--cd-card) - var(--cd-step));
+  --cd-rows: min(
+    var(--cd-card) * 1.4 + 6px,
+    (50cqh - var(--cd-card) * 1.4) / max(var(--rows) - 1, 1)
+  );
+  --cd-under: calc(max(0px, var(--cd-card) * 1.4 - var(--cd-rows)) + 4px);
+}
+
+.cd-felt :is(.cd-cards, .cd-slot) {
+  --cd-high: calc(var(--cw) * 1.4);
+}
+
+/* Pişti's deck (Pisti/), as wide as the card lying across under it */
+.ps-table {
+  --ps-deck: calc(var(--cd-card) * 1.4);
+}
+
+/* The puzzles for everyone at once, by the middle's box: Sudoku's squares
+   and digits to write, three across beside it or six under it; Minesweeper's
+   squares, a finger's size where they're touched; the word search's letters,
+   its words beside or under it */
+.sd {
+  --sd-key: clamp(var(--tap), 9cqh, 72px);
+  --sd-edge: 2px;
+  --sd-square: min(
+    (100cqh - 10px) / 9,
+    (100cqw - var(--sd-key) * 3 - 34px) / 9,
+    84px
+  );
+  --sd-digit: calc(var(--sd-square) * 0.62);
+  --sd-note: calc(var(--sd-square) * 0.28);
+}
+
+.ms-frame {
+  --ms-edge: 4px;
+  --ms-square: min(
+    (100cqw - 10px) / var(--wide),
+    (100cqh - 10px) / var(--high),
+    72px
+  );
+  --ms-count: calc(var(--ms-square) * 0.6);
+}
+
+@media (pointer: coarse) {
+  .ms-frame {
+    --ms-square: max(
+      min((100cqw - 10px) / var(--wide), (100cqh - 10px) / var(--high), 72px),
+      34px
+    );
+  }
+}
+
+.pz:has(.ws-grid) {
+  --ws-pad: 8px;
+  --ws-word: clamp(2px, 0.9cqh, 8px);
+  --ws-letter: min((100cqh - 18px) / 11, (100cqw - 150px) / 11, 72px);
+  --ws-text: calc(var(--ws-letter) * 0.58);
+}
+
+@media (orientation: portrait) {
+  .sd {
+    --sd-key: clamp(var(--tap), 13cqw, 84px);
+    --sd-square: min(
+      (100cqw - 6px) / 9,
+      (100cqh - var(--sd-key) * 2 - 24px) / 9
+    );
+  }
+
+  .pz:has(.ws-grid) {
+    --ws-letter: min((100cqw - 18px) / 11, (100cqh - 150px) / 11);
+  }
+}
+
+/* Draw and guess's paper, four by three, its pens beside or under it */
+.dg-side {
+  --dg-pens: 2;
+  --dg-pen: var(--tap);
+  --dg-high: min(
+    98cqh - var(--tap) - 10px,
+    (100cqw - var(--dg-pen) * 2 - 24px) * 0.75
+  );
+  --dg-wide: calc(var(--dg-high) * 4 / 3);
+}
+
+@media (orientation: portrait) {
+  .dg-side {
+    --dg-pens: 9;
+    --dg-pen: min(var(--tap), (100cqw - 34px) / 9);
+    --dg-high: min(100cqw * 0.75, 100cqh - var(--dg-pen) - 16px);
+  }
+}
+
+/* Mahjong's tiles, by the middle's box: thrown and laid down, the one that
+   may be claimed, a won hand's */
+.cd-felt:has(.mj-river, .mj-won) {
+  --cd-card: clamp(44px, min(15cqh, 6.6cqw), 84px);
+  --mj-small: clamp(19px, min(6.4cqh, 5cqw), 46px);
+  --mj-asked: clamp(34px, min(12cqh, 10cqw), 76px);
+  --mj-shown: clamp(21px, min(9cqh, 6cqw), 64px);
+  --mj-river: 96cqw;
+}
+
+@media (max-width: 1100px) and (orientation: landscape) {
+  .cd-felt:has(.mj-river, .mj-won) {
+    --mj-small: clamp(15px, 5cqh, 46px);
+  }
+}
+
+.mj-tile {
+  --mj-high: calc(var(--cw) * 1.36);
+  --mj-rim: calc(var(--cw) * 0.05);
+  --mj-round: calc(var(--cw) * 0.12);
+  --mj-thick:
+    0 calc(var(--cw) * 0.05) 0 #d8cba6, 0 calc(var(--cw) * 0.1) 0 #2a7d49,
+    0 calc(var(--cw) * 0.14) calc(var(--cw) * 0.1) rgba(0, 0, 0, 0.35);
 }

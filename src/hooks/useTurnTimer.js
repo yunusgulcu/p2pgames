@@ -13,6 +13,8 @@ const GAP = 5000;
 const PACE = 700;
 // this device's own count, for a reload to go on from
 const KEPT = "turn-time";
+// turns in a row out of time after which nobody's there (`idle`)
+const IDLE = 2;
 const kept = (key) => {
   try {
     const was = JSON.parse(localStorage.getItem(KEPT));
@@ -26,6 +28,7 @@ const kept = (key) => {
 // nobody's waited for (or a bot is); `page`: the waited-for player's page,
 // its key in the room's presence (`states`), `mine` when it's this one;
 // `alone`: this page sees no one of the others, so it's offline.
+// `idle`: called once a player's turns run out one after another.
 // Returns null with no timer, else { key, total, left, runs }: how the time
 // shows, from `left` seconds, running down or standing still, till `key`
 // changes
@@ -39,6 +42,7 @@ export function useTurnTimer({
   alone,
   paused,
   move,
+  idle,
 }) {
   const runs = mine && !paused && !alone;
 
@@ -75,12 +79,25 @@ export function useTurnTimer({
   // run out: a move at a time, till the turn has passed
   const over = runs && out === key;
   const now = useRef(null);
-  now.current = move;
+  now.current = { move, idle };
+  // the turns run out in a row, till one's played
+  const missed = useRef([]);
   useEffect(() => {
     if (!over) return;
-    const timer = setInterval(() => now.current(), PACE);
+    if (!missed.current.includes(key)) missed.current.push(key);
+    if (missed.current.length >= IDLE && now.current.idle) {
+      missed.current = [];
+      return now.current.idle();
+    }
+    const timer = setInterval(() => now.current.move(), PACE);
     return () => clearInterval(timer);
-  }, [over]);
+  }, [over, key]);
+  useEffect(() => {
+    if (!mine) return;
+    return () => {
+      if (!missed.current.includes(key)) missed.current = [];
+    };
+  }, [mine, key]);
 
   // what the waited-for page last said of this turn, and when this one
   // heard it; standing still once that page is gone

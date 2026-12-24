@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from "node:fs";
 import { assert, test } from "vitest";
-import { t } from "./i18n";
+import { TR, t } from "./i18n";
 import { RULES } from "./Components/HowToPlay";
 import { ANIMALS, MOODS } from "./Components/botName";
 
@@ -29,6 +29,10 @@ test("every message the rules return has a Turkish version", () => {
     "Yacht/rules.js",
     "PisYedili/rules.js",
     "Dominoes/rules.js",
+    "King/rules.js",
+    "Morris/rules.js",
+    "WallRace/rules.js",
+    "Hangman/rules.js",
   ]
     .map((f) => readFileSync(`src/Components/${f}`, "utf8"))
     .join("\n");
@@ -56,7 +60,16 @@ test("every text a page shows has a Turkish version", () => {
     .join("\n");
   const texts = [...src.matchAll(/\bt\(\s*"([^"]+)"/g)].map((m) => m[1]);
   assert.isAbove(texts.length, 150);
-  const same = ["Americano", "Dama", "Elden"]; // the same in Turkish
+  const same = [
+    "Americano",
+    "Dama",
+    "Elden",
+    "Blackjack",
+    "Mahjong",
+    "Kong",
+    "Pung",
+    "Chow",
+  ]; // the same in Turkish
   for (const m of texts) {
     if (!same.includes(m)) assert.notEqual(t(m, true), m, m);
   }
@@ -125,6 +138,12 @@ test("every game's How to play reads in Turkish, and in English as written", () 
           "101",
           "Americano",
           "Pis yedili",
+          "Pişti",
+          "King",
+          "Poker",
+          "Mahjong",
+          "Sudoku",
+          "21",
         ].includes(line)
       ) {
         assert.notEqual(t(line, true), line, line);
@@ -138,4 +157,15 @@ test("a name picked for a new player reads in Turkish", () => {
   for (const word of [...MOODS, ...ANIMALS]) {
     assert.notEqual(t(word, true), word, word);
   }
+});
+
+test("no line's Turkish is taken by one before it", () => {
+  const taken = TR.flatMap(([re, to]) => {
+    // those that are one text, nothing in them filled in
+    const text = re.source.slice(1, -1).replace(/\\(.)/g, "$1");
+    if (!re.test(text) || /[$]\d/.test(to)) return [];
+    const got = t(text, true);
+    return got === to ? [] : [`${text}: ${got}, not ${to}`];
+  });
+  assert.deepEqual(taken, []);
 });

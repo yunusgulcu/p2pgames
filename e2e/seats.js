@@ -84,6 +84,24 @@ const FIRST = {
   pisyedili: /^Pis yedili$/,
   dominoes: /^(Dominoes|Domino)$/,
   wordtiles: /^(Word tiles|Kelime taşları)$/,
+  mahjong: /^Mahjong$/,
+  king: /^King$/,
+  poker: /^Poker$/,
+  threecushion: /^(Three-cushion|Üç bant)$/,
+  carrom: /^(Carrom|Karom)$/,
+  pool: /^(Pool|Bilardo)$/,
+  pisti: /^Pişti$/,
+  twentyone: /^21 Blackjack$/,
+  oldmaid: /^(Old Maid|Papaz kaçtı)$/,
+  morris: /^(Nine men's morris|Dokuz taş)$/,
+  wallrace: /^(Wall race|Duvar yarışı)$/,
+  hangman: /^(Hangman|Adam asmaca)$/,
+  namecity: /^(Name, city, animal|İsim şehir hayvan)$/,
+  drawguess: /^(Draw and guess|Çiz ve bil)$/,
+  sudoku: /^Sudoku$/,
+  minesweeper: /^(Minesweeper|Mayın tarlası)$/,
+  wordsearch: /^(Word search|Kelime avı)$/,
+  jigsaw: /^(Jigsaw|Yapboz)$/,
 };
 const made = new Set();
 
@@ -133,9 +151,10 @@ export async function reopen(page, game, name) {
 }
 
 // a page in `room`, named, that sits down by itself, the room's first or not
-export async function join(browser, info, room, name) {
+export async function join(browser, info, room, name, init, arg) {
   const { viewport, hasTouch, locale } = info.project.use;
   const context = await browser.newContext({ viewport, hasTouch, locale });
+  if (init) await context.addInitScript(init, arg);
   const page = await context.newPage();
   const first = !made.has(room);
   made.add(room);
@@ -230,3 +249,65 @@ export const inSeat1 = (page, name = "Ayşe") =>
   expect
     .poll(() => page.evaluate(() => window.okey?.get()?.players[0].user?.name))
     .toBe(name);
+
+// A game going at a table seated round it (Table/Round.jsx): Ayşe in the
+// first seat, then the `others` by name, a page each, then `bots`, their
+// moves 100 ms apart. Every page, Ayşe's first, once it has the game.
+export async function around(browser, info, game, more = {}) {
+  const { others = [], bots = 0 } = more;
+  const at = room(game);
+  const state = (page) => page.evaluate((g) => window[g]?.get(), game);
+  const pages = [];
+  for (const [s, name] of ["Ayşe", ...others].entries()) {
+    const page = await enter(browser, info, at, game, name);
+    await page
+      .locator(".tb-seat")
+      .nth(s)
+      .getByRole("button", { name: SIT })
+      .click(NET);
+    await drawn(page);
+    pages.push(page);
+    await expect(pages[0].locator(".tb-seat").nth(s)).toContainText(name, NET);
+  }
+  const [ayse] = pages;
+  await ayse.evaluate(() => sessionStorage.setItem("botPace", "100"));
+  const add = ayse.getByRole("button", { name: BOT });
+  for (let n = 0; n < bots; n++) {
+    const left = await add.count();
+    await add.first().click();
+    await expect(add).toHaveCount(left - 1);
+  }
+  await ayse.getByRole("button", { name: START }).click();
+  for (const page of pages)
+    await expect.poll(async () => !!(await state(page)), NET).toBe(true);
+  return pages;
+}
+
+// the state of `game` on `page`, and changed there
+export const stateOf = (page, game) =>
+  page.evaluate((g) => window[g].get(), game);
+export const setState = (page, game, more) =>
+  page.evaluate(
+    ([g, more]) => {
+      const now = window[g].get();
+      const last = { ...now.last, n: now.last.n + 1, kind: "new" };
+      window[g].set({ ...now, last, ...more });
+    },
+    [game, more],
+  );
+
+// The turn `key` about to be set in the page has `left` ms of its time, as
+// one gone on with after a reload (hooks/useTurnTimer.js): the turn before's
+// count, still ticking there, doesn't go over it
+export const turnLeft = (page, key, left) =>
+  page.evaluate(
+    ([key, left]) => {
+      const set = (window.setItem ??= Storage.prototype.setItem);
+      Storage.prototype.setItem = function (name, value) {
+        if (name !== "turn-time" || JSON.parse(value).key === key)
+          set.call(this, name, value);
+      };
+      localStorage.setItem("turn-time", JSON.stringify({ key, left }));
+    },
+    [key, left],
+  );

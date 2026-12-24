@@ -607,6 +607,74 @@ test("a voice message, held to record, is heard first, sent or thrown away; whoe
   expect(new Set(his.map((m) => m.text))).toEqual(new Set(["Hoş geldin"]));
 });
 
+test("a voice call is heard by those who join it alone, silent on asking, and over as the page is left @sizes", async ({
+  browser,
+}, info) => {
+  test.slow();
+  const { x, o } = await twoPlayers(browser, info);
+  // a tone for each microphone, and whether it's still on
+  const tone = () => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const sound = new AudioContext();
+      const from = sound.createOscillator();
+      const out = sound.createMediaStreamDestination();
+      from.connect(out);
+      from.start();
+      return (window.microphone = out.stream);
+    };
+  };
+  await x.evaluate(tone);
+  await o.evaluate(tone);
+  const call = (page) => page.locator(".talk .call");
+  const press = async (page, name) => {
+    if (!(await page.locator(".talk").count()))
+      await page.locator('[data-talk="own"]').click();
+    await call(page).getByRole("button", { name }).click();
+  };
+  // how loud the other is on this page, 0 with no line to them
+  const loud = (page) =>
+    page.evaluate(async () => {
+      const audio = document.querySelector("audio[data-call]");
+      if (!audio?.srcObject || audio.muted) return 0;
+      const sound = (window.ears ??= new AudioContext());
+      const ear = sound.createAnalyser();
+      sound.createMediaStreamSource(audio.srcObject).connect(ear);
+      await new Promise((done) => setTimeout(done, 300));
+      const heard = new Float32Array(ear.fftSize);
+      ear.getFloatTimeDomainData(heard);
+      return Math.max(...heard.map(Math.abs));
+    });
+  const sign = (page) => page.locator('[data-talk="own"] .talk-mark');
+
+  await press(x, /^(Start a voice call|Sesli görüşme başlat)$/);
+  await expect(sign(x)).toHaveAttribute("data-call", "on");
+  // he's told, and in nothing till he joins
+  await expect(sign(o)).toHaveAttribute("data-call", "there", NET);
+  await expect(o.locator("audio[data-call]")).toHaveCount(0);
+  await press(o, /^(Join the voice call|Sesli görüşmeye katıl)$/);
+  await expect.poll(() => loud(x), NET).toBeGreaterThan(0.05);
+  await expect.poll(() => loud(o), NET).toBeGreaterThan(0.05);
+
+  await press(x, /^(Mute yourself|Mikrofonunu kapat)$/);
+  await expect(sign(x)).toHaveAttribute("data-call", "silent");
+  await expect.poll(() => loud(o), NET).toBeLessThan(0.01);
+  await press(x, /^(Unmute yourself|Mikrofonunu aç)$/);
+  await expect.poll(() => loud(o), NET).toBeGreaterThan(0.05);
+
+  // left: the microphone's let go of, and the line's gone on both
+  await press(x, /^(Leave the call|Görüşmeden çık)$/);
+  expect(
+    await x.evaluate(() => window.microphone.getTracks()[0].readyState),
+  ).toBe("ended");
+  await expect(o.locator("audio[data-call]")).toHaveCount(0, NET);
+  await expect(sign(x)).toHaveAttribute("data-call", "there");
+  // a reload doesn't bring him back into it
+  await o.reload();
+  await expect(sign(o)).toBeVisible(NET);
+  await expect(sign(x)).not.toHaveAttribute("data-call", /./, NET);
+  await expect(sign(o)).not.toHaveAttribute("data-call", /./);
+});
+
 test("a voice message is as loud as the device's Sound, changed as it plays too", async ({
   browser,
 }, info) => {

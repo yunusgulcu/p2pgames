@@ -1,3 +1,4 @@
+import { startRelay } from "./relay";
 import { expect, test } from "./test";
 import { BOT, MENU, NET, START, drawn, join, siteMenu } from "./seats";
 
@@ -158,4 +159,101 @@ test("at a public Okey table whoever comes plays a bot's hand on", async ({
     .poll(async () => (await okey(ayse)).players[seat].user?.bot, GONE)
     .toBeTruthy();
   expect((await okey(ayse)).players[seat].hand).toEqual(hand);
+});
+
+// a page with a relay's login, as the site's /api/turn gives it, keeping each
+// connection it makes to look into
+const relayed = (iceServers) => {
+  const real = window.fetch;
+  window.fetch = (url, ...more) =>
+    url === "/api/turn"
+      ? Promise.resolve(Response.json({ iceServers }))
+      : real(url, ...more);
+  window.peers = [];
+  window.RTCPeerConnection = class extends RTCPeerConnection {
+    constructor(...all) {
+      super(...all);
+      window.peers.push(this);
+    }
+  };
+};
+// what a page's connections go by, and each address it gave the other: the
+// kinds of them all ("host" its own, "srflx" its router's, "relay")
+const ways = (page) =>
+  page.evaluate(async () => {
+    const live = window.peers.filter((p) => p.connectionState === "connected");
+    const by = await Promise.all(
+      live.map(async (peer) => {
+        const stats = [...(await peer.getStats()).values()];
+        const pair = stats.find(
+          (s) => s.type === "candidate-pair" && s.nominated,
+        );
+        return stats.find((s) => s.id === pair?.localCandidateId)
+          ?.candidateType;
+      }),
+    );
+    const given = window.peers.flatMap((p) =>
+      [
+        ...(p.localDescription?.sdp ?? "").matchAll(
+          /^a=candidate.* typ (\w+)/gm,
+        ),
+      ].map(([, kind]) => kind),
+    );
+    return {
+      live: live.length,
+      by: [...new Set(by)],
+      given: [...new Set(given)],
+    };
+  });
+
+test("at a public table two meet and talk through the relay alone, a voice call for those who join it, whoever's in it a tap to mute @sizes", async ({
+  browser,
+}, info) => {
+  // a table for each size
+  const at = `yacht-${60 + ["phone", "small-phone"].indexOf(info.project.name)}`;
+  const relay = await startRelay();
+  const pages = [];
+  for (const name of ["Ayşe", "Bora"])
+    pages.push(await join(browser, info, at, name, relayed, relay));
+  const [ayse, bora] = pages;
+  await expect.poll(() => plate(ayse, 1).innerText(), NET).toContain("Bora");
+  for (const page of pages)
+    await page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const sound = new AudioContext();
+        const tone = sound.createOscillator();
+        const out = sound.createMediaStreamDestination();
+        tone.connect(out);
+        tone.start();
+        return out.stream;
+      };
+    });
+  const press = async (page, name) => {
+    if (!(await page.locator(".talk").count()))
+      await page.locator('[data-talk="own"]').click();
+    await page.locator(".talk .call").getByRole("button", { name }).click();
+  };
+  // still no voice messages
+  await press(ayse, /^(Start a voice call|Sesli görüşme başlat)$/);
+  await expect(ayse.locator(".talk .mic")).toHaveCount(0);
+  const his = bora.locator("audio[data-call]");
+  await expect(his).toHaveCount(0);
+  await press(bora, /^(Join the voice call|Sesli görüşmeye katıl)$/);
+  const heard = (page) =>
+    page.evaluate(() => {
+      const audio = document.querySelector("audio[data-call]");
+      return !!audio?.srcObject && audio.currentTime > 0 && !audio.muted;
+    });
+  await expect.poll(() => heard(ayse), NET).toBe(true);
+  await expect.poll(() => heard(bora), NET).toBe(true);
+  // the table's connection and the call's: neither learns the other's address
+  for (const page of pages)
+    await expect
+      .poll(() => ways(page), NET)
+      .toEqual({ live: 2, by: ["relay"], given: ["relay"] });
+  await press(bora, /Ayşe/);
+  await expect.poll(() => heard(bora)).toBe(false);
+  expect(await heard(ayse)).toBe(true);
+  await press(bora, /Ayşe/);
+  await expect.poll(() => heard(bora)).toBe(true);
 });

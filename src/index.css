@@ -11,6 +11,7 @@ html {
   --edge: max(var(--t, 57px) * 0.14, 12px);
   --strip: calc(var(--edge) * 2 + var(--btn));
   --pair: calc(var(--edge) * 2 + var(--btn) * 2 + 8px);
+  --trio: calc(var(--pair) + var(--btn) + 8px);
 }
 *,
 *:before,

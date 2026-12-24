@@ -58,6 +58,22 @@ export const useVolume = create(
   }),
 );
 
+// the players this device hears nothing from, neither what they say nor
+// their knocks, by id (Components/Talk.jsx); they aren't told
+export const useMuted = create(
+  persist(
+    (set) => ({
+      ids: [],
+      toggle: (id) =>
+        set(({ ids }) => ({
+          ids: ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
+        })),
+    }),
+    { name: "muted", storage: createJSONStorage(() => localStorage) },
+  ),
+);
+export const muted = (id) => useMuted.getState().ids.includes(id);
+
 // the keys' keycaps on the tables' buttons (their ⋯ menus): on at first on
 // a computer, off on a touch screen, which can still turn them on
 export const computer = globalThis.matchMedia?.(

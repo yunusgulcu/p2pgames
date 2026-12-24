@@ -1,0 +1,15 @@
+/* over the paper: the word along its top, what to draw in its middle */
+.dg-paper {
+  position: relative;
+}
+
+.dg-word {
+  position: absolute;
+  inset: 1% 2% auto;
+  pointer-events: none;
+}
+
+.dg-pick {
+  position: absolute;
+  inset: 0;
+}

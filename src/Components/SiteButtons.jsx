@@ -6,12 +6,18 @@ import "./SiteButtons.css";
 import "./nudge.float.css";
 import HowToPlay, { RULES, usePlaying } from "./HowToPlay";
 import { useRoomGame } from "./Menu";
+import { Dialog } from "./Saves";
+
+// iPhone Safari has no fullscreen for pages, only from the Home Screen: said
+// by the same button, where the page isn't opened from there already
+const ADDS = !document.fullscreenEnabled && navigator.standalone === false;
 
 // The site's buttons: ☰, the menu (root.jsx draws it), and fullscreen. In a
 // table's top row (TopRow.jsx), or root's corner where there's none.
 export function SiteButtons() {
   const open = useSiteButtons((s) => s.menu);
   const named = useAuthStore((s) => s.named);
+  const [adding, setAdding] = useState(false);
   return (
     <>
       <button
@@ -32,17 +38,16 @@ export function SiteButtons() {
           <path d="M3 6h18M3 12h18M3 18h18" />
         </svg>
       </button>
-      {/* iPhone Safari has no fullscreen for pages, so no button there */}
-      {document.fullscreenEnabled && (
+      {(document.fullscreenEnabled || ADDS) && (
         <button
           className="fullscreen-toggle"
           aria-label={t("Fullscreen")}
           title={t("Fullscreen")}
-          onClick={() =>
-            document.fullscreenElement
-              ? document.exitFullscreen()
-              : document.documentElement.requestFullscreen()
-          }
+          onClick={() => {
+            if (ADDS) setAdding(true);
+            else if (document.fullscreenElement) document.exitFullscreen();
+            else document.documentElement.requestFullscreen();
+          }}
         >
           <svg
             viewBox="0 0 24 24"
@@ -56,6 +61,20 @@ export function SiteButtons() {
           </svg>
         </button>
       )}
+      {adding &&
+        createPortal(
+          <Dialog title={t("Fullscreen")} onClose={() => setAdding(false)}>
+            <p>
+              {t(
+                "In Safari, tap Share, then Add to Home Screen: opened from there, this room has the whole screen.",
+              )}
+            </p>
+            <p>
+              {t("It keeps its own name, saved games and stats, not Safari's.")}
+            </p>
+          </Dialog>,
+          document.body,
+        )}
     </>
   );
 }

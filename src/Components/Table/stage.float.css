@@ -1,0 +1,9 @@
+/* the box a board's glow and the next game's tap lie over (stage.css) */
+.tb-board {
+  position: relative;
+}
+
+.tb-board.ready::after {
+  position: absolute;
+  inset: 0;
+}

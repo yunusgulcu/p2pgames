@@ -21,6 +21,7 @@ const HINTS = {
   pile: "Tap a pile of discards to look through it",
   best: "Tap a checker twice to have it moved",
   ahead: "Tap a card early to play it on your turn",
+  flag: "Hold a square to put a flag on it",
   plan: "Pick your next move while the other thinks",
   crank:
     "Turn the crank till a ball drops in the small cup, then bring it to the top",

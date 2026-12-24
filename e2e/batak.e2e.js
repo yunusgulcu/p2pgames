@@ -17,6 +17,7 @@ import {
   settings,
   siteMenu,
   SAVED,
+  turnLeft,
 } from "./seats";
 
 // Batak at the table: a player in the first seat, bots in the other three,
@@ -34,7 +35,7 @@ const DEAL = /^(Deal|Dağıt)$/;
 const END_GAME = /^(End the game|Oyunu bitir)$/;
 const ENDING =
   /^(The game ends after this deal|Oyun bu dağıtımdan sonra bitiyor)$/;
-const DEALS = { name: /^(Deals|Dağıtım sayısı)/ };
+const DEALS = { name: /^(Match|Maç)/ };
 const STATS = /^(Your stats|İstatistiklerin)$/;
 const ROWS = /^(Hand in two rows|Eldeki kartlar iki sırada)$/;
 // a card in your hand tapped where a finger finds it, by its top left
@@ -739,11 +740,11 @@ test("a bid out of time makes itself, and a hand's end has no time", async ({
     .locator("select")
     .selectOption("30");
   await page.keyboard.press("Escape");
+  const { id, last } = await page.evaluate(() => window.batak.get());
+  await turnLeft(page, `${id}.${last.n + 1}`, 1500);
   await page.evaluate(() => {
     const g = window.batak.get();
     const n = g.last.n + 1;
-    const key = `${g.id}.${n}`;
-    localStorage.setItem("turn-time", JSON.stringify({ key, left: 1500 }));
     window.batak.set({
       ...g,
       phase: "bid",

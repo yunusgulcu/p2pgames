@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { groupBy, sortBy } from "lodash-es";
+import { inPublic } from "../publicRooms";
 import { botPace } from "../utils/botPace";
 
 // The roll for who starts, before the first deal: everyone in turn, round
@@ -15,6 +16,8 @@ import { botPace } from "../utils/botPace";
 const ROLLS =
   import.meta.env.MODE !== "e2e" || !!globalThis.sessionStorage?.roll;
 const BOT_MS = 2000;
+// a player's, thrown by itself in a public room, where no one's waited for
+const PLAYER_MS = 10000;
 // the last throw's flight, and how long who starts is up before the deal
 const SHOWN_MS = 3000;
 
@@ -105,6 +108,12 @@ export function useRoll({ map, who, mine, bots, starts, hold, go }) {
     [map, who],
   );
   const canPress = !hold && mine.includes(up);
+  const late = canPress && !!inPublic();
+  useEffect(() => {
+    if (!late) return;
+    const timer = setTimeout(press, PLAYER_MS);
+    return () => clearTimeout(timer);
+  }, [late, press]);
   const rolling = useMemo(
     () =>
       roll && {

@@ -73,6 +73,50 @@ const tile = (
     </text>
   </>
 );
+// two cards on the felt, `a` over `b`, each its number and its suit
+const card = ([n, suit], turn, x) => {
+  const fill = "♥♦".includes(suit) ? "#c62828" : "#1c1c1c";
+  return (
+    <g transform={`rotate(${turn} 20 40)`} textAnchor="middle" fill={fill}>
+      <rect
+        x={x}
+        y="7"
+        width="18"
+        height="26"
+        rx="2"
+        fill="#fffdf8"
+        stroke="#bbb"
+        strokeWidth="0.8"
+      />
+      <text x={x + 9} y="19" fontSize="12" fontWeight="800">
+        {n}
+      </text>
+      <text x={x + 9} y="30" fontSize="11">
+        {suit}
+      </text>
+    </g>
+  );
+};
+const cards = (a, b) => (
+  <>
+    <rect width="40" height="40" fill="#2a6a1f" />
+    {card(b, -12, 8)}
+    {card(a, 10, 14)}
+  </>
+);
+const chip = (cx, cy, fill) => (
+  <g fill="none">
+    <circle cx={cx} cy={cy} r="7.5" fill={fill} stroke="#fffdf8" />
+    <circle
+      cx={cx}
+      cy={cy}
+      r="5.8"
+      stroke="#fffdf8"
+      strokeWidth="2"
+      strokeDasharray="3 3.1"
+    />
+  </g>
+);
 // the ones most likely picked first, a guess. `links`: the addresses that open
 // a new room at it (main.jsx)
 export const PLAYS = [
@@ -87,7 +131,7 @@ export const PLAYS = [
   {
     game: "backgammon",
     mode: "tavla",
-    links: ["backgammon", "tavla"],
+    links: PUBLIC.backgammon,
     name: t("Backgammon"),
     icon: (
       <>
@@ -103,7 +147,7 @@ export const PLAYS = [
   {
     // its mode, a match's length, picked at the table (⋯), as Go's size
     game: "batak",
-    links: ["batak"],
+    links: PUBLIC.batak,
     name: "Batak",
     icon: (
       <>
@@ -152,7 +196,7 @@ export const PLAYS = [
   // two squares' pieces
   {
     game: "chess",
-    links: ["chess", "satranc"],
+    links: PUBLIC.chess,
     name: t("Chess"),
     icon: (
       <>
@@ -197,6 +241,19 @@ export const PLAYS = [
         </text>
       </>
     ),
+  },
+  {
+    // to how many points and with partners or not, picked at the table (⋯)
+    game: "pisti",
+    links: PUBLIC.pisti,
+    name: "Pişti",
+    icon: cards(["J", "♠"], ["J", "♥"]),
+  },
+  {
+    game: "king",
+    links: ["king", "rifki"],
+    name: "King",
+    icon: cards(["K", "♥"], ["Q", "♠"]),
   },
   {
     game: "yacht",
@@ -255,9 +312,33 @@ export const PLAYS = [
     ),
   },
   {
+    game: "poker",
+    links: ["poker", "holdem"],
+    name: "Poker",
+    icon: (
+      <>
+        {cards(["A", "♠"], ["A", "♦"])}
+        {chip(10, 31, "#c62828")}
+      </>
+    ),
+  },
+  {
+    // how many rounds, picked at the table (⋯)
+    game: "twentyone",
+    links: ["21", "blackjack"],
+    name: "21",
+    kind: "Blackjack",
+    icon: (
+      <>
+        {cards(["A", "♠"], ["K", "♥"])}
+        {chip(31, 31, "#1565c0")}
+      </>
+    ),
+  },
+  {
     // to how many points, picked at the table (⋯)
     game: "dominoes",
-    links: ["dominoes", "domino"],
+    links: PUBLIC.dominoes,
     name: t("Dominoes"),
     // two tiles end to end, five to five
     icon: (
@@ -424,6 +505,342 @@ export const PLAYS = [
         {paper}
         {x([8, 8], 10, 3)}
         {o([27, 27], 6, 3)}
+      </>
+    ),
+  },
+  {
+    game: "hangman",
+    links: ["hangman", "adamasmaca"],
+    first: () => (turkish ? "tr" : "en"),
+    name: t("Hangman"),
+    kinds: { tr: t("Turkish"), en: t("English") },
+    // on Tic-tac-toe's paper
+    icon: (
+      <>
+        {paper}
+        <g fill="none" strokeWidth="2.2" strokeLinecap="round">
+          <path d="M6 35H20M11 35V6H27V10M11 12L17 6" stroke="#2747a0" />
+          <path
+            d="M23.5 14a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M27 18v8M27 20l-4 3M27 20l4 3M27 26l-3 5M27 26l3 5"
+            stroke="#c62828"
+            strokeWidth="1.8"
+          />
+        </g>
+      </>
+    ),
+  },
+  {
+    game: "morris",
+    links: ["morris", "dokuztas"],
+    name: t("Nine men's morris"),
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#dcb06b" />
+        <path
+          d="M5 5h30v30H5zM12 12h16v16H12zM20 5v7M20 28v7M5 20h7M28 20h7"
+          fill="none"
+          stroke="#5b3416"
+          strokeWidth="1.4"
+        />
+        {white(5, 5)}
+        {white(20, 5)}
+        {white(35, 5)}
+        {black(28, 20)}
+        {black(12, 28)}
+      </>
+    ),
+  },
+  {
+    // whoever's across first, putting walls in the others' way
+    game: "wallrace",
+    links: ["wallrace", "duvaryarisi"],
+    name: t("Wall race"),
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#5a3318" />
+        {[2, 15, 28].flatMap((x) =>
+          [2, 15, 28].map((y) => (
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width="10"
+              height="10"
+              rx="1"
+              fill="#d9a866"
+            />
+          )),
+        )}
+        <rect x="2" y="12.2" width="23" height="2.6" rx="1" fill="#fff3d6" />
+        <rect x="25.2" y="15" width="2.6" height="23" rx="1" fill="#fff3d6" />
+        <circle cx="7" cy="7" r="3.6" fill="#1565c0" stroke="#fff" />
+        <circle cx="33" cy="33" r="3.6" fill="#c62828" stroke="#fff" />
+      </>
+    ),
+  },
+  {
+    // how many kings till it's over, picked at the table (⋯)
+    game: "oldmaid",
+    links: ["papazkacti", "oldmaid"],
+    name: t("Old Maid"),
+    icon: cards(["K", "♠"], ["?", "♥"]),
+  },
+  {
+    game: "mahjong",
+    links: ["mahjong", "macong"],
+    name: t("Mahjong"),
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#1d6a3c" />
+        <rect x="9" y="6" width="22" height="30" rx="3" fill="#2a7d49" />
+        <rect x="9" y="4" width="22" height="29" rx="3" fill="#fffef8" />
+        <path
+          d="M20 8v21M14 13h12v7H14z"
+          fill="none"
+          stroke="#c62828"
+          strokeWidth="2.600"
+        />
+      </>
+    ),
+  },
+  {
+    game: "pool",
+    links: ["pool", "bilardo"],
+    name: t("Pool"),
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#157a67" />
+        <circle cx="20" cy="20" r="13" fill="#1c1c1f" />
+        <circle cx="20" cy="20" r="6.500" fill="#fdfbf3" />
+        <text
+          x="20"
+          y="23.600"
+          fontSize="10"
+          fontWeight="800"
+          textAnchor="middle"
+          fill="#1c1c1f"
+        >
+          8
+        </text>
+        <circle cx="15" cy="13" r="2.500" fill="#fff" opacity="0.5" />
+      </>
+    ),
+  },
+  {
+    game: "threecushion",
+    links: ["threecushion", "3cushion", "ucbant", "3bant"],
+    name: t("Three-cushion"),
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#4e1b12" />
+        <rect x="5" y="5" width="30" height="30" fill="#1a62a3" />
+        <path
+          d="M12 28L20 5L35 18L24 35L13 14"
+          fill="none"
+          stroke="#fbf8ee"
+          strokeWidth="1.400"
+          opacity="0.7"
+        />
+        <circle cx="12" cy="28" r="4.600" fill="#fbf8ee" />
+        <circle cx="13" cy="13" r="4.600" fill="#d3222a" />
+        <circle cx="27" cy="24" r="4.600" fill="#ffc928" />
+      </>
+    ),
+  },
+  {
+    game: "carrom",
+    links: ["carrom", "karom"],
+    name: t("Carrom"),
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#4a2614" />
+        <rect x="4" y="4" width="32" height="32" fill="#e9c58c" />
+        {[8, 32].flatMap((x) =>
+          [8, 32].map((y) => (
+            <circle key={`${x}/${y}`} cx={x} cy={y} r="3.500" fill="#0e0b09" />
+          )),
+        )}
+        <circle cx="20" cy="20" r="4" fill="#d0312d" />
+        <circle cx="12.500" cy="20" r="3.600" fill="#fbf0d5" />
+        <circle cx="27.500" cy="20" r="3.600" fill="#2b2624" />
+        <circle cx="20" cy="12.500" r="3.600" fill="#2b2624" />
+        <circle cx="20" cy="27.500" r="3.600" fill="#fbf0d5" />
+      </>
+    ),
+  },
+  // for everyone at once, two to six
+  {
+    game: "namecity",
+    links: ["namecity", "isimsehir"],
+    first: () => (turkish ? "tr" : "en"),
+    name: t("Name, city, animal"),
+    kinds: { tr: t("Turkish"), en: t("English") },
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#fffdf8" />
+        <path
+          d="M4 25.500h32M4 31h32M4 36.500h22"
+          stroke="#9db7dd"
+          strokeWidth="1.6"
+        />
+        <rect x="11" y="4" width="18" height="18" rx="3" fill="#1f3d99" />
+        <text
+          x="20"
+          y="18.500"
+          fontSize="15"
+          fontWeight="800"
+          textAnchor="middle"
+          fill="#fff"
+        >
+          A
+        </text>
+      </>
+    ),
+  },
+  {
+    game: "drawguess",
+    links: ["drawandguess", "cizbil"],
+    first: () => (turkish ? "tr" : "en"),
+    name: t("Draw and guess"),
+    kinds: { tr: t("Turkish"), en: t("English") },
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#fffdf8" />
+        <g fill="none" strokeWidth="2.4" strokeLinecap="round">
+          <path d="M8 33V20l9-8 9 8v13z" stroke="#c62828" />
+          <path d="M14 33v-7h6v7" stroke="#1565c0" />
+          <circle cx="32" cy="9" r="3.500" stroke="#f9a825" />
+        </g>
+      </>
+    ),
+  },
+  // puzzles everyone at the table solves at once
+  {
+    // how hard, picked at the table (⋯)
+    game: "sudoku",
+    links: ["sudoku"],
+    name: "Sudoku",
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#fffdf8" />
+        <path
+          d="M4 14.7h32M4 25.3h32M14.7 4v32M25.3 4v32M4 4h32v32H4z"
+          fill="none"
+          stroke="#26221c"
+          strokeWidth="1.6"
+        />
+        <g fontSize="9" fontWeight="800" textAnchor="middle" fill="#26221c">
+          <text x="9.4" y="12.6">
+            5
+          </text>
+          <text x="30.6" y="12.6">
+            7
+          </text>
+          <text x="20" y="23.2" fill="#1565c0">
+            9
+          </text>
+          <text x="9.4" y="33.8" fill="#c62828">
+            1
+          </text>
+          <text x="30.6" y="33.8">
+            3
+          </text>
+        </g>
+      </>
+    ),
+  },
+  {
+    // how big, picked at the table (⋯)
+    game: "minesweeper",
+    links: ["minesweeper", "mayintarlasi"],
+    name: t("Minesweeper"),
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#8fce4a" />
+        <path d="M0 20h20v20H0z" fill="#e9d3a5" />
+        <path d="M20 0h20v20H20z" fill="#84c23f" />
+        <text
+          x="10"
+          y="35.5"
+          fontSize="15"
+          fontWeight="800"
+          textAnchor="middle"
+          fill="#1565c0"
+        >
+          1
+        </text>
+        <path d="M27 16V4" stroke="#4e342e" strokeWidth="1.8" />
+        <path d="M27.5 3.5l8 3.5-8 3.5z" fill="#d32f2f" />
+        <circle cx="30" cy="30" r="5.5" fill="#1c1c1c" />
+        <path
+          d="M30 22.5v15M22.5 30h15M24.7 24.7l10.6 10.6M35.3 24.7L24.7 35.3"
+          stroke="#1c1c1c"
+          strokeWidth="1.6"
+        />
+      </>
+    ),
+  },
+  {
+    game: "wordsearch",
+    links: ["wordsearch", "kelimeavi"],
+    first: () => (turkish ? "tr" : "en"),
+    name: t("Word search"),
+    kinds: { tr: t("Turkish"), en: t("English") },
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#fffdf8" />
+        <path
+          d="M8 8L32 32"
+          stroke="#ffca28"
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
+        <g fontSize="11" fontWeight="800" textAnchor="middle" fill="#26221c">
+          <text x="8" y="12">
+            A
+          </text>
+          <text x="20" y="12">
+            K
+          </text>
+          <text x="32" y="12">
+            E
+          </text>
+          <text x="8" y="24">
+            S
+          </text>
+          <text x="20" y="24">
+            R
+          </text>
+          <text x="32" y="24">
+            O
+          </text>
+          <text x="8" y="36">
+            M
+          </text>
+          <text x="20" y="36">
+            L
+          </text>
+          <text x="32" y="36">
+            I
+          </text>
+        </g>
+      </>
+    ),
+  },
+  {
+    // how many pieces, picked at the table (⋯)
+    game: "jigsaw",
+    links: ["jigsaw", "yapboz"],
+    name: t("Jigsaw"),
+    icon: (
+      <>
+        <rect width="40" height="40" fill="#1565c0" />
+        <path
+          d="M8 14h8.5a4.5 4.5 0 1 1 7 0H32v8.500a4.500 4.500 0 1 0 0 7V34H8z"
+          fill="#ffca28"
+          stroke="#fff"
+          strokeWidth="1.2"
+        />
       </>
     ),
   },

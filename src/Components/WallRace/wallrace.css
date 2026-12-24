@@ -1,0 +1,97 @@
+/* The race with walls (index.jsx), laid out as Table/around.css has it: the
+   board in squares of its own (Board.jsx). Names start with wr-, clear of
+   Bootstrap 3's. */
+.wr-board {
+  grid-area: 1 / 1;
+  width: var(--wt-board);
+  height: var(--wt-board);
+  border-radius: var(--tm-gap);
+  background: radial-gradient(
+    ellipse at 30% 20%,
+    #7d4a26,
+    #5a3318 65%,
+    #46260f
+  );
+  box-shadow: var(--st-wood);
+  touch-action: manipulation;
+}
+
+.wr-square {
+  fill: url("#wr-tile");
+  stroke: #3b1f0c;
+  stroke-width: 0.03;
+}
+
+/* cut from different planks */
+.wr-square:nth-child(3n) {
+  filter: brightness(1.05);
+}
+
+.wr-square:nth-child(5n) {
+  filter: brightness(0.94);
+}
+
+.wr-goal {
+  fill: var(--seat);
+}
+
+.wr-to {
+  fill: color-mix(in srgb, var(--seat) 55%, #fff3d6);
+  cursor: pointer;
+}
+
+.wr-own,
+.wr-groove {
+  fill: transparent;
+}
+
+.wr-own {
+  pointer-events: none;
+}
+
+.wr-groove {
+  cursor: pointer;
+}
+
+.wr-wall {
+  fill: url("#wr-ivory");
+  stroke: #3b2310;
+  stroke-width: 0.03;
+  filter: drop-shadow(var(--wr-lift));
+}
+
+.wr-wall.last {
+  stroke: #ffd54f;
+  stroke-width: 0.07;
+}
+
+.wr-wall.aim {
+  fill: #ffd54f;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.wr-wall.aim.sure {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .wr-to:hover {
+    fill: color-mix(in srgb, var(--seat) 75%, #fff3d6);
+  }
+}
+
+/* the walls a player has left, by their name */
+.wr-left {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tb-gap);
+}
+
+.wr-left i {
+  width: var(--wr-left);
+  height: var(--wr-left-tall);
+  border-radius: var(--hairline);
+  background: #fff3d6;
+}

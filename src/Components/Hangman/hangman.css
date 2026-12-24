@@ -1,0 +1,125 @@
+/* Hangman on Tic-tac-toe's paper (Paper.jsx), its letters beside it, or
+   under it upright. Names start with hm-, clear of Bootstrap 3's. */
+.tb-fit:has(.hm-scene) {
+  --beside: var(--hairline);
+}
+
+.hm-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--tm-gap);
+  width: 100%;
+  height: 100%;
+}
+
+/* the paper by its own part of the room */
+.hm-scene > .tt-sheet {
+  place-self: center;
+  width: var(--hm-paper);
+}
+
+.hm-keys {
+  display: grid;
+  grid-template-columns: repeat(6, var(--hm-key));
+  grid-auto-rows: var(--hm-key);
+  align-content: center;
+  gap: var(--hm-between);
+  padding-top: var(--strip);
+}
+
+.hm-keys button {
+  padding: 0;
+  border-radius: var(--apart);
+  background: #fdfbf4;
+  color: #1f3d99;
+  font-size: var(--hm-letter);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hm-keys button:disabled {
+  opacity: 0.55;
+}
+
+.hm-keys button.hit {
+  background: #c8e6c9;
+  color: #1b5e20;
+  opacity: 1;
+}
+
+.hm-keys button.miss {
+  background: rgba(0, 0, 0, 0.25);
+  color: #ffccbc;
+  text-decoration: line-through;
+}
+
+.hm-dash {
+  stroke: #1f3d99;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.hm-letter,
+.hm-missed {
+  fill: #1f3d99;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* the letters' room kept, so the paper stays its size */
+.hm-keys .hm-next {
+  grid-area: span 4 / 1 / auto / -1;
+  background: none;
+}
+
+/* the thinker's, not found yet */
+.hm-letter.kept {
+  opacity: 0.35;
+}
+
+.hm-missed {
+  fill: #b8322a;
+  font-size: var(--hm-missed);
+  text-decoration: line-through;
+  white-space: pre;
+}
+
+.hm-think {
+  display: flex;
+  gap: var(--apart);
+}
+
+.hm-think input {
+  min-width: 0;
+  flex: 1;
+  height: var(--hm-key);
+  padding: 0 var(--apart);
+  border: var(--drop-line) solid #1f3d99;
+  border-radius: var(--apart);
+  background: #fff;
+  color: #1f3d99;
+  font-size: var(--hm-typed);
+  font-weight: 700;
+}
+
+.hm-think button {
+  height: var(--hm-key);
+  border-radius: var(--apart);
+  background: #1b5e20;
+  color: #fff;
+  font-size: var(--hm-typed);
+  font-weight: 700;
+}
+
+@media (orientation: portrait) {
+  .hm-scene {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .hm-keys {
+    grid-template-columns: repeat(8, var(--hm-key));
+    justify-content: center;
+    padding-top: 0;
+  }
+}

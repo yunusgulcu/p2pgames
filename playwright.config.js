@@ -65,16 +65,20 @@ export default defineConfig({
       },
     },
     // a phone held upright, as most are, the browser's bars taking their
-    // share of the screen: Batak, Dominoes,
-    // Okey, Pis yedili, Word tiles and Yacht so far, laid out for it
+    // share of the screen: Batak, Dominoes, Okey, Pis yedili, Word tiles,
+    // Yacht and the games added after them, laid out for it
     {
       name: "upright",
       grep: /@sizes\b|upright: /,
       testMatch: [
         "batak.e2e.js",
+        "boards.e2e.js",
+        "cards.e2e.js",
         "dominoes.e2e.js",
         "okey-upright.e2e.js",
         "pisyedili.e2e.js",
+        "shots.e2e.js",
+        "together.e2e.js",
         "wordtiles.e2e.js",
         "yacht.e2e.js",
       ],

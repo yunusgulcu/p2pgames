@@ -1,0 +1,94 @@
+/* Minesweeper (index.jsx): a lawn, sand under it. Names start with ms-,
+   clear of Bootstrap 3's. */
+
+/* bigger than the room left, it's scrolled: a square's a finger's size */
+.ms-frame {
+  overflow: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border: var(--ms-edge) solid #5a3318;
+  border-radius: var(--apart);
+  background: #5a3318;
+  box-shadow: var(--tm-lift);
+}
+
+.ms-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--wide), var(--ms-square));
+  grid-template-rows: repeat(var(--high), var(--ms-square));
+  width: max-content;
+}
+
+.ms-square,
+.ms-square:is(:hover, :active) {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border-radius: 0;
+  background: #8fce4a;
+  box-shadow: none;
+  font-size: var(--ms-count);
+  font-weight: 800;
+  line-height: 1;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.ms-square.dark,
+.ms-square.dark:is(:hover, :active) {
+  background: #84c23f;
+}
+
+.ms-square:disabled {
+  opacity: 1;
+}
+
+.ms-square.open,
+.ms-square.open:is(:hover, :active) {
+  background: #e9d3a5;
+}
+
+.ms-square.open.dark,
+.ms-square.open.dark:is(:hover, :active) {
+  background: #dfc795;
+}
+
+@media (hover: hover) {
+  .ms-square:not(.open, :disabled):hover {
+    background: #b4e378;
+  }
+}
+
+.ms-square.hit,
+.ms-square.wrong {
+  background: #e57368;
+}
+
+.ms-square.n1 {
+  color: #1565c0;
+}
+
+.ms-square.n2 {
+  color: #2e7d32;
+}
+
+.ms-square.n3 {
+  color: #c62828;
+}
+
+.ms-square.n4 {
+  color: #5e35b1;
+}
+
+.ms-square.n5 {
+  color: #b35100;
+}
+
+.ms-square.n6 {
+  color: #00796b;
+}
+
+.ms-square:is(.n7, .n8) {
+  color: #26221c;
+}

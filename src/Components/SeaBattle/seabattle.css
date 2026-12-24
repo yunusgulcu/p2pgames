@@ -6,7 +6,7 @@
   width: var(--wt-board);
   height: var(--wt-board);
   border-radius: var(--tb-gap);
-  box-shadow: var(--tm-lift);
+  box-shadow: var(--board-rim), var(--tm-lift);
 }
 
 .bs-sea.own {
@@ -20,7 +20,14 @@
 }
 
 .bs-water {
-  fill: #1d5f8a;
+  fill: url("#bs-deep");
+}
+
+.bs-wave {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.13);
+  stroke-width: 0.05;
+  stroke-linecap: round;
 }
 
 .bs-lines {
@@ -30,7 +37,7 @@
 }
 
 .bs-ship path {
-  fill: #b9c2c9;
+  fill: url("#bs-steel");
   stroke: #37474f;
   stroke-width: 0.06;
 }

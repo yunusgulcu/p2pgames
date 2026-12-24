@@ -1,1 +1,1 @@
-export { useAwareness } from './hook'
+export { useAwareness } from "./hook";

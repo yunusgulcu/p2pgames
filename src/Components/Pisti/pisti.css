@@ -1,0 +1,54 @@
+/* Pişti's table (index.jsx) over your hand (Cards/felt.css): the deck, the
+   pile, and what you've made. Names start with ps-, clear of Bootstrap 3's. */
+.ps-table {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: var(--py-gap);
+  width: 100%;
+}
+
+/* the deck over the card under it, turned to lie across */
+.ps-deck {
+  display: grid;
+  justify-items: center;
+  justify-self: end;
+  width: var(--ps-deck);
+}
+
+.ps-deck > * {
+  grid-area: 1 / 1;
+}
+
+.ps-deck > b {
+  align-self: center;
+  text-shadow: var(--st-shade);
+}
+
+.ps-under {
+  rotate: 90deg;
+}
+
+.ps-pile {
+  display: grid;
+  justify-items: center;
+  gap: var(--wt-pad);
+}
+
+.ps-pile .cd-word {
+  min-height: var(--ps-word);
+}
+
+.ps-took {
+  outline: var(--cursor-ring) solid #ffd54f;
+}
+
+.ps-made {
+  flex-direction: column;
+  align-self: center;
+  justify-self: start;
+}
+
+.ps-made b {
+  font-size: var(--ps-made);
+}

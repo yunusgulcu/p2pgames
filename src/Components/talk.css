@@ -87,12 +87,24 @@
 
 /* the plate to say it from */
 .talk {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--talk-gap);
+  max-height: var(--talk-tall);
   padding: var(--talk-pad);
   border-radius: var(--said-round);
   background: #163f10;
   box-shadow: var(--tm-lift);
+}
+
+.talk > * {
+  flex: none;
+}
+
+/* what scrolls gives way on a short screen, the line to write never */
+.talk > :is(.talk-list, .emotes) {
+  flex-shrink: 1;
+  min-height: 0;
 }
 
 /* who it's for: names as long as they are, the rest a swipe away */
@@ -119,6 +131,62 @@
 .talk .whom button[aria-pressed="true"] {
   background: #fff;
   color: #1b5e20;
+}
+
+/* whoever it's for, heard no more */
+.talk .mute {
+  width: auto;
+  font-size: var(--said-text);
+}
+
+/* the voice call, a line: who's in it, then what's to press */
+.talk .call {
+  display: flex;
+  align-items: center;
+  gap: var(--talk-gap);
+  width: 0;
+  min-width: 100%;
+}
+
+.talk .call p {
+  display: flex;
+  flex: 1;
+  gap: var(--talk-gap);
+  min-width: 0;
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  color: #fff;
+  font-size: var(--said-text);
+  white-space: nowrap;
+}
+
+.talk .call p button {
+  width: auto;
+  min-width: var(--tap);
+  padding: var(--said-pad);
+  font-size: var(--said-text);
+}
+
+/* muted, on the same green: as light as it was */
+.talk .call p .who {
+  color: color-mix(in srgb, var(--c), #fff var(--who-light));
+}
+
+.talk .call .join {
+  flex: 1 0 auto;
+  width: auto;
+  padding: var(--said-pad);
+  font-size: var(--said-text);
+}
+
+.talk .call .silent {
+  background: #fff;
+  color: #b71c1c;
+}
+
+.talk .call .leave {
+  background: #b71c1c;
 }
 
 /* as wide as the reactions, a row and half of the next, so it shows there
@@ -155,7 +223,7 @@
   font-size: var(--said-text);
 }
 
-.talk .line svg {
+.talk :is(.line, .call) svg {
   display: block;
   width: var(--talk-sign);
   height: var(--talk-sign);
@@ -169,13 +237,45 @@
   height: var(--talk-mark);
 }
 
-.talk .line svg,
+/* a voice call: green while there's one, filled once you're in it, red
+   while you're silent */
+.talk-mark[data-call] {
+  --call: #43a047;
+
+  color: var(--call);
+}
+
+.talk-mark[data-call="silent"] {
+  --call: #e53935;
+}
+
+.talk :is(.line, .call) svg,
 .talk-mark {
   fill: none;
   stroke: currentcolor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.talk-mark:is([data-call="on"], [data-call="silent"]) {
+  fill: var(--call);
+}
+
+.talk-mark[data-call="there"] {
+  animation: call-there 1.6s ease-in-out infinite;
+}
+
+@keyframes call-there {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .talk-mark[data-call="there"] {
+    animation: none;
+  }
 }
 
 /* held as long as you talk: no scrolling, no menu, nothing selected */
@@ -288,6 +388,10 @@ button.tb-plate {
   background: #fff;
   box-shadow: var(--talk-mark-lift);
   color: #1b5e20;
+}
+
+.board .foot .talks > .talk-mark[data-call] {
+  color: var(--call);
 }
 
 .board .foot > .playerName > button.talks.through {

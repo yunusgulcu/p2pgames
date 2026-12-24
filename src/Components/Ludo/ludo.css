@@ -6,8 +6,8 @@
   width: var(--wt-board);
   height: var(--wt-board);
   border-radius: var(--apart);
-  background: #f3e3bd;
-  box-shadow: var(--tm-lift);
+  background: radial-gradient(ellipse at 40% 30%, #fbf0d2, #ecd6a4);
+  box-shadow: var(--board-rim), var(--tm-lift);
   touch-action: manipulation;
 }
 

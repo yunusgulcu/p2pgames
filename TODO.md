@@ -6,8 +6,8 @@
 - **Two who lost their room at once, one left on "Reconnecting…"** for over 30 seconds, the cause unknown. Rare, and only with the whole e2e suite running: "two who lost their room at once find it again in each other" (`e2e/okey.e2e.js`) passes by itself, 52 times of 52. Next time, before a rerun, whether that page was connected to the other one: if it was, look in `lastRoom.js` and `RoomHeard`; if not, in y-webrtc's retries (`patches/`).
 - **Two Firefox players in one room.** Headless, they connect. To check on the live site: one room in two real Firefox browsers, both players there.
 - **ESLint 10.** Waits for an `eslint-plugin-react` release that supports it (jsx-eslint/eslint-plugin-react#3977); then `eslint` and `@eslint/js` together. `eslint-plugin-react-hooks` 7's React Compiler rules flag 64 deliberate places: `eslint.config.js` keeps the hooks' own two.
-- **Fullscreen on iPhone.** Safari has no Fullscreen API for pages; "Add to Home Screen" opens the site without bars once `index.html` has `apple-mobile-web-app-capable`, an `apple-touch-icon` and a manifest with `display: standalone`. To settle: how players learn of it, the status bar over the corner buttons (safe-area insets), and that a Home Screen app keeps its own saves. Check on a real iPhone.
-- **A live call at the table, and muting.** Reactions, written lines and voice messages are there (`Talk.jsx`). To settle: whether a call's wanted, and how a player mutes someone.
+- **On a real iPhone:** the room opened from the Home Screen (fullscreen's button there says how): nothing under the status bar, its own saves.
+- **A voice call on real phones** (`call.js`): two on different networks, one an iPhone, both heard.
 
 ## Okey
 
@@ -17,28 +17,7 @@
 - Sitting down or adding a bot mid-round replaces the table, so a move someone makes in that same moment is lost (their tile snaps back). A version that loses nothing: the joining page only takes the seat, and the page whose turn it is deals them in through their inbox, as out-of-turn takes do. Worth it once players report it.
 - From the README's old list, not seen since: with a bad connection, a tile drawn from the middle shows before it goes back; animations stopped after a long session and Chrome crashed (a memory leak?).
 
-## New games
-
-Two-player board games can sit at the shared table (`Table/`), as Backgammon, Checkers, Go and Tic-tac-toe do.
-
-- **İsim Şehir Hayvan.** A letter drawn, everyone writes a name, a city, an animal… starting with it; a word someone else wrote too scores less. To settle: who judges a word.
-- **Adam asmaca (Hangman).** On Tic-tac-toe's paper, with its pen.
-- **Nine Men's Morris (Dokuz taş).** Two players, nine pieces each on three nested squares: three in a row takes one of the other's. To settle: whether a player down to three pieces may fly anywhere.
-- **A race across the board with walls.** First to the other side of a nine-by-nine board, for two or four: a turn moves your piece a square or puts up a wall two squares long, never one that leaves someone no way across. To settle: its name, in English and Turkish.
-- **Mahjong.** Four players and tiles, Okey's cousin. A big one: many tiles, and scoring with many rules.
-- **Poker (Texas hold'em).** Chips, not money. Hands hidden as Okey's are.
-- **Papaz kaçtı (Old Maid).** Cards drawn from each other's hands, pairs laid down; whoever is left with the odd king loses. For kids.
-- **21 (Blackjack).** Against a dealer: a bot, or a player who deals. Chips, not money, as Poker's.
-- **Bilardo (pool) and Carrom.** Aim, then a shot's strength, the balls or pieces rolling where it sends them. To settle: whether every page runs the same physics from the shot, or the shooter's page sends where everything stopped.
-- **Puzzles solved together: Sudoku, Minesweeper.** Both players on the same board at once, not in turns.
-- **Jigsaw puzzles together.** Everyone dragging pieces onto one picture. Freely licensed pictures, or a player's own, sent to the others' pages as the game is.
-- **Kelime avı (word search) together.** Everyone finding the hidden words in one grid at once. The grid is made from Word tiles' lists (`WordTiles/words.js`).
-- **Draw and guess.** One player draws a word, the others guess it. On Tic-tac-toe's paper, with its pen. To settle: the word lists, in English and Turkish.
-- **Card games: Pişti, King.** On Batak's deck, deal, card face, trick taker and sounds (`Cards/`), at the shared table seating four (`Table/`), each hand shown only to its player. To settle: what else they share (King's tricks are Batak's).
-- **Batak, more of it.** Eşli (partners across), two or three players, the ×10 scores some apps keep, and a match to a points target as well as a number of deals.
-
 ## Site
 
-- **Public rooms for the other games** (`src/publicRooms.js`, Okey and Yacht so far). A game for two needs a player able to take over from its bot mid-game, as Yacht's `joinSeat` and Okey's `seatToTake` do. To settle: muting someone, and one who's there but never plays (each turn only times out).
-- **Cloud saves.** A setting in ⋯ → Settings, on by default, as Steam's: a player's games, saves and stats go up to the site and come down on their other devices by themselves, only what changed since (the games not sent yet, by id), sent as a game ends and fetched as a page opens; one device at a time, never two at once. The same place shows the player's secret key (`deviceSecret()`, today sent hashed with every finished game, `functions/api/games.js`) as stars, with a copy button, to be the same player on another device or keep it somewhere safe. To settle: how a key is entered elsewhere (with the player's id, localStorage `user`); what goes up besides the stats' recordings (`Stats/store.js`): saves, this device's settings; where it's kept (D1 or R2) and how much per player; what wins when two devices did play at once; and what turning it off does with what's already up.
-- **No Content-Security-Policy** (`public/_headers`). To settle on a preview deploy: one that lets the signalling, TURN and Sentry through. Everything else a page loads is the site's own.
+- **The Content-Security-Policy** (`public/_headers`), on its first deploy: a voice message, an emote, a save file and Sentry, nothing refused in the console.
+- **A public room's other games:** the rest of the list (`src/publicRooms.js`) once those there have players enough.

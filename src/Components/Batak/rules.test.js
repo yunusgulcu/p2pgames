@@ -2,11 +2,16 @@ import { assert, test } from "vitest";
 import {
   bid,
   bidsOpen,
+  bury,
+  closeSeat,
   dealNext,
   endMatch,
+  joinSeat,
   legal,
+  modeOf,
   newGame,
   next,
+  optsOf,
   play,
   score,
   trump,
@@ -37,6 +42,10 @@ const inPlay = (hands, trick = [], { trumps = 0, broken = false } = {}) => ({
   turn: trick.length ? (trick.at(-1)[0] + 1) % 4 : 0,
 });
 
+// what a deal's worth, seat 0 having bid 5
+const scored = (taken) =>
+  score({ players: IDS, bidder: 0, contract: 5, taken });
+
 test("four bots play matches to their end: every deal legal, dealt in turn", () => {
   let s = null;
   for (const mode of ["4", "8", "12"]) {
@@ -61,7 +70,7 @@ test("four bots play matches to their end: every deal legal, dealt in turn", () 
           s.taken.reduce((a, b) => a + b),
           13,
         );
-        assert.deepEqual(s.points, score(s.bidder, s.contract, s.taken));
+        assert.deepEqual(s.points, score(s));
         seen = new Set();
       }
     }
@@ -261,11 +270,11 @@ test("a trick to the highest trump, or of the suit led; the taker leads", () => 
 
 test("the last trick scores the deal: the bidder made it, or not", () => {
   // bidder 0, contract 5: made with 6, the others their tricks
-  assert.deepEqual(score(0, 5, [6, 3, 2, 2]), [6, 3, 2, 2]);
+  assert.deepEqual(scored([6, 3, 2, 2]), [6, 3, 2, 2]);
   // down: less the contract
-  assert.deepEqual(score(0, 5, [4, 3, 3, 3]), [-5, 3, 3, 3]);
+  assert.deepEqual(scored([4, 3, 3, 3]), [-5, 3, 3, 3]);
   // anyone else with no trick goes down too
-  assert.deepEqual(score(0, 5, [9, 4, 0, 0]), [9, 4, -5, -5]);
+  assert.deepEqual(scored([9, 4, 0, 0]), [9, 4, -5, -5]);
   let s = inPlay(["AH", "2H", "3H", "4H"], [], { broken: true });
   s = { ...s, taken: [5, 4, 2, 1], score: [10, 0, 0, 0] };
   for (const [seat, card] of [
@@ -324,7 +333,7 @@ test("the bidder down, less the bid; a tie for the most at the end wins it for b
     e = play(e, seat, c(card));
   }
   assert.lengthOf(e.rows, 40);
-  assert.equal(e.turn, next(e.dealer));
+  assert.equal(e.turn, next(e.dealer, e));
   assert.isNull(e.winners);
   // ended in ⋯: whoever leads wins it, at once at a deal's end, or in one
   // just dealt, its cards put away; never a match of a length, nor one with
@@ -360,4 +369,111 @@ test("a bot waits out the deal, then a trick's slide, before it plays", () => {
   const s = newGame(null, IDS);
   assert.isAbove(bot.wait(s), bot.wait({ ...s, last: { kind: "bid" } }));
   assert.equal(bot.wait({ ...s, last: { kind: "bid" } }), 900);
+});
+
+// bots play a whole match, with these seats and mode
+const whole = (ids, mode) => {
+  let s = newGame(null, ids, mode);
+  for (let i = 0; i < 9000 && s.turn !== null; i++) {
+    const next = bot.play(s, s.turn);
+    assert.isObject(next, `${s.phase}: no move`);
+    s = next;
+  }
+  assert.isNull(s.turn);
+  return s;
+};
+
+test("in pairs: at least 8, the dealer has to at 7, points and tricks shared", () => {
+  let s = newGame(null, IDS, "8.pairs");
+  assert.isTrue(s.pairs);
+  assert.equal(bidsOpen(s)[1], 8);
+  const { dealer } = s;
+  while (s.phase === "bid") s = bid(s, s.turn, 0);
+  assert.equal(s.bidder, dealer);
+  assert.equal(s.contract, 7);
+  const taken = [4, 0, 4, 5];
+  const of = (more) => score({ ...s, bidder: 0, contract: 8, taken, ...more });
+  assert.deepEqual(of(), [8, 5, 8, 5]);
+  assert.deepEqual(of({ contract: 9 }), [-9, 5, -9, 5]);
+  assert.deepEqual(of({ x10: true }), [80, 50, 80, 50]);
+  const { score: sum, winners } = whole(IDS, "4.pairs");
+  assert.deepEqual([sum[0], sum[1]], [sum[2], sum[3]]);
+  assert.include([2, 4], winners.length);
+});
+
+test("three: 16 each, the bidder takes up the four aside and buries four", () => {
+  const ids = ["a", null, "c", "d"];
+  let s = newGame(null, ids);
+  assert.deepEqual(
+    s.hands.map((h) => h.length),
+    [16, 0, 16, 16],
+  );
+  assert.lengthOf(new Set([...s.hands.flat(), ...s.buried]), 52);
+  assert.equal(bidsOpen(s).at(-1), 16);
+  while (s.phase === "bid") s = bid(s, s.turn, 0);
+  assert.equal(s.contract, 7);
+  const { bidder } = s;
+  s = trump(s, bidder, 0);
+  assert.equal(s.phase, "bury");
+  assert.lengthOf(s.hands[bidder], 20);
+  const four = s.hands[bidder].slice(-4);
+  assert.isUndefined(bury(s, bidder, four.slice(1)));
+  assert.isUndefined(bury(s, bidder, [...four.slice(1), four[1]]));
+  s = bury(s, bidder, four);
+  assert.equal(s.phase, "play");
+  assert.lengthOf(s.hands[bidder], 16);
+  assert.deepEqual(s.buried, four);
+  // one trick isn't enough for the others
+  const taken = [1, 0, 8, 7];
+  assert.deepEqual(
+    score({ ...s, bidder: 2, contract: 8, taken }),
+    [-8, 0, 8, 7],
+  );
+  assert.equal(whole(ids, "4").score[1], 0);
+});
+
+test("two: 13 each, at least 7", () => {
+  const ids = [null, "b", null, "d"];
+  const s = newGame(null, ids);
+  assert.deepEqual(
+    s.hands.map((h) => h.length),
+    [0, 13, 0, 13],
+  );
+  assert.equal(bidsOpen(s)[1], 7);
+  const end = whole(ids, "4");
+  assert.isTrue(end.winners.every((w) => ids[w]));
+});
+
+test("×10: ten a trick bid and one an overtrick; to so many points", () => {
+  const s = { ...newGame(null, IDS, "8.x10"), bidder: 0, contract: 5 };
+  assert.deepEqual(score({ ...s, taken: [7, 3, 0, 3] }), [52, 30, -50, 30]);
+  assert.deepEqual(score({ ...s, taken: [4, 3, 3, 3] }), [-50, 30, 30, 30]);
+  const end = whole(IDS, "0.50.x10");
+  assert.equal(end.target, 500);
+  assert.isAtLeast(Math.max(...end.score), 500);
+  const before = end.score.map((n, i) => n - end.points[i]);
+  assert.isBelow(Math.max(...before), 500);
+  assert.equal(modeOf(optsOf("0.50.x10")), "0.50.x10");
+  assert.equal(modeOf({ ...optsOf("8"), pairs: true }), "8.pairs");
+});
+
+test("a seat closed or joined deals again, level with whoever's last", () => {
+  let s = { ...newGame(null, IDS, "8.pairs"), score: [9, 2, 9, 2] };
+  s = bid(s, s.turn, 8);
+  assert.isUndefined(joinSeat(s, 1, "x"), "someone's bid");
+  s = closeSeat(s, 1);
+  assert.equal(s.round, 1);
+  assert.isFalse(s.pairs);
+  assert.deepEqual(
+    s.hands.map((h) => h.length),
+    [16, 0, 16, 16],
+  );
+  assert.isTrue(s.players[s.turn] !== null && s.players[s.dealer] !== null);
+  const back = joinSeat(s, 1, "e");
+  assert.isTrue(back.pairs);
+  assert.deepEqual(back.score, [9, 2, 9, 2]);
+  assert.lengthOf(back.hands[1], 13);
+  const over = joinSeat({ ...s, phase: "over", turn: 2 }, 1, "e");
+  assert.equal(over.phase, "over");
+  assert.lengthOf(dealNext(over, 2).hands[1], 13);
 });

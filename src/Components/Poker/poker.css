@@ -1,0 +1,67 @@
+/* Poker on the card felt (index.jsx, Cards/felt.css). Names start with pk-,
+   clear of Bootstrap 3's. */
+.pk-board {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--wt-pad);
+}
+
+.pk-board .cd-row {
+  padding: 0;
+}
+
+.pk-shown {
+  display: grid;
+  justify-items: center;
+}
+
+.pk-raise {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--apart);
+  max-width: var(--pk-raise);
+}
+
+.cd-acts .pk-raise button {
+  min-width: var(--pk-part);
+}
+
+/* what each has put in, this round of betting */
+.pk-bets {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--wt-pad) var(--tm-gap);
+  min-height: var(--ps-word);
+}
+
+/* out of the hand */
+.tb-plate:has(.pk-out) {
+  opacity: 0.5;
+}
+
+.pk-dealer {
+  display: inline-grid;
+  place-items: center;
+  width: var(--pk-dealer);
+  height: var(--pk-dealer);
+  border-radius: 50%;
+  background: #fffdf8;
+  color: #1c1c1c;
+  font-size: var(--kg-cost);
+  font-style: normal;
+  font-weight: 800;
+}
+
+/* a phone's side: one row of buttons, any raise still on the slider */
+@media (max-width: 1100px) and (orientation: landscape) {
+  .cd-acts .pk-raise button {
+    display: none;
+  }
+
+  .pk-raise {
+    flex: 1 1 var(--pk-slide);
+  }
+}

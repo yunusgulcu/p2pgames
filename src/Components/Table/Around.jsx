@@ -3,6 +3,7 @@ import { seatColors } from "../Okey/constants";
 import { tint } from "./Face";
 import "./around.css";
 import "./around.float.css";
+import "./stage.css";
 
 // the seats of a table for two to six
 export const SIX = Array.from({ length: 6 }, (_, i) => `Player ${i + 1}`);
@@ -42,7 +43,11 @@ export const held = (n, title) => ({
   title,
 });
 export const brought = (points) => ({
-  value: <span className="tb-counts">+{points}</span>,
+  value: (
+    <span className="tb-counts">
+      {points < 0 ? `−${-points}` : `+${points}`}
+    </span>
+  ),
   title: t("This round"),
 });
 
