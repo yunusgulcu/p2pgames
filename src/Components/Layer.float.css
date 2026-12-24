@@ -1,0 +1,12 @@
+/* A layer lies over everything in its table's middle: Okey's pile counts
+   (21) and keycaps (6) too; under a box being drawn (the lasso, 25), the
+   menus and the dialogs */
+[data-middle] {
+  position: relative;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+}

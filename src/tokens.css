@@ -101,6 +101,9 @@
   /* a short screen's layer box, all its height but an edge, up to this */
   --layer-box-short: 400px;
   --layer-edge: 12px;
+  /* a layer's corners, and how far it blurs what's under it (Layer.css) */
+  --layer-round: 12px;
+  --layer-blur: 3px;
   /* the orange dot on a button with something for you (nudge.float.css),
      in from its corner; on ✎, by its icon */
   --nudge: 10px;

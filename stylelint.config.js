@@ -95,7 +95,6 @@ export default {
     "src/Components/Checkers/checkers.css",
     "src/Components/FourInARow/fourinarow.css",
     "src/Components/Go/go.css",
-    "src/Components/Layer.css",
     "src/Components/menu.css",
     "src/Components/Okey/rack.css",
     "src/Components/Okey/tile.css",

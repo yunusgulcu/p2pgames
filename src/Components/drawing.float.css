@@ -1,4 +1,4 @@
-/* over the tiles and under the menus (LayerStack.css has the order) */
+/* over the tiles and under the menus (Layer.float.css has the order) */
 .drawing {
   position: fixed;
   z-index: 23;

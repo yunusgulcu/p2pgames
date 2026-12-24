@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import "./Layer.css";
-import "./LayerStack.css";
+import "./Layer.float.css";
 
 // A layer over a table (a ready check's plate): it fills the one box the
 // table marks `data-middle` (Okey's centre; the shared tables' one box in

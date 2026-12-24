@@ -4,21 +4,14 @@
    `layer` (ReadyCheck.css), never the screen's media queries, and is
    styled by its own CSS alone: a table's styles for its buttons leave
    `.layer` out, as they do menus and dialogs. */
-[data-middle] {
-  position: relative;
-}
-
 .layer {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  container: layer / size;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  container: layer / size;
+  border-radius: var(--layer-round);
   background: rgba(0, 0, 0, 0.3);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(var(--layer-blur));
+  backdrop-filter: blur(var(--layer-blur));
   pointer-events: none;
 }
 
