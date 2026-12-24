@@ -98,7 +98,6 @@ export default {
     "src/Components/Layer.css",
     "src/Components/menu.css",
     "src/Components/Okey/rack.css",
-    "src/Components/Okey/slot.css",
     "src/Components/Okey/tile.css",
     "src/Components/ReadyCheck.css",
     "src/Components/saves.css",

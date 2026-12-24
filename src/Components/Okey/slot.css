@@ -1,13 +1,13 @@
 .slot {
-  width: var(--t);
-  height: calc(var(--t) * 1.39);
   flex: none;
+  width: var(--t);
+  height: calc(var(--t) * var(--tile-tall));
 }
 
 /* an empty pile's place on the felt; an outline, so a tile in it sits
    exactly over the slot */
 .border {
-  outline: 2px dashed rgba(255, 255, 255, 0.3);
-  outline-offset: -2px;
-  border-radius: calc(var(--t) * 0.11);
+  outline: var(--drop-line) dashed rgba(255, 255, 255, 0.3);
+  outline-offset: calc(-1 * var(--drop-line));
+  border-radius: calc(var(--t) * var(--tile-round));
 }
