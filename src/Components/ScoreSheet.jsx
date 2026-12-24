@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDismiss } from "../hooks/useKey";
 import { t } from "../i18n";
 import "./ScoreSheet.css";
+import "./ScoreSheet.float.css";
 
 // A game's score sheet, at every table that keeps one (Okey's rounds,
 // Batak's deals): an icon (a podium) that opens it, or Tab held; the

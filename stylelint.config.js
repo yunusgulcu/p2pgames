@@ -94,7 +94,6 @@ export default {
     "src/Components/Cards/cards.css",
     "src/Components/menu.css",
     "src/Components/Okey/rack.css",
-    "src/Components/ScoreSheet.css",
     "src/Components/Table/table.css",
   ],
   rules: {

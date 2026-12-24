@@ -1,0 +1,22 @@
+/* the sheet, opening down from its button over the table (ScoreSheet.jsx) */
+.scores {
+  position: relative;
+}
+
+.scores .sheet {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + var(--menu-gap));
+  right: 0;
+}
+
+/* the names and the totals stay in sight as it scrolls between them */
+.scores thead th {
+  position: sticky;
+  top: 0;
+}
+
+.scores tfoot :is(th, td) {
+  position: sticky;
+  bottom: 0;
+}

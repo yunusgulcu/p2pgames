@@ -300,6 +300,15 @@
   --setting-switch: 70px;
   --setting-pick: 110px;
   --setting-tick: 18px;
+  /* the score sheet (ScoreSheet.css): never past the screen's edges; its
+     words, by the table's tile; round each number; a player's dot, and its
+     name from it; over the totals */
+  --sheet-wide: calc(100vw - var(--edge) * 2);
+  --sheet-text: max(12px, var(--t) * 0.21);
+  --sheet-pad: 7px;
+  --sheet-dot: 0.65em;
+  --sheet-dot-gap: 0.3em;
+  --sheet-foot: 5px;
   /* your stats (Stats/stats.css): the dialog, and a label and its value, two
      to a line where they fit */
   --stats-wide: min(560px, 100vw - 24px);
