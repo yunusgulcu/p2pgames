@@ -34,8 +34,7 @@
 .foot > .playerName {
   --r: calc(var(--t) * var(--s3));
   grid-area: tab;
-  justify-self: center;
-  align-self: end;
+  place-self: end center;
   display: flex;
   align-items: center;
   gap: max(calc(var(--t) * var(--s2)), var(--apart));

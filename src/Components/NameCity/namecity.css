@@ -119,7 +119,7 @@
 
 .nc-words td button {
   display: flex;
-  justify-content: center;
+  place-content: center center;
   align-items: baseline;
   gap: var(--wt-pad);
   width: 100%;
@@ -131,7 +131,6 @@
   font-size: var(--nc-said);
   font-weight: 700;
   line-height: 1;
-  align-content: center;
   flex-wrap: wrap;
 }
 

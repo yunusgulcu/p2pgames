@@ -11,8 +11,7 @@
   zoom: 1;
   flex-wrap: wrap;
   width: calc(var(--per) * var(--hand-t) + var(--hairline));
-  row-gap: calc(var(--t) * var(--s1));
-  column-gap: 0;
+  gap: calc(var(--t) * var(--s1)) 0;
 }
 
 .hands[data-two] .half {

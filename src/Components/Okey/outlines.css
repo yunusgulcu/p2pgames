@@ -31,7 +31,7 @@
 }
 
 :root[data-outlines] .board .round > small {
-  outline: var(--outline) dashed #ff00ff !important;
+  outline: var(--outline) dashed #f0f !important;
   outline-offset: var(--inside);
 }
 

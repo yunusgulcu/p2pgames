@@ -21,8 +21,68 @@ const fractions = [
   "/(?<!var\\(--t\\)\\s*\\*\\s*)var\\(--(s\\d|tile-edge)\\)/",
 ];
 
+// Mistakes the browser says nothing about: a name mistyped or never set, a
+// value it can't read, the same thing said twice, one part going over
+// another without meaning to. All stylelint's own.
+const mistakes = [
+  "annotation-no-unknown",
+  "at-rule-descriptor-no-unknown",
+  "at-rule-descriptor-value-no-unknown",
+  "at-rule-no-deprecated",
+  "at-rule-no-unknown",
+  "at-rule-prelude-no-invalid",
+  "block-no-empty",
+  "block-no-redundant-nested-style-rules",
+  "color-no-invalid-hex",
+  "comment-no-empty",
+  "custom-property-no-missing-var-function",
+  "declaration-block-no-duplicate-custom-properties",
+  "declaration-block-no-duplicate-properties",
+  "declaration-block-no-redundant-longhand-properties",
+  "declaration-block-no-shorthand-property-overrides",
+  "declaration-no-important",
+  "declaration-property-value-keyword-no-deprecated",
+  "declaration-property-value-no-unknown",
+  "font-family-no-duplicate-names",
+  "font-family-no-missing-generic-family-keyword",
+  "function-calc-no-unspaced-operator",
+  "function-no-unknown",
+  "keyframe-block-no-duplicate-selectors",
+  "keyframe-declaration-no-important",
+  "length-zero-no-unit",
+  "media-feature-name-no-unknown",
+  "media-feature-name-value-no-unknown",
+  "media-query-no-invalid",
+  "named-grid-areas-no-invalid",
+  "no-duplicate-at-import-rules",
+  "no-duplicate-selectors",
+  "no-empty-source",
+  "no-invalid-double-slash-comments",
+  "no-invalid-position-at-import-rule",
+  "no-invalid-position-declaration",
+  "no-irregular-whitespace",
+  "no-unknown-animations",
+  "no-unknown-custom-properties",
+  "property-no-deprecated",
+  "property-no-unknown",
+  "selector-anb-no-unmatchable",
+  "selector-no-deprecated",
+  "selector-no-invalid",
+  "selector-no-unmatchable",
+  "selector-pseudo-class-no-unknown",
+  "selector-pseudo-element-no-unknown",
+  "selector-type-no-unknown",
+  "shorthand-property-no-redundant-values",
+  "string-no-newline",
+  "syntax-string-no-invalid",
+  "unit-no-unknown",
+  "value-no-invalid",
+];
+
 export default {
   ignoreDisables: true,
+  // where a token, an animation or what a script sets may be named
+  referenceFiles: ["src/**/*.css", "stylelint.scripted.css"],
   // The CSS from before these rules, left as it is: a rule of it that
   // changes moves to a new file, under them.
   // And what isn't ours.
@@ -49,6 +109,13 @@ export default {
     "src/Components/TopRow.css",
   ],
   rules: {
+    ...Object.fromEntries(mistakes.map((rule) => [rule, true])),
+    // a token of nothing keeps its unit: a bare 0 breaks the sums it's in
+    "length-zero-no-unit": [true, { ignore: ["custom-properties"] }],
+    "color-hex-length": "short",
+    "font-weight-notation": "numeric",
+    "keyframe-selector-notation": "keyword",
+    "selector-pseudo-element-colon-notation": "double",
     "declaration-property-value-disallowed-list": {
       // nothing put anywhere by position, but what floats (*.float.css)
       position: ["absolute", "relative", "fixed", "sticky"],
@@ -76,6 +143,11 @@ export default {
         "unit-disallowed-list": null,
         "declaration-property-value-disallowed-list": null,
       },
+    },
+    // dev only, over whatever outline is there already
+    {
+      files: ["src/Components/Okey/outlines.css"],
+      rules: { "declaration-no-important": null },
     },
     // What floats over the table or its rows, positioned (and the box it's
     // placed by): a menu, a popover, a dialog, a label, a drop zone, a

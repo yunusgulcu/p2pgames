@@ -79,7 +79,7 @@
 
 /* in from the thrower's side, slowing at each bounce till it stops */
 @keyframes cube-fly {
-  0% {
+  from {
     translate: var(--cube-from);
   }
   45% {
@@ -88,14 +88,14 @@
   72% {
     translate: var(--cube-nearer);
   }
-  100% {
+  to {
     translate: 0 0;
   }
 }
 
 /* falling to the felt from --h0, bouncing to --b1 and --b2, at rest */
 @keyframes cube-hop {
-  0% {
+  from {
     transform: translateZ(calc(var(--p) * var(--h0)));
     animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
   }
@@ -116,7 +116,7 @@
     animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
   }
   88%,
-  100% {
+  to {
     transform: translateZ(var(--cube-half));
   }
 }
@@ -131,7 +131,7 @@
 /* off to the lower right, wide and faint while the die is high; under it
    as it lands */
 @keyframes cube-shade {
-  0% {
+  from {
     translate: var(--cube-shade-high);
     scale: 1.5;
     opacity: 0.15;
@@ -147,7 +147,7 @@
     opacity: 0.6;
   }
   72%,
-  100% {
+  to {
     translate: var(--cube-shade);
     scale: 1;
     opacity: 1;

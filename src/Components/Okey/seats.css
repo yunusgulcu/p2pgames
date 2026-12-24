@@ -1,5 +1,5 @@
 /* More than four others: their seats and the piles between them in two
-   even lines, a grid of --line columns (Board.jsx), each line on one line
+   even lines, a grid of --columns (Board.jsx), each line on one line
    whatever the names (cut shorter): upright always, wide where it makes
    the tiles bigger than one line between the buttons does (useTileSize
    sets data-split). */
@@ -37,12 +37,10 @@
 }
 
 .others.split {
-  grid-template-columns: repeat(var(--line), minmax(0, auto));
+  grid-template-columns: repeat(var(--columns), minmax(0, auto));
   justify-content: center;
-  justify-items: center;
-  align-items: end;
-  column-gap: calc(var(--t) * var(--s4));
-  row-gap: calc(var(--t) * var(--s6));
+  place-items: end center;
+  gap: calc(var(--t) * var(--s6)) calc(var(--t) * var(--s4));
 }
 
 /* an empty seat's avatar, or a bot's, as the Sit for one without a seat

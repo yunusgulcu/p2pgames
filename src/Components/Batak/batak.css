@@ -13,7 +13,7 @@
   --chip: 40px;
   /* a seat's height, its face ringed, and its width */
   --row: calc(var(--face) + var(--ring) * 2);
-  --seat: 240px;
+  --bk-seat: 240px;
   /* what a side seat keeps clear of the frame: the deal's points on its
      border, and the right one's face */
   --clear: 40px;
@@ -66,7 +66,7 @@
     --plate: 32px;
     --back: 22px;
     --chip: 38px;
-    --seat: 190px;
+    --bk-seat: 190px;
     --clear: 32px;
     --cw: min(
       (100cqw - (130px + var(--clear)) * 2) / 4,
@@ -87,7 +87,7 @@
     --plate: 30px;
     --chip: 34px;
     --rows: 0;
-    --seat: 166px;
+    --bk-seat: 166px;
   }
 }
 
@@ -135,7 +135,7 @@
     --plate: 32px;
     --back: 22px;
     --chip: 38px;
-    --seat: 184px;
+    --bk-seat: 184px;
   }
 }
 
@@ -163,7 +163,7 @@
     100cqw - (var(--chip) * 1.3 + max(var(--cw) * 0.6, 28px) + 40px) * 2
   );
   width: max-content;
-  min-width: min(var(--seat), var(--room));
+  min-width: min(var(--bk-seat), var(--room));
   max-width: var(--room);
 }
 
@@ -203,11 +203,11 @@
 
 /* the plate, and what lies round it on the felt, placed from it */
 /* as wide as the name, the Sit and the score need, all of the name
-   showing where the seat has the room; never narrower than --seat */
+   showing where the seat has the room; never narrower than --bk-seat */
 .bk-at {
   position: relative;
   width: max-content;
-  min-width: min(var(--seat), 100%);
+  min-width: min(var(--bk-seat), 100%);
   max-width: 100%;
 }
 

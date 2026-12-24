@@ -10,12 +10,11 @@
   --face: var(--tm-face);
 
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--tm-side);
-  grid-template-rows: auto var(--tm-ball) minmax(0, 1fr);
-  grid-template-areas:
-    "bag prizes"
-    "bag now"
-    "bag main";
+  grid-template:
+    "bag prizes" auto
+    "bag now" var(--tm-ball)
+    "bag main" minmax(0, 1fr)
+    / minmax(0, 1fr) var(--tm-side);
   gap: var(--tm-gap);
   width: 100%;
   height: var(--tm-high);
@@ -27,12 +26,12 @@
 /* upright: between games the cards have the most of it, in one the cage */
 @media (orientation: portrait) {
   .tm-table {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--tm-cage-upright) auto var(--tm-ball) minmax(
-        0,
-        1fr
-      );
-    grid-template-areas: "bag" "prizes" "now" "main";
+    grid-template:
+      "bag" var(--tm-cage-upright)
+      "prizes" auto
+      "now" var(--tm-ball)
+      "main" minmax(0, 1fr)
+      / minmax(0, 1fr);
     /* the table keeps a row for them upright (table.css) */
     padding-top: var(--tm-inset);
   }
@@ -134,7 +133,7 @@ canvas.tm-cage {
     translate: var(--x2) var(--y2);
   }
 
-  100% {
+  to {
     translate: var(--x3) var(--y3);
   }
 }

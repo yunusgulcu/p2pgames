@@ -111,8 +111,7 @@
   display: grid;
   grid-template-columns: repeat(var(--across), var(--py-step));
   grid-auto-rows: var(--py-row);
-  align-content: end;
-  justify-content: center;
+  place-content: end center;
   padding-right: var(--py-past);
   padding-bottom: var(--py-under);
 }

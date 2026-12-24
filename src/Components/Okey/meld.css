@@ -20,8 +20,7 @@
    making room. The first line clear of what hangs under the seats (away, 🤖)
    on a phone on its side, and each line's start clear of Call! */
 .melds {
-  align-content: flex-start;
-  justify-content: center;
+  place-content: flex-start center;
   padding-top: calc(var(--t) * var(--s2));
   padding-left: max(var(--side), var(--t) * var(--call-wide));
 }

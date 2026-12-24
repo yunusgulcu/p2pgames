@@ -636,7 +636,7 @@ function Board() {
   const seats = (
     <div
       className={split ? "others split" : "others"}
-      style={split ? { "--line": 2 * first } : undefined}
+      style={split ? { "--columns": 2 * first } : undefined}
     >
       {others.map((player, i) => (
         <Fragment key={player.id}>

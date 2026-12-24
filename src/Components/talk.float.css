@@ -67,10 +67,7 @@
    screen's left edge, its tail to it, lower than the middle, where a table's
    plates are */
 .said-pile.edge {
-  top: 60%;
-  right: auto;
-  bottom: auto;
-  left: var(--said-tail);
+  inset: 60% auto auto var(--said-tail);
 }
 
 .said-pile.edge .said {

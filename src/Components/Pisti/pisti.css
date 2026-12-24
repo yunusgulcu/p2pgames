@@ -45,8 +45,7 @@
 
 .ps-made {
   flex-direction: column;
-  align-self: center;
-  justify-self: start;
+  place-self: center start;
 }
 
 .ps-made b {

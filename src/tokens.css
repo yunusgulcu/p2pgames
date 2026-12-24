@@ -198,6 +198,7 @@
   --news-dot: calc(var(--t) * 0.18);
   --menu-gap: 6px;
   --menu-pad: 8px;
+  /* a menu's or dialog's words, the root being Bootstrap's 10px */
   --menu-text: 15px;
   --menu-tall: calc(100dvh - 72px);
   --menu-lift: 0 2px 10px rgba(0, 0, 0, 0.4);
@@ -237,8 +238,6 @@
   --says-least: 10px;
   /* and upright, where they lie under the melds */
   --says-up: 13px;
-  /* a menu's or dialog's words, the root being Bootstrap's 10px */
-  --menu-text: 15px;
   /* the next game's sign on a board (Table/next.css): a finger's height,
      and the room each side of its words */
   --next-tall: 44px;
