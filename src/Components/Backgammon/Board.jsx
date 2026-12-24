@@ -24,8 +24,7 @@ import { useWake } from "../../hooks/useWake";
 import { Undo, tell as told, useChangedAt, useHeard, useTok } from "../Table";
 import NextTap from "../Table/NextTap";
 import { COCKED_MS, cocked } from "./cocked";
-import "./dice.float.css";
-import "./cocked.css";
+import "./backgammon.float.css";
 import { winsOf } from "../Table/match";
 
 // The board as the viewer sits at it: their home bottom right, their

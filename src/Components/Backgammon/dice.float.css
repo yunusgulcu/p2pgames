@@ -1,6 +1,0 @@
-/* a die in the air over the board, its middle at x, y (Board.jsx) */
-.bg-die {
-  position: absolute;
-  left: calc(var(--p) * var(--x) - var(--cube-half));
-  top: calc(var(--p) * var(--y) - var(--cube-half));
-}

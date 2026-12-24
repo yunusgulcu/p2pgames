@@ -5,7 +5,6 @@ import Board from "./Board";
 import bot from "./bot";
 import { beaten, concede, newGame, pips } from "./rules";
 import "./backgammon.css";
-import "./roll.css";
 import Checkers from "../Checkers/Board";
 import checkersBot from "../Checkers/bot";
 import { newGame as newCheckers } from "../Checkers/rules";

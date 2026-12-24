@@ -191,6 +191,8 @@
   --go-aspect: calc(15.4 / 9.8);
   --go-lines: 0.2em;
   --go-pass-in: 0.5em;
+  /* and backgammon's (.bg-scene), Board.jsx's W over H */
+  --bg-aspect: calc(16.9 / 11.8);
   /* the squared paper (TicTacToe/Paper.jsx), by the room it's in: as wide as
      leaves its corners inside, turned; its corners, its squares and their
      lines, its shadow */
@@ -806,6 +808,92 @@
   --fr-glow: 0 0 calc(var(--u) * 0.5) calc(var(--u) * 0.15);
   --fr-says: max(var(--u) * 0.4, 12px);
   --fr-undo: max(var(--u) * 0.9, 32px);
+}
+
+/* The backgammon board (Backgammon/backgammon.css), --p a point's width: the
+   case's corners and shadow, its fields sunk in it, the hinges, the trays'
+   weave and depth and the ring round one to bear off to; a point's height
+   and the slot past its tip; the rows' middle; a checker's place, the ring
+   where one left, where one can go, the tray's; Undo; its words */
+.bg-scene {
+  --p: min(100cqw / var(--board-w), 100cqh / var(--board-h));
+  --bg-round: calc(var(--p) * 0.12);
+  --bg-lift:
+    inset calc(var(--p) * 0.03) calc(var(--p) * 0.04) calc(var(--p) * 0.03)
+      rgba(255, 220, 180, 0.25),
+    inset calc(var(--p) * -0.04) calc(var(--p) * -0.05) calc(var(--p) * 0.05)
+      rgba(0, 0, 0, 0.5),
+    calc(var(--p) * 0.15) calc(var(--p) * 0.25) calc(var(--p) * 0.6)
+      rgba(0, 0, 0, 0.6);
+  --bg-sunk:
+    inset calc(var(--p) * 0.16) calc(var(--p) * 0.2) calc(var(--p) * 0.22)
+      calc(var(--p) * -0.06) rgba(60, 30, 10, 0.5),
+    inset calc(var(--p) * -0.03) calc(var(--p) * -0.04) calc(var(--p) * 0.05)
+      rgba(255, 255, 255, 0.25);
+  --bg-hinge: calc(var(--p) * 0.62);
+  --bg-hinge-tall: calc(var(--p) * 0.5);
+  --bg-hinge-round: calc(var(--p) * 0.05);
+  --bg-hinge-in: calc(var(--p) * 0.06);
+  --bg-hinge-lift: 0 calc(var(--p) * 0.03) calc(var(--p) * 0.05)
+    rgba(0, 0, 0, 0.5);
+  --bg-weave: 5px;
+  --bg-deep:
+    inset calc(var(--p) * 0.12) calc(var(--p) * 0.16) calc(var(--p) * 0.2)
+      calc(var(--p) * -0.05) rgba(0, 0, 0, 0.6),
+    inset 0 0 calc(var(--p) * 0.12) rgba(0, 0, 0, 0.35);
+  --bg-asked:
+    inset 0 0 calc(var(--p) * 0.2) rgba(0, 0, 0, 0.5),
+    inset 0 0 0 calc(var(--p) * 0.06);
+  --bg-point: calc(var(--p) * 4.8);
+  --bg-slot: calc(var(--p) * 0.13);
+  --bg-slot-line: calc(var(--p) * 0.035);
+  --bg-slot-in: calc(var(--bg-point) * 0.04);
+  --bg-mid: calc(var(--p) * 1.4);
+  --bg-place: calc(var(--p) * 0.92);
+  --bg-was: calc(var(--p) * 0.07);
+  --bg-mark: calc(var(--p) * 0.06);
+  --bg-mark-off: calc(var(--p) * 1.2);
+  --bg-mark-round: calc(var(--p) * 0.2);
+  --bg-undo: calc(var(--p) * 0.85);
+  --bg-text: calc(var(--p) * 0.42);
+  --bg-won: max(var(--p) * 0.6, 15px);
+  --bg-pair: max(var(--p) * 0.42, 12px);
+  --bg-pair-won: max(var(--p) * 0.5, 13px);
+}
+
+/* A checker, on any board with a --p of its own, and the seats' on their
+   plates (.bg-dot): its rim, lit a little from the top left, and its shadow
+   on the wood, further off while it's picked; one borne off, on its side; the
+   ring round one that can move, the one picked, the ones that came and their
+   glow */
+.bg-checker,
+.bg-dot {
+  --u: var(--p, 30px);
+  --bg-disc: calc(var(--u) * 0.92);
+  --rim:
+    inset 0 0 0 calc(var(--u) * 0.04) rgba(0, 0, 0, 0.1),
+    inset calc(var(--u) * 0.02) calc(var(--u) * 0.025) calc(var(--u) * 0.02)
+      var(--light),
+    inset calc(var(--u) * -0.015) calc(var(--u) * -0.02) calc(var(--u) * 0.02)
+      rgba(0, 0, 0, 0.2);
+  --drop:
+    0 0 0 calc(var(--u) * 0.012) rgba(40, 20, 5, 0.5),
+    0 calc(var(--u) * 0.01) calc(var(--u) * 0.025) rgba(0, 0, 0, 0.4);
+  --bg-side: calc(var(--u) * 0.24);
+  --bg-side-round: calc(var(--u) * 0.08);
+  --bg-can: calc(var(--u) * 0.05);
+  --bg-ring: calc(var(--u) * 0.07);
+  --bg-came: calc(var(--u) * 0.06);
+  --bg-came-glow: 0 0 calc(var(--u) * 0.3) calc(var(--u) * 0.08);
+}
+
+.bg-checker.off {
+  --drop: 0 calc(var(--u) * 0.03) calc(var(--u) * 0.05) rgba(0, 0, 0, 0.6);
+}
+
+.bg-checker.picked {
+  --drop: calc(var(--u) * 0.16) calc(var(--u) * 0.24) calc(var(--u) * 0.28)
+    rgba(0, 0, 0, 0.5);
 }
 
 /* Go's board (Go/go.css). --s: the scene's unit, a 9×9 board's spacing,

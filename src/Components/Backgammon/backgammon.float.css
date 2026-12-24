@@ -1,0 +1,22 @@
+/* the board, the box what's in the air over it and its next game's tap are
+   placed by; and Roll, its keycap's */
+.bg-scene,
+.bg-roll {
+  position: relative;
+}
+
+/* a die in the air, its middle at x, y (Board.jsx) */
+.bg-die {
+  position: absolute;
+  left: calc(var(--p) * var(--x) - var(--cube-half));
+  top: calc(var(--p) * var(--y) - var(--cube-half));
+}
+
+/* a checker following the pointer, over the board */
+.bg-checker.drag {
+  position: absolute;
+  z-index: 50;
+  translate: -50% -50%;
+  transition: none;
+  scale: 1.15;
+}

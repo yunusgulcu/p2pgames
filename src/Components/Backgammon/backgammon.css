@@ -1,5 +1,5 @@
 /* The board is drawn in point widths, --p, fitted to whatever room the
-   window leaves it (Board.jsx places everything in them). Names stay clear
+   window leaves it (Board.jsx places everything in them; tokens.css). Names stay clear
    of Bootstrap 3's global classes: everything here starts with bg-. */
 
 /* The board is a wooden case on the table, seen from above, lit from the
@@ -8,47 +8,46 @@
 /* the room it takes, for the players' names to have the rest
    (table.css): Board.jsx's W over H */
 .tb-fit:has(.bg-scene) {
-  --board-aspect: calc(16.9 / 11.8);
-  --beside: calc(var(--pair) + var(--btn) + 8px);
+  --board-aspect: var(--bg-aspect);
+  --beside: var(--trio);
 }
 
 .bg-scene {
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  --p: min(100cqw / var(--board-w), 100cqh / var(--board-h));
-  position: relative;
+  display: grid;
+  grid-template: 100% / 100%;
   width: calc(var(--p) * var(--board-w));
   height: calc(var(--p) * var(--board-h));
-  font-size: calc(var(--p) * 0.42);
+  font-size: var(--bg-text);
 }
 
 .bg-board,
 .bg-air {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
 }
 
-/* the case: walnut, its rim catching the light, its shadow on the table */
+/* the case: walnut, its rim catching the light, its shadow on the table.
+   Everything on it lies in its one cell, as far from its corner as --x and
+   --y say, one over the other as they come (a checker and what's to tap
+   higher) */
 .bg-board {
+  display: grid;
+  grid-template: 100% / 100%;
   /* its checkers' z-indexes its own: the dice fly over all of it */
   isolation: isolate;
-  border-radius: calc(var(--p) * 0.12);
+  border-radius: var(--bg-round);
   background:
     var(--grain), linear-gradient(160deg, #4d3226, #3b2419 50%, #2d1a11);
-  box-shadow:
-    inset calc(var(--p) * 0.03) calc(var(--p) * 0.04) calc(var(--p) * 0.03)
-      rgba(255, 220, 180, 0.25),
-    inset calc(var(--p) * -0.04) calc(var(--p) * -0.05) calc(var(--p) * 0.05)
-      rgba(0, 0, 0, 0.5),
-    calc(var(--p) * 0.15) calc(var(--p) * 0.25) calc(var(--p) * 0.6)
-      rgba(0, 0, 0, 0.6);
+  box-shadow: var(--bg-lift);
   /* a finger dragging a checker doesn't pan the page; two still zoom */
   touch-action: pinch-zoom;
 }
 
 .bg-board > * {
-  position: absolute;
-  left: calc(var(--p) * var(--x));
-  top: calc(var(--p) * var(--y));
+  z-index: 0;
+  grid-area: 1 / 1;
+  place-self: start;
+  margin: calc(var(--p) * var(--y)) 0 0 calc(var(--p) * var(--x));
 }
 
 /* inside the case: the two halves' fields, a compartment either side
@@ -66,15 +65,14 @@
   --grain-ash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .012' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");
   background:
     var(--grain-ash), linear-gradient(90deg, #ead9c8, #e6d2bf 50%, #ead9c8);
-  box-shadow:
-    inset calc(var(--p) * 0.16) calc(var(--p) * 0.2) calc(var(--p) * 0.22)
-      calc(var(--p) * -0.06) rgba(60, 30, 10, 0.5),
-    inset calc(var(--p) * -0.03) calc(var(--p) * -0.04) calc(var(--p) * 0.05)
-      rgba(255, 255, 255, 0.25);
+  box-shadow: var(--bg-sunk);
 }
 
 /* each half's wall, the seam between them, a brass hinge at either end */
 .bg-bar {
+  display: grid;
+  align-content: space-between;
+  padding-block: var(--bg-hinge-in);
   background:
     var(--grain),
     linear-gradient(
@@ -92,12 +90,11 @@
 .bg-bar::before,
 .bg-bar::after {
   content: "";
-  position: absolute;
-  left: 50%;
-  width: calc(var(--p) * 0.62);
-  height: calc(var(--p) * 0.5);
-  translate: -50% 0;
-  border-radius: calc(var(--p) * 0.05);
+  width: var(--bg-hinge);
+  height: var(--bg-hinge-tall);
+  margin-left: 50%;
+  translate: -50%;
+  border-radius: var(--bg-hinge-round);
   background:
     radial-gradient(circle at 25% 30%, #5a4520 0 6%, transparent 7%),
     radial-gradient(circle at 75% 30%, #5a4520 0 6%, transparent 7%),
@@ -110,15 +107,7 @@
       transparent 53%
     ),
     linear-gradient(160deg, #e2c487, #b08d57 45%, #7a5c2e);
-  box-shadow: 0 calc(var(--p) * 0.03) calc(var(--p) * 0.05) rgba(0, 0, 0, 0.5);
-}
-
-.bg-bar::before {
-  top: calc(var(--p) * 0.06);
-}
-
-.bg-bar::after {
-  bottom: calc(var(--p) * 0.06);
+  box-shadow: var(--bg-hinge-lift);
 }
 
 /* lined with teal cloth */
@@ -126,34 +115,31 @@
   background:
     repeating-linear-gradient(
       45deg,
-      rgba(255, 255, 255, 0.07) 0 1px,
-      transparent 1px 5px
+      rgba(255, 255, 255, 0.07) 0 var(--hairline),
+      transparent var(--hairline) var(--bg-weave)
     ),
     repeating-linear-gradient(
       -45deg,
-      rgba(0, 0, 0, 0.1) 0 1px,
-      transparent 1px 5px
+      rgba(0, 0, 0, 0.1) 0 var(--hairline),
+      transparent var(--hairline) var(--bg-weave)
     ),
     linear-gradient(90deg, #2f7772, #3b8984 50%, #2f7772);
-  box-shadow:
-    inset calc(var(--p) * 0.12) calc(var(--p) * 0.16) calc(var(--p) * 0.2)
-      calc(var(--p) * -0.05) rgba(0, 0, 0, 0.6),
-    inset 0 0 calc(var(--p) * 0.12) rgba(0, 0, 0, 0.35);
+  box-shadow: var(--bg-deep);
 }
 
 .bg-tray.target {
   cursor: pointer;
-  box-shadow:
-    inset 0 0 calc(var(--p) * 0.2) rgba(0, 0, 0, 0.5),
-    inset 0 0 0 calc(var(--p) * 0.06) #ffd54f;
+  box-shadow: var(--bg-asked) #ffd54f;
 }
 
 /* a point, inlaid in the ash: walnut or ebony, narrowing to a thin line
    that runs on as an inlaid slot. The whole column takes the tap. */
 .bg-point {
   --wood: #84492f;
-  width: calc(var(--p) * 1);
-  height: calc(var(--p) * 4.8);
+
+  display: grid;
+  width: var(--p);
+  height: var(--bg-point);
 }
 
 .bg-point.dark {
@@ -165,9 +151,13 @@
   cursor: pointer;
 }
 
+.bg-spike,
+.bg-point::after {
+  grid-area: 1 / 1;
+}
+
 .bg-spike {
-  position: absolute;
-  inset: 0 4%;
+  margin: 0 4%;
   clip-path: polygon(0 100%, 100% 100%, 54% 30%, 46% 30%);
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='240'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6 .02' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E"),
@@ -182,32 +172,29 @@
 /* the slot: a thin rounded outline beyond the spike's tip */
 .bg-point::after {
   content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 4%;
-  width: calc(var(--p) * 0.13);
+  align-self: end;
+  width: var(--bg-slot);
   height: 24%;
-  translate: -50% 0;
-  border: calc(var(--p) * 0.035) solid var(--wood);
-  border-radius: 999px;
+  margin: var(--bg-slot-in) 0 var(--bg-slot-in) 50%;
+  translate: -50%;
+  border: var(--bg-slot-line) solid var(--wood);
+  border-radius: var(--pill);
 }
 
 .bg-point:not(.top)::after {
-  bottom: auto;
-  top: 4%;
+  align-self: start;
 }
 
+/* a checker, slid from the board's corner to its place */
 .bg-checker {
-  left: 0;
-  top: 0;
-  width: calc(var(--p) * 0.92);
-  height: calc(var(--p) * 0.92);
-  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--bg-disc);
+  height: var(--bg-disc);
+  margin: 0;
   translate: calc(var(--p) * var(--x)) calc(var(--p) * var(--y));
   transition: scale 0.15s;
   pointer-events: none;
-  display: grid;
-  place-items: center;
 }
 
 /* checkers slide from point to point for a play (each keeps who it is,
@@ -220,25 +207,14 @@
     border-radius 0.35s;
 }
 
-/* a disc lit from the top left, lying on the board: its rim's bevel, and
-   where it touches the wood */
+/* a disc lit from the top left, lying on the board: a flat face, its
+   chamfered edge a narrow band round it (--rim), and a thin dark line where
+   it meets the wood (--drop) */
 .bg-checker,
 .bg-dot {
-  --u: var(--p, 30px);
-  border-radius: 50%;
   --light: rgba(255, 255, 255, 0.5);
-  /* a flat face, its chamfered edge a narrow band round it, lit a little
-     from the top left */
-  --rim:
-    inset 0 0 0 calc(var(--u) * 0.04) rgba(0, 0, 0, 0.1),
-    inset calc(var(--u) * 0.02) calc(var(--u) * 0.025) calc(var(--u) * 0.02)
-      var(--light),
-    inset calc(var(--u) * -0.015) calc(var(--u) * -0.02) calc(var(--u) * 0.02)
-      rgba(0, 0, 0, 0.2);
-  /* lying on the wood: only a thin dark line where it meets it */
-  --drop:
-    0 0 0 calc(var(--u) * 0.012) rgba(40, 20, 5, 0.5),
-    0 calc(var(--u) * 0.01) calc(var(--u) * 0.025) rgba(0, 0, 0, 0.4);
+
+  border-radius: 50%;
   box-shadow: var(--rim), var(--drop);
 }
 
@@ -283,10 +259,9 @@
 
 /* borne off: on its side in the tray */
 .bg-checker.off {
-  --drop: 0 calc(var(--p) * 0.03) calc(var(--p) * 0.05) rgba(0, 0, 0, 0.6);
-  width: calc(var(--p) * 1);
-  height: calc(var(--p) * 0.24);
-  border-radius: calc(var(--p) * 0.08);
+  width: var(--p);
+  height: var(--bg-side);
+  border-radius: var(--bg-side-round);
 }
 
 /* the checkers that can move, and the one picked, lifted off the felt */
@@ -294,17 +269,15 @@
   box-shadow:
     var(--rim),
     var(--drop),
-    0 0 0 calc(var(--p) * 0.05) rgba(255, 213, 79, 0.75);
+    0 0 0 var(--bg-can) rgba(255, 213, 79, 0.75);
 }
 
 .bg-checker.picked {
-  --drop: calc(var(--p) * 0.16) calc(var(--p) * 0.24) calc(var(--p) * 0.28)
-    rgba(0, 0, 0, 0.5);
   scale: 1.1;
   box-shadow:
     var(--rim),
     var(--drop),
-    0 0 0 calc(var(--p) * 0.07) #ffd54f;
+    0 0 0 var(--bg-ring) #ffd54f;
 }
 
 .bg-checker.lifted {
@@ -317,25 +290,16 @@
   box-shadow:
     var(--rim),
     var(--drop),
-    0 0 0 calc(var(--p) * 0.06) #ffd54f,
-    0 0 calc(var(--p) * 0.3) calc(var(--p) * 0.08) rgba(255, 213, 79, 0.9);
+    0 0 0 var(--bg-came) #ffd54f,
+    var(--bg-came-glow) rgba(255, 213, 79, 0.9);
 }
 
 .bg-was {
-  width: calc(var(--p) * 0.92);
-  height: calc(var(--p) * 0.92);
-  border: calc(var(--p) * 0.07) dashed #ffd54f;
+  width: var(--bg-place);
+  height: var(--bg-place);
+  border: var(--bg-was) dashed #ffd54f;
   border-radius: 50%;
   pointer-events: none;
-}
-
-/* following the pointer, over the board */
-.bg-checker.drag {
-  position: absolute;
-  z-index: 50;
-  translate: -50% -50%;
-  transition: none;
-  scale: 1.15;
 }
 
 /* where the picked checker can go, with what it takes: 2, 3 or 5 */
@@ -343,9 +307,9 @@
   z-index: 30;
   display: grid;
   place-items: center;
-  width: calc(var(--p) * 0.92);
-  height: calc(var(--p) * 0.92);
-  border: calc(var(--p) * 0.06) dashed #a87b00;
+  width: var(--bg-place);
+  height: var(--bg-place);
+  border: var(--bg-mark) dashed #a87b00;
   border-radius: 50%;
   background: rgba(255, 213, 79, 0.6);
   color: #3e2a00;
@@ -354,16 +318,37 @@
 }
 
 .bg-mark.off {
-  width: calc(var(--p) * 1.2);
-  border-radius: calc(var(--p) * 0.2);
+  width: var(--bg-mark-off);
+  border-radius: var(--bg-mark-round);
 }
 
 /* beside the dice, always in the same place */
 .bg-undo {
   z-index: 30;
   translate: -50% -50%;
-  width: calc(var(--p) * 0.85);
-  height: calc(var(--p) * 0.85);
+  width: var(--bg-undo);
+  height: var(--bg-undo);
+}
+
+/* Roll, between the rows, beside the dice (Board.jsx) */
+.bg-roll {
+  z-index: 30;
+  translate: -50% -50%;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--apart);
+  border: none;
+  border-radius: var(--pill);
+  background: #ffd54f;
+  color: #3e2a00;
+  font-size: var(--plate-text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* the other's, face to face: turned to them */
+.bg-roll.over {
+  rotate: 180deg;
 }
 
 /* a word, between the rows of the left half */
@@ -372,7 +357,7 @@
   display: grid;
   place-items: center;
   width: calc(var(--p) * var(--w));
-  height: calc(var(--p) * 1.4);
+  height: var(--bg-mid);
   color: #3b2419;
   font-weight: 700;
   text-align: center;
@@ -381,7 +366,7 @@
 
 /* who won, big enough on a phone */
 .bg-status.won {
-  font-size: max(calc(var(--p) * 0.6), 15px);
+  font-size: var(--bg-won);
   line-height: 1.15;
 }
 
@@ -393,17 +378,17 @@
 /* a mars, under who won it */
 .bg-status .mars {
   color: #c62828;
-  font-size: 0.8em;
+  font-size: 80%;
 }
 
 /* face to face: a line turned to each, the far one's above */
 .bg-status.pair {
-  font-size: max(calc(var(--p) * 0.42), 12px);
+  font-size: var(--bg-pair);
   line-height: 1.15;
 }
 
 .bg-status.pair.won {
-  font-size: max(calc(var(--p) * 0.5), 13px);
+  font-size: var(--bg-pair-won);
 }
 
 .bg-status.pair > span {
@@ -419,4 +404,9 @@
    tumble and come to rest (Table/cube.css). */
 .bg-air {
   pointer-events: none;
+}
+
+/* a cocked one (cocked.js), on its edge against the frame */
+.bg-die.leans .hop {
+  rotate: y var(--lean);
 }
