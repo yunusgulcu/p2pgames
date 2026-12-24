@@ -15,9 +15,9 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
-    "check": "vitest run && bun run lint && vite build",
-    "test:e2e": "playwright test",
-    "look": "e2e/look.sh",
+    "check": "scripts/quiet.sh sh -c 'vitest run && bun run lint && vite build'",
+    "test:e2e": "scripts/quiet.sh playwright test",
+    "look": "scripts/quiet.sh e2e/look.sh",
     "bench": "node perf/bench.mjs",
     "words": "node scripts/words.mjs",
     "lint": "eslint src e2e functions scripts *.js && stylelint \"src/**/*.css\""

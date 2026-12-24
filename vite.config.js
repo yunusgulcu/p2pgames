@@ -63,6 +63,8 @@ export default defineConfig(({ command }) => ({
   ],
   build: { sourcemap: "hidden" },
   test: {
+    // the tests give way to whatever else the computer's doing (quiet.sh)
+    testTimeout: 20000,
     /* for example, use global to avoid globals imports (describe, test, expect): */
     // globals: true,
     cache: false,
