@@ -446,23 +446,30 @@ test("an emote picked is said at once, or put in the line being written", async 
   await expect(x.locator('[data-talk="other"]')).toHaveCount(1, NET);
   const picks = x.locator(".talk .emotes button");
   await x.locator('[data-talk="own"]').click();
+  await x
+    .locator(".talk")
+    .getByRole("button", { name: /^(Emotes|Emote'lar)$/ })
+    .click();
   // a few rows drawn, more as they're scrolled to
   await expect(picks).toHaveCount(24);
   await x.locator(".talk .emotes").evaluate((el) => (el.scrollTop = 1e4));
   await expect(picks).toHaveCount(48);
   await x.locator(".talk .emotes").evaluate((el) => (el.scrollTop = 0));
-  // half the second row, for there to be more to see
+  // half the last row, for there to be more to see
   const strip = await x.locator(".talk .emotes").boundingBox();
   const one = await picks.first().boundingBox();
-  expect(strip.height / one.height).toBeGreaterThan(1.4);
-  expect(strip.height / one.height).toBeLessThan(1.8);
+  const next = await picks.nth(6).boundingBox();
+  const rows = strip.height / (next.y - one.y);
+  expect(rows % 1).toBeGreaterThan(0.3);
+  expect(rows % 1).toBeLessThan(0.7);
   await picks.first().click();
   await expect(o.locator(".said.reaction img")).toHaveAttribute(
     "alt",
     "KEKW",
     NET,
   );
-  // the last word finds one, and it takes that word's place
+  // the last word finds one, where the reactions were, and it takes that
+  // word's place
   await x.locator('[data-talk="own"]').click();
   const line = x.locator(".talk input");
   // Tab completes it, the next one with each, back with Shift

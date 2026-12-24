@@ -2149,9 +2149,20 @@ test("your name says something to everyone, another's to them alone @sizes", asy
   await page
     .getByRole("button", { name: /^(Message Efe|Efe için mesaj yaz)$/ })
     .click();
-  await expect(
-    page.locator(".talk .whom").getByRole("button", { name: "Efe" }),
-  ).toHaveAttribute("aria-pressed", "true");
+  const whom = page.locator(".talk .to");
+  const pick = (name) =>
+    page
+      .locator(".talk .whom")
+      .getByRole("button", { name, exact: true })
+      .click();
+  await expect(whom).toHaveText("→ Efe");
+  // or picked on the plate
+  await whom.click();
+  await pick("Lale");
+  await expect(whom).toHaveText("→ Lale");
+  await whom.click();
+  await pick("Efe");
+  await expect(whom).toHaveText("→ Efe");
   await page.locator(".talk input").fill("Çifte gidiyorum");
   await page.getByRole("button", { name: /^(Send|Gönder)$/ }).click();
   for (const p of [page, efe]) {

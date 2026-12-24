@@ -251,9 +251,12 @@ test("at a public table two meet and talk through the relay alone, a voice call 
     await expect
       .poll(() => ways(page), NET)
       .toEqual({ live: 2, by: ["relay"], given: ["relay"] });
-  await press(bora, /Ayşe/);
+  // her name's row in the list of who's here
+  await bora.locator(".talk .to").click();
+  const mute = bora.locator(".talk .whom .mute");
+  await mute.click();
   await expect.poll(() => heard(bora)).toBe(false);
   expect(await heard(ayse)).toBe(true);
-  await press(bora, /Ayşe/);
+  await mute.click();
   await expect.poll(() => heard(bora)).toBe(true);
 });

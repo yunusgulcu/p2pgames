@@ -50,8 +50,8 @@
   font-size: var(--plate-text);
 }
 
-/* a player's name in their seat's colour; on the plate's dark green, a spot
-   of it before a name light enough to read */
+/* a player's name in their seat's colour; on the plate's dark green, light
+   enough to read, a spot of it before one that's a button */
 .who {
   color: var(--c);
 }
@@ -60,7 +60,7 @@
   color: color-mix(in srgb, var(--c), #fff var(--who-light));
 }
 
-.talk .who::before {
+.talk button .who::before {
   content: "";
   display: inline-block;
   width: var(--talk-dot);
@@ -68,10 +68,6 @@
   margin-right: var(--talk-gap);
   border-radius: 50%;
   background: var(--c);
-}
-
-.talk [aria-pressed="true"] .who {
-  color: var(--c);
 }
 
 /* its name in from the edge, where the bubble's all button */
@@ -85,7 +81,9 @@
   gap: var(--talk-gap);
 }
 
-/* the plate to say it from */
+/* the plate to say it from: whom it's for and the call, what's been said (or
+   the emotes, or the people, in its place), the reactions, the line to
+   write. Only what's sent or answered is a filled button. */
 .talk {
   display: flex;
   flex-direction: column;
@@ -99,88 +97,93 @@
 
 .talk > * {
   flex: none;
+  width: var(--talk-wide);
 }
 
 /* what scrolls gives way on a short screen, the line to write never */
-.talk > :is(.talk-list, .emotes) {
+.talk > :is(.talk-list, .whom, .emotes:not(.row)) {
   flex-shrink: 1;
   min-height: 0;
+  max-height: var(--talk-list-tall);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-/* who it's for: names as long as they are, the rest a swipe away */
-.talk .whom {
+.talk-head,
+.talk .call,
+.talk .reactions,
+.talk .line {
   display: flex;
+  align-items: center;
   gap: var(--talk-gap);
-  width: 0;
-  min-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.talk .whom button {
+/* said at a tap, apart from what's over them; or what the word being written
+   finds, in their place */
+.talk :is(.reactions, .emotes.row) {
+  padding-top: var(--talk-gap);
+  border-top: var(--talk-rule);
+}
+
+/* no one here to talk to */
+.talk-head:empty {
+  display: none;
+}
+
+/* whom it's for, the people a tap away */
+.talk .to {
   display: flex;
   align-items: center;
   gap: var(--talk-gap);
   width: auto;
-  min-width: var(--tap);
-  padding: var(--said-pad);
-  font-size: var(--said-text);
-  white-space: nowrap;
-}
-
-.talk .whom button[aria-pressed="true"] {
-  background: #fff;
-  color: #1b5e20;
-}
-
-/* whoever it's for, heard no more */
-.talk .mute {
-  width: auto;
-  font-size: var(--said-text);
-}
-
-/* the voice call, a line: who's in it, then what's to press */
-.talk .call {
-  display: flex;
-  align-items: center;
-  gap: var(--talk-gap);
-  width: 0;
-  min-width: 100%;
-}
-
-.talk .call p {
-  display: flex;
-  flex: 1;
-  gap: var(--talk-gap);
   min-width: 0;
-  margin: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  color: #fff;
+  padding: 0 var(--talk-gap);
   font-size: var(--said-text);
+  font-weight: 600;
+}
+
+.talk .to .who,
+.talk .whom .who {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.talk .call p button {
-  width: auto;
-  min-width: var(--tap);
-  padding: var(--said-pad);
-  font-size: var(--said-text);
+.talk :is(.to, .call span, .whom button:not(.mute)) svg {
+  width: var(--talk-dot);
+  height: var(--talk-dot);
 }
 
-/* muted, on the same green: as light as it was */
-.talk .call p .who {
-  color: color-mix(in srgb, var(--c), #fff var(--who-light));
+.talk .to[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+
+.talk .to svg,
+.talk .call,
+.talk .mute {
+  flex: none;
+}
+
+/* the voice call, at the head's end: how many are in it, then what's to
+   press */
+.talk .call {
+  margin-left: auto;
+  color: #a5d6a7;
+  font-size: var(--said-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.talk .call span {
+  display: flex;
+  align-items: center;
+  gap: var(--talk-gap);
 }
 
 .talk .call .join {
-  flex: 1 0 auto;
-  width: auto;
-  padding: var(--said-pad);
-  font-size: var(--said-text);
+  background: #2e7d32;
 }
 
-.talk .call .silent {
+.talk .silent {
   background: #fff;
   color: #b71c1c;
 }
@@ -189,21 +192,64 @@
   background: #b71c1c;
 }
 
-/* as wide as the reactions, a row and half of the next, so it shows there
-   are more a scroll away */
+/* the people here, a line each: their name, and whether they're heard */
+.talk .whom {
+  display: grid;
+  align-content: start;
+}
+
+.talk .whom > div {
+  display: flex;
+}
+
+.talk .whom button:not(.mute) {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--talk-gap);
+  width: auto;
+  min-width: 0;
+  padding: 0 var(--talk-gap);
+  font-size: var(--said-text);
+}
+
+.talk .whom button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.talk .whom button:not(.mute) svg {
+  flex: none;
+  margin: 0;
+  color: #a5d6a7;
+}
+
+.talk .mute {
+  color: #a5d6a7;
+}
+
+.talk .mute.off {
+  color: #ff8a80;
+}
+
+/* as many to a row as there are reactions; the last row showing is half of
+   one, so it shows there are more a scroll away */
 .talk .emotes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--tap), 1fr));
   gap: var(--talk-gap);
-  width: 0;
-  min-width: 100%;
+}
+
+.talk > .emotes:not(.row) {
   max-height: var(--emotes-tall);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+}
+
+.talk .emotes.row {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .talk .emotes button {
-  width: auto;
   overflow: hidden; /* its name, where its picture doesn't come */
 }
 
@@ -212,25 +258,13 @@
   background: #fff;
 }
 
-.talk .reactions,
-.talk .line {
-  display: flex;
-  gap: var(--talk-gap);
-}
-
-/* said at a tap, apart from the emotes under them */
-.talk .reactions {
-  padding-bottom: var(--talk-gap);
-  border-bottom: var(--talk-rule);
-}
-
 .talk .line .clip {
   flex: 1;
   color: #fff;
   font-size: var(--said-text);
 }
 
-.talk :is(.line, .call) svg {
+.talk svg {
   display: block;
   width: var(--talk-sign);
   height: var(--talk-sign);
@@ -256,7 +290,7 @@
   --call: #e53935;
 }
 
-.talk :is(.line, .call) svg,
+.talk svg,
 .talk-mark {
   fill: none;
   stroke: currentcolor;
@@ -305,16 +339,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* the plate as wide as its reactions, however long a line of it */
 .talk-list {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--talk-gap);
-  width: 0;
-  min-width: 100%;
-  max-height: var(--talk-list-tall);
   margin: 0;
-  padding: 0;
-  overflow-y: auto;
+  padding: 0 var(--talk-gap);
   color: #fff;
   font-size: var(--said-text);
   line-height: 1.25;
@@ -322,10 +352,11 @@
   overflow-wrap: anywhere;
 }
 
-.talk-list small {
+.talk-list time {
   display: block;
   color: #a5d6a7;
   font-size: var(--plate-text);
+  text-align: center;
 }
 
 .talk-list .clip {
@@ -340,10 +371,46 @@
   height: var(--tap);
   padding: 0;
   border-radius: var(--said-round);
-  background: rgba(255, 255, 255, 0.14);
+  background: none;
   color: #fff;
   font-size: var(--talk-sign);
   line-height: 1;
+}
+
+.talk :is(button, input),
+.talk :is(button, input):hover {
+  box-shadow: none;
+}
+
+.talk :is(.line > button, .call button, .clip) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+@media (hover: hover) {
+  .talk :is(.to, .reactions button, .emotes button, .whom button):hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+/* the line to write, the emotes' button at its end */
+.talk .write {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--said-round);
+  background: #fff;
+}
+
+.talk .write[hidden] {
+  display: none;
+}
+
+.talk .write button {
+  color: #1b5e20;
+}
+
+.talk .write button[aria-pressed="true"] {
+  background: #c8e6c9;
 }
 
 .talk input {
@@ -351,8 +418,16 @@
   width: 0;
   min-width: 0;
   height: var(--tap);
+  border: none;
+  border-radius: var(--said-round);
+  outline: none; /* round the whole line instead */
+  background: none;
   color: #212121;
   font-size: var(--talk-write);
+}
+
+.talk .write:has(input:focus-visible) {
+  outline: auto;
 }
 
 /* 💬, as big as the icons beside it (SiteButtons.jsx) */

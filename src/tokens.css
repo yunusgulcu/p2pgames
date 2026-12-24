@@ -169,6 +169,7 @@
   --said-wide-voice: 90px;
   --said-tail: 8px;
   --talk-write: 16px;
+  --talk-wide: calc(var(--tap) * 6 + var(--talk-gap) * 5);
   --talk-pad: 10px;
   --talk-gap: 6px;
   --talk-rule: 1px solid rgba(255, 255, 255, 0.25);
@@ -180,13 +181,12 @@
   --talk-mark: 1lh;
   --talk-mark-pad: calc(var(--talk-mark) * 0.17);
   --talk-mark-lift: 0 1px 3px rgba(0, 0, 0, 0.45);
-  /* what's been said, over it: a few lines, the rest scrolled to */
-  /* with the emotes, the plate whole on a phone on its side */
+  /* what's been said on it: a few lines, the rest scrolled to */
   --talk-tall: calc(100vh - 20px);
-  --talk-list-tall: min(30vh, 260px, max(60px, 100vh - 260px));
+  --talk-list-tall: min(40vh, 260px);
   --emote: 1.6em;
   --emote-alone: 56px;
-  --emotes-tall: calc(var(--tap) * 1.5 + var(--talk-gap));
+  --emotes-tall: calc(var(--tap) * 3.5 + var(--talk-gap) * 3);
   /* your name's tap at Okey, a finger tall however small the name: how far
      it rises over the name's own line */
   --name-rise: min(0px, 1lh - var(--tap));
