@@ -455,6 +455,39 @@
   /* the prizes' lines, bigger on a TV */
   --tm-prize-text: clamp(14px, 2cqmin, 28px);
 
+  /* The buttons along the top, as big as the table's tile sets them, never
+     under Apple's 44pt touch target, never nearer the screen's edge than
+     12px, 8px apart (their Human Interface Guidelines). Everything that makes
+     room for them goes by these: their row, two and three of them in a corner
+     (--t is the table's, set on the same element). ?'s letter, half of one;
+     their shadow, and how far they blur the felt under them */
+  --btn: max(var(--t, 57px) * 0.64, 44px);
+  --edge: max(var(--t, 57px) * 0.14, 12px);
+  --strip: calc(var(--edge) * 2 + var(--btn));
+  --pair: calc(var(--edge) * 2 + var(--btn) * 2 + 8px);
+  --trio: calc(var(--pair) + var(--btn) + 8px);
+  --btn-letter: 0.5;
+  --btn-lift: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --btn-blur: 4px;
+  /* the site's own, in the page's corner while there's no table, and its ? */
+  --corner: max(var(--t, 57px) * 0.7, 44px);
+  --corner-letter: calc(var(--t, 57px) * 0.34);
+  /* the page round a game that isn't a table's (an error), under those */
+  --page-top: 56px;
+  --page-side: 40px;
+  --page-foot: 20px;
+  /* a button or a field before anything styles it, its shadow under the
+     pointer and pressed */
+  --field-text: 10px;
+  --field-pad: 5px 7.5px;
+  --field-lift: 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --field-over: 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --field-down: 0 0 1px rgba(0, 0, 0, 0.4);
+  /* How to play's card (HowToPlay.css) */
+  --how-wide: 440px;
+  --how-pad: 18px 20px 8px;
+  --how-title: 20px;
+  --how-lift: 0 6px 30px rgba(0, 0, 0, 0.4);
   /* The tables' felt and the shade round its edge */
   --felt:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),

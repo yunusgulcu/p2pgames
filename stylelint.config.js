@@ -88,7 +88,6 @@ export default {
   // And what isn't ours.
   ignoreFiles: [
     "src/vendor/**",
-    "src/index.css",
     "src/Components/Batak/batak.css",
     "src/Components/menu.css",
     "src/Components/Okey/rack.css",

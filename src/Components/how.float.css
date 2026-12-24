@@ -1,7 +1,24 @@
+/* How to play's card over everything, its × in its corner */
+.how-to {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+}
+
+.how-to .card {
+  position: relative;
+}
+
+.how-to .shut {
+  position: absolute;
+  top: var(--apart);
+  right: var(--apart);
+}
+
 /* How to play on a desktop (a mouse, the window wide; HowToPlay.jsx): a
    card at the side under the table's buttons, as the scoreboard opens,
    the table in view and played on; a touch screen, or a window upright,
-   keeps the card over a dimmed table (index.css) */
+   keeps the card over a dimmed table (HowToPlay.css) */
 @media (hover: hover) and (pointer: fine) and (orientation: landscape) {
   body > .how-to {
     place-items: start end;

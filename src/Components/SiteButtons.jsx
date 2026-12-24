@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useAuthStore, useKeyHints, useSiteButtons } from "../hooks/useStore";
 import { t } from "../i18n";
 import "./SiteButtons.css";
+import "./corner.float.css";
 import "./nudge.float.css";
 import HowToPlay, { RULES, usePlaying } from "./HowToPlay";
 import { useRoomGame } from "./Menu";

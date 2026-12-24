@@ -1,0 +1,8 @@
+/* the site's buttons while there's no table (root.jsx, index.css), over the
+   page's top left corner */
+.corner {
+  position: fixed;
+  z-index: 201;
+  top: var(--edge);
+  left: var(--edge);
+}

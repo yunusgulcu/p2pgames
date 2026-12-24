@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { MOD, useEscape } from "../hooks/useKey";
+import "./HowToPlay.css";
 import "./keys.css";
 import "./how.float.css";
 import "./pin.float.css";
