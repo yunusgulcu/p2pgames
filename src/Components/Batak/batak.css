@@ -55,7 +55,7 @@
   display: grid;
   width: var(--bk-frame);
   height: var(--fh);
-  border: var(--g1) solid rgba(255, 255, 255, 0.28);
+  border: var(--g1) solid var(--shine-3);
   border-radius: var(--bk-round);
   pointer-events: none;
 }
@@ -71,7 +71,7 @@
    whose points go by the board's size) */
 .bk-print .cd-suit,
 .bk-print .cd-suit.red {
-  color: rgba(255, 255, 255, 0.13);
+  color: var(--shine-1);
   font-size: var(--bk-print);
 }
 
@@ -84,29 +84,29 @@
   padding: 0 var(--bk-points-pad);
   border: var(--g1) solid;
   border-radius: var(--pill);
-  background: #24561a;
+  background: var(--green);
   font-size: var(--bk-points-text);
   font-weight: 800;
   white-space: nowrap;
 }
 
 .bk-points.made {
-  color: #b9f6ca;
+  color: var(--mint);
 }
 
 .bk-points.down {
-  color: #ff8a80;
+  color: var(--pink);
 }
 
 .bk-points.bidder.made {
   border-color: #fff3c4;
-  background: #ffc928;
+  background: var(--yellow-deep);
   color: #3e2c00;
 }
 
 .bk-points.bidder.down {
-  border-color: #ff8a80;
-  background: #c62828;
+  border-color: var(--pink);
+  background: var(--red);
   color: #fff;
 }
 
@@ -172,7 +172,7 @@
 
 /* the trick just taken, the card that took it */
 .bk-trick .took {
-  box-shadow: 0 0 0 var(--cursor-ring) #ffd54f;
+  box-shadow: 0 0 0 var(--cursor-ring) var(--yellow);
 }
 
 /* a card played comes from its player; a trick taken lies 1 s
@@ -212,7 +212,7 @@
 .bk-table.trump-2 .cd-card[data-suit="♣"],
 .bk-table.trump-3 .cd-card[data-suit="♦"] {
   border: var(--g1) solid #e2bd4f;
-  background: linear-gradient(170deg, #fff5d4, #fffdf8 40%);
+  background: linear-gradient(170deg, #fff5d4, var(--paper) 40%);
 }
 
 /* a deal's end: who won the match and the deck to tap, once the last
@@ -255,7 +255,7 @@
 .bk-won {
   width: var(--bk-won);
   margin: 0;
-  color: #ffd54f;
+  color: var(--yellow);
   font-family: Georgia, "Times New Roman", serif;
   font-size: var(--bk-won-text);
   font-weight: 700;
@@ -270,7 +270,7 @@
   display: block;
   margin-bottom: var(--g2);
   font-size: 95%;
-  text-shadow: var(--bk-cup-shade);
+  text-shadow: var(--lift-3);
 }
 
 /* on a phone on its side, on one line just above the deck */

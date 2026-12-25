@@ -57,7 +57,7 @@
   padding: calc(var(--t) * var(--hand-pad));
   border-radius: calc(var(--t) * var(--s3));
   background: rgba(45, 22, 6, 0.94);
-  box-shadow: var(--hands-lift);
+  box-shadow: var(--lift-3);
 }
 
 .rack:has(> .hands > :nth-child(5)) {
@@ -103,7 +103,7 @@
     padding: calc(var(--t) * var(--hand-pad));
     border-radius: calc(var(--t) * var(--s3));
     background: rgba(45, 22, 6, 0.94);
-    box-shadow: var(--hands-lift);
+    box-shadow: var(--lift-3);
   }
 
   .rack:has(> .hands) {

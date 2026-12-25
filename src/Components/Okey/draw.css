@@ -18,7 +18,7 @@
     var(--stack-1) #e7d9b6,
     var(--stack-2) #d8c69c,
     var(--stack-3) #c8b483,
-    var(--stack-lift) rgba(0, 0, 0, 0.45);
+    var(--stack-lift) var(--shade-4);
 }
 
 .draw > .indicator {
@@ -103,7 +103,7 @@
 
 /* tiles picked to lay: the whole middle takes them, the pile's part too */
 .center:has(> .draw + .melds.droppable) {
-  outline: var(--drop-line) dashed #ffd54f;
+  outline: var(--drop-line) dashed var(--yellow);
 }
 
 .center:has(> .draw + .melds.droppable.over) {

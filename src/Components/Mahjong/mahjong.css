@@ -42,7 +42,7 @@
 }
 
 .cd-hand .mj-tile.picked {
-  outline: var(--cursor-ring) solid #ffd54f;
+  outline: var(--cursor-ring) solid var(--yellow);
   translate: 0 calc(-1 * var(--apart));
 }
 
@@ -78,13 +78,13 @@
 
 .mj-river .mj-tile.lit,
 .mj-set .mj-tile.lit {
-  outline: var(--cursor-ring) solid #ffd54f;
+  outline: var(--cursor-ring) solid var(--yellow);
 }
 
 .mj-river .mj-tile.asked {
   --cw: var(--mj-asked);
 
-  outline: var(--cursor-ring) solid #ffd54f;
+  outline: var(--cursor-ring) solid var(--yellow);
   animation: cd-in 0.2s ease-out;
 }
 
@@ -100,8 +100,8 @@
   gap: var(--apart);
   padding: var(--wt-pad);
   border-bottom: var(--drop-line) solid var(--seat);
-  border-radius: var(--apart);
-  background: rgba(0, 0, 0, 0.18);
+  border-radius: var(--round-2);
+  background: var(--shade-2);
 }
 
 .mj-wall .mj-tile {

@@ -25,7 +25,7 @@
   content: "";
   position: absolute;
   top: 100%;
-  left: clamp(var(--said-round), var(--at), 100% - var(--said-round));
+  left: clamp(var(--round-3), var(--at), 100% - var(--round-3));
   border: var(--said-tail) solid transparent;
   border-top-color: #fff;
   border-bottom: none;

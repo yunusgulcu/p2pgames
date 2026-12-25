@@ -53,7 +53,7 @@
 }
 
 :is(.fr-place, .fr-dot, .fr-col).black {
-  --disc: radial-gradient(circle at 35% 30%, #6a6a6a, #1c1c1c 45%, #050505);
+  --disc: radial-gradient(circle at 35% 30%, var(--grey), #1c1c1c 45%, #050505);
 }
 
 :is(.fr-place, .fr-dot, .fr-col).white {
@@ -87,7 +87,7 @@
 .fr-place.won::after {
   content: "";
   margin: 22%;
-  border: var(--fr-ring) solid #c62828;
+  border: var(--fr-ring) solid var(--red);
   border-radius: 50%;
 }
 
@@ -133,7 +133,7 @@
 .fr-rack.ready::after {
   content: "";
   border-radius: inherit;
-  box-shadow: var(--fr-glow) #ffd54f;
+  box-shadow: var(--ready-glow);
   animation: tb-call 1.2s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -153,7 +153,7 @@
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
-  text-shadow: var(--st-shade);
+  text-shadow: var(--lift-1);
 }
 
 .fr-undo {

@@ -10,7 +10,7 @@
 }
 
 .tb-pawn-shadow {
-  fill: rgba(0, 0, 0, 0.35);
+  fill: var(--shade-3);
 }
 
 @media (prefers-reduced-motion: reduce) {

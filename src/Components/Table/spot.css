@@ -1,6 +1,6 @@
 /* the place on a board the arrows are at (Spot.jsx), ringed as Okey's */
 .spot-on {
-  outline: var(--cursor-ring) solid #ffd54f;
+  outline: var(--cursor-ring) solid var(--yellow);
   outline-offset: calc(-1 * var(--cursor-ring));
 }
 

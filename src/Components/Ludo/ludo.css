@@ -5,9 +5,9 @@
   grid-area: 1 / 1;
   width: var(--wt-board);
   height: var(--wt-board);
-  border-radius: var(--apart);
+  border-radius: var(--round-2);
   background: radial-gradient(ellipse at 40% 30%, #fbf0d2, #ecd6a4);
-  box-shadow: var(--board-rim), var(--tm-lift);
+  box-shadow: var(--board-rim), var(--lift-2);
   touch-action: manipulation;
 }
 
@@ -20,7 +20,7 @@
 }
 
 .ld-square {
-  fill: #fffdf8;
+  fill: var(--paper);
   stroke: #6b5636;
   stroke-width: 0.05;
 }
@@ -36,7 +36,7 @@
 }
 
 .ld-piece.can .tb-pawn-body {
-  stroke: #ffd54f;
+  stroke: var(--yellow);
   stroke-width: 0.11;
 }
 

@@ -11,10 +11,10 @@
   max-height: var(--menu-tall);
   padding: var(--menu-pad);
   overflow-y: auto;
-  border-radius: var(--menu-pad);
+  border-radius: var(--round-2);
   background: #fff;
-  color: #222;
-  box-shadow: var(--menu-lift);
+  color: var(--text);
+  box-shadow: var(--lift-3);
   white-space: nowrap;
 }
 
@@ -28,7 +28,7 @@
 
 .table-menu .group:not(:empty) ~ .group:not(:empty) {
   padding-top: var(--menu-pad);
-  border-top: var(--hairline) solid #e0e0e0;
+  border-top: var(--hairline) solid var(--rule);
 }
 
 .table-menu .menu button {
@@ -37,18 +37,18 @@
 
 /* the moves that leave or end the round or the game */
 .table-menu .ends button:not(.armed) {
-  color: #c62828;
+  color: var(--red);
 }
 
 /* a newer version to reload for, in the orange of ⋯'s dot */
 .table-menu .menu button.news {
-  background: #ff9100;
+  background: var(--orange);
   color: #fff;
 }
 
 /* a second tap confirms (Confirm.jsx) */
 .table-menu .menu button.armed {
-  background: #e53935;
+  background: var(--red-bright);
   color: #fff;
 }
 

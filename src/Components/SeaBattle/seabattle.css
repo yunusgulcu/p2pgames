@@ -5,8 +5,8 @@
   grid-area: 1 / 1;
   width: var(--wt-board);
   height: var(--wt-board);
-  border-radius: var(--tb-gap);
-  box-shadow: var(--board-rim), var(--tm-lift);
+  border-radius: var(--round-2);
+  box-shadow: var(--board-rim), var(--lift-2);
 }
 
 .bs-sea.own {
@@ -25,14 +25,14 @@
 
 .bs-wave {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.13);
+  stroke: var(--shine-1);
   stroke-width: 0.05;
   stroke-linecap: round;
 }
 
 .bs-lines {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.28);
+  stroke: var(--shine-3);
   stroke-width: 0.03;
 }
 
@@ -61,7 +61,7 @@
 }
 
 .bs-ship:focus-visible path {
-  stroke: #ffd54f;
+  stroke: var(--yellow);
   stroke-width: 0.12;
 }
 
@@ -74,18 +74,18 @@
 }
 
 .bs-shot.hit path {
-  fill: #e53935;
-  stroke: #ffd54f;
+  fill: var(--red-bright);
+  stroke: var(--yellow);
   stroke-width: 0.05;
 }
 
 .bs-shot.hit circle {
-  fill: #ffd54f;
+  fill: var(--yellow);
 }
 
 .bs-shot circle.bs-ring {
   fill: none;
-  stroke: #ffd54f;
+  stroke: var(--yellow);
   stroke-width: 0.07;
 }
 
@@ -108,18 +108,18 @@
 }
 
 .bs-square.aim {
-  fill: rgba(255, 213, 79, 0.45);
+  fill: var(--glow);
 }
 
 @media (hover: hover) {
   .bs-square.free:hover {
-    fill: rgba(255, 255, 255, 0.35);
+    fill: var(--shine-3);
   }
 }
 
 .bs-aim {
   fill: none;
-  stroke: rgba(255, 213, 79, 0.8);
+  stroke: var(--glow-lit);
   stroke-width: 0.06;
   pointer-events: none;
 }
@@ -141,8 +141,8 @@
 .bs-buttons button {
   min-height: var(--tap);
   padding: 0 var(--draw-pad);
-  border-radius: var(--apart);
-  background: rgba(255, 255, 255, 0.18);
+  border-radius: var(--round-2);
+  background: var(--shine-2);
   color: #fff;
   font-size: var(--wt-says);
   font-weight: 700;
@@ -150,7 +150,7 @@
 
 .bs-buttons button.go:enabled {
   background: #fff;
-  color: #1b5e20;
+  color: var(--green);
 }
 
 .bs-buttons button:disabled {

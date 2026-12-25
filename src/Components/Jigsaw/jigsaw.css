@@ -42,7 +42,7 @@ svg.jg-scene {
 }
 
 .jg-piece:is(.held, .spot-on) .jg-edge {
-  stroke: #ffd54f;
+  stroke: var(--yellow);
   stroke-width: 0.06;
 }
 

@@ -16,11 +16,11 @@
   min-width: var(--mark);
   height: var(--mark);
   border-radius: var(--pill);
-  background: #ffd54f;
+  background: var(--yellow);
   color: #3a2600;
   font: 800 calc(var(--t) * var(--s4)) / var(--mark) system-ui;
   text-align: center;
-  box-shadow: 0 var(--g1) var(--g2) rgba(0, 0, 0, 0.4);
+  box-shadow: 0 var(--g1) var(--g2) var(--shade-4);
 }
 
 /* nor is a marked one over the ring where a taken okey goes back
@@ -45,7 +45,7 @@
 .dragPreview .tile {
   rotate: -6deg;
   scale: 1.1;
-  filter: drop-shadow(var(--tile-lift) rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(var(--tile-lift) var(--shade-4));
 }
 
 /* how many picked tiles move with the one under the finger */

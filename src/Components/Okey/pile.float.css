@@ -14,7 +14,7 @@
   padding: var(--count-pad);
   border: var(--g1) solid #fff;
   border-radius: var(--pill);
-  background: #222;
+  background: var(--text);
   color: #fff;
   font-size: calc(var(--t) * var(--count-text));
   font-weight: 700;
@@ -62,7 +62,7 @@
   rotate: -8deg;
   box-shadow:
     0 calc(var(--t) * var(--tile-edge)) 0 #cbb68a,
-    0 0 calc(var(--t) * var(--thrown-glow)) #ffd54f;
+    0 0 calc(var(--t) * var(--thrown-glow)) var(--yellow);
 }
 
 /* your discard pile, one let go near it: clear of the rack's slots (0.3

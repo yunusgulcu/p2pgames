@@ -4,7 +4,7 @@
 .dialog-backdrop {
   display: grid;
   place-items: center;
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: var(--shade-4);
 }
 
 .dialog {
@@ -12,17 +12,17 @@
   max-height: var(--dialog-tall);
   overflow: auto;
   padding: var(--g6) var(--g7);
-  border-radius: var(--g4);
+  border-radius: var(--round-2);
   background-color: #fff;
-  color: #222;
+  color: var(--text);
   font-size: var(--dialog-text);
   white-space: normal;
-  box-shadow: var(--menu-lift);
+  box-shadow: var(--lift-3);
 }
 
 /* a second tap confirms */
 .dialog button.armed {
-  background-color: #e53935;
+  background-color: var(--red-bright);
   color: #fff;
 }
 
@@ -58,7 +58,7 @@
   gap: var(--g6);
   margin: 0;
   padding: var(--setting-pad) 0;
-  border-top: var(--hairline) solid #eee;
+  border-top: var(--hairline) solid var(--paper-grey);
   font-weight: 400;
   cursor: pointer;
 }
@@ -98,7 +98,7 @@
   align-items: center;
   gap: var(--g6);
   padding: var(--setting-pad) 0;
-  border-top: var(--hairline) solid #eee;
+  border-top: var(--hairline) solid var(--paper-grey);
 }
 
 .prefs .group .line > :first-child {

@@ -45,8 +45,8 @@
   place-items: center;
   width: var(--cw);
   height: var(--py-tall);
-  border-radius: var(--apart);
-  background: rgba(0, 0, 0, 0.18);
+  border-radius: var(--round-2);
+  background: var(--shade-2);
 }
 
 /* a round's first card: a club */
@@ -81,24 +81,24 @@
 
 .py-says > .cd-suit {
   padding: var(--wt-pad) var(--apart);
-  border-radius: var(--apart);
-  background: #fffdf8;
-  color: #1c1c1c;
+  border-radius: var(--round-2);
+  background: var(--paper);
+  color: var(--text);
 }
 
 .py-says > .cd-suit.red {
-  color: #c62828;
+  color: var(--red);
 }
 
 .py-says > b {
   padding: 0 var(--apart);
   border-radius: var(--pill);
-  background: #c62828;
+  background: var(--red);
   font-size: var(--py-owed);
 }
 
 .py-says > i:not(.cd-suit) {
-  color: #ffd54f;
+  color: var(--yellow);
   font-size: var(--py-owed);
   font-style: normal;
   line-height: 1;
@@ -125,7 +125,7 @@
 }
 
 .py-hand .cd-card.picked {
-  outline: var(--cursor-ring) solid #ffd54f;
+  outline: var(--cursor-ring) solid var(--yellow);
   translate: 0 calc(-1 * var(--apart));
 }
 
@@ -134,16 +134,16 @@
   grid-template-columns: repeat(4, 1fr);
   gap: var(--apart);
   padding: var(--draw-pad);
-  border-radius: var(--said-round);
+  border-radius: var(--round-3);
 }
 
 .py-suits button {
   width: var(--py-suit);
   height: var(--py-suit);
   padding: 0;
-  border-radius: var(--apart);
-  background: #fffdf8;
-  color: #1c1c1c;
+  border-radius: var(--round-2);
+  background: var(--paper);
+  color: var(--text);
   font-size: var(--py-suit-text);
   line-height: 1;
 }

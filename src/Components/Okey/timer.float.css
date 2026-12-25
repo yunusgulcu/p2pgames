@@ -16,7 +16,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border: var(--ring) solid rgba(255, 255, 255, 0.2);
+  border: var(--ring) solid var(--shine-2);
   border-radius: 50%;
 }
 
@@ -37,7 +37,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border: var(--ring) solid #ffd54f;
+  border: var(--ring) solid var(--yellow);
   border-right: 0;
   border-radius: 100% 0 0 100% / 50% 0 0 50%;
   transform-origin: right;
@@ -45,7 +45,7 @@
 }
 
 .avatar .timer b + b::before {
-  border: var(--ring) solid #ffd54f;
+  border: var(--ring) solid var(--yellow);
   border-left: 0;
   border-radius: 0 100% 100% 0 / 0 50% 50% 0;
   transform-origin: left;

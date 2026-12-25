@@ -110,7 +110,7 @@
   /* as big as its box: the 3D one fits itself in it (Cage3D.jsx) */
   width: var(--tm-cage);
   height: var(--tm-cage);
-  filter: drop-shadow(var(--tm-lift));
+  filter: drop-shadow(var(--lift-2));
 }
 
 /* over the vendored CSS's own overflow */
@@ -166,10 +166,10 @@ canvas.tm-cage {
   place-items: center;
   min-height: var(--next-tall);
   padding: 0 var(--next-pad);
-  border: var(--next-edge) solid #1b5e20;
+  border: var(--next-edge) solid var(--green);
   border-radius: var(--pill);
   background: #fff;
-  color: #1b5e20;
+  color: var(--green);
   font-size: var(--plate-text-big);
   animation: ready-pulse 1.6s ease-out infinite;
 }
@@ -181,10 +181,10 @@ canvas.tm-cage {
   place-items: center;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fffdf5, #ecdcb0);
-  color: #b71c1c;
+  color: var(--red);
   box-shadow:
-    inset 0 0 0 var(--knock-line) #c62828,
-    var(--tm-lift);
+    inset 0 0 0 var(--knock-line) var(--red),
+    var(--lift-2);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -195,7 +195,7 @@ canvas.tm-cage {
   padding: 0;
   border: none;
   background: radial-gradient(circle at 35% 30%, #fffdf5, #ecdcb0);
-  color: #b71c1c;
+  color: var(--red);
 }
 
 /* a tap for the board only where it's left off (below), the
@@ -268,15 +268,15 @@ canvas.tm-cage {
   min-height: calc(var(--face) + var(--next-edge) * 2);
   border: var(--next-edge) solid transparent;
   border-radius: var(--pill);
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--shade-3);
 }
 
 .tm-prizes .next {
-  border-color: #ffd54f;
+  border-color: var(--yellow);
 }
 
 .tm-prizes .taken b {
-  color: #ffd54f;
+  color: var(--yellow);
 }
 
 /* what a prize wins, if the table's written it down */
@@ -293,7 +293,7 @@ canvas.tm-cage {
 .tm-pano {
   --cell: var(--tm-pano);
 
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--shade-3);
 }
 
 /* the board over the table (Board), as big as its layer lets it be, on
@@ -302,7 +302,7 @@ canvas.tm-cage {
   --cell: var(--tm-board-cell);
 
   background: #173d1b;
-  box-shadow: var(--tm-lift);
+  box-shadow: var(--lift-2);
 }
 
 .tm-pano,
@@ -314,7 +314,7 @@ canvas.tm-cage {
   justify-content: center;
   margin: 0;
   padding: var(--tm-gap);
-  border-radius: var(--tm-radius);
+  border-radius: var(--round-2);
   list-style: none;
 }
 
@@ -333,7 +333,7 @@ canvas.tm-cage {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--shine-3);
   font-size: calc(var(--cell) * var(--tm-text));
   font-variant-numeric: tabular-nums;
 }
@@ -341,14 +341,14 @@ canvas.tm-cage {
 .tm-pano .on,
 .tm-board .on {
   background: #f6ecd0;
-  color: #b71c1c;
+  color: var(--red);
   font-weight: 700;
 }
 
 .tm-pano .last,
 .tm-board .last {
-  background: #ffd54f;
-  color: #3e2723;
+  background: var(--yellow);
+  color: var(--text-wood);
   font-weight: 800;
 }
 
@@ -357,9 +357,9 @@ canvas.tm-cage {
   padding: 0 var(--next-pad);
   border: none;
   border-radius: var(--pill);
-  background: #ffd54f;
-  color: #3e2723;
-  box-shadow: var(--tm-lift);
+  background: var(--yellow);
+  color: var(--text-wood);
+  box-shadow: var(--lift-2);
   font-size: var(--plate-text-big);
   font-weight: 800;
 }
@@ -376,19 +376,19 @@ canvas.tm-cage {
   gap: var(--tm-cell-gap);
   justify-content: start;
   padding: var(--tm-cell-gap);
-  border: calc(var(--cell) * var(--tm-edge)) solid #fffdf5;
-  border-radius: var(--tm-radius);
+  border: calc(var(--cell) * var(--tm-edge)) solid var(--paper);
+  border-radius: var(--round-2);
   outline: var(--tm-line) double var(--card);
   outline-offset: calc(var(--cell) * var(--tm-edge) / -2 - var(--tm-line) / 2);
   background: color-mix(in srgb, var(--card), #000 30%);
-  box-shadow: var(--tm-lift);
+  box-shadow: var(--lift-2);
 }
 
 .tm-blank {
   display: grid;
   place-items: center;
   background: var(--card);
-  color: #fffdf5;
+  color: var(--paper);
   font-size: calc(var(--cell) * var(--tm-box-text));
   font-style: normal;
   font-weight: 700;
@@ -400,8 +400,8 @@ canvas.tm-cage {
   place-items: center;
   padding: 0;
   border: none;
-  background: #fffdf5;
-  color: #3e2723;
+  background: var(--paper);
+  color: var(--text-wood);
   font-size: calc(var(--cell) * var(--tm-text));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -411,23 +411,28 @@ canvas.tm-cage {
 /* covered: a red disc over it, the number still read through */
 .tm-num.on {
   background:
-    radial-gradient(circle closest-side, #c62828 0 82%, transparent 88%),
-    #fffdf5;
+    radial-gradient(circle closest-side, var(--red) 0 82%, transparent 88%),
+    var(--paper);
   color: #fff;
 }
 
 /* your own: a disc over it that hides it, put back where it lay once it's let
    go (Num) */
 .tm-card.mine .tm-num.on {
-  background: #fffdf5;
-  color: #3e2723;
+  background: var(--paper);
+  color: var(--text-wood);
   touch-action: none;
 }
 
 .tm-disc {
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ef5350, #c62828 45%, #8e1b1b);
-  box-shadow: var(--tm-lift);
+  background: radial-gradient(
+    circle at 35% 30%,
+    #ef5350,
+    var(--red) 45%,
+    #8e1b1b
+  );
+  box-shadow: var(--lift-2);
   transition: translate 0.18s ease-out;
 }
 
@@ -440,14 +445,14 @@ canvas.tm-cage {
 .tm-num.on.full {
   background:
     radial-gradient(circle closest-side, #f9a825 0 82%, transparent 88%),
-    #fffdf5;
-  color: #3e2723;
+    var(--paper);
+  color: var(--text-wood);
 }
 
 .tm-num.on.wrong {
   background:
     radial-gradient(circle closest-side, #757575 0 82%, transparent 88%),
-    #fffdf5;
+    var(--paper);
   text-decoration: line-through;
 }
 
@@ -461,7 +466,7 @@ canvas.tm-cage {
   align-items: center;
   gap: var(--apart);
   padding: var(--tm-gap) var(--tm-sign-gap) var(--tm-sign-gap);
-  border-radius: var(--tm-radius);
+  border-radius: var(--round-2);
   color: #fff;
 }
 
@@ -473,7 +478,7 @@ canvas.tm-cage {
 }
 
 .tm-check.won .tm-verdict {
-  color: #ffd54f;
+  color: var(--yellow);
 }
 
 .tm-caller {
@@ -513,7 +518,7 @@ canvas.tm-cage {
 .tm-pick:disabled {
   padding: 0;
   border: none;
-  border-radius: var(--tm-radius);
+  border-radius: var(--round-2);
   background: none;
   box-shadow: none;
   opacity: 1;

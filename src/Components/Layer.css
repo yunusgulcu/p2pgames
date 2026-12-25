@@ -8,8 +8,8 @@
   display: grid;
   place-items: center;
   container: layer / size;
-  border-radius: var(--layer-round);
-  background: rgba(0, 0, 0, 0.3);
+  border-radius: var(--round-3);
+  background: var(--shade-3);
   -webkit-backdrop-filter: blur(var(--layer-blur));
   backdrop-filter: blur(var(--layer-blur));
   pointer-events: none;

@@ -8,9 +8,9 @@
   gap: var(--apart);
   width: max-content;
   padding: var(--bk-ask-pad);
-  border-radius: var(--said-round);
-  background: rgba(0, 0, 0, 0.45);
-  box-shadow: 0 0 0 var(--next-edge) #ffd54f;
+  border-radius: var(--round-3);
+  background: var(--shade-4);
+  box-shadow: 0 0 0 var(--next-edge) var(--yellow);
   font-size: var(--bk-asks);
   line-height: 1.2;
   text-align: center;
@@ -29,7 +29,7 @@
   padding: 0;
   border: none;
   border-radius: var(--pill);
-  background: #757575;
+  background: var(--grey);
   color: #fff;
   font-size: var(--bk-asks);
   font-weight: 700;
@@ -40,20 +40,20 @@
   min-width: var(--nc-done);
   height: var(--chip);
   border-radius: var(--pill);
-  background: #ffc928;
+  background: var(--yellow-deep);
   color: #3b2a00;
   font-size: var(--bk-asks);
   font-weight: 700;
 }
 
 .bk-bury:disabled {
-  background: #757575;
+  background: var(--grey);
   color: #fff;
 }
 
 @media (hover: hover) {
   .bk-bids button:hover {
-    background: #ffc928;
+    background: var(--yellow-deep);
     color: #3e2c00;
   }
 }

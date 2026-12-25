@@ -7,16 +7,16 @@
   border-radius: calc(var(--t) * var(--rack-round));
   background: var(--grain), linear-gradient(#c99560, #9b6536);
   box-shadow:
-    var(--rack-lift),
-    inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.35);
+    var(--lift-3),
+    inset 0 var(--hairline) 0 var(--shine-3);
 }
 
 /* whose turn it is: a soft glow around your rack */
 .rack.turn {
   box-shadow:
-    0 0 var(--glow-blur) var(--glow-spread) rgba(255, 213, 79, 0.55),
-    var(--rack-lift),
-    inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.35);
+    var(--turn-glow),
+    var(--lift-3),
+    inset 0 var(--hairline) 0 var(--shine-3);
 }
 
 .rack > .top,
@@ -28,16 +28,16 @@
   padding-bottom: calc(var(--t) * var(--ledge));
   box-shadow:
     inset 0 calc(var(--t) * var(--ledge-face) * -1) 0 #6f4321,
-    inset 0 calc(var(--t) * var(--ledge) * -1) 0 rgba(255, 255, 255, 0.18),
+    inset 0 calc(var(--t) * var(--ledge) * -1) 0 var(--shine-2),
     var(--ledge-shade);
 }
 
 /* where a tile dragged over your rack will land */
 .rack .slot.over {
-  outline: var(--drop-line) dashed rgba(255, 255, 255, 0.95);
+  outline: var(--drop-line) dashed var(--shine-5);
   outline-offset: var(--g1);
-  border-radius: var(--g3);
-  background: rgba(255, 255, 255, 0.18);
+  border-radius: var(--round-2);
+  background: var(--shine-2);
 }
 
 /* a tile held over your rack: the tiles in its way slide aside to where it

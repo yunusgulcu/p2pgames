@@ -33,7 +33,7 @@
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
-  text-shadow: var(--st-shade);
+  text-shadow: var(--lift-1);
 }
 
 .tb-back {
@@ -45,7 +45,7 @@
 .tb-board.ready::after {
   content: "";
   border-radius: inherit;
-  box-shadow: var(--st-glow) #ffd54f;
+  box-shadow: var(--ready-glow);
   animation: tb-call 1.2s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -53,7 +53,7 @@
 /* the frame of a wooden one */
 .tb-wood {
   display: grid;
-  border-radius: var(--tm-gap);
+  border-radius: var(--round-3);
   background:
     repeating-linear-gradient(
       91deg,

@@ -1,13 +1,13 @@
 /* newly laid or added, till someone else lays or adds (Meld,
    AmericanoTable.jsx): each such tile edged yellow */
 .meld .tile.new {
-  outline: var(--next-edge) solid rgba(255, 213, 79, 0.95);
+  outline: var(--next-edge) solid var(--glow-lit);
   outline-offset: calc(-1 * var(--next-edge));
 }
 
 /* where the okey you took goes back, till you've opened (okeyPlaces,
    okey.js): the blue of what's still waiting */
 .meld .tile.okey-place {
-  outline: calc(2 * var(--next-edge)) solid #1e90ff;
-  box-shadow: 0 0 var(--glow-spread) var(--next-edge) #1e90ff;
+  outline: calc(2 * var(--next-edge)) solid var(--blue);
+  box-shadow: 0 0 var(--g3) var(--next-edge) var(--blue);
 }

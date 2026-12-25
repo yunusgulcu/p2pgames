@@ -29,8 +29,8 @@
   place-items: center;
   width: var(--nc-letter);
   height: var(--nc-letter);
-  border-radius: var(--tm-gap);
-  background: linear-gradient(160deg, #3a5fc4, #1f3d99 60%, #17307c);
+  border-radius: var(--round-3);
+  background: linear-gradient(160deg, #3a5fc4, var(--pen-blue) 60%, #17307c);
   color: #fff;
   font-size: var(--nc-big);
   font-weight: 800;
@@ -66,13 +66,13 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: #1f3d99;
+  color: var(--pen-blue);
   font-size: var(--nc-word);
   font-weight: 700;
 }
 
 .nc-form input:focus {
-  border-color: #1f3d99;
+  border-color: var(--pen-blue);
   outline: none;
 }
 
@@ -82,7 +82,7 @@
   min-width: var(--nc-done);
   height: var(--tap);
   border-radius: var(--pill);
-  background: #1b5e20;
+  background: var(--green);
   color: #fff;
   font-size: var(--nc-word);
   font-weight: 700;
@@ -107,7 +107,7 @@
 }
 
 .nc-words thead th {
-  color: #26221c;
+  color: var(--text);
   text-align: center;
 }
 
@@ -127,7 +127,7 @@
   height: var(--nc-row);
   padding: 0 var(--wt-pad);
   background: none;
-  color: #1f3d99;
+  color: var(--pen-blue);
   font-size: var(--nc-said);
   font-weight: 700;
   line-height: 1;
@@ -145,7 +145,7 @@
 }
 
 .nc-words td button.out span {
-  color: #b8322a;
+  color: var(--pen-red);
   text-decoration: line-through;
 }
 

@@ -59,7 +59,7 @@
   min-width: var(--dg-pick);
   height: var(--sd-tap);
   border-radius: var(--pill);
-  background: #1f3d99;
+  background: var(--pen-blue);
   color: #fff;
   font-size: var(--nc-word);
   font-weight: 700;
@@ -76,16 +76,16 @@
   display: grid;
   place-items: center;
   padding: 0;
-  border: var(--ms-line) solid #fffdf8;
+  border: var(--ms-line) solid var(--paper);
   border-radius: 50%;
   background: var(--ink);
-  color: #26221c;
+  color: var(--text);
   font-size: var(--nc-word);
   line-height: 1;
 }
 
 .dg-pens button[aria-pressed="true"] {
-  outline: var(--cursor-ring) solid #ffd54f;
+  outline: var(--cursor-ring) solid var(--yellow);
 }
 
 /* a rubber's two colours */
@@ -94,7 +94,7 @@
 }
 
 .dg-pens .word {
-  background: #fffdf8;
+  background: var(--paper);
 }
 
 .dg-pens .word:disabled {
@@ -105,10 +105,10 @@
   width: 100%;
   height: var(--tap);
   padding: 0 var(--tm-gap);
-  border: var(--drop-line) solid #1f3d99;
+  border: var(--drop-line) solid var(--pen-blue);
   border-radius: var(--pill);
   background: #fff;
-  color: #1f3d99;
+  color: var(--pen-blue);
   font-size: var(--nc-word);
   font-weight: 700;
 }
@@ -135,11 +135,11 @@
 
 .dg-said li b {
   padding: 0 var(--wt-pad);
-  border-radius: var(--wt-pad);
+  border-radius: var(--round-1);
 }
 
 .dg-said .right {
-  color: #b9f6ca;
+  color: var(--mint);
 }
 
 @media (orientation: portrait) {

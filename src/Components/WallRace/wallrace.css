@@ -5,7 +5,7 @@
   grid-area: 1 / 1;
   width: var(--wt-board);
   height: var(--wt-board);
-  border-radius: var(--tm-gap);
+  border-radius: var(--round-3);
   background: radial-gradient(
     ellipse at 30% 20%,
     #7d4a26,
@@ -61,12 +61,12 @@
 }
 
 .wr-wall.last {
-  stroke: #ffd54f;
+  stroke: var(--yellow);
   stroke-width: 0.07;
 }
 
 .wr-wall.aim {
-  fill: #ffd54f;
+  fill: var(--yellow);
   opacity: 0.85;
   pointer-events: none;
 }

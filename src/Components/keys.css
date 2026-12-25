@@ -1,4 +1,4 @@
-/* the keys a game's played by (HowToPlay.jsx): a key a line, what it does
+/* the keys (index.css) a game's played by (HowToPlay.jsx): a key a line, what it does
    beside it */
 .key-list {
   display: grid;
@@ -10,14 +10,6 @@
 }
 
 .key-list dt {
-  padding: 0 var(--apart);
-  border: var(--hairline) solid #c8c8c8;
-  border-bottom-width: var(--next-edge);
-  border-radius: var(--seat-gap);
-  background: #f4f4f4;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-weight: 600;
-  white-space: nowrap;
   justify-self: start;
 }
 

@@ -24,7 +24,7 @@
 .tb-cube .shadow {
   margin: -8%;
   border-radius: 30%;
-  background: radial-gradient(rgba(0, 0, 0, 0.6), transparent 70%);
+  background: radial-gradient(var(--shade-5), transparent 70%);
   rotate: var(--rz);
   translate: var(--cube-shade);
   animation: cube-shade var(--dur) linear var(--delay) backwards;
@@ -74,7 +74,7 @@
 }
 
 .tb-cube.used i {
-  background: #6a6a6a;
+  background: var(--grey);
 }
 
 /* in from the thrower's side, slowing at each bounce till it stops */

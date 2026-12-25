@@ -1,4 +1,12 @@
-/* a button's key on its corner, inside the screen's edge */
+/* a button's key on its corner, so it widens nothing (its look, index.css) */
+:is(.board, .tb-fit) kbd {
+  position: absolute;
+  z-index: 6;
+  top: calc(-1 * var(--g3));
+  right: calc(-1 * var(--g3));
+}
+
+/* and inside the screen's edge */
 .top-row > div kbd {
   top: max(var(--t) * var(--s3) * -1, var(--key-edge) - var(--edge));
   right: 0;

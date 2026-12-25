@@ -1,6 +1,6 @@
 /* Dots and boxes on the paper (tictactoe.css), in hundredths of its width */
 .db-dot {
-  fill: #333;
+  fill: var(--text-soft);
 }
 
 .tt-ink .db-line {

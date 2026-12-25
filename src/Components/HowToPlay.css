@@ -4,7 +4,7 @@
   display: grid;
   place-items: center;
   padding: var(--g7);
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--shade-4);
 }
 
 .how-to .card {
@@ -12,10 +12,10 @@
   max-height: 100%;
   overflow-y: auto;
   padding: var(--how-pad);
-  border-radius: var(--layer-round);
+  border-radius: var(--round-3);
   background: #fff;
-  color: #222;
-  box-shadow: var(--how-lift);
+  color: var(--text);
+  box-shadow: var(--lift-3);
 }
 
 .how-to h2 {
@@ -41,8 +41,8 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: #eee;
-  color: #222;
+  background: var(--paper-grey);
+  color: var(--text);
   font-size: var(--how-title);
   line-height: 1;
   box-shadow: none;

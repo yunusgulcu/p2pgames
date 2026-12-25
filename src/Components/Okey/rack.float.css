@@ -17,7 +17,7 @@
       calc(var(--t) * var(--cap-wide)) 100% no-repeat,
     linear-gradient(90deg, #3e200c, #5a3015 15%, #8a5629) right /
       calc(var(--t) * var(--cap-wide)) 100% no-repeat;
-  filter: drop-shadow(var(--cap-lift) rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(var(--cap-lift) var(--shade-3));
 }
 
 /* on your turn a bar along the ledge under the last line (the tiles reach the
@@ -40,8 +40,8 @@
   right: calc(var(--t) * var(--rack-cap));
   bottom: calc(var(--t) * var(--bar-up));
   height: calc(var(--t) * var(--bar-tall));
-  border-radius: var(--bar-round);
-  background: #ffd54f;
+  border-radius: var(--round-1);
+  background: var(--yellow);
   transform-origin: left;
   animation: fill var(--wait) linear;
 }

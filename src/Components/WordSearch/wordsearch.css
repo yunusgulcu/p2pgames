@@ -23,7 +23,7 @@
   padding: 0;
   background: none;
   box-shadow: none;
-  color: #26221c;
+  color: var(--text);
   font-size: var(--ws-text);
   font-weight: 700;
   line-height: 1;
@@ -45,7 +45,7 @@
 .ws-words li {
   padding: var(--ws-word) var(--tm-gap);
   border-radius: var(--pill);
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--shade-3);
   font-size: var(--cd-says);
   font-weight: 700;
   line-height: 1.2;

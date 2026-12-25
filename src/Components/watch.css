@@ -2,7 +2,7 @@
    then Accept and Decline, each a finger's size, on a plate as a ready
    check's (ReadyCheck.css); div., over the toast's own white */
 div.watch-plate {
-  background: rgba(0, 0, 0, 0.8);
+  background: var(--shade-6);
   color: #fff;
   font-size: var(--plate-says);
 }
@@ -28,13 +28,13 @@ div.watch-plate {
   border: 0;
   border-radius: var(--pill);
   background: #fff;
-  color: #1b5e20;
+  color: var(--green);
   font-size: inherit;
   font-weight: 700;
 }
 
 .watch-ask button:last-child {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--shine-2);
   color: #fff;
 }
 

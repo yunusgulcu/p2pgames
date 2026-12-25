@@ -4,8 +4,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--hint-pad);
-  border-radius: var(--hint-round);
-  background: rgba(0, 0, 0, 0.6);
+  border-radius: var(--round-3);
+  background: var(--shade-5);
   color: #fff;
   font-size: var(--hint-text);
   line-height: 1.2;

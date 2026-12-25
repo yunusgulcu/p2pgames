@@ -5,7 +5,7 @@
   grid-template-columns: repeat(9, var(--sd-square));
   grid-template-rows: repeat(9, var(--sd-square));
   padding: var(--sd-edge);
-  background: #26221c;
+  background: var(--text);
 }
 
 .sd-square,
@@ -17,8 +17,8 @@
   border: 0 solid #a59c8d;
   border-width: 0 var(--hairline) var(--hairline) 0;
   border-radius: 0;
-  background: #fffdf8;
-  color: #1f3d99;
+  background: var(--paper);
+  color: var(--pen-blue);
   font-size: var(--sd-digit);
   font-weight: 500;
   line-height: 1;
@@ -26,16 +26,16 @@
 
 /* the boxes of nine, a thick line between */
 .sd-square:nth-child(3n):not(:nth-child(9n)) {
-  border-right: var(--sd-edge) solid #26221c;
+  border-right: var(--sd-edge) solid var(--text);
 }
 
 .sd-square:nth-child(n + 19):nth-child(-n + 27),
 .sd-square:nth-child(n + 46):nth-child(-n + 54) {
-  border-bottom: var(--sd-edge) solid #26221c;
+  border-bottom: var(--sd-edge) solid var(--text);
 }
 
 .sd-square.given {
-  color: #26221c;
+  color: var(--text);
   font-weight: 700;
 }
 
@@ -53,11 +53,11 @@
 
 .sd-square.twice {
   background: #ffd3cc;
-  color: #c62828;
+  color: var(--red);
 }
 
 .sd-square.at {
-  background: #ffd54f;
+  background: var(--yellow);
 }
 
 .sd-notes {
@@ -86,9 +86,9 @@
   display: grid;
   place-items: center;
   padding: 0;
-  border-radius: var(--apart);
-  background: #fffdf8;
-  color: #1f3d99;
+  border-radius: var(--round-2);
+  background: var(--paper);
+  color: var(--pen-blue);
   font-size: var(--sd-digit);
   font-weight: 700;
   line-height: 1;
@@ -103,7 +103,7 @@
 }
 
 .sd-pad .pencil[aria-pressed="true"] {
-  background: #ffd54f;
+  background: var(--yellow);
 }
 
 @media (orientation: portrait) {

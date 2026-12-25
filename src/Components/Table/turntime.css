@@ -3,7 +3,7 @@
 .tb-time {
   height: var(--time-tall);
   border-radius: var(--pill);
-  background: #ffd54f;
+  background: var(--yellow);
   transform-origin: left;
   animation: tb-time var(--wait) var(--gone) linear both;
 }

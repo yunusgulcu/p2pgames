@@ -78,7 +78,7 @@
 .go-board.black {
   --stone: radial-gradient(
     circle at 35% 30%,
-    #6a6a6a,
+    var(--grey),
     #1c1c1c 45%,
     #050505 100%
   );
@@ -103,7 +103,7 @@
 .go-stone.last::after {
   content: "";
   margin: 30%;
-  border: var(--go-ring) solid #c62828;
+  border: var(--go-ring) solid var(--red);
   border-radius: 50%;
 }
 
@@ -145,7 +145,7 @@
 
 .go-own.white {
   background: #fff;
-  box-shadow: 0 0 0 var(--hairline) rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 var(--hairline) var(--shade-3);
 }
 
 /* where a stone can go, the stone to come there under a mouse */
@@ -184,7 +184,7 @@
 .go-board.ready::after {
   content: "";
   border-radius: inherit;
-  box-shadow: var(--go-glow) #ffd54f;
+  box-shadow: var(--ready-glow);
   animation: tb-call 1.2s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -233,7 +233,7 @@
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
-  text-shadow: var(--st-shade);
+  text-shadow: var(--lift-1);
 }
 
 @container (aspect-ratio < 1) {
@@ -294,7 +294,12 @@
 }
 
 .go-bowl.black {
-  --stone: radial-gradient(circle at 35% 30%, #6a6a6a, #1c1c1c 45%, #050505);
+  --stone: radial-gradient(
+    circle at 35% 30%,
+    var(--grey),
+    #1c1c1c 45%,
+    #050505
+  );
 }
 
 .go-bowl.white {
@@ -316,8 +321,8 @@
 .go-bowl span {
   padding: 0 var(--go-pass-in);
   border-radius: var(--pill);
-  background: rgba(255, 255, 255, 0.9);
-  color: #1b5e20;
+  background: var(--shine-5);
+  color: var(--green);
   font-size: var(--go-pass);
   font-weight: 700;
 }

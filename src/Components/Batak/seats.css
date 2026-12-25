@@ -115,7 +115,7 @@
   height: var(--bk-count-tall);
   padding: 0 var(--bk-count-pad);
   border-radius: var(--pill);
-  background: #1c1c1c;
+  background: var(--text);
   font-size: var(--bk-count-text);
   font-weight: 800;
 }
@@ -139,14 +139,14 @@
   flex: none;
   width: var(--bk-trumps);
   height: var(--bk-trumps-tall);
-  border: var(--hairline) solid #bbb;
+  border: var(--hairline) solid var(--grey-soft);
   border-radius: var(--bk-trumps-round);
-  background: #fffdf8;
-  color: #1c1c1c;
+  background: var(--paper);
+  color: var(--text);
   font-size: var(--bk-trumps-text);
   line-height: 1;
   rotate: -8deg;
-  box-shadow: var(--bk-trumps-lift);
+  box-shadow: var(--lift-2);
 }
 
 .bk-at > .tb-trophy {
@@ -161,16 +161,16 @@
   width: var(--chip);
   height: var(--chip);
   padding: 0;
-  border: calc(var(--chip) * var(--bk-chip-edge)) dashed #2e7d32;
+  border: calc(var(--chip) * var(--bk-chip-edge)) dashed var(--green-mid);
   border-radius: 50%;
-  background: #fffdf8;
-  color: #1b5e20;
+  background: var(--paper);
+  color: var(--green);
   font-size: calc(var(--chip) * var(--bk-chip-text));
   font-weight: 800;
   line-height: 1;
   box-shadow:
-    0 0 0 var(--g1) #fffdf8,
-    var(--bk-chip-lift);
+    0 0 0 var(--g1) var(--paper),
+    var(--lift-2);
   transition:
     translate 0.15s,
     box-shadow 0.15s;
@@ -180,22 +180,22 @@
   width: calc(var(--chip) * var(--bk-gold));
   height: calc(var(--chip) * var(--bk-gold));
   border-color: #fff3c4;
-  background: #ffc928;
+  background: var(--yellow-deep);
   color: #3e2c00;
   font-size: calc(var(--chip) * var(--bk-gold-text));
   box-shadow:
-    0 0 0 var(--g1) #ffc928,
-    var(--bk-chip-lift);
+    0 0 0 var(--g1) var(--yellow-deep),
+    var(--lift-2);
 }
 
 .bk-chip.pass {
-  border-color: #bdbdbd;
-  background: #757575;
+  border-color: var(--grey-soft);
+  background: var(--grey);
   color: #fff;
   font-size: calc(var(--chip) * var(--bk-pass-text));
   box-shadow:
-    0 0 0 var(--g1) #757575,
-    var(--bk-chip-lift);
+    0 0 0 var(--g1) var(--grey),
+    var(--lift-2);
 }
 
 /* the four suits to name trumps from, as cards, a finger's size at least */
@@ -210,25 +210,25 @@
   width: var(--sw);
   height: calc(var(--sw) * var(--card-tall));
   padding: 0;
-  border: var(--hairline) solid #bbb;
+  border: var(--hairline) solid var(--grey-soft);
   border-radius: var(--bk-suit-round);
-  background: #fffdf8;
+  background: var(--paper);
   font-size: var(--bk-suit-text);
   line-height: 1;
-  box-shadow: var(--bk-suit-lift);
+  box-shadow: var(--lift-2);
   transition:
     translate 0.15s,
     box-shadow 0.15s;
 }
 
 .bk-suits .cd-suit:not(.red) {
-  color: #1c1c1c;
+  color: var(--text);
 }
 
 .bk-suits button:enabled:hover {
   translate: 0 calc(-1 * var(--bk-suit-up));
   border-color: #e0a800;
   box-shadow:
-    0 0 0 var(--cursor-ring) #ffd54f,
-    var(--bk-suit-high);
+    0 0 0 var(--cursor-ring) var(--yellow),
+    var(--lift-3);
 }

@@ -33,7 +33,7 @@ button {
   font-size: var(--field-text);
   font-family: inherit;
   border: none;
-  border-radius: var(--apart);
+  border-radius: var(--round-2);
   padding: var(--field-pad);
   box-shadow: var(--field-lift);
   background-color: white;
@@ -42,7 +42,7 @@ button {
 }
 
 button {
-  color: #3992ff;
+  color: var(--blue);
   font-weight: 500;
 }
 
@@ -113,8 +113,8 @@ button:active {
   line-height: 1;
   white-space: nowrap;
   color: #fff;
-  background: rgba(0, 0, 0, 0.38);
-  box-shadow: var(--btn-lift);
+  background: var(--shade-4);
+  box-shadow: var(--lift-2);
   -webkit-backdrop-filter: blur(var(--btn-blur));
   backdrop-filter: blur(var(--btn-blur));
 }
@@ -131,6 +131,27 @@ button:active {
   padding: 0;
 }
 
+/* a key: a white keycap, on its button's corner (TopRow.float.css) or in
+   how to play's list (keys.css); the table menu hides a table's (useKeyHints) */
+:is(.board, .tb-fit) kbd,
+.key-list dt {
+  display: block;
+  padding: 0 var(--g2);
+  border-radius: var(--round-1);
+  background: #fff;
+  color: var(--text-soft);
+  box-shadow: var(--lift-1);
+  font-family: inherit;
+  font-size: var(--key-text);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+:is(.board, .tb-fit).no-keys kbd {
+  display: none;
+}
+
 /* the icon half the button, as it shrinks with the table's (20px of 40px
    elsewhere) */
 .corner button svg {
@@ -145,7 +166,7 @@ button:active {
 }
 
 i {
-  color: #818181;
+  color: var(--grey);
 }
 
 /* the tables' felt (board.css, table.css) from the first frame, so a room

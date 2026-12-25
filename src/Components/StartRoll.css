@@ -24,7 +24,7 @@
 
 /* whose throw it is, then who starts */
 .roll-seat.up {
-  background: #ffd54f;
+  background: var(--yellow);
   color: #000;
 }
 

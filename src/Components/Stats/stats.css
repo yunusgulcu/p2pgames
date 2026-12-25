@@ -30,12 +30,12 @@
   justify-content: space-between;
   gap: var(--g4);
   padding: var(--g1) 0;
-  border-bottom: var(--hairline) solid #eee;
+  border-bottom: var(--hairline) solid var(--paper-grey);
 }
 
 .dialog.stats dt {
   font-weight: 400;
-  color: #666;
+  color: var(--grey);
 }
 
 .dialog.stats dd {

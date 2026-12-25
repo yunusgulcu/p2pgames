@@ -80,7 +80,7 @@
   gap: var(--g4);
   margin: var(--g4) calc(-1 * var(--g7)) 0;
   padding: var(--g5) var(--g7);
-  border-top: var(--hairline) solid #eee;
+  border-top: var(--hairline) solid var(--paper-grey);
   background: #fff;
 }
 
@@ -88,8 +88,8 @@
   height: var(--start-tall);
   padding: 0 var(--start-pad);
   border: none;
-  border-radius: var(--g3);
+  border-radius: var(--round-2);
   font-weight: 700;
   color: #fff;
-  background: #2e7d32;
+  background: var(--green-mid);
 }

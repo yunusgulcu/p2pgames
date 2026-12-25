@@ -61,5 +61,5 @@
 /* a card picked ahead, played once it's your turn (Cards/pick.js) */
 .bk-hand .cd-card.picked {
   translate: 0 calc(-1 * var(--bk-raise));
-  box-shadow: 0 0 0 var(--cursor-ring) #ffd54f;
+  box-shadow: 0 0 0 var(--cursor-ring) var(--yellow);
 }

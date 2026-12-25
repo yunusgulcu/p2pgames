@@ -71,7 +71,7 @@
   margin: 34%;
   border: var(--ck-dash) dashed #a87b00;
   border-radius: 50%;
-  background: rgba(255, 213, 79, 0.7);
+  background: var(--glow-lit);
 }
 
 /* a hop seen happen slides, over the pieces standing */
@@ -94,7 +94,7 @@
   height: 44%;
   border: var(--ck-crown) solid #d9a520;
   border-radius: 50%;
-  box-shadow: 0 0 var(--ck-crown-shade) rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 var(--ck-crown-shade) var(--shade-3);
 }
 
 /* a side: its word, the modes and Undo, as Go's (go.css) */
@@ -137,7 +137,7 @@
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
-  text-shadow: var(--st-shade);
+  text-shadow: var(--lift-1);
 }
 
 .ck-undo {

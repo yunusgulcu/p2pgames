@@ -46,8 +46,8 @@
   border-radius: var(--r) var(--r) 0 0;
   background: var(--grain), linear-gradient(#d8a76f, #c99560);
   color: #4a2810;
-  text-shadow: 0 var(--hairline) 0 rgba(255, 255, 255, 0.35);
-  box-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.3);
+  text-shadow: 0 var(--hairline) 0 var(--shine-3);
+  box-shadow: inset 0 var(--hairline) 0 var(--shine-3);
   font-size: calc(var(--t) * var(--s4));
 }
 
@@ -56,8 +56,8 @@
    its tea glass) */
 .foot > .playerName:has(+ .rack.turn) {
   box-shadow:
-    inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.3),
-    0 0 var(--glow-blur) var(--glow-spread) rgba(255, 213, 79, 0.55);
+    inset 0 var(--hairline) 0 var(--shine-3),
+    var(--turn-glow);
   clip-path: inset(calc(-1 * var(--glow-reach)) -100% 0);
 }
 
@@ -80,7 +80,7 @@
 }
 
 .foot > .playerName:has(+ .rack.turn) .badge {
-  background: #ffd54f;
+  background: var(--yellow);
   color: #3a2600;
 }
 

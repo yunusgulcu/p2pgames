@@ -24,10 +24,10 @@
   place-items: center;
   min-height: var(--next-tall);
   padding: 0 var(--next-pad);
-  border: var(--next-edge) solid #1b5e20;
+  border: var(--next-edge) solid var(--green);
   border-radius: var(--pill);
   background: #fff;
-  color: #1b5e20;
+  color: var(--green);
   font-size: var(--plate-text-big);
   white-space: nowrap;
   animation: ready-pulse 1.6s ease-out infinite;
@@ -35,7 +35,7 @@
 
 .tb-next b.pressed {
   border-color: #fff;
-  background: #2e7d32;
+  background: var(--green-mid);
   color: #fff;
   animation: none;
 }
@@ -50,7 +50,7 @@
 .tb-next i {
   padding: 0 var(--apart);
   border-radius: var(--pill);
-  background: rgba(0, 0, 0, 0.7);
+  background: var(--shade-5);
   color: #fff;
   font-size: var(--plate-text);
   font-style: normal;

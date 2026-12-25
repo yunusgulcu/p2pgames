@@ -48,11 +48,11 @@
   place-items: center;
   border-radius: inherit;
   backface-visibility: hidden;
-  box-shadow: var(--wt-lift);
+  box-shadow: var(--lift-1);
 }
 
 .mm-back {
-  border: var(--mm-ring) solid #fffdf8;
+  border: var(--mm-ring) solid var(--paper);
   background: repeating-linear-gradient(
     45deg,
     #1f4e79 0 var(--mm-stripe),
@@ -61,8 +61,8 @@
 }
 
 .mm-face {
-  background: #fffdf8;
-  color: #222;
+  background: var(--paper);
+  color: var(--text);
   font-size: var(--mm-picture);
   font-weight: 400;
   line-height: 1;

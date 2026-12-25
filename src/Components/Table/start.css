@@ -2,10 +2,10 @@
 .tb-start {
   min-height: var(--next-tall);
   padding: 0 var(--next-pad);
-  border: var(--next-edge) solid #1b5e20;
+  border: var(--next-edge) solid var(--green);
   border-radius: var(--pill);
   background: #fff;
-  color: #1b5e20;
+  color: var(--green);
   font-size: var(--plate-text-big);
   font-weight: 700;
 }

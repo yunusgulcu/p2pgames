@@ -11,14 +11,6 @@
   position: relative;
 }
 
-/* a key on its button's corner (table.css) */
-.tb-fit kbd {
-  position: absolute;
-  z-index: 1;
-  top: calc(-1 * var(--g3));
-  right: calc(-1 * var(--g3));
-}
-
 /* a face's ring (Ring), --ring out from it, the arcs half that thick */
 .tb-face .tb-ring {
   position: absolute;

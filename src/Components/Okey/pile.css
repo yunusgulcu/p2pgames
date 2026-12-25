@@ -27,8 +27,8 @@
   rotate: 8deg;
   box-shadow:
     var(--latest-edge) #cbb68a,
-    var(--picked-ring) #ffd54f,
-    var(--latest-glow) rgba(255, 213, 79, 0.9);
+    var(--picked-ring) var(--yellow),
+    var(--latest-glow) var(--glow-lit);
 }
 
 /* a discard already taken, still shown a moment: turned as it lay, faded by
@@ -40,7 +40,7 @@
 
 /* a caught discard (işler taş) can't be taken */
 .caught .tile {
-  outline: var(--over-line) solid #e53935;
+  outline: var(--over-line) solid var(--red-bright);
 }
 
 /* your out-of-turn take, until the current player discards */
@@ -49,7 +49,7 @@
 }
 
 .ghost .tile {
-  outline: var(--drop-line) dashed #1e90ff;
+  outline: var(--drop-line) dashed var(--blue);
 }
 
 /* spread out to look through: how wide, so that every pile spread at once
@@ -63,6 +63,6 @@
   max-width: calc(var(--t) * var(--spread-wide));
   padding: calc(var(--t) * var(--s2));
   border-radius: calc(var(--t) * var(--spread-round));
-  background: rgba(0, 0, 0, 0.55);
-  box-shadow: var(--spread-lift);
+  background: var(--shade-5);
+  box-shadow: var(--lift-3);
 }

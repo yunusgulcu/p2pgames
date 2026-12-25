@@ -9,9 +9,9 @@
   width: var(--die);
   height: var(--die);
   padding: 0;
-  border: var(--drop-line) solid var(--seat, rgba(255, 255, 255, 0.4));
-  border-radius: var(--apart);
-  background: rgba(0, 0, 0, 0.3);
+  border: var(--drop-line) solid var(--seat, var(--shine-3));
+  border-radius: var(--round-2);
+  background: var(--shade-3);
   opacity: 1;
 }
 
@@ -20,7 +20,7 @@
 }
 
 .tb-die.yours {
-  outline: var(--cursor-ring) solid #ffd54f;
+  outline: var(--cursor-ring) solid var(--yellow);
 }
 
 /* upright: beside the words */

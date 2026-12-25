@@ -115,7 +115,7 @@
   padding: var(--left-pad);
   border: var(--g1) solid #fff;
   border-radius: var(--left-round);
-  background: #222;
+  background: var(--text);
   color: #fff;
   text-shadow: none;
   font-size: calc(var(--t) * var(--s3));
@@ -130,7 +130,7 @@
 }
 
 .tilesLeft.last {
-  background: #e53935;
+  background: var(--red-bright);
 }
 
 .avatar .tilesLeft {
@@ -149,7 +149,7 @@
   height: var(--partner);
   border: var(--g1) solid #fff;
   border-radius: 50%;
-  background: #2e7d32;
+  background: var(--green-mid);
   font-size: calc(var(--t) * var(--s3));
   line-height: 1;
 }
@@ -160,7 +160,7 @@
    drink (TeaGlass.jsx). */
 .glass {
   position: absolute;
-  filter: drop-shadow(var(--glass-lift) rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(var(--glass-lift) var(--shade-4));
 }
 
 /* at the seats whose turn it isn't, kept laid out for when it is */

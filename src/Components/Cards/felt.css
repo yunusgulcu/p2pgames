@@ -31,12 +31,12 @@
   justify-self: center;
   width: var(--cd-table);
   margin: var(--cd-inlay) 0;
-  border: var(--cd-line) solid rgba(255, 255, 255, 0.22);
+  border: var(--cd-line) solid var(--shine-2);
   border-radius: var(--cd-round);
   background: radial-gradient(
     ellipse at 50% 40%,
-    rgba(255, 255, 255, 0.07),
-    rgba(0, 0, 0, 0.1)
+    var(--shine-1),
+    var(--shade-1)
   );
   box-shadow: var(--cd-sunk);
 }
@@ -90,7 +90,7 @@
 }
 
 .cd-hand .cd-card.picked {
-  outline: var(--cursor-ring) solid #ffd54f;
+  outline: var(--cursor-ring) solid var(--yellow);
   translate: 0 calc(-1 * var(--apart));
 }
 
@@ -112,7 +112,7 @@
   justify-items: center;
   gap: var(--wt-pad);
   padding: var(--wt-pad);
-  border-radius: var(--apart);
+  border-radius: var(--round-2);
 }
 
 .cd-row.small {
@@ -121,7 +121,7 @@
 
 .cd-row.lit {
   background: rgba(255, 213, 79, 0.25);
-  box-shadow: var(--cd-lit) #ffd54f;
+  box-shadow: var(--cd-lit) var(--yellow);
 }
 
 .cd-cards {
@@ -138,7 +138,7 @@
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
-  text-shadow: var(--st-shade);
+  text-shadow: var(--lift-1);
 }
 
 .cd-slot {
@@ -146,8 +146,8 @@
   place-items: center;
   width: var(--cw);
   height: var(--cd-high);
-  border-radius: var(--apart);
-  background: rgba(0, 0, 0, 0.18);
+  border-radius: var(--round-2);
+  background: var(--shade-2);
 }
 
 /* what's being played, over it */
@@ -157,25 +157,25 @@
   gap: var(--wt-pad);
   padding: var(--wt-pad) var(--tm-gap);
   border-radius: var(--pill);
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--shade-4);
   font-size: var(--cd-says);
   font-weight: 700;
 }
 
 .cd-pill .cd-suit {
   padding: 0 var(--wt-pad);
-  border-radius: var(--wt-pad);
-  background: #fffdf8;
-  color: #1c1c1c;
+  border-radius: var(--round-1);
+  background: var(--paper);
+  color: var(--text);
 }
 
 .cd-pill .cd-suit.red {
-  color: #c62828;
+  color: var(--red);
 }
 
 .cd-pill.good,
 .cd-word .good {
-  color: #b9f6ca;
+  color: var(--mint);
 }
 
 .cd-pill.bad,
@@ -197,19 +197,19 @@
   height: var(--tap);
   padding: 0 var(--tm-gap);
   border-radius: var(--pill);
-  background: #fffdf8;
-  color: #1b5e20;
+  background: var(--paper);
+  color: var(--green);
   font-size: var(--cd-act-text);
   font-weight: 700;
 }
 
 .cd-acts button.main {
-  background: #ffd54f;
-  color: #1c1c1c;
+  background: var(--yellow);
+  color: var(--text);
 }
 
 .cd-acts button.bad {
-  color: #c62828;
+  color: var(--red);
 }
 
 .cd-acts button:disabled {
@@ -222,7 +222,7 @@
   border: 0;
   background: none;
   box-shadow: none;
-  accent-color: #ffd54f;
+  accent-color: var(--yellow);
 }
 
 /* a phone's side: the buttons in one row, there's no height for two */

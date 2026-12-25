@@ -13,17 +13,17 @@
   flex: none;
   display: grid;
   place-items: center;
-  border: calc(var(--t) * var(--avatar-edge)) solid rgba(255, 255, 255, 0.9);
+  border: calc(var(--t) * var(--avatar-edge)) solid var(--shine-5);
   border-radius: 50%;
   background: var(--c);
-  box-shadow: var(--avatar-lift);
+  box-shadow: var(--lift-2);
   color: #fff;
   font-weight: 700;
 }
 
 .avatar.empty {
   border-style: dashed;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--shade-2);
 }
 
 /* small enough that with the name under it a seat is about as tall as the
@@ -42,7 +42,7 @@
   height: max(calc(var(--t) * var(--avatar)), var(--tap));
   padding: 0;
   background: #fff;
-  color: #1b5e20;
+  color: var(--green);
   font-size: calc(var(--t) * var(--sit-text));
   line-height: 1;
 }
@@ -52,7 +52,7 @@
   margin: 0;
   padding: calc(var(--t) * var(--name-pad)) calc(var(--t) * var(--s3));
   border-radius: var(--pill);
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--shade-3);
   color: #fff;
   font-size: calc(var(--t) * var(--s4));
   font-weight: 600;
@@ -71,7 +71,7 @@
 
 /* whose turn it is: their name on amber */
 .playerName.active {
-  background: #ffd54f;
+  background: var(--yellow);
   color: #2b2100;
 }
 
@@ -87,7 +87,7 @@
   line-height: 1.2;
   vertical-align: var(--badge-up);
   color: #fff;
-  background-color: #2e7d32;
+  background-color: var(--green-mid);
 }
 
 /* the player whose turn it is has drawn and is about to discard */
@@ -102,7 +102,7 @@
 
 /* dropped out (a reload, a phone that slept): the seat waits for them */
 .badge.away {
-  background-color: #616161;
+  background-color: var(--grey);
 }
 
 .seat .badge {
@@ -119,7 +119,7 @@
   margin-left: var(--badge-gap);
   padding: var(--sit-pad);
   background: #fff;
-  color: #1b5e20;
+  color: var(--green);
   font-size: var(--sit-word);
 }
 
@@ -160,7 +160,7 @@
   .board .playerName button[aria-label] {
     padding: 0;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.18);
+    background: var(--shine-2);
     font-size: var(--bot-sign);
   }
 

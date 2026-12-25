@@ -15,11 +15,11 @@
 
 /* the letter to write, in its writer's ink */
 .so-pick.x {
-  --ink: #1f3d99;
+  --ink: var(--pen-blue);
 }
 
 .so-pick.o {
-  --ink: #b8322a;
+  --ink: var(--pen-red);
 }
 
 .so-pick button {
@@ -27,7 +27,7 @@
   height: var(--so-pick);
   padding: 0;
   border: var(--drop-line) solid transparent;
-  border-radius: var(--apart);
+  border-radius: var(--round-2);
   background: none;
   box-shadow: none;
   color: var(--ink);

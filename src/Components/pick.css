@@ -11,8 +11,8 @@
 /* rounded as the menu's buttons beside it, their size of text */
 .pick > select {
   padding: 0 var(--apart);
-  border: var(--hairline) solid #ccc;
-  border-radius: var(--apart);
+  border: var(--hairline) solid var(--grey-soft);
+  border-radius: var(--round-2);
   background: #fff;
   font: inherit;
   font-size: var(--menu-text);

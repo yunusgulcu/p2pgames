@@ -17,10 +17,10 @@
 
 /* a sheet of paper on the table */
 .pz-paper {
-  border-radius: var(--wt-pad);
-  background: #fffdf8;
+  border-radius: var(--round-1);
+  background: var(--paper);
   box-shadow: var(--pz-lift);
-  color: #26221c;
+  color: var(--text);
 }
 
 /* squared, as the paper of the games drawn on it */
@@ -30,7 +30,7 @@
       var(--pz-square) var(--pz-square),
     linear-gradient(90deg, #dfeaf6 var(--hairline), transparent var(--hairline))
       0 0 / var(--pz-square) var(--pz-square),
-    #fdfbf4;
+    var(--paper);
 }
 
 @media (orientation: portrait) {

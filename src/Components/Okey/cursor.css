@@ -3,12 +3,12 @@
    slots till they're put down */
 .slot.cursor,
 .meld.cursor {
-  outline: var(--cursor-ring) solid #ffd54f;
+  outline: var(--cursor-ring) solid var(--yellow);
   outline-offset: var(--hairline);
 }
 
 .tile.lifted {
   transform: translateY(calc(var(--t) * var(--s4) * -1));
   box-shadow: 0 calc(var(--t) * var(--s2)) calc(var(--t) * var(--s3))
-    rgba(0, 0, 0, 0.45);
+    var(--shade-4);
 }

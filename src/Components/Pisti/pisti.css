@@ -22,7 +22,7 @@
 
 .ps-deck > b {
   align-self: center;
-  text-shadow: var(--st-shade);
+  text-shadow: var(--lift-1);
 }
 
 .ps-under {
@@ -40,7 +40,7 @@
 }
 
 .ps-took {
-  outline: var(--cursor-ring) solid #ffd54f;
+  outline: var(--cursor-ring) solid var(--yellow);
 }
 
 .ps-made {

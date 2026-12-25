@@ -69,8 +69,8 @@
   display: grid;
   justify-items: center;
   padding: var(--draw-pad);
-  border-radius: var(--said-round);
-  background: rgba(0, 0, 0, 0.75);
+  border-radius: var(--round-3);
+  background: var(--shade-6);
 }
 
 /* beside it: whose turn, who won and the next game */
@@ -119,7 +119,7 @@
     justify-content: center;
     gap: 0;
     padding: 0 var(--tb-gap-up);
-    border-radius: var(--apart);
+    border-radius: var(--round-2);
     line-height: 1.2;
   }
 
@@ -171,7 +171,7 @@
   display: inline-block;
   width: var(--tb-held);
   height: var(--tb-held-tall);
-  border: var(--hairline) solid #fffdf8;
+  border: var(--hairline) solid var(--paper);
   border-radius: calc(var(--hairline) * 2);
   background: #a92c3b;
   vertical-align: middle;

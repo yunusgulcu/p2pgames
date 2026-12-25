@@ -13,13 +13,13 @@
 
 .side button.next-go {
   background: #fff;
-  color: #1b5e20;
+  color: var(--green);
   font-weight: 700;
   animation: ready-pulse 1.6s ease-out infinite;
 }
 
 .side button.next-go[aria-pressed="true"] {
-  background: #2e7d32;
+  background: var(--green-mid);
   color: #fff;
   animation: none;
 }

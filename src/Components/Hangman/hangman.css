@@ -29,9 +29,9 @@
 
 .hm-keys button {
   padding: 0;
-  border-radius: var(--apart);
-  background: #fdfbf4;
-  color: #1f3d99;
+  border-radius: var(--round-2);
+  background: var(--paper);
+  color: var(--pen-blue);
   font-size: var(--hm-letter);
   font-weight: 700;
   line-height: 1;
@@ -43,25 +43,25 @@
 
 .hm-keys button.hit {
   background: #c8e6c9;
-  color: #1b5e20;
+  color: var(--green);
   opacity: 1;
 }
 
 .hm-keys button.miss {
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--shade-3);
   color: #ffccbc;
   text-decoration: line-through;
 }
 
 .hm-dash {
-  stroke: #1f3d99;
+  stroke: var(--pen-blue);
   stroke-width: 0.9;
   stroke-linecap: round;
 }
 
 .hm-letter,
 .hm-missed {
-  fill: #1f3d99;
+  fill: var(--pen-blue);
   font-weight: 700;
   text-anchor: middle;
 }
@@ -78,7 +78,7 @@
 }
 
 .hm-missed {
-  fill: #b8322a;
+  fill: var(--pen-red);
   font-size: var(--hm-missed);
   text-decoration: line-through;
   white-space: pre;
@@ -94,18 +94,18 @@
   flex: 1;
   height: var(--hm-key);
   padding: 0 var(--apart);
-  border: var(--drop-line) solid #1f3d99;
-  border-radius: var(--apart);
+  border: var(--drop-line) solid var(--pen-blue);
+  border-radius: var(--round-2);
   background: #fff;
-  color: #1f3d99;
+  color: var(--pen-blue);
   font-size: var(--hm-typed);
   font-weight: 700;
 }
 
 .hm-think button {
   height: var(--hm-key);
-  border-radius: var(--apart);
-  background: #1b5e20;
+  border-radius: var(--round-2);
+  background: var(--green);
   color: #fff;
   font-size: var(--hm-typed);
   font-weight: 700;

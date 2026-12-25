@@ -1,6 +1,56 @@
 /* Every size the CSS uses, named for its job, its reason beside it
    (stylelint.config.js holds the rules). */
 :root {
+  /* The colours that mean the same at every table; a game's own board, wood
+     or stones keep theirs. Paper, and what's written on it: */
+  --paper: #fffdf8;
+  --paper-grey: #f1f1ee;
+  --text: #222;
+  --text-soft: #333;
+  --text-wood: #3e2723;
+  --grey: #6a6a6a;
+  --grey-soft: #bbb;
+  --rule: #e0e0e0;
+  /* whose turn it is, a tap that's wanted; and its glow */
+  --yellow: #ffd54f;
+  --yellow-deep: #ffc928;
+  --glow: rgba(255, 213, 79, 0.55);
+  --glow-lit: rgba(255, 213, 79, 0.85);
+  /* go, and a win; stop, a loss or an armed second tap; something new */
+  --green: #1b5e20;
+  --green-mid: #2e7d32;
+  --red: #c62828;
+  --red-bright: #e53935;
+  --orange: #ff9100;
+  /* what's just come or is picked; the two pens of the paper games; on the
+     felt, what went well and what didn't */
+  --blue: #1e90ff;
+  --pen-blue: #1f3d99;
+  --pen-red: #b8322a;
+  --mint: #b9f6ca;
+  --pink: #ff8a80;
+  /* black laid over what's under it, and white, fainter to stronger */
+  --shade-1: rgba(0, 0, 0, 0.06);
+  --shade-2: rgba(0, 0, 0, 0.2);
+  --shade-3: rgba(0, 0, 0, 0.3);
+  --shade-4: rgba(0, 0, 0, 0.45);
+  --shade-5: rgba(0, 0, 0, 0.6);
+  --shade-6: rgba(0, 0, 0, 0.8);
+  --shine-1: rgba(255, 255, 255, 0.1);
+  --shine-2: rgba(255, 255, 255, 0.2);
+  --shine-3: rgba(255, 255, 255, 0.35);
+  --shine-4: rgba(255, 255, 255, 0.6);
+  --shine-5: rgba(255, 255, 255, 0.9);
+  /* how far off the table a thing is: lying on it (a card, a word), standing
+     on it (a face, a piece, a button), over it (a menu, a dialog) */
+  --lift-1: 0 1px 3px var(--shade-4);
+  --lift-2: 0 3px 8px var(--shade-4);
+  --lift-3: 0 6px 24px var(--shade-4);
+  /* corners: a keycap's, a button's or a square's, a plate's or a dialog's */
+  --round-1: 4px;
+  --round-2: 8px;
+  --round-3: 14px;
+
   /* The table's, in tiles: numbers to multiply its tile by where they're
      used, calc(var(--t) * var(--s3)). A tile's width, --t, is each table's
      own (Okey's useTileSize, Table's) and smaller inside some parts (the
@@ -85,9 +135,12 @@
   --pile-depth: 6px;
   /* whose turn it is: the glow round their rack and its tab, and as far as
      it reaches */
-  --glow-blur: 26px;
-  --glow-spread: 6px;
+  --glow-blur: 18px;
+  --glow-spread: 2px;
   --glow-reach: calc(var(--glow-blur) + var(--glow-spread));
+  --turn-glow: 0 0 var(--glow-blur) var(--glow-spread) var(--glow);
+  /* and round a board that's over, a tap on it starting the next */
+  --ready-glow: 0 0 var(--glow-blur) var(--glow-spread) var(--yellow);
   /* your rack's wood grain, its tab's too */
   --grain: repeating-linear-gradient(
     92deg,
@@ -102,7 +155,6 @@
      mark and its name, and a name at its longest */
   --plate-pad: 12px 18px;
   --plate-pad-short: 6px 12px 6px 6px;
-  --plate-round: 18px;
   --plate-title: 18px;
   --ready-tall: 48px;
   --ready-pad: 28px;
@@ -135,8 +187,7 @@
   /* a short screen's layer box, all its height but an edge, up to this */
   --layer-box-short: 400px;
   --layer-edge: 12px;
-  /* a layer's corners, and how far it blurs what's under it (Layer.css) */
-  --layer-round: 12px;
+  /* how far a layer blurs what's under it (Layer.css) */
   --layer-blur: 3px;
   /* the orange dot on a button with something for you (nudge.float.css),
      in from its corner; on ✎, by its icon */
@@ -200,15 +251,13 @@
   --tt-round: 0.6cqw;
   --tt-square: 5cqw;
   --tt-rule: 0.25cqw;
-  --tt-lift:
-    0 0.4cqw 0.8cqw rgba(0, 0, 0, 0.25), 0 2cqw 5cqw rgba(0, 0, 0, 0.35);
+  --tt-lift: 0 0.4cqw 0.8cqw var(--shade-3), 0 2cqw 5cqw var(--shade-3);
   /* on it, in hundredths of its width: a margin over and under what's drawn
-     and the words in it, its glow; Undo in a margin, SOS's two letters to
+     and the words in it; Undo in a margin, SOS's two letters to
      write, and how far in they are */
   --tt-margin: 23cqw;
   --tt-says: 6cqw;
   --tt-gap: 1.5cqw;
-  --tt-glow: 0 0 3cqw 1cqw;
   --tt-undo: max(9cqw, var(--tap));
   --tt-undo-low: clamp(3px, 21cqw - var(--tt-undo), 7cqw);
   --so-pick: max(11cqw, var(--tap));
@@ -226,7 +275,6 @@
      what's written 16px, under which a phone zooms in on it */
   --said-text: 17px;
   --said-pad: 8px 14px;
-  --said-round: 16px;
   --said-wide: min(240px, 55vw);
   --said-reaction: 34px;
   --said-wide-voice: 90px;
@@ -235,7 +283,7 @@
   --talk-wide: calc(var(--tap) * 6 + var(--talk-gap) * 5);
   --talk-pad: 10px;
   --talk-gap: 6px;
-  --talk-rule: 1px solid rgba(255, 255, 255, 0.25);
+  --talk-rule: 1px solid var(--shine-2);
   --talk-sign: 24px;
   --talk-dot: 12px;
   --who-light: 60%;
@@ -243,7 +291,6 @@
      the name's line, so never past its tab */
   --talk-mark: 1lh;
   --talk-mark-pad: calc(var(--talk-mark) * 0.17);
-  --talk-mark-lift: 0 1px 3px rgba(0, 0, 0, 0.45);
   /* what's been said on it: a few lines, the rest scrolled to */
   --talk-tall: calc(100vh - 20px);
   --talk-list-tall: min(40vh, 260px);
@@ -254,7 +301,8 @@
      it rises over the name's own line */
   --name-rise: min(0px, 1lh - var(--tap));
 
-  /* a keycap in the top row, in from the screen's edge */
+  /* a keycap's letter, and how near the screen's edge one comes */
+  --key-text: 12px;
   --key-edge: 2px;
   /* an icon in the top row (SiteButtons.jsx's), and ⋯ with its menu
      (DotsMenu.jsx), no taller than the screen under the row */
@@ -266,7 +314,6 @@
   /* a menu's or dialog's words, the root being Bootstrap's 10px */
   --menu-text: 15px;
   --menu-tall: calc(100dvh - 72px);
-  --menu-lift: 0 2px 10px rgba(0, 0, 0, 0.4);
 
   /* a bid to tap at Batak (bids.css): a finger's size, more where the middle
      has it; what's asked over them */
@@ -284,7 +331,6 @@
   /* a hint (Hint.jsx), and the corners' buttons it keeps clear of */
   --hint-text: 13px;
   --hint-pad: 0 0 0 14px;
-  --hint-round: 14px;
   --hint-corners: 240px;
   --hint-aside: 124px;
 
@@ -382,26 +428,15 @@
   --picked-up: 0.18;
   /* past the pile, Call! on the shortest tables (take.float.css) */
   --call-past: 1.5;
-  /* a keycap (board.float.css): past its button's side, its corners, its
-     letter; and on the draw pile, along it */
-  --key-out: 0.04;
-  --key-round: 0.05;
-  --key-text: 0.16;
+  /* the draw pile's keycap, along it (board.float.css) */
   --key-draw: 0.8;
 
-  /* and in pixels, or in its own letters: the shadows of the rack, its end
-     caps and the tiles on it, the round's words, a seat, its tea glass, a
-     keycap, a pile spread out, the hands */
-  --rack-lift: 0 10px 22px rgba(0, 0, 0, 0.45);
+  /* and in pixels, or in its own letters: the shadows of the rack's end caps
+     and the tiles on it, of words on the felt and of a tea glass */
   --cap-lift: 0 4px 4px;
-  --ledge-shade: inset 0 3px 6px rgba(0, 0, 0, 0.25);
-  --round-shade: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --ledge-shade: inset 0 3px 6px var(--shade-3);
   --says-shade: 0 0 3px #000, 0 1px 3px #000, 0 0 8px #000;
-  --avatar-lift: 0 3px 8px rgba(0, 0, 0, 0.4);
   --glass-lift: 0 3px 3px;
-  --key-lift: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --spread-lift: 0 4px 14px rgba(0, 0, 0, 0.45);
-  --hands-lift: 0 4px 16px rgba(0, 0, 0, 0.45);
   /* the draw pile's: three tiles' edges (--pile-depth) and their shadow */
   --stack-1: 2px 2px 0;
   --stack-2: 4px 4px 0;
@@ -413,7 +448,6 @@
   --picked-ring: 0 0 0 3px;
   --latest-glow: 0 0 14px 4px;
   --over-line: 3px;
-  --bar-round: 3px;
   --count-pad: 0 0.45em;
   --left-pad: 0 0.3em;
   --left-round: 1em;
@@ -428,16 +462,15 @@
   --hand-first: 12px;
   /* what pops up over a tile on its way, and a score (board.float.css) */
   --pop-pad: 4px 14px;
-  --pop-lift: 0 4px 12px rgba(0, 0, 0, 0.35);
   --pop-text: 18px;
   --pop-score: 22px;
-  --pop-score-lift: 0 2px 4px rgba(0, 0, 0, 0.7);
+  --pop-score-lift: 0 2px 4px var(--shade-5);
   /* its Rules (settings.css): the dialog, a round's number and between the
      rounds, and Start */
   --settings-wide: min(640px, 92vw);
   --round-number: 2em;
   --round-apart: 3px;
-  --start-tall: 34px;
+  --start-tall: var(--tap);
   --start-pad: 24px;
   /* a player's avatar over their column upright (scores.css) */
   --sheet-face: 1.9em;
@@ -539,8 +572,6 @@
   /* a seat's face (Table/Face.jsx) in its plate's mark (table.css), its
      least, a phone on its side's */
   --tm-face: 20px;
-  /* a piece's shadow on the felt: the cage, a ball, a card */
-  --tm-lift: 0 3px 6px rgba(0, 0, 0, 0.4);
   /* a wooden rim round a board drawn to its edge */
   --board-rim:
     0 0 0 1px #2b1407, 0 0 0 clamp(3px, 0.9cqmin, 8px) #6b3d1f,
@@ -562,7 +593,6 @@
   /* how far up the cards fade out on a phone, where they scroll */
   --tm-fade: 20px;
   --tm-cell-gap: 2px;
-  --tm-radius: 6px;
   /* the prizes' lines, bigger on a TV */
   --tm-prize-text: clamp(14px, 2cqmin, 28px);
 
@@ -571,14 +601,13 @@
      12px, 8px apart (their Human Interface Guidelines). Everything that makes
      room for them goes by these: their row, two and three of them in a corner
      (--t is the table's, set on the same element). ?'s letter, half of one;
-     their shadow, and how far they blur the felt under them */
+     how far they blur the felt under them */
   --btn: max(var(--t, 57px) * 0.64, 44px);
   --edge: max(var(--t, 57px) * 0.14, 12px);
   --strip: calc(var(--edge) * 2 + var(--btn));
   --pair: calc(var(--edge) * 2 + var(--btn) * 2 + 8px);
   --trio: calc(var(--pair) + var(--btn) + 8px);
   --btn-letter: 0.5;
-  --btn-lift: 0 2px 6px rgba(0, 0, 0, 0.3);
   --btn-blur: 4px;
   /* the site's own, in the page's corner while there's no table, and its ? */
   --corner: max(var(--t, 57px) * 0.7, 44px);
@@ -591,9 +620,9 @@
      pointer and pressed */
   --field-text: 10px;
   --field-pad: 5px 7.5px;
-  --field-lift: 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.2);
-  --field-over: 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.2);
-  --field-down: 0 0 1px rgba(0, 0, 0, 0.4);
+  --field-lift: 0 0 1px var(--shade-2), 0 1px 2px var(--shade-2);
+  --field-over: 0 0 1px var(--shade-5), 0 1px 2px var(--shade-2);
+  --field-down: 0 0 1px var(--shade-4);
   /* The site's menu (menu.css): its width, all of a phone's upright (from
      500px down: the sum past 372px is far more than there is), wide enough
      there for "Backgammon"; its games, three rows of 89px at the least; one's
@@ -604,11 +633,8 @@
     100vw - var(--edge) * 2
   );
   --site-tall: calc(100dvh - var(--strip) - var(--edge));
-  --site-round: 14px;
-  --site-lift: 0 6px 30px rgba(0, 0, 0, 0.45);
   --site-games: min(max(292px, 100dvh - 400px), 50dvh);
   --site-icon: 42px;
-  --site-icon-round: 9px;
   --site-under: 5px;
   --site-game: 11px;
   --site-kind: 10.5px;
@@ -619,7 +645,6 @@
   --site-code: 0.05em;
   --site-copy: 17px;
   --site-dot: 22px;
-  --site-dot-shade: 0 1px 1px rgba(0, 0, 0, 0.4);
   --site-pen: 15px;
   --site-name: 160px;
   /* how far a link's tap grows past its text, and Buy me a coffee's words */
@@ -629,17 +654,15 @@
   --how-wide: 440px;
   --how-pad: 18px 20px 8px;
   --how-title: 20px;
-  --how-lift: 0 6px 30px rgba(0, 0, 0, 0.4);
   /* The tables' felt and the shade round its edge */
   --felt:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(ellipse at 50% 42%, #3b8f2c 0%, #2a6a1f 48%, #163f10 100%);
-  --felt-edge: inset 0 0 80px rgba(0, 0, 0, 0.45);
+  --felt-edge: inset 0 0 80px var(--shade-4);
   /* A shared table (Table/table.css): its --t, as at the Okey table on this
      screen; the players' column at its least, the site's three buttons over
-     it, and on a phone's side; a name, a plate and the line round one, the
-     glow of whose turn it is; the small words and the keycaps; the seat's
-     piece; Sit's sides and its words; the bot; the games won */
+     it, and on a phone's side; a name, a plate and the line round one; the
+     small words; the seat's piece; Sit's sides and its words; the bot; the games won */
   --tb-tile: clamp(40px, min(100dvh, 100dvw) / 7.4, 70px);
   --tb-names-low: calc(var(--edge) + var(--btn) * 3 + 16px);
   --tb-names: max(190px, var(--tb-names-low));
@@ -647,9 +670,7 @@
   --tb-name-low: 14px;
   --tb-plate: 48px;
   --tb-line: 2px;
-  --tb-turn: 0 0 12px;
   --tb-small: 12px;
-  --tb-key-round: 3px;
   --tb-mark: 24px;
   --tb-mark-low: 20px;
   --tb-sit: 14px;
@@ -661,10 +682,9 @@
   --tb-points-pad: 0.4em;
   /* a match's trophy, and the tea glass in its letters' size */
   --tb-trophy: 32px;
-  --tb-trophy-lift: 0 3px 8px rgba(0, 0, 0, 0.45);
   --tb-tea: 1.25em;
   --tb-tea-tall: 1.375em;
-  --tb-tea-lift: 0 3px 3px rgba(0, 0, 0, 0.4);
+  --tb-tea-lift: 0 3px 3px var(--shade-4);
   /* A table of two to six (Table/around.css: Word tiles, Memory), by its
      box (cq…), and Word tiles' own (WordTiles/wordtiles.css). What's
      either side of the board: a seat's Sit and bot at the least, and at the
@@ -714,7 +734,6 @@
   --wt-ghost: 48px;
   /* the letters a joker can be */
   --wt-letters-wide: 520px;
-  --wt-lift: 0 1px 2px rgba(0, 0, 0, 0.45);
   /* Memory's cards (Memory/memory.css), six by six in the board's box */
   --mm-gap: 1.2cqmin;
   --mm-picture: 9.5cqmin;
@@ -787,16 +806,13 @@
   --yt-roll-text: 20px;
   /* a board for two (Table/stage.css), `--ratio` its width over its height,
      by the box it's in: the strip under it (one over it too, face to face)
-     for a word and Undo, a finger's size; its glow; a wooden one's grain,
-     edge and shadow */
+     for a word and Undo, a finger's size; a wooden one's grain, edge and
+     shadow */
   --st-strip: 52px;
   --st-says: clamp(14px, 3cqmin, 22px);
-  --st-shade: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --st-glow: 0 0 24px 6px;
   --st-grain: 2px;
   --st-grains: 13px;
-  --st-wood:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.25), 0 4px 16px rgba(0, 0, 0, 0.5);
+  --st-wood: inset 0 0 0 2px var(--shine-2), 0 4px 16px var(--shade-4);
   /* Hangman (Hangman/): a letter's button, a finger's size, six across
      beside the paper or eight under it on a 390px phone, and the paper in
      the room that leaves */
@@ -808,7 +824,7 @@
   --hm-paper: min(100cqw - var(--hm-key) * 6 - 20px, 98cqh * 100 / 124);
   /* a card (Cards/cards.css), in its width, --cw: its height, its corners;
      its rank and suit in from its edges, how big, and the suit under the
-     rank; the suit large across the rest, in from its corner; its shadow */
+     rank; the suit large across the rest, in from its corner */
   --card-tall: 1.4;
   --card-round: 0.09;
   --card-in: 0.08;
@@ -818,7 +834,6 @@
   --card-big: 0.62;
   --card-big-in: 0.1;
   --card-big-up: 0.06;
-  --card-lift: 0 1px 3px rgba(0, 0, 0, 0.45);
   /* the deck, smaller; each back to the left of the one under it and up; the
      ring round one to tap; the word under it */
   --deck-wide: 0.8;
@@ -829,12 +844,9 @@
   --deck-word: 0.2;
   --deck-word-least: 13px;
   --deck-word-apart: 0.04em;
-  --deck-word-shade: 0 1px 3px rgba(0, 0, 0, 0.55);
   /* the dealer's mark */
   --dealer-wide: 16px;
   --dealer-tall: 22px;
-  --dealer-round: 3px;
-  --dealer-lift: 0 1px 2px rgba(0, 0, 0, 0.5);
   /* a card table (Cards/felt.css): its words, a button's least width and
      words, a bet's slider, a ring round a winning hand */
   --cd-says: clamp(13px, 2.4cqmin, 18px);
@@ -849,7 +861,7 @@
   --cd-inlay: 20px;
   --cd-line: 2px;
   --cd-round: 48px;
-  --cd-sunk: inset 0 2px 18px rgba(0, 0, 0, 0.22);
+  --cd-sunk: inset 0 2px 18px var(--shade-2);
   /* Papaz kaçtı (OldMaid/): a card held out, seven across a phone; the last
      pair laid, its word under it */
   --om-card: clamp(44px, min(14cqh, 7cqw), 88px);
@@ -888,7 +900,7 @@
   --key-in: 18px;
   --jg-gap: 8px;
   --pz-square: 24px;
-  --pz-lift: 0 2px 5px rgba(0, 0, 0, 0.25), 0 12px 30px rgba(0, 0, 0, 0.35);
+  --pz-lift: 0 2px 5px var(--shade-3), 0 12px 30px var(--shade-3);
   --pz-beside: max(120px, 14cqw);
   /* İsim Şehir Hayvan (NameCity/): its sheet, the letter, a line to write
      on, and each player's words */
@@ -916,7 +928,7 @@
   --sh-power: 420px;
   /* what's said beside it wraps before it's shorter */
   --sh-least: 150px;
-  --sh-inner: inset 0 1px 4px rgba(0, 0, 0, 0.5);
+  --sh-inner: inset 0 1px 4px var(--shade-4);
   --pl-number: 1.8px;
   /* Draw and guess (DrawGuess/): the word, one to pick, the seconds left */
   --dg-word: clamp(16px, 5cqmin, 32px);
@@ -926,7 +938,7 @@
   --dg-left: 34px;
   --ms-line: 3px;
   /* a wall's shadow, a square of the board one unit (WallRace/) */
-  --wr-lift: 0 0.05px 0.06px rgba(0, 0, 0, 0.6);
+  --wr-lift: 0 0.05px 0.06px var(--shade-5);
   /* a wall in small, by how many a player has left (WallRace/) */
   --wr-left: 4px;
   --wr-left-tall: 16px;
@@ -975,7 +987,7 @@
     inset calc(var(--q) * 0.03) calc(var(--q) * 0.04) calc(var(--q) * 0.03)
       rgba(255, 220, 180, 0.25),
     calc(var(--q) * 0.15) calc(var(--q) * 0.25) calc(var(--q) * 0.6)
-      rgba(0, 0, 0, 0.6);
+      var(--shade-5);
   --ck-dash: calc(var(--q) * 0.05);
   --ck-crown: calc(var(--q) * 0.07);
   --ck-crown-shade: calc(var(--q) * 0.06);
@@ -995,7 +1007,7 @@
    a word and Undo; a disc, the wood between two and round them all; a
    column's tap, how far in it starts, and how far over the rack the disc to
    drop shows; the rack's grain and shadow, a hole's shade, the ring round a
-   disc, the glow */
+   disc */
 .fr-scene {
   --u: min(100cqw / 7.6, 100cqh / 9);
   --fr-over: calc(var(--u) * 1.2);
@@ -1010,12 +1022,10 @@
   --fr-grain: calc(var(--u) * 0.04);
   --fr-grains: calc(var(--u) * 0.25);
   --fr-lift:
-    inset 0 0 0 calc(var(--u) * 0.05) rgba(255, 255, 255, 0.25),
-    0 calc(var(--u) * 0.08) calc(var(--u) * 0.3) rgba(0, 0, 0, 0.5);
-  --fr-hole: inset 0 calc(var(--u) * 0.06) calc(var(--u) * 0.1)
-    rgba(0, 0, 0, 0.6);
+    inset 0 0 0 calc(var(--u) * 0.05) var(--shine-2),
+    0 calc(var(--u) * 0.08) calc(var(--u) * 0.3) var(--shade-4);
+  --fr-hole: inset 0 calc(var(--u) * 0.06) calc(var(--u) * 0.1) var(--shade-5);
   --fr-ring: calc(var(--u) * 0.07);
-  --fr-glow: 0 0 calc(var(--u) * 0.5) calc(var(--u) * 0.15);
   --fr-says: max(var(--u) * 0.4, 12px);
   --fr-undo: max(var(--u) * 0.9, 32px);
 }
@@ -1032,27 +1042,26 @@
     inset calc(var(--p) * 0.03) calc(var(--p) * 0.04) calc(var(--p) * 0.03)
       rgba(255, 220, 180, 0.25),
     inset calc(var(--p) * -0.04) calc(var(--p) * -0.05) calc(var(--p) * 0.05)
-      rgba(0, 0, 0, 0.5),
+      var(--shade-4),
     calc(var(--p) * 0.15) calc(var(--p) * 0.25) calc(var(--p) * 0.6)
-      rgba(0, 0, 0, 0.6);
+      var(--shade-5);
   --bg-sunk:
     inset calc(var(--p) * 0.16) calc(var(--p) * 0.2) calc(var(--p) * 0.22)
       calc(var(--p) * -0.06) rgba(60, 30, 10, 0.5),
     inset calc(var(--p) * -0.03) calc(var(--p) * -0.04) calc(var(--p) * 0.05)
-      rgba(255, 255, 255, 0.25);
+      var(--shine-2);
   --bg-hinge: calc(var(--p) * 0.62);
   --bg-hinge-tall: calc(var(--p) * 0.5);
   --bg-hinge-round: calc(var(--p) * 0.05);
   --bg-hinge-in: calc(var(--p) * 0.06);
-  --bg-hinge-lift: 0 calc(var(--p) * 0.03) calc(var(--p) * 0.05)
-    rgba(0, 0, 0, 0.5);
+  --bg-hinge-lift: 0 calc(var(--p) * 0.03) calc(var(--p) * 0.05) var(--shade-4);
   --bg-weave: 5px;
   --bg-deep:
     inset calc(var(--p) * 0.12) calc(var(--p) * 0.16) calc(var(--p) * 0.2)
-      calc(var(--p) * -0.05) rgba(0, 0, 0, 0.6),
-    inset 0 0 calc(var(--p) * 0.12) rgba(0, 0, 0, 0.35);
+      calc(var(--p) * -0.05) var(--shade-5),
+    inset 0 0 calc(var(--p) * 0.12) var(--shade-3);
   --bg-asked:
-    inset 0 0 calc(var(--p) * 0.2) rgba(0, 0, 0, 0.5),
+    inset 0 0 calc(var(--p) * 0.2) var(--shade-4),
     inset 0 0 0 calc(var(--p) * 0.06);
   --bg-point: calc(var(--p) * 4.8);
   --bg-slot: calc(var(--p) * 0.13);
@@ -1084,14 +1093,11 @@
 }
 
 /* A seat's face (Table/table.css) by its --face, 64px if the table sets
-   none: its edge, its letter, its shadow and the glow of whose turn it is;
-   its ring's arcs, from where to where */
+   none: its edge and its letter; its ring's arcs, from where to where */
 .tb-face {
   --tb-face: var(--face, 64px);
   --tb-face-line: calc(var(--tb-face) * 0.05);
   --tb-face-letter: calc(var(--tb-face) * 0.44);
-  --tb-face-lift: 0 3px 8px rgba(0, 0, 0, 0.4);
-  --tb-face-turn: 0 0 22px;
   --tb-ring-in: calc(var(--ring) * 0.58);
   --tb-ring-edge: calc(var(--ring) * 0.5);
 }
@@ -1251,14 +1257,12 @@
   --bk-gold: 1.3;
   --bk-gold-text: 0.6;
   --bk-pass-text: 0.3;
-  --bk-chip-lift: 0 3px 6px rgba(0, 0, 0, 0.45);
   --bk-by: 12px;
   --bk-undo: 36px;
   --bk-trumps: max(var(--cw) * 0.6, 28px);
   --bk-trumps-tall: max(var(--cw) * 0.84, 39px);
   --bk-trumps-round: calc(var(--cw) * 0.07);
   --bk-trumps-text: max(var(--cw) * 0.5, 23px);
-  --bk-trumps-lift: 0 2px 5px rgba(0, 0, 0, 0.45);
   --bk-trophy: calc(var(--plate) * 0.73);
   /* the top's and your seat at the widest, clear of those either side */
   --bk-room: calc(
@@ -1271,9 +1275,7 @@
   --bk-suits-gap: min(12px, var(--cw) * 0.2);
   --bk-suit-round: calc(var(--sw) * 0.1);
   --bk-suit-text: calc(var(--sw) * 0.84);
-  --bk-suit-lift: 0 2px 6px rgba(0, 0, 0, 0.45);
   --bk-suit-up: 14px;
-  --bk-suit-high: 0 10px 18px rgba(0, 0, 0, 0.5);
   /* a deal's points on the frame, a note in it, the deck's key; who won, how
      far over the deck, and the cup by it */
   --bk-points: 42px;
@@ -1284,9 +1286,8 @@
   --bk-won: max(var(--cw) * 3.8, 160px);
   --bk-won-text: max(var(--cw) * 0.42, 20px);
   --bk-won-up: calc(var(--cw) * 1.35 + 20px);
-  --bk-won-shade: 0 2px 0 #8a6d00, 0 4px 16px rgba(0, 0, 0, 0.55);
+  --bk-won-shade: 0 2px 0 #8a6d00, 0 4px 16px var(--shade-5);
   --bk-cup: 0.25em;
-  --bk-cup-shade: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
 .bk-table.rows {
@@ -1404,14 +1405,14 @@
   --u: var(--p, 30px);
   --bg-disc: calc(var(--u) * 0.92);
   --rim:
-    inset 0 0 0 calc(var(--u) * 0.04) rgba(0, 0, 0, 0.1),
+    inset 0 0 0 calc(var(--u) * 0.04) var(--shade-1),
     inset calc(var(--u) * 0.02) calc(var(--u) * 0.025) calc(var(--u) * 0.02)
       var(--light),
     inset calc(var(--u) * -0.015) calc(var(--u) * -0.02) calc(var(--u) * 0.02)
-      rgba(0, 0, 0, 0.2);
+      var(--shade-2);
   --drop:
     0 0 0 calc(var(--u) * 0.012) rgba(40, 20, 5, 0.5),
-    0 calc(var(--u) * 0.01) calc(var(--u) * 0.025) rgba(0, 0, 0, 0.4);
+    0 calc(var(--u) * 0.01) calc(var(--u) * 0.025) var(--shade-4);
   --bg-side: calc(var(--u) * 0.24);
   --bg-side-round: calc(var(--u) * 0.08);
   --bg-can: calc(var(--u) * 0.05);
@@ -1421,19 +1422,19 @@
 }
 
 .bg-checker.off {
-  --drop: 0 calc(var(--u) * 0.03) calc(var(--u) * 0.05) rgba(0, 0, 0, 0.6);
+  --drop: 0 calc(var(--u) * 0.03) calc(var(--u) * 0.05) var(--shade-5);
 }
 
 .bg-checker.picked {
   --drop: calc(var(--u) * 0.16) calc(var(--u) * 0.24) calc(var(--u) * 0.28)
-    rgba(0, 0, 0, 0.5);
+    var(--shade-4);
 }
 
 /* Go's board (Go/go.css). --s: the scene's unit, a 9×9 board's spacing,
    whatever the board; --u: the lines', a board --b of them wide (Board.jsx)
    in the same room. The board, and a player's side either side of it, or over
-   and under it where the room's taller than wide; its corners, grain, shadow
-   and glow; a stone, put down and a little higher, the ring on the last; whose
+   and under it where the room's taller than wide; its corners, grain and
+   shadow; a stone, put down and a little higher, the ring on the last; whose
    a point would count for; a side's word and Undo; a bowl, its few stones and
    Pass on it */
 .go-scene {
@@ -1445,14 +1446,13 @@
   --go-grain: calc(var(--s) * 0.05);
   --go-grains: calc(var(--s) * 0.31);
   --go-lift:
-    inset 0 0 0 calc(var(--s) * 0.04) rgba(255, 255, 255, 0.25),
-    0 calc(var(--s) * 0.08) calc(var(--s) * 0.3) rgba(0, 0, 0, 0.5);
-  --go-glow: 0 0 calc(var(--s) * 0.5) calc(var(--s) * 0.15);
+    inset 0 0 0 calc(var(--s) * 0.04) var(--shine-2),
+    0 calc(var(--s) * 0.08) calc(var(--s) * 0.3) var(--shade-4);
   --go-stone: calc(var(--u) * 0.94);
   --go-stone-lift: calc(var(--u) * 0.04) calc(var(--u) * 0.07)
-    calc(var(--u) * 0.1) rgba(0, 0, 0, 0.45);
+    calc(var(--u) * 0.1) var(--shade-4);
   --go-stone-high: calc(var(--u) * 0.2) calc(var(--u) * 0.3)
-    calc(var(--u) * 0.3) rgba(0, 0, 0, 0.3);
+    calc(var(--u) * 0.3) var(--shade-3);
   --go-ring: calc(var(--u) * 0.05);
   --go-own: calc(var(--u) * 0.28);
   --go-own-round: calc(var(--u) * 0.04);
@@ -1460,11 +1460,10 @@
   --go-says: max(var(--s) * 0.36, 12px);
   --go-undo: max(var(--s) * 0.9, 32px);
   --go-bowl: calc(var(--s) * 2.1);
-  --go-bowl-lift: 0 calc(var(--s) * 0.08) calc(var(--s) * 0.2)
-    rgba(0, 0, 0, 0.5);
+  --go-bowl-lift: 0 calc(var(--s) * 0.08) calc(var(--s) * 0.2) var(--shade-4);
   --go-bowl-stone: calc(var(--s) * 0.6);
   --go-bowl-stone-lift: 0 calc(var(--s) * 0.03) calc(var(--s) * 0.06)
-    rgba(0, 0, 0, 0.5);
+    var(--shade-4);
   --go-pass: max(var(--s) * 0.3, 11px);
 }
 
@@ -1587,7 +1586,6 @@
   --fan-back: calc(var(--fan) * 1.44);
   --fan-tall: calc(var(--fan) * 1.62);
   --fan-round: calc(var(--fan) / 9);
-  --fan-lift: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 .cd-fan i {
@@ -1720,5 +1718,5 @@
   --mj-round: calc(var(--cw) * 0.12);
   --mj-thick:
     0 calc(var(--cw) * 0.05) 0 #d8cba6, 0 calc(var(--cw) * 0.1) 0 #2a7d49,
-    0 calc(var(--cw) * 0.14) calc(var(--cw) * 0.1) rgba(0, 0, 0, 0.35);
+    0 calc(var(--cw) * 0.14) calc(var(--cw) * 0.1) var(--shade-3);
 }

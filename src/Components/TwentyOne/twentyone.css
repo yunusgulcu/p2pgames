@@ -27,7 +27,7 @@
   height: var(--to-circle);
   border: var(--drop-line) dashed rgba(255, 253, 248, 0.7);
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.18);
+  background: var(--shade-2);
   font-size: var(--ps-made);
   font-weight: 800;
 }

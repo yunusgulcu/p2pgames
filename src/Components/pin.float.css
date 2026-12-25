@@ -21,7 +21,7 @@
   }
 
   .how-to .pin[aria-pressed="true"] {
-    background: #ffd54f;
+    background: var(--yellow);
     opacity: 1;
   }
 

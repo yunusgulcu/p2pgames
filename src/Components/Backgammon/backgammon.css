@@ -103,7 +103,7 @@
     linear-gradient(
       90deg,
       transparent 47%,
-      rgba(0, 0, 0, 0.45) 48% 52%,
+      var(--shade-4) 48% 52%,
       transparent 53%
     ),
     linear-gradient(160deg, #e2c487, #b08d57 45%, #7a5c2e);
@@ -115,12 +115,12 @@
   background:
     repeating-linear-gradient(
       45deg,
-      rgba(255, 255, 255, 0.07) 0 var(--hairline),
+      var(--shine-1) 0 var(--hairline),
       transparent var(--hairline) var(--bg-weave)
     ),
     repeating-linear-gradient(
       -45deg,
-      rgba(0, 0, 0, 0.1) 0 var(--hairline),
+      var(--shade-1) 0 var(--hairline),
       transparent var(--hairline) var(--bg-weave)
     ),
     linear-gradient(90deg, #2f7772, #3b8984 50%, #2f7772);
@@ -129,7 +129,7 @@
 
 .bg-tray.target {
   cursor: pointer;
-  box-shadow: var(--bg-asked) #ffd54f;
+  box-shadow: var(--bg-asked) var(--yellow);
 }
 
 /* a point, inlaid in the ash: walnut or ebony, narrowing to a thin line
@@ -212,7 +212,7 @@
    it meets the wood (--drop) */
 .bg-checker,
 .bg-dot {
-  --light: rgba(255, 255, 255, 0.5);
+  --light: var(--shine-4);
 
   border-radius: 50%;
   box-shadow: var(--rim), var(--drop);
@@ -239,22 +239,22 @@
 
 .bg-checker.black,
 .bg-dot.black {
-  --light: rgba(255, 255, 255, 0.22);
+  --light: var(--shine-2);
   background:
     radial-gradient(
       circle,
       transparent 50%,
-      rgba(255, 255, 255, 0.16) 53%,
+      var(--shine-2) 53%,
       transparent 57%
     ),
     radial-gradient(
       circle,
       transparent 30%,
-      rgba(255, 255, 255, 0.1) 32%,
+      var(--shine-1) 32%,
       transparent 35%
     ),
     radial-gradient(circle, #363636, #2d2d2d 70%, #252525);
-  color: #eee;
+  color: var(--paper-grey);
 }
 
 /* borne off: on its side in the tray */
@@ -269,7 +269,7 @@
   box-shadow:
     var(--rim),
     var(--drop),
-    0 0 0 var(--bg-can) rgba(255, 213, 79, 0.75);
+    0 0 0 var(--bg-can) var(--glow-lit);
 }
 
 .bg-checker.picked {
@@ -277,7 +277,7 @@
   box-shadow:
     var(--rim),
     var(--drop),
-    0 0 0 var(--bg-ring) #ffd54f;
+    0 0 0 var(--bg-ring) var(--yellow);
 }
 
 .bg-checker.lifted {
@@ -290,14 +290,14 @@
   box-shadow:
     var(--rim),
     var(--drop),
-    0 0 0 var(--bg-came) #ffd54f,
-    var(--bg-came-glow) rgba(255, 213, 79, 0.9);
+    0 0 0 var(--bg-came) var(--yellow),
+    var(--bg-came-glow) var(--glow-lit);
 }
 
 .bg-was {
   width: var(--bg-place);
   height: var(--bg-place);
-  border: var(--bg-was) dashed #ffd54f;
+  border: var(--bg-was) dashed var(--yellow);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -311,7 +311,7 @@
   height: var(--bg-place);
   border: var(--bg-mark) dashed #a87b00;
   border-radius: 50%;
-  background: rgba(255, 213, 79, 0.6);
+  background: var(--glow);
   color: #3e2a00;
   font-weight: 800;
   pointer-events: none;
@@ -339,7 +339,7 @@
   padding: 0 var(--apart);
   border: none;
   border-radius: var(--pill);
-  background: #ffd54f;
+  background: var(--yellow);
   color: #3e2a00;
   font-size: var(--plate-text);
   font-weight: 700;
@@ -358,7 +358,7 @@
   place-items: center;
   width: calc(var(--p) * var(--w));
   height: var(--bg-mid);
-  color: #3b2419;
+  color: var(--text-wood);
   font-weight: 700;
   text-align: center;
   pointer-events: none;
@@ -377,7 +377,7 @@
 
 /* a mars, under who won it */
 .bg-status .mars {
-  color: #c62828;
+  color: var(--red);
   font-size: 80%;
 }
 

@@ -13,5 +13,5 @@ button.nudge::after {
   width: var(--nudge);
   height: var(--nudge);
   border-radius: 50%;
-  background: #ff9100;
+  background: var(--orange);
 }

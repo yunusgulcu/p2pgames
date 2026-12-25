@@ -7,9 +7,9 @@
   max-width: 100%;
   max-height: 100%;
   border: var(--ms-edge) solid #5a3318;
-  border-radius: var(--apart);
+  border-radius: var(--round-2);
   background: #5a3318;
-  box-shadow: var(--tm-lift);
+  box-shadow: var(--lift-2);
 }
 
 .ms-grid {
@@ -70,11 +70,11 @@
 }
 
 .ms-square.n2 {
-  color: #2e7d32;
+  color: var(--green-mid);
 }
 
 .ms-square.n3 {
-  color: #c62828;
+  color: var(--red);
 }
 
 .ms-square.n4 {
@@ -90,5 +90,5 @@
 }
 
 .ms-square:is(.n7, .n8) {
-  color: #26221c;
+  color: var(--text);
 }

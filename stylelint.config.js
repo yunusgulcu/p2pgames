@@ -1,8 +1,12 @@
+import { readFileSync } from "fs";
+
 // The CSS's rules (bun run lint). Layout flows: a box takes its place in
 // its parent's grid or flex cell, sized by its content and the room it's
 // given. Every size is a token (src/tokens.css), named for its job, its
 // reason beside it. Two layouts: wide, and upright (UPRIGHT, constants.js).
 // No check is switched off to pass it (ignoreDisables).
+
+const tokens = readFileSync(new URL("src/tokens.css", import.meta.url), "utf8");
 
 const lengths = [
   ...["px", "rem", "em", "ex", "ch", "lh", "rlh"],
@@ -20,6 +24,13 @@ const fractions = [
   "/[*/]\\s*-?\\d*\\.\\d/",
   "/(?<!var\\(--t\\)\\s*\\*\\s*)var\\(--(s\\d|tile-edge)\\)/",
 ];
+
+// a colour with a name (the top of tokens.css) is used by it, black and
+// white laid over something by their steps (--shade-1…, --shine-1…)
+const named = [...tokens.matchAll(/^ {2}--[\w-]+: (#[0-9a-f]{3,6});$/gm)].map(
+  ([, hex]) => `/${hex}\\b/i`,
+);
+const steps = "/rgba\\((0, 0, 0|255, 255, 255), 0?\\.\\d/";
 
 // Mistakes the browser says nothing about: a name mistyped or never set, a
 // value it can't read, the same thing said twice, one part going over
@@ -96,7 +107,7 @@ export default {
     "declaration-property-value-disallowed-list": {
       // nothing put anywhere by position, but what floats (*.float.css)
       position: ["absolute", "relative", "fixed", "sticky"],
-      "/.*/": fractions,
+      "/.*/": [...fractions, ...named, steps],
     },
     "unit-disallowed-list": [
       lengths,
@@ -124,7 +135,10 @@ export default {
     // dev only, over whatever outline is there already
     {
       files: ["src/Components/Okey/outlines.css"],
-      rules: { "declaration-no-important": null },
+      rules: {
+        "declaration-no-important": null,
+        "declaration-property-value-disallowed-list": null,
+      },
     },
     // What floats over the table or its rows, positioned (and the box it's
     // placed by): a menu, a popover, a dialog, a label, a drop zone, a
@@ -136,7 +150,9 @@ export default {
     {
       files: ["**/*.float.css"],
       rules: {
-        "declaration-property-value-disallowed-list": { "/.*/": fractions },
+        "declaration-property-value-disallowed-list": {
+          "/.*/": [...fractions, ...named, steps],
+        },
       },
     },
   ],

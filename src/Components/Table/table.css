@@ -60,8 +60,8 @@ html:has(.tb-fit) {
   height: var(--tb-plate);
   padding: 0 var(--g6) 0 var(--g3);
   border: var(--tb-line) solid transparent;
-  border-radius: var(--plate-round);
-  background: rgba(0, 0, 0, 0.3);
+  border-radius: var(--round-3);
+  background: var(--shade-3);
   transition:
     border-color 0.3s,
     box-shadow 0.3s;
@@ -69,8 +69,8 @@ html:has(.tb-fit) {
 
 /* whose turn it is */
 .tb-plate.turn {
-  border-color: #ffd54f;
-  box-shadow: var(--tb-turn) rgba(255, 213, 79, 0.6);
+  border-color: var(--yellow);
+  box-shadow: var(--turn-glow);
 }
 
 .tb-plate .name {
@@ -97,12 +97,12 @@ html:has(.tb-fit) {
 /* pressed for the next game, while it waits for everyone: on the plate,
    and round the board's next-game tap */
 .tb-plate .ready {
-  color: #b9f6ca;
+  color: var(--mint);
   opacity: 1;
 }
 
 .tb-wrap button[aria-pressed="true"]:not(.layer button) {
-  outline: var(--tb-line) solid #b9f6ca;
+  outline: var(--tb-line) solid var(--mint);
   outline-offset: var(--tb-line);
 }
 
@@ -123,7 +123,7 @@ html:has(.tb-fit) {
   border: none;
   border-radius: var(--pill);
   background: #fff;
-  color: #1b5e20;
+  color: var(--green);
   font-size: var(--tb-sit-text);
   font-weight: 700;
 }
@@ -136,7 +136,7 @@ html:has(.tb-fit) {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--shine-2);
   /* the robot fills the circle, a little air round it */
   font-size: var(--tb-bot);
   line-height: 1;
@@ -148,7 +148,7 @@ html:has(.tb-fit) {
   min-width: var(--tb-points);
   padding: 0 var(--tb-points-pad);
   border-radius: var(--pill);
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--shine-2);
   font-size: 110%;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -274,33 +274,13 @@ html:has(.tb-fit) {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--shade-4);
   color: #fff;
 }
 
 .tb-undo svg {
   width: 55%;
   height: 55%;
-}
-
-/* the key that presses it: a keycap on its corner, as at the Okey table
-   (board.float.css, table.float.css); the table menu hides them (useKeyHints) */
-.tb-fit.no-keys kbd {
-  display: none;
-}
-
-.tb-fit kbd {
-  display: block;
-  padding: 0 var(--g2);
-  border-radius: var(--tb-key-round);
-  background: #fff;
-  color: #333;
-  box-shadow: var(--wt-lift);
-  font: inherit;
-  font-size: var(--tb-small);
-  font-weight: 600;
-  line-height: 1.35;
-  white-space: nowrap;
 }
 
 /* a glow that calls the one whose move it is: on what to tap */
@@ -317,10 +297,10 @@ html:has(.tb-fit) {
   place-items: center;
   width: var(--tb-face);
   height: var(--tb-face);
-  border: var(--tb-face-line) solid rgba(255, 255, 255, 0.9);
+  border: var(--tb-face-line) solid var(--shine-5);
   border-radius: 50%;
   background: var(--seat);
-  box-shadow: var(--tb-face-lift);
+  box-shadow: var(--lift-2);
   color: #fff;
   font-size: var(--tb-face-letter);
   font-weight: 800;
@@ -329,14 +309,14 @@ html:has(.tb-fit) {
 
 .tb-face.empty {
   border-style: dashed;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--shade-2);
   box-shadow: none;
 }
 
 .tb-plate.turn .tb-face {
   box-shadow:
-    0 0 0 var(--cursor-ring) #ffd54f,
-    var(--tb-face-turn) rgba(255, 213, 79, 0.8);
+    0 0 0 var(--cursor-ring) var(--yellow),
+    var(--turn-glow);
 }
 
 /* the match won (Trophy.jsx): a trophy, gold, silver or bronze, or the tea
@@ -359,7 +339,7 @@ html:has(.tb-fit) {
   flex: none;
   font-size: var(--tb-trophy);
   line-height: 1;
-  text-shadow: var(--tb-trophy-lift);
+  text-shadow: var(--lift-2);
   animation: tb-trophy 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 1.7s backwards;
 }
 

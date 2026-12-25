@@ -7,12 +7,12 @@
   font-size: calc(var(--t) * var(--round-text));
   font-weight: 600;
   line-height: 1.25;
-  text-shadow: var(--round-shade);
+  text-shadow: var(--lift-1);
 }
 
 .round small {
   display: block;
-  color: #ffd54f;
+  color: var(--yellow);
   font-size: var(--badge-text);
   font-weight: 400;
   line-height: 1.3;
@@ -20,7 +20,7 @@
 
 /* your out-of-turn takes, quieter than the round's name */
 .round small.takes {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--shine-4);
 }
 
 .round .what {
@@ -54,7 +54,7 @@
   color: #fff;
   font-size: calc(var(--t) * var(--moves-text));
   text-align: left;
-  text-shadow: var(--round-shade);
+  text-shadow: var(--lift-1);
 }
 
 .moves li {
@@ -68,7 +68,7 @@
   min-width: var(--mark);
   height: var(--mark);
   border-radius: var(--pill);
-  background: #ffd54f;
+  background: var(--yellow);
   color: #3a2600;
   line-height: var(--mark);
   text-align: center;

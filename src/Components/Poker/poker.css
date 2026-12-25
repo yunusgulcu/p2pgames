@@ -48,8 +48,8 @@
   width: var(--pk-dealer);
   height: var(--pk-dealer);
   border-radius: 50%;
-  background: #fffdf8;
-  color: #1c1c1c;
+  background: var(--paper);
+  color: var(--text);
   font-size: var(--kg-cost);
   font-style: normal;
   font-weight: 800;

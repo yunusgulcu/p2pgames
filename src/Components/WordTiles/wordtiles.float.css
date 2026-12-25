@@ -36,12 +36,12 @@
   width: var(--wt-ghost);
   height: var(--wt-ghost);
   translate: -50% -50%;
-  filter: drop-shadow(var(--tm-lift));
+  filter: drop-shadow(var(--lift-2));
   pointer-events: none;
 }
 
 .wt-ghost .wt-tile {
-  border-radius: var(--tb-gap);
+  border-radius: var(--round-2);
   font-size: var(--wt-rack-letter);
 }
 

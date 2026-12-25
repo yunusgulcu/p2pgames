@@ -21,7 +21,7 @@
       var(--tt-square) var(--tt-square),
     linear-gradient(90deg, #d3e3f3 var(--tt-rule), transparent var(--tt-rule)) 0
       0 / var(--tt-square) var(--tt-square),
-    #fdfbf4;
+    var(--paper);
   box-shadow: var(--tt-lift);
 }
 
@@ -30,8 +30,7 @@
   grid-area: 1 / 1;
 }
 
-.tt-sheet > svg,
-.tt-undo svg {
+.tt-sheet > svg {
   width: 100%;
   height: 100%;
 }
@@ -54,11 +53,11 @@
 }
 
 :is(.tt-ink, .tt-glyph).x {
-  --ink: #1f3d99;
+  --ink: var(--pen-blue);
 }
 
 :is(.tt-ink, .tt-glyph).o {
-  --ink: #b8322a;
+  --ink: var(--pen-red);
 }
 
 .tt-ink {
@@ -153,7 +152,7 @@
   align-items: center;
   gap: var(--tt-gap);
   height: var(--tt-margin);
-  color: #2b2b2b;
+  color: var(--text);
   font-size: var(--tt-says);
   font-weight: 700;
   line-height: 1.1;
@@ -191,7 +190,7 @@
 .tt-sheet.ready::after {
   content: "";
   border-radius: inherit;
-  box-shadow: var(--tt-glow) #ffd54f;
+  box-shadow: var(--ready-glow);
   animation: tb-call 1.2s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -210,8 +209,8 @@
 
 /* the seats' marks on the players' plates: ink on a scrap of the paper */
 .tt-glyph {
-  border-radius: var(--g2);
-  background: #fdfbf4;
+  border-radius: var(--round-1);
+  background: var(--paper);
   fill: none;
   stroke: var(--ink);
   stroke-width: 3;

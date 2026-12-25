@@ -11,7 +11,7 @@
   box-shadow:
     0 calc(var(--t) * var(--tile-edge)) 0 #cbb68a,
     0 calc(var(--t) * var(--tile-drop)) calc(var(--t) * var(--tile-blur))
-      rgba(0, 0, 0, 0.35),
+      var(--shade-3),
     inset 0 var(--hairline) 0 #fff;
   /* a finger on it drags it instead of scrolling or selecting text */
   touch-action: none;
@@ -26,7 +26,7 @@
 }
 
 .c-black {
-  color: #1d1d1d;
+  color: var(--text);
 }
 
 .c-blue {
@@ -39,7 +39,7 @@
 
 /* the two the "More colours" twist adds (constants.js) */
 .c-green {
-  color: #2e7d32;
+  color: var(--green-mid);
 }
 
 .c-purple {
@@ -70,7 +70,7 @@
   justify-content: center;
   align-items: center;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--shade-1);
   font-size: calc(var(--t) * var(--tile-sym-text));
 }
 
@@ -79,7 +79,7 @@
   transform: translateY(calc(var(--t) * var(--picked-up) * -1));
   box-shadow:
     var(--latest-edge) #cbb68a,
-    var(--picked-ring) #1e90ff;
+    var(--picked-ring) var(--blue);
 }
 
 /* held long enough to flip when the finger lets go */
@@ -100,16 +100,16 @@
 @media (prefers-reduced-motion: reduce) {
   .tile.armed {
     animation: none;
-    outline: var(--drop-line) dashed #ffd54f;
+    outline: var(--drop-line) dashed var(--yellow);
   }
 }
 
 /* once the round is over, the tiles of how it finished (LastTurn): a glow,
    and the move's number (tile.float.css) */
 .tile.marked {
-  outline: calc(var(--t) * var(--tile-ring)) solid #ffd54f;
+  outline: calc(var(--t) * var(--tile-ring)) solid var(--yellow);
   outline-offset: var(--hairline);
-  box-shadow: 0 0 calc(var(--t) * var(--s5)) #ffd54f;
+  box-shadow: 0 0 calc(var(--t) * var(--s5)) var(--yellow);
 }
 
 /* table melds can't be dragged, so let them scroll */

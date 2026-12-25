@@ -31,7 +31,7 @@
 
 .cr-lines .cr-red,
 .cr-lines .cr-petal {
-  fill: #b3392f;
+  fill: var(--pen-red);
   stroke: none;
 }
 
@@ -57,7 +57,7 @@
 }
 
 .cr-piece.black {
-  fill: #2b2624;
+  fill: var(--text);
 }
 
 .cr-piece.black .cr-rim {
@@ -65,7 +65,7 @@
 }
 
 .cr-piece.queen {
-  fill: #d0312d;
+  fill: var(--red);
 }
 
 .cr-piece.queen .cr-rim {

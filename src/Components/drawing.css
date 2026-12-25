@@ -9,7 +9,7 @@
 }
 
 .drawing .edge {
-  stroke: rgba(0, 0, 0, 0.55);
+  stroke: var(--shade-5);
   stroke-width: var(--ink-edge);
 }
 
@@ -35,7 +35,7 @@ body:has(> .draw-bar) :is(#detail, #detail *) {
   padding: 0 var(--draw-pad);
   border: none;
   border-radius: var(--pill);
-  background: #ffd54f;
+  background: var(--yellow);
   color: #000;
   font-size: var(--plate-text);
   font-weight: 700;

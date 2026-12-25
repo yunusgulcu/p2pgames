@@ -13,7 +13,7 @@
 }
 
 .mo-mill {
-  stroke: #ffd54f;
+  stroke: var(--yellow);
   stroke-width: 0.5;
   stroke-linecap: round;
 }
@@ -25,7 +25,7 @@
 }
 
 .mo-man.black {
-  --man: #35302c;
+  --man: var(--text-soft);
   --man-rim: #5d544d;
   --man-edge: #14110f;
 }
@@ -37,7 +37,7 @@
 }
 
 .mo-man .mo-under {
-  fill: rgba(0, 0, 0, 0.4);
+  fill: var(--shade-4);
   stroke: none;
 }
 
@@ -52,12 +52,12 @@
 }
 
 .mo-man.held circle:not(.mo-under) {
-  stroke: #ffd54f;
+  stroke: var(--yellow);
   stroke-width: 0.16;
 }
 
 .mo-man.take circle:not(.mo-under) {
-  stroke: #d32f2f;
+  stroke: var(--red);
   stroke-width: 0.16;
 }
 
@@ -71,7 +71,7 @@
 
 /* where the piece picked can go */
 .mo-tap.to {
-  fill: rgba(255, 213, 79, 0.45);
+  fill: var(--glow);
 }
 
 @media (hover: hover) {
@@ -92,6 +92,6 @@
 }
 
 .mo-dot.black {
-  background: #35302c;
+  background: var(--text-soft);
   box-shadow: var(--mo-dot) #5d544d;
 }

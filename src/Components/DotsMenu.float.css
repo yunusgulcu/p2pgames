@@ -25,5 +25,5 @@
   width: var(--news-dot);
   height: var(--news-dot);
   border-radius: 50%;
-  background: #ff9100;
+  background: var(--orange);
 }

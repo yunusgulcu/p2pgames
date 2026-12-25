@@ -4,10 +4,10 @@
   width: max-content;
   max-width: var(--said-wide);
   padding: var(--said-pad);
-  border-radius: var(--said-round);
+  border-radius: var(--round-3);
   background: #fff;
-  color: #212121;
-  box-shadow: var(--tm-lift);
+  color: var(--text);
+  box-shadow: var(--lift-2);
   font-size: var(--said-text);
   font-weight: 600;
   line-height: 1.25;
@@ -40,9 +40,9 @@
   min-width: var(--said-wide-voice);
   min-height: var(--tap);
   border: none;
-  border-radius: var(--said-round);
+  border-radius: var(--round-3);
   background: none;
-  color: #1b5e20;
+  color: var(--green);
   font: inherit;
 }
 
@@ -90,9 +90,9 @@
   gap: var(--talk-gap);
   max-height: var(--talk-tall);
   padding: var(--talk-pad);
-  border-radius: var(--said-round);
+  border-radius: var(--round-3);
   background: #163f10;
-  box-shadow: var(--tm-lift);
+  box-shadow: var(--lift-2);
 }
 
 .talk > * {
@@ -180,16 +180,16 @@
 }
 
 .talk .call .join {
-  background: #2e7d32;
+  background: var(--green-mid);
 }
 
 .talk .silent {
   background: #fff;
-  color: #b71c1c;
+  color: var(--red);
 }
 
 .talk .call .leave {
-  background: #b71c1c;
+  background: var(--red);
 }
 
 /* the people here, a line each: their name, and whether they're heard */
@@ -214,7 +214,7 @@
 }
 
 .talk .whom button[aria-pressed="true"] {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--shine-1);
 }
 
 .talk .whom button:not(.mute) svg {
@@ -228,7 +228,7 @@
 }
 
 .talk .mute.off {
-  color: #ff8a80;
+  color: var(--pink);
 }
 
 /* as many to a row as there are reactions; the last row showing is half of
@@ -287,7 +287,7 @@
 }
 
 .talk-mark[data-call="silent"] {
-  --call: #e53935;
+  --call: var(--red-bright);
 }
 
 .talk svg,
@@ -327,14 +327,14 @@
 }
 
 .talk .mic.on {
-  background: #b71c1c;
+  background: var(--red);
 }
 
 .talk .recording {
   display: grid;
   flex: 1;
   place-items: center;
-  color: #ff8a80;
+  color: var(--pink);
   font-size: var(--said-text);
   font-variant-numeric: tabular-nums;
 }
@@ -370,7 +370,7 @@
   width: var(--tap);
   height: var(--tap);
   padding: 0;
-  border-radius: var(--said-round);
+  border-radius: var(--round-3);
   background: none;
   color: #fff;
   font-size: var(--talk-sign);
@@ -383,12 +383,12 @@
 }
 
 .talk :is(.line > button, .call button, .clip) {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--shine-1);
 }
 
 @media (hover: hover) {
   .talk :is(.to, .reactions button, .emotes button, .whom button):hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: var(--shine-1);
   }
 }
 
@@ -397,7 +397,7 @@
   display: flex;
   flex: 1;
   min-width: 0;
-  border-radius: var(--said-round);
+  border-radius: var(--round-3);
   background: #fff;
 }
 
@@ -406,7 +406,7 @@
 }
 
 .talk .write button {
-  color: #1b5e20;
+  color: var(--green);
 }
 
 .talk .write button[aria-pressed="true"] {
@@ -419,10 +419,10 @@
   min-width: 0;
   height: var(--tap);
   border: none;
-  border-radius: var(--said-round);
+  border-radius: var(--round-3);
   outline: none; /* round the whole line instead */
   background: none;
-  color: #212121;
+  color: var(--text);
   font-size: var(--talk-write);
 }
 
@@ -468,8 +468,8 @@ button.tb-plate {
   padding: var(--talk-mark-pad);
   border-radius: 50%;
   background: #fff;
-  box-shadow: var(--talk-mark-lift);
-  color: #1b5e20;
+  box-shadow: var(--lift-1);
+  color: var(--green);
 }
 
 .board .foot .talks > .talk-mark[data-call] {

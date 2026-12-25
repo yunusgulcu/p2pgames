@@ -30,7 +30,7 @@
 
 /* picked tiles open when dragged onto the table */
 .melds.droppable {
-  outline: var(--drop-line) dashed #ffd54f;
+  outline: var(--drop-line) dashed var(--yellow);
 }
 
 .melds.droppable.over {
@@ -40,7 +40,7 @@
 .melds .hint {
   flex-basis: 100%;
   text-align: center;
-  color: #ffd54f;
+  color: var(--yellow);
 }
 
 .meld {
@@ -50,8 +50,8 @@
   /* as big as the rack's tiles, shrunk (--fit) only till they all show */
   zoom: var(--fit, 1);
   padding: var(--meld-pad);
-  border-radius: var(--g2);
-  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: var(--round-1);
+  background-color: var(--shade-2);
 }
 
 .meld.over {
@@ -67,7 +67,7 @@
 }
 
 .meld .ghost .tile {
-  outline: var(--drop-line) solid #ffd54f;
+  outline: var(--drop-line) solid var(--yellow);
   outline-offset: calc(-1 * var(--hairline));
 }
 
@@ -92,7 +92,7 @@
 
 /* a full küt: its number and the four colours' symbols */
 .tile.full .rank {
-  color: #333;
+  color: var(--text-soft);
 }
 
 .tile.full .syms {

@@ -11,9 +11,9 @@
 .ch-chip {
   width: var(--ch-small);
   height: var(--ch-small);
-  border: var(--ch-edge) dashed #fffdf8;
+  border: var(--ch-edge) dashed var(--paper);
   border-radius: 50%;
-  background: #c62828;
+  background: var(--red);
 }
 
 /* over any table's own look for its buttons */
@@ -23,11 +23,11 @@
   min-width: 0;
   height: var(--ch-big);
   padding: 0;
-  border: var(--ch-edge) dashed #fffdf8;
+  border: var(--ch-edge) dashed var(--paper);
   border-radius: 50%;
   background: var(--chip);
-  box-shadow: var(--tm-lift);
-  color: #fffdf8;
+  box-shadow: var(--lift-2);
+  color: var(--paper);
   font-size: var(--ch-text);
   font-weight: 800;
 }
