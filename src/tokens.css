@@ -1189,11 +1189,24 @@
   }
 }
 
-/* the shortest tables wide enough for it: Take and Call! right of their pile,
-   so the melds start to their right; with the round over there's neither */
-@container fit (max-height: 340px) and (min-width: 700px) {
+/* the shortest tables: Take and Call! right of their pile, which ends 8.24
+   tiles left of the middle (--pile-end), and of the draw pile, 2.3 and its
+   padding from the left; so the melds start to their right. With the round
+   over there's neither */
+@container fit (max-height: 315px) or ((max-height: 340px) and (min-width: 700px)) {
+  .board {
+    --pile-end: calc(50cqw - var(--t) * 8.24);
+    --take-past: max(
+      var(--t) * var(--s4),
+      var(--t) * 2.3 + 20px - var(--pile-end)
+    );
+  }
+
   .board:not(:has(.rack > .hands)) {
-    --left-wide: calc(var(--t) * 3 + 120px);
+    --left-wide: max(
+      var(--t) * 3 + 120px,
+      var(--pile-end) + var(--take-past) + var(--tap) * 2 + var(--apart)
+    );
   }
 }
 

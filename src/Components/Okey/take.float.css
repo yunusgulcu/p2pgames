@@ -35,19 +35,19 @@
   flex: none;
 }
 
-/* the shortest tables wide enough for it (a phone on its side, 800 wide or
-   more): the draw pile aside over Take and Call! would meet them above the
-   discard pile, so they stand right of it, side by side, and the melds start
-   to their right (--left-wide). A narrower one (667) has them above the
+/* the shortest tables (a phone on its side): the draw pile aside over Take
+   and Call! would meet them above the discard pile, so they stand right of
+   both (--take-past), side by side, and the melds start to their right
+   (--left-wide). A narrow one a little taller (667×320) has them above the
    pile, clear of it. */
-@container fit (max-height: 340px) and (min-width: 700px) {
+@container fit (max-height: 315px) or ((max-height: 340px) and (min-width: 700px)) {
   .board .discardPile .take {
     right: auto;
-    left: calc(100% + var(--t) * var(--s4));
+    left: calc(100% + var(--take-past));
   }
 
   .board .discardPile .catch {
-    left: calc(100% + var(--t) * var(--s4) + var(--tap) + var(--apart));
+    left: calc(100% + var(--take-past) + var(--tap) + var(--apart));
   }
 }
 

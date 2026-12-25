@@ -239,6 +239,8 @@ test("before you sit, everything fits @sizes", async ({ page }) => {
 // corner above it holds the scores (TopRow), so it can't rise. The worst
 // case, its room still to win back (a message's own row)
 for (const [width, height] of [
+  [667, 300],
+  [740, 300],
   [800, 290],
   [915, 330],
 ]) {
