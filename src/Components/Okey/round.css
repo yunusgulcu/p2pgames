@@ -131,7 +131,7 @@
     min-width: 0;
   }
 
-  .top-row .top-middle {
+  .board .top-middle {
     container-type: inline-size;
   }
 

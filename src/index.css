@@ -72,10 +72,13 @@ button:active {
 
 .corner button,
 .top-row > div > button {
-  width: var(--corner);
-  height: var(--corner);
   display: grid;
   place-items: center;
+}
+
+.corner button {
+  width: var(--corner);
+  height: var(--corner);
   padding: 0;
   line-height: 0;
 }
@@ -88,8 +91,7 @@ button:active {
   line-height: 1;
 }
 
-/* in a table's top row, half its button: index.css loads after the tables'
-   own styles, so this is where it's said */
+/* in a table's top row, half its button */
 .top-row .help-toggle {
   font-size: calc(var(--btn) * var(--btn-letter));
 }
@@ -115,6 +117,11 @@ button:active {
   box-shadow: var(--btn-lift);
   -webkit-backdrop-filter: blur(var(--btn-blur));
   backdrop-filter: blur(var(--btn-blur));
+}
+
+/* ⋯, a character where the others are drawings, as big (DotsMenu.jsx) */
+.table-menu > .dots {
+  font-size: var(--dots);
 }
 
 .top-row > div > button,

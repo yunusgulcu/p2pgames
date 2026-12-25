@@ -7,7 +7,6 @@
 - **Two Firefox players in one room.** Headless, they connect. To check on the live site: one room in two real Firefox browsers, both players there.
 - **R is pressed by accident,** and starts a ready check for everyone at the table (`useRoom.js`). Starting one should take more than a bare letter: held a moment, ⇧R, or from ⋯ alone; R stays the key that answers one already going.
 - **"…: next round waits for everyone" shows on first joining a room,** though no one has just switched it. It's meant for a switch made while you're there: `useRoomSync` (`useRoom.js`) likely takes the room's setting coming in, after the default a page starts with, for one. Say nothing till the room's state has come.
-- **The ⋯ button's dots are tiny on a phone** beside `?` and the scores: they're a character in the button's text (`DotsMenu.jsx`), the scores a drawing. As big as its neighbours, at every table.
 - **ESLint 10.** Waits for an `eslint-plugin-react` release that supports it (jsx-eslint/eslint-plugin-react#3977); then `eslint` and `@eslint/js` together. `eslint-plugin-react-hooks` 7's React Compiler rules flag 64 deliberate places: `eslint.config.js` keeps the hooks' own two.
 - **On a real iPhone:** the room opened from the Home Screen (fullscreen's button there says how): nothing under the status bar, its own saves.
 - **A voice call on real phones** (`call.js`): two on different networks, one an iPhone, both heard.

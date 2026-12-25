@@ -1,8 +1,4 @@
-/* ⋯ and what it opens, at every table (DotsMenu.jsx) */
-.table-menu > .dots {
-  font-size: var(--dots);
-}
-
+/* what ⋯ opens, at every table (DotsMenu.jsx) */
 .table-menu .menu,
 .table-menu .group {
   display: flex;

@@ -106,13 +106,13 @@ html:has(.fit) {
   min-height: 0;
 }
 
-/* the table's buttons, dark see-through pills as every table's (index.css) */
+/* the table's buttons, dark see-through pills as every table's (index.css);
+   the top row's ends are its own (index.css too) */
 .board
   button:not(
-    :where(.menu, .dialog, .layer, .table-hint) button,
+    :where(.menu, .dialog, .layer, .table-hint, .top-start, .top-end) button,
     :where(.avatar)
-  ),
-.scores > summary {
+  ) {
   height: max(calc(var(--t) * var(--s7)), var(--tap));
   padding: 0 calc(var(--t) * var(--s4));
 }

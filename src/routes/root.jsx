@@ -7,7 +7,6 @@ import Awareness from "../Components/Awareness";
 import { usePlaying } from "../Components/HowToPlay";
 import { Help, SiteButtons } from "../Components/SiteButtons";
 import Menu, { useRoomGame } from "../Components/Menu";
-import Okey from "../Components/Okey";
 import { LastSeen, Reconnecting } from "../Components/Reconnect";
 import { RoomHeard } from "../hooks/useAutoSit";
 import { useRoomSync } from "../hooks/useRoom";
@@ -19,8 +18,9 @@ import { t } from "../i18n";
 import { toast } from "react-hot-toast";
 
 // the games a room plays, by the room's `game` (Menu.jsx's useRoomGame),
-// Okey till another's picked; the rest loaded once one's played (Loaded)
+// Okey till another's picked, each loaded once it's played (Loaded)
 const GAMES = {
+  okey: () => import("../Components/Okey"),
   tictactoe: () => import("../Components/TicTacToe"),
   backgammon: () => import("../Components/Backgammon"),
   chess: () => import("../Components/Chess"),
@@ -60,7 +60,11 @@ const GAMES = {
   hangman: () => import("../Components/Hangman"),
 };
 
-const loaded = { okey: Okey };
+const loaded = {};
+
+// a public room's game is its name's: loaded while the room's heard
+// (useKnown). One that can't be says so once it's shown
+if (inPublic()) GAMES[inPublic().game]().catch(() => {});
 
 // Whether the room's game is known: it's come over the network, or this
 // page has synced with everyone who answered (none picked: Okey), or no

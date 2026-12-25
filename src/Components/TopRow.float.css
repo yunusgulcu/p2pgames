@@ -1,5 +1,5 @@
 /* a button's key on its corner, inside the screen's edge */
-.top-row kbd {
+.top-row > div kbd {
   top: max(var(--t) * var(--s3) * -1, var(--key-edge) - var(--edge));
   right: 0;
 }
