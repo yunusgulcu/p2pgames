@@ -268,6 +268,34 @@ test("the next game waits for both players, once the room says so", async ({
   await expect(x.getByRole("combobox", { name: WAIT_ALL })).toHaveValue("half");
 });
 
+// A device brings the last switch it saw to each room it's in: the room takes
+// it, and nobody's told someone's just switched it.
+test("a switch from before a player came isn't said as they join", async ({
+  browser,
+}, info) => {
+  const at = room("ttt");
+  const x = await sitDown(browser, info, at, "tictactoe", "Ayşe", 0);
+  // every word said on the table since
+  await x.evaluate(() => {
+    window.said = [];
+    new MutationObserver(() =>
+      window.said.push(document.body.innerText),
+    ).observe(document.body, { childList: true, subtree: true });
+  });
+  const o = await enter(browser, info, at, "tictactoe", "Bora", () => {
+    if (localStorage.getItem("wait-all")) return;
+    const state = { wait: "all", at: 1000, by: { id: "c", name: "Can" } };
+    localStorage.setItem("wait-all", JSON.stringify({ state, version: 0 }));
+  });
+  const kept = () => JSON.parse(localStorage.getItem("wait-all"))?.state.by;
+  await expect.poll(() => x.evaluate(kept), NET).toMatchObject({ name: "Can" });
+  await settings(x);
+  await expect(x.getByRole("combobox", { name: WAIT_ALL })).toHaveValue("all");
+  const said = await x.evaluate(() => window.said.join("\n"));
+  expect(said).not.toMatch(/next round waits for everyone|herkesi bekler/);
+  await expect(o.getByText(/^Can: /)).toHaveCount(0);
+});
+
 // A ready check after a break (⋯, either player's): no mark till both have
 // pressed Ready, each press by its player's name, and both are told when
 // they're back; ended in ⋯ instead, play goes on too.

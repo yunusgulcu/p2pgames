@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useDoc, useMap } from "../vendor/y-react";
 import { useAuthStore, useWaitAllSeen } from "./useStore";
@@ -57,7 +57,8 @@ export function useRollOrder() {
 
 // Keeps the room and this device agreed (agree), once the room's state is
 // known (root.jsx), and says a switch on the table, but not to the one who
-// made it, nor as a page arrives.
+// made it, nor one from before this page came: the room's state reaching it
+// late, or a device bringing the room the last it saw elsewhere.
 export function useRoomSync() {
   useMap("room");
   const room = useDoc().getMap("room");
@@ -72,9 +73,11 @@ export function useRoomSync() {
   }, [shared?.at, seen.at]); // eslint-disable-line react-hooks/exhaustive-deps
   const wait = inPublic() ? "half" : (shared?.wait ?? WAITS);
   const was = useRef(null);
+  const [came] = useState(() => Date.now());
   useEffect(() => {
-    if (was.current !== null && was.current !== wait && shared?.by?.id !== me) {
-      const by = shared?.by?.name ?? t("Someone");
+    const changed = was.current !== null && was.current !== wait;
+    if (changed && shared?.at > came && shared.by?.id !== me) {
+      const by = shared.by?.name ?? t("Someone");
       const said = {
         all: "next round waits for everyone",
         half: "next round waits for half the players",
