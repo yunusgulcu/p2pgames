@@ -25,12 +25,6 @@
   text-align: center;
 }
 
-.side button {
-  height: max(calc(var(--t) * var(--side-btn)), var(--tap));
-  padding: 0 calc(var(--t) * var(--s5));
-  font-size: calc(var(--t) * var(--side-btn-text));
-}
-
 /* its lines never too small to read on a phone on its side */
 .middle > .side .round > small {
   font-size: max(var(--says-least), var(--t) * var(--says));

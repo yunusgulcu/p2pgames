@@ -1,5 +1,4 @@
 /* the box a button's keycap is placed by (felt.css) */
-.cd-acts button,
-.cd-pick {
+.cd-acts button {
   position: relative;
 }

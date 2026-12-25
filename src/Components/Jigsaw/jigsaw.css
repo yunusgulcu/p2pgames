@@ -1,6 +1,7 @@
 /* The jigsaw (index.jsx), all of it one drawing, in pieces. Names start with
    jg-, clear of Bootstrap 3's. */
-.jg-scene {
+/* (svg, to go over the vendored CSS's own overflow) */
+svg.jg-scene {
   min-width: 0;
   min-height: 0;
   width: 100%;

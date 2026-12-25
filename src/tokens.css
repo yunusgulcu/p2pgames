@@ -335,9 +335,7 @@
      under it (board.css) */
   --board-pad: 0.14;
   --head-foot: 0.24;
-  /* a table's button in the side column, its words, and between its lines */
-  --side-btn: 0.8;
-  --side-btn-text: 0.34;
+  /* between the side column's lines */
   --side-gap: 0.1;
   /* the rack (rack.css): a line's height, the tile and the ledge under it;
      the ledge and its face; the wood past the tiles at its ends, its corners */

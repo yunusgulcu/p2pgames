@@ -110,8 +110,12 @@
   /* as big as its box: the 3D one fits itself in it (Cage3D.jsx) */
   width: var(--tm-cage);
   height: var(--tm-cage);
-  overflow: visible;
   filter: drop-shadow(var(--tm-lift));
+}
+
+/* over the vendored CSS's own overflow */
+svg.tm-cage {
+  overflow: visible;
 }
 
 canvas.tm-cage {
