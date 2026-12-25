@@ -1151,6 +1151,26 @@ test("eight at a table fit, in play and once the round is over @look", async ({
   await expect.soft(page).toHaveScreenshot("eight-round-end.png");
 });
 
+// measured by the tiles' size, which changes after them as the window does
+test("the hands at a round's end fit the tiles' new size", async ({ page }) => {
+  await sitDown(page);
+  await table(page, "start", 8, "americano", { seats: 8, tileSets: 4 });
+  await table(page, "toMyTurn");
+  await table(page, "playToEnd");
+  await expect(page.locator(".rack .hands [data-hand]")).toHaveCount(8);
+  await page.setViewportSize({ width: 1000, height: 700 });
+  // the table settles at its size, a pixel at a time
+  await page.waitForTimeout(500);
+  const size = () =>
+    page.evaluate(() => {
+      const { style } = document.querySelector(".hands");
+      return ["--hand-t", "--per"].map((k) => style.getPropertyValue(k));
+    });
+  const was = await size();
+  await page.evaluate(() => dispatchEvent(new Event("resize")));
+  expect(await size()).toEqual(was);
+});
+
 // eight who've all opened, one just now, at a table crowded with melds:
 // every seat's badge stays in the row along the top, clear of the draw pile
 // and the melds; on a phone the table's tiles give a little way, where the

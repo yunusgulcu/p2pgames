@@ -153,6 +153,8 @@ function useTileSize(across, deal) {
       // only when it changes: measured every render, not repainted
       if (size !== t && (exact === true || size !== t + 1)) {
         page.setProperty("--t", `${size}px`);
+        // the hands at a round's end were measured at the size before
+        fit.querySelector(".rack > .hands")?.dispatchEvent(new Event("fit"));
       }
     };
     const observer = new ResizeObserver(resize);
