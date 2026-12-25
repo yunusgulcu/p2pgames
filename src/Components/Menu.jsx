@@ -12,7 +12,7 @@ import { usePlaying } from "./HowToPlay";
 import coffee from "../assets/coffee.svg";
 import king from "./Chess/assets/kl.svg";
 import { t, turkish } from "../i18n";
-import { PUBLIC, inPublic } from "../publicRooms";
+import { codeOf, inPublic } from "../publicRooms";
 import "./menu.css";
 import "./menu.float.css";
 import "./nudge.float.css";
@@ -124,7 +124,6 @@ export const PLAYS = [
   {
     // its rules picked in its lobby (⋯ → Rules), Americano's till then
     game: "okey",
-    links: PUBLIC.okey,
     name: "Okey",
     kinds: { americano: t("Americano"), classic: t("Classic"), 101: "101" },
     icon: tile,
@@ -132,7 +131,6 @@ export const PLAYS = [
   {
     game: "backgammon",
     mode: "tavla",
-    links: PUBLIC.backgammon,
     name: t("Backgammon"),
     icon: (
       <>
@@ -148,7 +146,6 @@ export const PLAYS = [
   {
     // its mode, a match's length, picked at the table (⋯), as Go's size
     game: "batak",
-    links: PUBLIC.batak,
     name: "Batak",
     icon: (
       <>
@@ -197,7 +194,6 @@ export const PLAYS = [
   // two squares' pieces
   {
     game: "chess",
-    links: PUBLIC.chess,
     name: t("Chess"),
     icon: (
       <>
@@ -210,7 +206,6 @@ export const PLAYS = [
   {
     // how many rounds, picked at the table (⋯)
     game: "pisyedili",
-    links: ["pisyedili"],
     name: "Pis yedili",
     // a seven on the felt, another under it
     icon: (
@@ -246,19 +241,16 @@ export const PLAYS = [
   {
     // to how many points and with partners or not, picked at the table (⋯)
     game: "pisti",
-    links: PUBLIC.pisti,
     name: "Pişti",
     icon: cards(["J", "♠"], ["J", "♥"]),
   },
   {
     game: "king",
-    links: ["king", "rifki"],
     name: "King",
     icon: cards(["K", "♥"], ["Q", "♠"]),
   },
   {
     game: "yacht",
-    links: PUBLIC.yacht,
     name: t("Yacht"),
     // a sail of a die over the water
     icon: (
@@ -284,7 +276,6 @@ export const PLAYS = [
     // its language picked at the table, before Start: at first the one the
     // page of whoever opens it is in
     game: "wordtiles",
-    links: ["wordtiles", "kelime"],
     first: () => (turkish ? "tr" : "en"),
     name: t("Word tiles"),
     kinds: { tr: t("Turkish"), en: t("English"), mixed: t("Mixed") },
@@ -314,7 +305,6 @@ export const PLAYS = [
   },
   {
     game: "poker",
-    links: ["poker", "holdem"],
     name: "Poker",
     icon: (
       <>
@@ -326,7 +316,6 @@ export const PLAYS = [
   {
     // how many rounds, picked at the table (⋯)
     game: "twentyone",
-    links: ["21", "blackjack"],
     name: "21",
     kind: "Blackjack",
     icon: (
@@ -339,7 +328,6 @@ export const PLAYS = [
   {
     // to how many points, picked at the table (⋯)
     game: "dominoes",
-    links: PUBLIC.dominoes,
     name: t("Dominoes"),
     // two tiles end to end, five to five
     icon: (
@@ -364,7 +352,6 @@ export const PLAYS = [
   },
   {
     game: "fourinarow",
-    links: ["fourinarow"],
     name: t("Four in a row"),
     icon: (
       <>
@@ -383,7 +370,6 @@ export const PLAYS = [
   },
   {
     game: "seabattle",
-    links: ["seabattle", "amiralbatti"],
     name: t("Sea battle"),
     // a ship on its sea, hit once
     icon: (
@@ -412,7 +398,6 @@ export const PLAYS = [
   // a card, a number covered, and the bag's last
   {
     game: "tombala",
-    links: ["tombala"],
     name: "Tombala",
     icon: (
       <>
@@ -448,7 +433,6 @@ export const PLAYS = [
   {
     game: "backgammon",
     mode: "dama",
-    links: ["dama"],
     name: t("Dama"),
     icon: (
       <>
@@ -466,7 +450,6 @@ export const PLAYS = [
   },
   {
     game: "ludo",
-    links: ["ludo", "kizmabirader"],
     name: t("Ludo"),
     // two pieces on the cross of its board
     icon: (
@@ -498,7 +481,6 @@ export const PLAYS = [
   {
     game: "tictactoe",
     mode: "classic",
-    links: ["tictactoe", "xox"],
     name: t("Tic-tac-toe"),
     kind: t("Classic"),
     icon: (
@@ -511,7 +493,6 @@ export const PLAYS = [
   },
   {
     game: "hangman",
-    links: ["hangman", "adamasmaca"],
     first: () => (turkish ? "tr" : "en"),
     name: t("Hangman"),
     kinds: { tr: t("Turkish"), en: t("English") },
@@ -532,7 +513,6 @@ export const PLAYS = [
   },
   {
     game: "morris",
-    links: ["morris", "dokuztas"],
     name: t("Nine men's morris"),
     icon: (
       <>
@@ -554,7 +534,6 @@ export const PLAYS = [
   {
     // whoever's across first, putting walls in the others' way
     game: "wallrace",
-    links: ["wallrace", "duvaryarisi"],
     name: t("Wall race"),
     icon: (
       <>
@@ -582,13 +561,11 @@ export const PLAYS = [
   {
     // how many kings till it's over, picked at the table (⋯)
     game: "oldmaid",
-    links: ["papazkacti", "oldmaid"],
     name: t("Old Maid"),
     icon: cards(["K", "♠"], ["?", "♥"]),
   },
   {
     game: "mahjong",
-    links: ["mahjong", "macong"],
     name: t("Mahjong"),
     icon: (
       <>
@@ -606,7 +583,6 @@ export const PLAYS = [
   },
   {
     game: "pool",
-    links: ["pool", "bilardo"],
     name: t("Pool"),
     icon: (
       <>
@@ -629,7 +605,6 @@ export const PLAYS = [
   },
   {
     game: "threecushion",
-    links: ["threecushion", "3cushion", "ucbant", "3bant"],
     name: t("Three-cushion"),
     icon: (
       <>
@@ -650,7 +625,6 @@ export const PLAYS = [
   },
   {
     game: "carrom",
-    links: ["carrom", "karom"],
     name: t("Carrom"),
     icon: (
       <>
@@ -672,7 +646,6 @@ export const PLAYS = [
   // for everyone at once, two to six
   {
     game: "namecity",
-    links: ["namecity", "isimsehir"],
     first: () => (turkish ? "tr" : "en"),
     name: t("Name, city, animal"),
     kinds: { tr: t("Turkish"), en: t("English") },
@@ -700,7 +673,6 @@ export const PLAYS = [
   },
   {
     game: "drawguess",
-    links: ["drawandguess", "cizbil"],
     first: () => (turkish ? "tr" : "en"),
     name: t("Draw and guess"),
     kinds: { tr: t("Turkish"), en: t("English") },
@@ -719,7 +691,6 @@ export const PLAYS = [
   {
     // how hard, picked at the table (⋯)
     game: "sudoku",
-    links: ["sudoku"],
     name: "Sudoku",
     icon: (
       <>
@@ -753,7 +724,6 @@ export const PLAYS = [
   {
     // how big, picked at the table (⋯)
     game: "minesweeper",
-    links: ["minesweeper", "mayintarlasi"],
     name: t("Minesweeper"),
     icon: (
       <>
@@ -783,7 +753,6 @@ export const PLAYS = [
   },
   {
     game: "wordsearch",
-    links: ["wordsearch", "kelimeavi"],
     first: () => (turkish ? "tr" : "en"),
     name: t("Word search"),
     kinds: { tr: t("Turkish"), en: t("English") },
@@ -831,7 +800,6 @@ export const PLAYS = [
   {
     // how many pieces, picked at the table (⋯)
     game: "jigsaw",
-    links: ["jigsaw", "yapboz"],
     name: t("Jigsaw"),
     icon: (
       <>
@@ -848,7 +816,6 @@ export const PLAYS = [
   // two rows of pits, glass stones in them, and the stores
   {
     game: "mangala",
-    links: ["mangala"],
     name: "Mangala",
     icon: (
       <>
@@ -880,7 +847,6 @@ export const PLAYS = [
   },
   {
     game: "snakes",
-    links: ["snakes", "snakesandladders", "yilanmerdiven"],
     name: t("Snakes and ladders"),
     // a ladder up four of its squares, a snake down them
     icon: (
@@ -908,7 +874,6 @@ export const PLAYS = [
   },
   {
     game: "memory",
-    links: ["memory", "hafiza"],
     name: t("Memory"),
     // a card face down over one turned up
     icon: (
@@ -934,7 +899,6 @@ export const PLAYS = [
   },
   {
     game: "sos",
-    links: ["sos"],
     name: "SOS",
     icon: (
       <>
@@ -969,7 +933,6 @@ export const PLAYS = [
   // on Tic-tac-toe's paper
   {
     game: "dots",
-    links: ["dots", "dotsandboxes"],
     name: t("Dots and boxes"),
     icon: (
       <>
@@ -998,7 +961,6 @@ export const PLAYS = [
   {
     game: "backgammon",
     mode: "checkers",
-    links: ["checkers"],
     name: t("Checkers"),
     icon: (
       <>
@@ -1015,7 +977,6 @@ export const PLAYS = [
   // on Go's board
   {
     game: "gomoku",
-    links: ["gomoku"],
     name: t("Five in a row"),
     icon: (
       <>
@@ -1036,7 +997,6 @@ export const PLAYS = [
   // its board's size picked at the table (its ⋯): the rules are the same
   {
     game: "go",
-    links: ["go"],
     name: "Go",
     icon: (
       <>
@@ -1054,7 +1014,6 @@ export const PLAYS = [
   {
     game: "tictactoe",
     mode: "super",
-    links: ["supertictactoe", "superxox"],
     name: t("Tic-tac-toe"),
     kind: t("Super"),
     icon: (
@@ -1109,7 +1068,7 @@ const share = () =>
 // first. Your name is changed where it is: ✎ or a tap on it, then Enter or
 // a tap away keeps it, Esc leaves it as it was, and so does an empty one.
 // The new name goes on your seat (OkeyContext, Table).
-function Here() {
+function Here({ children }) {
   const { roomId } = useParams();
   const provider = useWebRtc(roomId, { signaling: signalingServers, peerOpts });
   const { states } = useAwareness(provider.awareness);
@@ -1183,6 +1142,7 @@ function Here() {
           )}
         </li>
       ))}
+      {children}
     </ul>
   );
 }
@@ -1213,7 +1173,7 @@ export default function Menu({ onClose }) {
     onClose();
     if (at(p)) return;
     // a public room stays at its game: another's is somewhere else
-    if (inPublic()) return location.assign(`/${p.links[0]}`);
+    if (inPublic()) return location.assign(`/${codeOf(p)}`);
     if (p.game !== game) {
       const { why } = usePlaying.getState();
       if (why) return toast(t(why), { id: "why" });
@@ -1301,17 +1261,19 @@ export default function Menu({ onClose }) {
           ))}
         </nav>
         {!plays.length && <p className="none">{t("No game by that name")}</p>}
-        {/* the public rooms (publicRooms.js) */}
-        <nav className="open-rooms" aria-label={t("Play with anyone")}>
-          <span>{t("Play with anyone")}</span>
-          {Object.keys(PUBLIC).map((g) => (
-            <a key={g} href={`/${g}`}>
-              {PLAYS.find((p) => p.game === g).name}
-            </a>
-          ))}
-        </nav>
         <aside>
-          <Here />
+          <Here>
+            {/* the public table of the game this room is at */}
+            {!inPublic() && (
+              <li className="anyone">
+                <a
+                  href={`/${codeOf(PLAYS.find(at) ?? PLAYS.find((p) => p.game === game))}`}
+                >
+                  {t("Play with anyone")}
+                </a>
+              </li>
+            )}
+          </Here>
           <footer ref={foot}>
             <a
               className="bmc-btn"

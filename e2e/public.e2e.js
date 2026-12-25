@@ -1,6 +1,16 @@
 import { startRelay } from "./relay";
 import { expect, test } from "./test";
-import { BOT, MENU, NET, START, drawn, join, siteMenu } from "./seats";
+import {
+  BOT,
+  MENU,
+  NET,
+  START,
+  drawn,
+  enter,
+  join,
+  room,
+  siteMenu,
+} from "./seats";
 
 // The public rooms (src/publicRooms.js): everyone who opens /yacht or /okey
 // is at one table. Each test has a table of its own number, others running
@@ -113,13 +123,14 @@ test("a full public table says so, and where the next one is", async ({
   await expect
     .poll(async () => (await okey(can))?.players[0]?.user?.name, NET)
     .toBe("Can");
-  // and another game's in the menu leaves for a room at it, Ayşe's as it was
+  // and another game's in the menu leaves for its public table, Ayşe's as it
+  // was
   await siteMenu(can).click();
   await can
     .locator(".site-menu .games")
     .getByRole("button", { name: "Mangala" })
     .click();
-  await expect(can).toHaveURL(/\/[0-9a-z]{4}$/, NET);
+  await expect(can).toHaveURL(URL_AT("mangala"), NET);
   expect((await okey(bora)).players[0].user.name).toBe("Ayşe");
 });
 
@@ -159,6 +170,70 @@ test("at a public Okey table whoever comes plays a bot's hand on", async ({
     .poll(async () => (await okey(ayse)).players[seat].user?.bot, GONE)
     .toBeTruthy();
   expect((await okey(ayse)).players[seat].hand).toEqual(hand);
+});
+
+test("☰ leads to the public table of the room's game, and there to none", async ({
+  browser,
+}, info) => {
+  const page = await enter(browser, info, room("open"), "tictactoe", "Ayşe");
+  const anyone = page.locator(".site-menu .anyone a");
+  await siteMenu(page).click();
+  await expect(anyone).toHaveAttribute("href", "/tictactoe");
+  await anyone.click();
+  await expect(page).toHaveURL(URL_AT("tictactoe"));
+  await expect(page.locator(".tb-plate").first()).toBeVisible(NET);
+  await siteMenu(page).click();
+  await expect(page.locator(".site-menu .here")).toBeVisible();
+  await expect(anyone).toHaveCount(0);
+});
+
+test("each name's table plays its own way, or in its language", async ({
+  browser,
+}, info) => {
+  for (const [code, game, mode] of [
+    ["dama-61", "backgammon", "dama"],
+    ["superxox-61", "tictactoe", "super"],
+    ["kelime-61", "wordtiles", "tr"],
+    ["wordtiles-61", "wordtiles", "en"],
+  ]) {
+    const page = await join(browser, info, code, "Ayşe");
+    await expect(
+      page.locator(".tb-plate").filter({ hasText: "Ayşe" }),
+    ).toBeVisible(NET);
+    await page.getByRole("button", { name: BOT }).first().click();
+    const start = page.getByRole("button", { name: START });
+    if (game === "wordtiles") await start.click();
+    await expect
+      .poll(() => page.evaluate((g) => window[g]?.get()?.mode, game), NET)
+      .toBe(mode);
+  }
+});
+
+test("at a public drawing table a stranger's guess shows only if it's a word there is, and a drawer gone is skipped", async ({
+  browser,
+}, info) => {
+  const state = (page) => page.evaluate(() => window.drawguess?.get());
+  const ayse = await join(browser, info, "cizbil-61", "Ayşe");
+  await expect(plate(ayse, 0)).toContainText("Ayşe", NET);
+  const bora = await join(browser, info, "cizbil-61", "Bora");
+  await expect(plate(ayse, 1)).toContainText("Bora", NET);
+  await ayse.getByRole("button", { name: START }).click();
+  await ayse.locator(".dg-pick button").first().click();
+  const guess = bora.locator(".dg-guess input");
+  await guess.fill("qwxq");
+  await guess.press("Enter");
+  await expect(ayse.locator(".dg-said")).toContainText("…", NET);
+  await expect(ayse.locator(".dg-said")).not.toContainText("qwxq");
+  // back to picking, and she's gone: his turn, no bot in her seat
+  await ayse.evaluate(() => {
+    const game = window.drawguess.get();
+    window.drawguess.set({ ...game, phase: "pick", word: null });
+  });
+  await expect.poll(async () => (await state(bora)).phase, NET).toBe("pick");
+  await leave(ayse);
+  await expect.poll(async () => (await state(bora)).turn, GONE).toBe(1);
+  await expect(bora.locator(".dg-pick button")).toHaveCount(3);
+  await expect(plate(bora, 0)).not.toContainText("Bot");
 });
 
 // a page with a relay's login, as the site's /api/turn gives it, keeping each

@@ -16,7 +16,6 @@ import Root from "./routes/root";
 import ErrorPage from "./error-page";
 import "./index.css";
 import NewRoom from "./routes/newRoom";
-import { PLAYS } from "./Components/Menu";
 import { peerOpts, webrtc } from "./constants";
 import { t } from "./i18n";
 import { useAuthStore } from "./hooks/useStore";
@@ -126,8 +125,7 @@ function PublicRoom() {
   return ready ? <Root /> : null;
 }
 
-// a public room's name; a game's own address (/tombala, PLAYS' `links`): a
-// new room at it, never one there is already; any other's a room's
+// a public room, at its one code; any other's a private one
 function Room() {
   const { roomId } = useParams();
   const open = publicRoom(roomId);
@@ -137,9 +135,7 @@ function Room() {
     ) : (
       <Navigate to={`/${open.id}`} replace />
     );
-  const link = roomId.toLowerCase();
-  const play = PLAYS.find((p) => p.links.includes(link));
-  return play ? <NewRoom play={play} /> : <Root />;
+  return <Root />;
 }
 
 const router = createBrowserRouter(

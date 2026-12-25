@@ -115,32 +115,6 @@
   box-shadow: var(--lift-1);
 }
 
-/* the public rooms, a tap each */
-.site-menu .open-rooms {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--g4);
-  font-size: var(--site-says);
-}
-
-.site-menu .open-rooms span {
-  flex: 1 0 100%;
-  color: var(--grey);
-}
-
-.site-menu .open-rooms a {
-  display: grid;
-  place-items: center;
-  min-width: var(--site-room);
-  height: var(--tap);
-  padding: 0 var(--g6);
-  border-radius: var(--round-2);
-  background: #e8f5e9;
-  color: var(--green);
-  font-weight: 700;
-}
-
 .site-menu .none {
   margin: var(--g2) 0;
   color: #888;
@@ -223,6 +197,26 @@
   background: var(--paper-grey);
   font-size: var(--dialog-text);
   font-weight: 700;
+}
+
+/* the way to its game's public table */
+.site-menu .here .anyone {
+  padding: 0;
+  background: #e3f1e1;
+}
+
+.site-menu .anyone a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 var(--g6);
+  border-radius: inherit;
+  color: var(--green);
+  text-decoration: none;
+}
+
+.site-menu .anyone a:is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 var(--g1) var(--green-mid);
 }
 
 .site-menu .here small {

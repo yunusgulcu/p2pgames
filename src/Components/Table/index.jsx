@@ -147,6 +147,8 @@ export function useTable(
   const currentUser = useAuthStore((s) => s.currentUser);
   useMap(name); // re-render on every change
   const map = useDoc().getMap(name);
+  // a public room's way to play is its name's
+  const base = inPublic()?.mode ?? first;
   // each seat its own key, so two sitting down at once both stay
   const seats = sides.map((_, i) => map.get(`seat-${i}`) ?? null);
   const game = map.get("game") ?? null;
@@ -230,13 +232,13 @@ export function useTable(
     const since = on ? (now.since ?? now.last.n) : next.last.n;
     map.set("game", { ...next, since });
   };
-  const mode = map.get("mode") ?? first;
+  const mode = map.get("mode") ?? base;
   // the next match's length
   const length = (sides.length === 2 && map.get("match")) || 0;
   const deal = (m = mode, rolled) =>
     map.doc.transact(() => {
       const same =
-        m === (game?.mode ?? first) &&
+        m === (game?.mode ?? base) &&
         ids.every((id, i) => game?.players?.[i] === id);
       // those in the seats `from`, in that order, in the same seats from the
       // first, and so their colours: who's in each then
@@ -301,7 +303,7 @@ export function useTable(
     map.doc.transact(() => {
       map.set("match", n);
       if (!game || game.touched || game.score.some(Boolean)) return;
-      const to = n && toWin(n, points(game.mode ?? first));
+      const to = n && toWin(n, points(game.mode ?? base));
       map.set("game", { ...game, match: n, to });
     });
 
@@ -450,7 +452,7 @@ export function useTable(
     replace: (gone) =>
       map.doc.transact(() => {
         for (const i of gone) {
-          if (running && game.players[i]) addBot(i);
+          if (bot && running && game.players[i]) addBot(i);
           else map.set(`seat-${i}`, null);
         }
       }),
@@ -650,7 +652,7 @@ export function useTable(
 
   // the mode in play, the game's own (backgammon's says none: the first),
   // or before a game the one picked: How to play's (root.jsx) and the menu's
-  const playing = game ? (game.mode ?? first) : mode;
+  const playing = game ? (game.mode ?? base) : mode;
   // the room goes to another game (the menu) at its players' word between
   // games, or at anyone's while none of them is here: a player gone (a
   // closed tab) keeps the seat, and the game, for their return
@@ -822,10 +824,10 @@ export function useTable(
         : null,
     },
     mode,
-    setMode: canMode ? setMode : null,
+    setMode: canMode && !open ? setMode : null,
     match: canMatch ? length : (game?.match ?? 0),
     setMatch: canMatch ? setMatch : null,
-    points: points(game ? (game.mode ?? first) : mode),
+    points: points(game ? (game.mode ?? base) : mode),
     saves: (hosts || empty) && !open ? saves : null,
     // a public room, where no one ends the game or frees another's seat
     open,

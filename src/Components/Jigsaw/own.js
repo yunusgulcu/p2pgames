@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { create } from "zustand";
 import { useAuthStore } from "../../hooks/useStore";
+import { inPublic } from "../../publicRooms";
 import { straight } from "../Talk";
 
 // A player's own picture for the jigsaw. It's kept on their device alone:
@@ -80,9 +81,10 @@ export function takeOut(map) {
   map.delete("picture");
 }
 
-// the room's, { src, by }, once this page has it
+// the room's, { src, by }, once this page has it; in a public room none, nor
+// one asked for: a stranger's could be anything
 export function useOwnPicture(map) {
-  const own = map.get("picture");
+  const own = inPublic() ? undefined : map.get("picture");
   const has = usePicture();
   const id = own?.id;
   const here = !!id && has.id === id;
@@ -103,7 +105,7 @@ export function useOwnPicture(map) {
   }, [id, here]);
   useEffect(() => {
     straight.hear.picture = ({ ask, user, id, src }) => {
-      const now = map.get("picture")?.id;
+      const now = !inPublic() && map.get("picture")?.id;
       if (!now) return;
       if (ask === now) {
         const mine = kept().id === now ? kept() : null;

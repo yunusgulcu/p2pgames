@@ -6,9 +6,11 @@ import {
   close,
   foundBy,
   isIt,
+  isWord,
   newGame,
   next,
   seenAs,
+  skips,
 } from "./rules";
 
 const start = (mode = "tr") => newGame(null, ["a", "b", "c", null], mode);
@@ -26,6 +28,22 @@ test("the word counts in any case, in its own language's", () => {
   assert.isTrue(isIt(drawing(), " IŞIK "));
   assert.isFalse(isIt(drawing(), "işik"));
   assert.isTrue(isIt({ word: "icecream", mode: "en" }, "Ice cream"));
+});
+
+test("a guess is one of the words there are to draw, or not", () => {
+  assert.isTrue(isWord(start(), start().words[0].toLocaleUpperCase("tr")));
+  assert.isFalse(isWord(start(), "qwxq"));
+});
+
+test("a drawer gone before picking is skipped, by one page alone", () => {
+  const game = start();
+  const left = [null, "b", "c", null];
+  assert.isFalse(skips(game, game.players, 1));
+  assert.isTrue(skips(game, left, 1));
+  assert.isFalse(skips(game, left, 2));
+  assert.isFalse(skips(game, left, undefined));
+  assert.isFalse(skips(drawing(), left, 1));
+  assert.equal(next(game, left).turn, 1);
 });
 
 test("the sooner it's found the more it's worth, and to its drawer too", () => {

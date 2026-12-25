@@ -2131,12 +2131,16 @@ export const TR = [
   // the site's menu (Menu.jsx)
   [/^Find a game$/, "Oyun bul"],
   [/^No game by that name$/, "Bu adda oyun yok"],
-  [/^Play with anyone$/, "Herkese açık masalar"],
+  [/^Play with anyone$/, "Herkesle oyna"],
   [
     /^Public table: anyone can join, and sees your name$/,
     "Herkese açık masa: isteyen oturabilir, adını herkes görür",
   ],
   [/^This table's full$/, "Bu masa dolu"],
+  [
+    /^Your time ran out: sit down to play on$/,
+    "Süren doldu: oynamaya devam etmek için otur",
+  ],
   [/^Next table$/, "Sıradaki masa"],
   [
     /^Can't reach other players now, only bots$/,

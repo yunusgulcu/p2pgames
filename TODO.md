@@ -23,4 +23,3 @@
 
 - **Errors handled better, and a nicer error page.** Both pages (`error-page.jsx`, and a game's own in `Caught`, `root.jsx`) are bare "Oops!" text with the error's own words. In the table's style, saying what happened plainly and what to do: try again, which for a game that couldn't load is the whole page reloaded (a browser may not ask for the same file twice), another game, Report a problem. And whether the error was reported by itself, or the browser kept the report from being sent (an ad blocker stops Sentry), so whoever sees it knows to tell us.
 - **The Content-Security-Policy** (`public/_headers`), on its first deploy: a voice message, an emote, a save file and Sentry, nothing refused in the console.
-- **A public table for every game,** Draw and guess and Hangman too (`src/publicRooms.js`, seven so far), and the public tables' buttons out of the game picker (`links` in `Menu.jsx`).

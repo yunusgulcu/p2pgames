@@ -2,7 +2,8 @@ import { toast } from "react-hot-toast";
 import { t } from "./i18n";
 
 // The rooms anyone can walk into: a game's name is the code of one, always
-// at that game (/yacht, or /yat, which goes there), its next tables
+// at that game (/yacht, or /yat, which goes there), where words are played in
+// a language too (/hangman in English, /adamasmaca in Turkish), its next tables
 // /yacht-2, /yacht-3…; every other code is a private room's. Strangers meet
 // there, so in one:
 // - pages reach each other only through the TURN relay (main.jsx), so no one
@@ -14,28 +15,76 @@ import { t } from "./i18n";
 //   a player whose turns run out in a row too (hooks/useTurnTimer.js),
 //   and nothing that ends or replaces a game, or frees another's seat, is in ⋯.
 // Every page keeps to it by itself: there's no server to hold one to it.
-// The ones most played, for strangers to find each other in few rooms; never
-// one where they'd write or draw for each other (Draw and guess, Hangman).
+// Every game (Menu.jsx's PLAYS) has one, by its code: the room's `game`, the
+// `mode` it's played in where a game has more than one, and its other names.
+const at = (game, mode, ...also) => ({ game, mode, also });
 export const PUBLIC = {
-  okey: ["okey"],
-  yacht: ["yacht", "yat"],
-  batak: ["batak"],
-  backgammon: ["backgammon", "tavla"],
-  chess: ["chess", "satranc"],
-  pisti: ["pisti"],
-  dominoes: ["dominoes", "domino"],
+  okey: at("okey"),
+  backgammon: at("backgammon", "tavla", "tavla"),
+  batak: at("batak"),
+  chess: at("chess", undefined, "satranc"),
+  pisyedili: at("pisyedili"),
+  pisti: at("pisti"),
+  king: at("king", undefined, "rifki"),
+  yacht: at("yacht", undefined, "yat"),
+  wordtiles: at("wordtiles", "en"),
+  kelime: at("wordtiles", "tr"),
+  poker: at("poker", undefined, "holdem"),
+  21: at("twentyone", undefined, "blackjack"),
+  dominoes: at("dominoes", undefined, "domino"),
+  fourinarow: at("fourinarow"),
+  seabattle: at("seabattle", undefined, "amiralbatti"),
+  tombala: at("tombala"),
+  dama: at("backgammon", "dama"),
+  ludo: at("ludo", undefined, "kizmabirader"),
+  tictactoe: at("tictactoe", "classic", "xox"),
+  hangman: at("hangman", "en"),
+  adamasmaca: at("hangman", "tr"),
+  morris: at("morris", undefined, "dokuztas"),
+  wallrace: at("wallrace", undefined, "duvaryarisi"),
+  oldmaid: at("oldmaid", undefined, "papazkacti"),
+  mahjong: at("mahjong", undefined, "macong"),
+  pool: at("pool", undefined, "bilardo"),
+  threecushion: at("threecushion", undefined, "3cushion", "ucbant", "3bant"),
+  carrom: at("carrom", undefined, "karom"),
+  namecity: at("namecity", "en"),
+  isimsehir: at("namecity", "tr"),
+  drawandguess: at("drawguess", "en"),
+  cizbil: at("drawguess", "tr"),
+  sudoku: at("sudoku"),
+  minesweeper: at("minesweeper", undefined, "mayintarlasi"),
+  wordsearch: at("wordsearch", "en"),
+  kelimeavi: at("wordsearch", "tr"),
+  jigsaw: at("jigsaw", undefined, "yapboz"),
+  mangala: at("mangala"),
+  snakes: at("snakes", undefined, "snakesandladders", "yilanmerdiven"),
+  memory: at("memory", undefined, "hafiza"),
+  sos: at("sos"),
+  dots: at("dots", undefined, "dotsandboxes"),
+  checkers: at("backgammon", "checkers"),
+  gomoku: at("gomoku"),
+  go: at("go"),
+  supertictactoe: at("tictactoe", "super", "superxox"),
 };
 
-// the public room a code is, { game, n: which table, id: its one code }, or
-// null
+// the public room a code is, { game, mode, name: its game's code, n: which
+// table, id: its one code }, or null
 export function publicRoom(code) {
-  const [, name, n = "1"] =
-    code.toLowerCase().match(/^([a-z]+)(?:-([1-9]\d?))?$/) ?? [];
-  const game = Object.keys(PUBLIC).find((g) => PUBLIC[g].includes(name));
-  if (!game) return null;
-  return { game, n: Number(n), id: tableCode(game, Number(n)) };
+  const [, by, n = "1"] =
+    code.toLowerCase().match(/^([a-z0-9]+)(?:-([1-9]\d?))?$/) ?? [];
+  const name = Object.keys(PUBLIC).find(
+    (c) => c === by || PUBLIC[c].also.includes(by),
+  );
+  if (!name) return null;
+  const { game, mode } = PUBLIC[name];
+  return { game, mode, name, n: Number(n), id: tableCode(name, Number(n)) };
 }
-export const tableCode = (game, n) => (n > 1 ? `${game}-${n}` : game);
+export const tableCode = (name, n) => (n > 1 ? `${name}-${n}` : name);
+// the code of a way to play a game (one of PLAYS), in this page's language
+export const codeOf = ({ game, mode, first }) =>
+  Object.keys(PUBLIC).find(
+    (c) => PUBLIC[c].game === game && PUBLIC[c].mode === (mode ?? first?.()),
+  );
 
 // the one this page is in, or null; a page never changes rooms
 export const inPublic = () =>

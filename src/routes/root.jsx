@@ -250,7 +250,7 @@ function RoomSync() {
 }
 
 // a public room says it is one, and with no seat left, where the next table is
-function PublicSays({ game, n }) {
+function PublicSays({ name, n }) {
   const full = usePlaying((s) => s.full);
   useEffect(() => {
     toast(t("Public table: anyone can join, and sees your name"), {
@@ -264,7 +264,7 @@ function PublicSays({ game, n }) {
     toast(
       <span className="watch-ask">
         <span>{t("This table's full")}</span>
-        <button onClick={() => location.assign(`/${tableCode(game, n + 1)}`)}>
+        <button onClick={() => location.assign(`/${tableCode(name, n + 1)}`)}>
           {t("Next table")}
         </button>
         <button onClick={() => toast.dismiss("full")}>{t("Watch")}</button>
@@ -272,7 +272,7 @@ function PublicSays({ game, n }) {
       { id: "full", duration: Infinity, className: "watch-plate" },
     );
     return () => toast.dismiss("full");
-  }, [full, game, n]);
+  }, [full, name, n]);
   return null;
 }
 
