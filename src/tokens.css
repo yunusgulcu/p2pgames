@@ -609,9 +609,14 @@
   --trio: calc(var(--pair) + var(--btn) + 8px);
   --btn-letter: 0.5;
   --btn-blur: 4px;
-  /* the site's own, in the page's corner while there's no table, and its ? */
-  --corner: max(var(--t, 57px) * 0.7, 44px);
-  --corner-letter: calc(var(--t, 57px) * 0.34);
+  /* Okey's, upright (board.css); and the site's own before there's a table,
+     as big as a shared one's (--t isn't set for the page then: Okey measures
+     its first frame without it) */
+  --btn-up: 40px;
+  --btn-alone: max(var(--tb-tile) * 0.64, 44px);
+  /* what went wrong (Trouble.jsx): its plate, a button's sides */
+  --trouble-wide: 480px;
+  --trouble-pad: 22px;
   /* the page round a game that isn't a table's (an error), under those */
   --page-top: 56px;
   --page-side: 40px;
@@ -1131,7 +1136,6 @@
 
 @media (orientation: portrait) and (max-width: 1100px) {
   .board {
-    --btn-up: 40px;
     --pile-reach: calc(var(--t) * -0.1) calc(var(--t) * -0.45)
       calc(var(--t) * -0.3) calc(var(--t) * -0.7);
     /* Sit and bot a finger's size, the two and their gap, and the robot; a

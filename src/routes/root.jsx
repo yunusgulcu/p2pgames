@@ -5,16 +5,18 @@ import { useDoc, useWebRtc } from "../vendor/y-react";
 import { signalingServers, peerOpts, webrtc } from "../constants";
 import Awareness from "../Components/Awareness";
 import { usePlaying } from "../Components/HowToPlay";
-import { Help, SiteButtons } from "../Components/SiteButtons";
+import { SiteButtons } from "../Components/SiteButtons";
 import Menu, { useRoomGame } from "../Components/Menu";
 import { LastSeen, Reconnecting } from "../Components/Reconnect";
 import { RoomHeard } from "../hooks/useAutoSit";
+import Trouble from "../Components/Trouble";
 import { useRoomSync } from "../hooks/useRoom";
 import { useKey } from "../hooks/useKey";
 import { lastRoom, useCutOff } from "../hooks/lastRoom";
 import { useLanguage, useSiteButtons } from "../hooks/useStore";
 import { inPublic, tableCode } from "../publicRooms";
 import { t } from "../i18n";
+import { sendError } from "../reported";
 import { reloadedForNewer } from "../version";
 import { toast } from "react-hot-toast";
 
@@ -216,30 +218,58 @@ function useKnown() {
 // the corner's buttons and the menu still there: the room's game is
 // everyone's, so a crash that came with it would come back on a reload.
 // Anyone can take the room to another game from it (the menu: no table
-// says why not), which starts afresh (its `key`); Sentry hears of it.
+// says why not), which starts afresh (its `key`); Sentry hears of it. Tried
+// again it's drawn anew; one that couldn't load (`load`) by a reload, as a
+// browser may not ask for the same file twice.
 class Caught extends Component {
-  state = { error: null };
+  state = { error: null, told: undefined };
   static getDerivedStateFromError(error) {
     return { error };
   }
   componentDidCatch(error) {
     console.error(error);
-    window.Sentry?.captureException(error);
-    usePlaying.setState({ why: null });
+    sendError(error).then((told) => this.setState({ told }));
+    // nor is the last table's mode this one's: the one picked for it, if any
+    usePlaying.setState(({ pick }) => ({
+      why: null,
+      mode: pick?.mode ?? null,
+    }));
   }
   render() {
-    const { error } = this.state;
+    const { error, told } = this.state;
     if (!error) return this.props.children;
+    if (error.load)
+      return (
+        <GameTrouble
+          title="This game couldn't be loaded"
+          says="Check your connection and try again"
+          error={error}
+          again={() => location.reload()}
+        />
+      );
     return (
-      <div id="error-page">
-        <h1>Oops!</h1>
-        <p>Sorry, an unexpected error has occurred.</p>
-        <p>
-          <i>{error.message}</i>
-        </p>
-      </div>
+      <GameTrouble
+        title="Something went wrong at this table"
+        says="Try again, or play another game"
+        error={error}
+        told={told}
+        again={() => this.setState({ error: null, told: undefined })}
+      />
     );
   }
+}
+
+function GameTrouble({ again, ...props }) {
+  const [game] = useRoomGame();
+  const map = useDoc().getMap(game);
+  return (
+    <Trouble {...props} state={map.toJSON()}>
+      <button onClick={again}>{t("Try again")}</button>
+      <button onClick={() => useSiteButtons.setState({ menu: true })}>
+        {t("Another game")}
+      </button>
+    </Trouble>
+  );
 }
 
 // the room's settings and this device's kept agreed, once the room's state
@@ -290,7 +320,9 @@ function Loaded({ game, children }) {
         loaded[game] = m.default;
         setGame(() => m.default);
       },
-      async (e) => (await reloadedForNewer()) || setError(e),
+      async (e) =>
+        (await reloadedForNewer()) ||
+        setError(Object.assign(e, { load: true })),
     );
   }, [Game, game]);
   if (error) throw error;
@@ -316,6 +348,19 @@ function LastTable(props) {
 }
 
 const closeMenu = () => useSiteButtons.setState({ menu: false });
+
+// the site's buttons where each table keeps them, from the page's first
+// frame: hidden while a table's top row holds them (SiteButtons.css), which
+// has them in the same place and looking the same. The menu itself waits
+// till the room's game is known.
+function Corner() {
+  const [game] = useRoomGame();
+  return (
+    <div className={game === "okey" ? "corner okey" : "corner"}>
+      <SiteButtons />
+    </div>
+  );
+}
 
 export default function Root() {
   // the menu, from ☰ (SiteButtons.jsx): opened afresh each time
@@ -360,6 +405,7 @@ export default function Root() {
     return (
       <>
         <Awareness />
+        <Corner />
         {last && (
           <LastSeen state={last.state}>
             <div id="detail">
@@ -376,12 +422,7 @@ export default function Root() {
       <RoomSync />
       {inPublic() && <PublicSays {...inPublic()} />}
       {menuOpen && <Menu onClose={closeMenu} />}
-      {/* the site's buttons and ?, where each table keeps them: hidden
-          while a table's top row holds them (SiteButtons.css) */}
-      <div className="corner">
-        <SiteButtons />
-        <Help />
-      </div>
+      <Corner />
       <div id="detail">
         <Caught key={game}>
           <RoomHeard.Provider value={sure}>

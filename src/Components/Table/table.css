@@ -12,7 +12,7 @@
 }
 
 /* the buttons sized as at the Okey table on this screen: --t, its tile
-   width (Okey's board.css), which the site's corner buttons (index.css) go by */
+   width (Okey's board.css) */
 html:has(.tb-fit) {
   overflow: hidden;
   --t: var(--tb-tile);

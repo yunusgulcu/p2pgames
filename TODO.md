@@ -18,8 +18,3 @@
 - **The bot buttons covered on a phone upright** (Firefox on a phone; fine on its side). Not reproduced in headless Chromium, WebKit or Firefox at thirteen phone sizes: needs a screenshot or a report from the phone.
 - Sitting down or adding a bot mid-round replaces the table, so a move someone makes in that same moment is lost (their tile snaps back). A version that loses nothing: the joining page only takes the seat, and the page whose turn it is deals them in through their inbox, as out-of-turn takes do. Worth it once players report it.
 - From the README's old list, not seen since: with a bad connection, a tile drawn from the middle shows before it goes back; animations stopped after a long session and Chrome crashed (a memory leak?).
-
-## Site
-
-- **Errors handled better, and a nicer error page.** Both pages (`error-page.jsx`, and a game's own in `Caught`, `root.jsx`) are bare "Oops!" text with the error's own words. In the table's style, saying what happened plainly and what to do: try again, which for a game that couldn't load is the whole page reloaded (a browser may not ask for the same file twice), another game, Report a problem. And whether the error was reported by itself, or the browser kept the report from being sent (an ad blocker stops Sentry), so whoever sees it knows to tell us.
-- **The Content-Security-Policy** (`public/_headers`), on its first deploy: a voice message, an emote, a save file and Sentry, nothing refused in the console.

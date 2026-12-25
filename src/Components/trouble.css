@@ -1,0 +1,65 @@
+/* What went wrong (Trouble.jsx), a plate on the felt, as the tables' are
+   (ReadyCheck.css) */
+#error-page {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.trouble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--g6);
+  max-width: var(--trouble-wide);
+  padding: var(--plate-pad-big);
+  border-radius: var(--round-3);
+  background: var(--shade-5);
+  color: #fff;
+  text-align: center;
+}
+
+.trouble :is(h1, p) {
+  margin: 0;
+}
+
+.trouble h1 {
+  font-size: var(--plate-says-big);
+  font-weight: 700;
+}
+
+.trouble p {
+  font-size: var(--plate-text-big);
+}
+
+.trouble small {
+  color: var(--shine-5);
+  font-size: var(--plate-text);
+  overflow-wrap: anywhere;
+}
+
+.trouble-moves {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--apart);
+}
+
+.trouble-moves > :is(button, a) {
+  display: grid;
+  place-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--trouble-pad);
+  border-radius: var(--pill);
+  background: var(--shine-2);
+  color: #fff;
+  font-size: var(--plate-says);
+  font-weight: 700;
+}
+
+/* what to try first */
+.trouble-moves > :first-child {
+  background: #fff;
+  color: var(--green);
+}

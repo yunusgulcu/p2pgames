@@ -3,14 +3,14 @@ import { toast } from "react-hot-toast";
 import { encodeSave } from "./saveCode";
 import { t } from "../i18n";
 
-// Report a problem, in every table's ⋯: Sentry's feedback form (the deployed
+// Report a problem, in every table's ⋯ and where one broke (Trouble.jsx): Sentry's feedback form (the deployed
 // site only), fetched on the first tap. A report carries the game's save
 // code, to load the table as it was, the room and player as tags, and, for
 // players who can't see each other (TODO.md), whom this page was connected
 // to and whose presence it had as the form opened (root.jsx's window.room),
 // beside each seat.
 let feedback, form, saveCode, connections;
-async function report({ state, seats, tags }) {
+export async function report({ state = null, seats, tags }) {
   const { Sentry, room } = window;
   saveCode = await encodeSave(state);
   connections = JSON.stringify(

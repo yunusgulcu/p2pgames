@@ -2128,6 +2128,28 @@ export const TR = [
   [/^Menu$/, "Menü"],
   [/^Copy invite link$/, "Davet bağlantısını kopyala"],
   [/^Copied!$/, "Kopyalandı!"],
+  // what went wrong (Trouble.jsx)
+  [/^There's no page here$/, "Burada bir sayfa yok"],
+  [/^New room$/, "Yeni oda"],
+  [/^Something went wrong$/, "Bir şeyler ters gitti"],
+  [/^Try again, or open a new room$/, "Yeniden dene ya da yeni bir oda aç"],
+  [/^Something went wrong at this table$/, "Bu masada bir şeyler ters gitti"],
+  [
+    /^Try again, or play another game$/,
+    "Yeniden dene ya da başka bir oyun oyna",
+  ],
+  [/^This game couldn't be loaded$/, "Bu oyun yüklenemedi"],
+  [
+    /^Check your connection and try again$/,
+    "Bağlantını kontrol edip yeniden dene",
+  ],
+  [/^Try again$/, "Yeniden dene"],
+  [/^Another game$/, "Başka oyun"],
+  [/^We've been told about it$/, "Sorun bize bildirildi"],
+  [
+    /^This couldn't be reported by itself: please tell us, with$/,
+    "Bu sorun kendiliğinden bildirilemedi, lütfen bize şunu yaz:",
+  ],
   // the site's menu (Menu.jsx)
   [/^Find a game$/, "Oyun bul"],
   [/^No game by that name$/, "Bu adda oyun yok"],

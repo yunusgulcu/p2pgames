@@ -11,7 +11,12 @@ html {
   box-sizing: inherit;
 }
 
+/* the tables' felt (board.css, table.css) from the first frame, so a room
+   isn't white while it hears whether anyone's in it (root.jsx's useKnown)
+   or loads its game */
 body {
+  background: var(--felt);
+  box-shadow: var(--felt-edge);
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
     "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
@@ -64,36 +69,32 @@ button:active {
 }
 
 /* the menu and fullscreen buttons, in the page's corner (corner.float.css)
-   while there's no table, whose top row holds them (TopRow.jsx) */
+   while there's no table, whose top row holds them (TopRow.jsx): there as
+   here, so they stay put as it comes */
 .corner {
+  --btn: var(--btn-alone);
   display: flex;
   gap: var(--apart);
 }
 
-.corner button,
+/* Okey's smaller, upright (board.css) */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .corner.okey {
+    --btn: var(--btn-up);
+  }
+}
+
+.corner > button,
 .top-row > div > button {
   display: grid;
   place-items: center;
 }
 
-.corner button {
-  width: var(--corner);
-  height: var(--corner);
-  padding: 0;
-  line-height: 0;
-}
-
-/* ?, a letter where the others are icons, as big */
-.corner .help-toggle,
-.top-row .help-toggle {
-  font-size: var(--corner-letter);
-  font-weight: 700;
-  line-height: 1;
-}
-
-/* in a table's top row, half its button */
+/* ?, a letter where the others are icons, half its button */
 .top-row .help-toggle {
   font-size: calc(var(--btn) * var(--btn-letter));
+  font-weight: 700;
+  line-height: 1;
 }
 
 /* the table's buttons are dark see-through pills, those in the top row
@@ -104,6 +105,7 @@ button:active {
     :where(.avatar)
   ),
 .scores > summary,
+.corner > button,
 .top-row > div > button,
 .table-menu > .dots {
   border: none;
@@ -124,6 +126,7 @@ button:active {
   font-size: var(--dots);
 }
 
+.corner > button,
 .top-row > div > button,
 .top-row .top-end :is(summary, .dots) {
   width: var(--btn);
@@ -152,13 +155,6 @@ button:active {
   display: none;
 }
 
-/* the icon half the button, as it shrinks with the table's (20px of 40px
-   elsewhere) */
-.corner button svg {
-  width: 50%;
-  height: 50%;
-}
-
 /* fullscreen gives the game the whole screen, below the corner buttons
    (the Okey table and the backgammon board keep them a place of their own) */
 :fullscreen #detail:not(:has(.fit, .tb-fit)) {
@@ -167,14 +163,6 @@ button:active {
 
 i {
   color: var(--grey);
-}
-
-/* the tables' felt (board.css, table.css) from the first frame, so a room
-   isn't white while it hears whether anyone's in it (root.jsx's useKnown)
-   or loads its game; an error stays on white */
-body:not(:has(#error-page)) {
-  background: var(--felt);
-  box-shadow: var(--felt-edge);
 }
 
 /* the games start below the corner buttons */
@@ -189,14 +177,6 @@ body:not(:has(#error-page)) {
    right go off the screen */
 #detail:has(.fit, .tb-fit) {
   overflow: clip;
-}
-
-#error-page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
 }
 
 /* the focus outlined only where Tab moved it (hooks/useKey.js) */
