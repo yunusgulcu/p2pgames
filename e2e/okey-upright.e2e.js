@@ -78,8 +78,8 @@ test("upright: in play, with melds, and once the round is over @look", async ({
       parseFloat(document.documentElement.style.getPropertyValue("--t")),
     );
   expect(await tile()).toBeGreaterThanOrEqual(35);
-  // Take is dragged instead, and no El aç button: picked tiles go on the melds
-  await expect(page.locator(".discardPile .take").first()).toBeHidden();
+  // Take over the pile, and no El aç button: picked tiles go on the melds
+  await expect(page.locator(".foot .take")).toBeVisible();
   await expect(page.locator("button[aria-pressed]")).toHaveCount(0);
   expect(await table(page, "check")).toEqual(FITS);
   await tapsAre44(page);

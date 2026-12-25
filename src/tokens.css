@@ -426,8 +426,6 @@
   --mark-room: 0.13;
   /* how far a picked tile lifts (tile.css) */
   --picked-up: 0.18;
-  /* past the pile, Call! on the shortest tables (take.float.css) */
-  --call-past: 1.5;
   /* the draw pile's keycap, along it (board.float.css) */
   --key-draw: 0.8;
 
@@ -1195,7 +1193,7 @@
    so the melds start to their right; with the round over there's neither */
 @container fit (max-height: 340px) and (min-width: 700px) {
   .board:not(:has(.rack > .hands)) {
-    --left-wide: calc(var(--t) * 3 + 100px);
+    --left-wide: calc(var(--t) * 3 + 120px);
   }
 }
 

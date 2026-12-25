@@ -11,7 +11,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--g3);
+  min-width: var(--tap);
   height: auto;
+  min-height: var(--tap);
   padding: var(--g2) calc(var(--t) * var(--s2));
   border-radius: calc(var(--t) * var(--s2));
   font-size: calc(var(--t) * var(--says));
@@ -23,7 +25,7 @@
 }
 
 .board .discardPile .catch {
-  left: calc(100% + var(--t) * var(--s2));
+  left: calc(100% + max(var(--t) * var(--s2), var(--apart)));
 }
 
 /* the tile it catches or takes big, though small beside the pile's, as it may
@@ -45,20 +47,11 @@
   }
 
   .board .discardPile .catch {
-    left: calc(100% + var(--t) * var(--call-past));
+    left: calc(100% + var(--t) * var(--s4) + var(--tap) + var(--apart));
   }
 }
 
 @media (orientation: portrait) and (max-width: 1100px) {
-  .board .discardPile :is(.catch, .take) {
-    min-width: var(--tap);
-  }
-
-  /* Take goes: the tile is dragged to the rack; Cancel stays */
-  .board .discardPile .take:not(.cancel) {
-    display: none;
-  }
-
   .board .discardPile .catch {
     left: calc(100% + var(--t) * var(--s6));
     padding: var(--g2) var(--g4);
