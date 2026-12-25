@@ -1,12 +1,4 @@
-import {
-  Component,
-  Fragment,
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { Component, Fragment, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import * as Y from "yjs";
 import { useDoc, useWebRtc } from "../vendor/y-react";
@@ -27,47 +19,48 @@ import { t } from "../i18n";
 import { toast } from "react-hot-toast";
 
 // the games a room plays, by the room's `game` (Menu.jsx's useRoomGame),
-// Okey till another's picked; the rest loaded once one's played
+// Okey till another's picked; the rest loaded once one's played (Loaded)
 const GAMES = {
-  okey: Okey,
-  tictactoe: lazy(() => import("../Components/TicTacToe")),
-  backgammon: lazy(() => import("../Components/Backgammon")),
-  chess: lazy(() => import("../Components/Chess")),
-  dots: lazy(() => import("../Components/Dots")),
-  sos: lazy(() => import("../Components/Sos")),
-  memory: lazy(() => import("../Components/Memory")),
-  ludo: lazy(() => import("../Components/Ludo")),
-  snakes: lazy(() => import("../Components/Snakes")),
-  seabattle: lazy(() => import("../Components/SeaBattle")),
-  yacht: lazy(() => import("../Components/Yacht")),
-  go: lazy(() => import("../Components/Go")),
-  gomoku: lazy(() => import("../Components/Gomoku")),
-  fourinarow: lazy(() => import("../Components/FourInARow")),
-  batak: lazy(() => import("../Components/Batak")),
-  mangala: lazy(() => import("../Components/Mangala")),
-  tombala: lazy(() => import("../Components/Tombala")),
-  wordtiles: lazy(() => import("../Components/WordTiles")),
-  pisyedili: lazy(() => import("../Components/PisYedili")),
-  dominoes: lazy(() => import("../Components/Dominoes")),
-  oldmaid: lazy(() => import("../Components/OldMaid")),
-  pisti: lazy(() => import("../Components/Pisti")),
-  king: lazy(() => import("../Components/King")),
-  poker: lazy(() => import("../Components/Poker")),
-  twentyone: lazy(() => import("../Components/TwentyOne")),
-  morris: lazy(() => import("../Components/Morris")),
-  wallrace: lazy(() => import("../Components/WallRace")),
-  mahjong: lazy(() => import("../Components/Mahjong")),
-  pool: lazy(() => import("../Components/Pool")),
-  threecushion: lazy(() => import("../Components/ThreeCushion")),
-  carrom: lazy(() => import("../Components/Carrom")),
-  namecity: lazy(() => import("../Components/NameCity")),
-  drawguess: lazy(() => import("../Components/DrawGuess")),
-  sudoku: lazy(() => import("../Components/Sudoku")),
-  minesweeper: lazy(() => import("../Components/Minesweeper")),
-  wordsearch: lazy(() => import("../Components/WordSearch")),
-  jigsaw: lazy(() => import("../Components/Jigsaw")),
-  hangman: lazy(() => import("../Components/Hangman")),
+  tictactoe: () => import("../Components/TicTacToe"),
+  backgammon: () => import("../Components/Backgammon"),
+  chess: () => import("../Components/Chess"),
+  dots: () => import("../Components/Dots"),
+  sos: () => import("../Components/Sos"),
+  memory: () => import("../Components/Memory"),
+  ludo: () => import("../Components/Ludo"),
+  snakes: () => import("../Components/Snakes"),
+  seabattle: () => import("../Components/SeaBattle"),
+  yacht: () => import("../Components/Yacht"),
+  go: () => import("../Components/Go"),
+  gomoku: () => import("../Components/Gomoku"),
+  fourinarow: () => import("../Components/FourInARow"),
+  batak: () => import("../Components/Batak"),
+  mangala: () => import("../Components/Mangala"),
+  tombala: () => import("../Components/Tombala"),
+  wordtiles: () => import("../Components/WordTiles"),
+  pisyedili: () => import("../Components/PisYedili"),
+  dominoes: () => import("../Components/Dominoes"),
+  oldmaid: () => import("../Components/OldMaid"),
+  pisti: () => import("../Components/Pisti"),
+  king: () => import("../Components/King"),
+  poker: () => import("../Components/Poker"),
+  twentyone: () => import("../Components/TwentyOne"),
+  morris: () => import("../Components/Morris"),
+  wallrace: () => import("../Components/WallRace"),
+  mahjong: () => import("../Components/Mahjong"),
+  pool: () => import("../Components/Pool"),
+  threecushion: () => import("../Components/ThreeCushion"),
+  carrom: () => import("../Components/Carrom"),
+  namecity: () => import("../Components/NameCity"),
+  drawguess: () => import("../Components/DrawGuess"),
+  sudoku: () => import("../Components/Sudoku"),
+  minesweeper: () => import("../Components/Minesweeper"),
+  wordsearch: () => import("../Components/WordSearch"),
+  jigsaw: () => import("../Components/Jigsaw"),
+  hangman: () => import("../Components/Hangman"),
 };
+
+const loaded = { okey: Okey };
 
 // Whether the room's game is known: it's come over the network, or this
 // page has synced with everyone who answered (none picked: Okey), or no
@@ -278,16 +271,38 @@ function PublicSays({ game, n }) {
   return null;
 }
 
+// A game, and what goes over it, once it's loaded; one that can't be is its
+// error's page (Caught). Not React's lazy() and Suspense: they hold back what
+// has loaded till 300 ms after the "..." showed, on a fast network most of
+// the wait.
+function Loaded({ game, children }) {
+  const [Game, setGame] = useState(() => loaded[game]);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    if (Game) return;
+    GAMES[game]().then((m) => {
+      loaded[game] = m.default;
+      setGame(() => m.default);
+    }, setError);
+  }, [Game, game]);
+  if (error) throw error;
+  if (!Game) return "...";
+  return (
+    <>
+      <Game />
+      {children}
+    </>
+  );
+}
+
 // the game the room was at, under the plate that says it's reconnecting
 function LastTable(props) {
   const [game] = useRoomGame();
-  const Game = GAMES[game];
   return (
     <Caught>
-      <Suspense fallback={null}>
-        <Game />
+      <Loaded key={game} game={game}>
         <Reconnecting {...props} />
-      </Suspense>
+      </Loaded>
     </Caught>
   );
 }
@@ -300,7 +315,6 @@ export default function Root() {
   // and from the key left of 1
   useKey("Backquote", () => useSiteButtons.setState({ menu: !menuOpen }));
   const [game] = useRoomGame();
-  const Game = GAMES[game];
   const playing = usePlaying((s) => s.mode);
   // nothing to pick, nor a game shown, till the room's is known: someone
   // joining would see Okey first, or take the room there
@@ -362,12 +376,11 @@ export default function Root() {
       </div>
       <div id="detail">
         <Caught key={game}>
-          <Suspense fallback={<>...</>}>
-            <RoomHeard.Provider value={sure}>
-              <Game />
-            </RoomHeard.Provider>
-            {cut && !alone && <Reconnecting onCarry={() => setAlone(true)} />}
-          </Suspense>
+          <RoomHeard.Provider value={sure}>
+            <Loaded game={game}>
+              {cut && !alone && <Reconnecting onCarry={() => setAlone(true)} />}
+            </Loaded>
+          </RoomHeard.Provider>
         </Caught>
       </div>
     </Fragment>

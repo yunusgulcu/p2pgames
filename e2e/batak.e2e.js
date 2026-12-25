@@ -11,6 +11,7 @@ import {
   CHECK,
   BACK,
   enter,
+  help,
   join,
   pick,
   room,
@@ -214,9 +215,7 @@ test("a match with three bots: its length, every card legal, the sheet, the winn
   // the stats, then the menu they opened from
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
-  await page
-    .getByRole("button", { name: /^(How to play|Nasıl oynanır)$/ })
-    .click();
+  await help(page).click();
   await expect(page.getByRole("dialog")).toContainText("Batak");
 });
 

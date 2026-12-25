@@ -14,6 +14,7 @@ import {
   player,
   drawn,
   enter,
+  help,
   reopen,
   room,
   siteMenu,
@@ -665,9 +666,7 @@ test("Escape closes what's open, the last first; Tab held shows the scores", asy
 test("? beside the table menu opens how to play", async ({ page }) => {
   await sitDown(page);
   await stages[101](page);
-  await page
-    .getByRole("button", { name: /^(How to play|Nasıl oynanır)$/ })
-    .click();
+  await help(page).click();
   await expect(page.locator(".how-to h2")).toHaveText("101");
 });
 

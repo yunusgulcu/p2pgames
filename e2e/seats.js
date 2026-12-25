@@ -59,6 +59,12 @@ export const siteMenu = (page) =>
     .locator(".top-row, #root:has(#error-page) .corner")
     .getByRole("button", { name: /^(Menu|Menü)$/ });
 
+// and ? there, for the same reason
+export const help = (page) =>
+  page
+    .locator(".top-row")
+    .getByRole("button", { name: /^(How to play|Nasıl oynanır)$/ });
+
 // a game in the site's menu (Menu.jsx), by its tile's name, picked: the
 // room goes there, everyone in it, as its table allows
 export async function pick(page, name) {

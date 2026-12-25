@@ -5,6 +5,7 @@ import {
   againstBot,
   bothSides,
   enter,
+  help,
   movedOnReload,
   pick,
   room,
@@ -162,9 +163,7 @@ test("? in the corner: how to play, closed by a tap outside", async ({
   browser,
 }, info) => {
   const page = await enter(browser, info, room("go"), "go", "Ayşe");
-  await page
-    .getByRole("button", { name: /^(How to play|Nasıl oynanır)$/ })
-    .click();
+  await help(page).click();
   await expect(page.getByRole("dialog")).toContainText(/7[.,]5/);
   await page.mouse.click(5, 300);
   await expect(page.locator(".how-to")).toHaveCount(0);
@@ -175,10 +174,7 @@ test("? in the corner: how to play, closed by a tap outside", async ({
 test("? pinned stays open while you play @sizes", async ({ browser }, info) => {
   const page = await againstBot(browser, info, room("go"), "go");
   await expect.poll(async () => (await game(page))?.turn, NET).toBe(0);
-  const help = page.getByRole("button", {
-    name: /^(How to play|Nasıl oynanır)$/,
-  });
-  await help.click();
+  await help(page).click();
   const pin = page.getByRole("button", { name: /^(Keep it open|Açık tut)$/ });
   if (info.project.name !== "desktop") return expect(pin).toBeHidden();
   await pin.click();
@@ -186,10 +182,10 @@ test("? pinned stays open while you play @sizes", async ({ browser }, info) => {
   await expect.poll(() => stones(page)).toBe(2);
   await page.keyboard.press("Escape");
   await expect(page.locator(".how-to")).toHaveCount(1);
-  await help.click();
+  await help(page).click();
   await expect(page.locator(".how-to")).toHaveCount(0);
   // opened again, not pinned
-  await help.click();
+  await help(page).click();
   await expect(pin).toHaveAttribute("aria-pressed", "false");
 });
 
@@ -203,4 +199,17 @@ test("a game that crashes leaves the menu to go elsewhere", async ({
   await expect(page.locator("#error-page")).toBeVisible();
   await pick(page, /^(Backgammon|Tavla)$/);
   await expect(page.locator(".bg-board")).toBeVisible();
+});
+
+// and so does one that can't be loaded (the network gone just then)
+test("a game that can't load leaves the menu to go elsewhere", async ({
+  browser,
+}, info) => {
+  const page = await sitDown(browser, info, room("go"), "go", "Ayşe", 0);
+  await page.route("**/Components/Backgammon/index.jsx*", (r) => r.abort());
+  await pick(page, /^(Backgammon|Tavla)$/);
+  await expect(page.locator("#error-page")).toBeVisible();
+  await pick(page, /^(Chess|Satranç)$/);
+  await expect(page.locator(".top-row")).toBeVisible();
+  await expect(page.locator("#error-page")).toHaveCount(0);
 });
