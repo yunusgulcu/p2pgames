@@ -4335,9 +4335,9 @@ test("watching, ⋯ changes only this device", async ({ page, browser }) => {
   await expect(
     page.locator(".table-menu .menu button").filter({ hasText: RESET }),
   ).toHaveCount(1);
-  // nor by a key: R starts no ready check
+  // nor by a key: ⇧R starts no ready check
   await guest.keyboard.press("Escape");
-  await guest.keyboard.press("r");
+  await guest.keyboard.press("Shift+R");
   await guest.waitForTimeout(500);
   await expect(page.locator(".ready-plate")).toHaveCount(0);
   await expect(guest.locator(".dots kbd")).toHaveCount(0);

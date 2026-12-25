@@ -329,10 +329,13 @@ test("a ready check holds the game till both players are back", async ({
   }
   await cell(x, 0).click();
   await expect.poll(async () => (await game(o)).turn, NET).toBe(1);
-  // Bora's check, by R (its keycap on Ready alone, not on ⋯), ended
+  // Bora's check, by ⇧R (R alone, pressed by accident, starts none), ended
   // by Ayşe: play on
   await expect(o.locator(".table-menu > .dots kbd")).toHaveCount(0);
   await o.keyboard.press("r");
+  await o.waitForTimeout(500);
+  await expect(o.locator(".ready-plate")).toHaveCount(0);
+  await o.keyboard.press("Shift+R");
   await expect(x.locator(".ready-plate")).toHaveCount(1, NET);
   await x.getByRole("button", { name: MENU }).click();
   await x.getByRole("button", { name: END_CHECK }).click();
@@ -341,7 +344,7 @@ test("a ready check holds the game till both players are back", async ({
   await cell(o, 4).click();
   await expect.poll(async () => (await game(x)).turn, NET).toBe(0);
   // and by ⇧R, its keycap on the plate's End
-  await o.keyboard.press("r");
+  await o.keyboard.press("Shift+R");
   await expect(x.locator(".ready-end kbd")).toHaveText("⇧R", NET);
   await x.keyboard.press("Shift+R");
   await expect(o.locator(".ready-plate")).toHaveCount(0, NET);

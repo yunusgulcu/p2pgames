@@ -180,7 +180,8 @@ export function useTogether({
 // others not back yet. The check is `check` in `map`, { id, by }, each press
 // `back-<key>`, apart from the next round's, which still counts after.
 // Everyone standing up leaves it open, for the next to sit to press or end.
-// R starts one, or presses Ready in one, its keycap on ⋯ and on Ready.
+// R presses Ready in one, its keycap on Ready; ⇧R starts one, or ends it: a
+// bare letter pressed by accident would hold everyone's game up.
 export function useReadyCheck({ map, need, mine, starts }) {
   const me = useAuthStore((s) => s.currentUser);
   const check = map.get("check") ?? null;
@@ -269,8 +270,8 @@ export function useReadyCheck({ map, need, mine, starts }) {
     }),
     [open, together, players, ours, waiting, canStart, begin, player, close],
   );
-  useKey("r", value.press ?? value.start);
-  useKey("shift+r", value.cancel);
+  useKey("r", value.press);
+  useKey("shift+r", value.cancel ?? value.start);
   return value;
 }
 

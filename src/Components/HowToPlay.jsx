@@ -155,7 +155,7 @@ const OKEY_KEYS = [
 ];
 // and at every table
 const KEYS = [
-  ["R", "Start a ready check"],
+  ["Shift R", "Start a ready check"],
   ["K", "Knock on the table"],
   ["M", "Say something"],
   ["Tab", "As you write: finish an emote's name, then on to the next match"],
