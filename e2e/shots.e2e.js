@@ -1,5 +1,14 @@
 import { expect, test } from "./test";
-import { NET, againstBot, room, setState, sitDown, stateOf } from "./seats";
+import {
+  NET,
+  SOUND,
+  againstBot,
+  room,
+  setState,
+  settings,
+  sitDown,
+  stateOf,
+} from "./seats";
 
 // The games shot across a table (Table/Shot.jsx): Pool, Three-cushion and
 // Carrom, aimed and let go by a drag, or by the keys
@@ -85,4 +94,18 @@ test("three-cushion: hit off its middle by W A S D, shot with Space, a bot answe
   await expect
     .poll(async () => (await shots(page, game)).n, NET)
     .toBeGreaterThan(n);
+});
+
+// a table that hears two things of its game (the shot and a foul) tries the
+// new level by the one that has a sound for it
+test("a new sound level is tried out with no error", async ({
+  browser,
+}, info) => {
+  const page = await sitDown(browser, info, room("pool"), "pool", "Ayşe", 0);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await settings(page);
+  await page.getByLabel(SOUND).fill("0.3");
+  await page.waitForTimeout(500); // the slider at rest (useSample.js)
+  expect(errors).toEqual([]);
 });
