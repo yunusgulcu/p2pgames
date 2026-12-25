@@ -213,3 +213,26 @@ test("a game that can't load leaves the menu to go elsewhere", async ({
   await expect(page.locator(".top-row")).toBeVisible();
   await expect(page.locator("#error-page")).toHaveCount(0);
 });
+
+// pages open since before a deploy, the game's file gone from the site: each
+// reloads into the new build by itself, all at once, and the room is still
+// at the game picked
+test("a game gone with a deploy is loaded by a reload", async ({
+  browser,
+}, info) => {
+  const { black, white } = await twoPlayers(browser, info);
+  const loads = [0, 0];
+  for (const [i, page] of [black, white].entries()) {
+    page.on("load", () => loads[i]++);
+    await page.route("**/Components/Backgammon/index.jsx*", (r) =>
+      loads[i] ? r.continue() : r.abort(),
+    );
+    await page.route("**/version.json", (r) =>
+      r.fulfill({ json: { build: 9 } }),
+    );
+  }
+  await pick(black, /^(Backgammon|Tavla)$/);
+  for (const page of [black, white])
+    await expect(page.locator(".bg-board")).toBeVisible(NET);
+  expect(loads).toEqual([1, 1]);
+});

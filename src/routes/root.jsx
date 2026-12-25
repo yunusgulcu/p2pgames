@@ -15,6 +15,7 @@ import { lastRoom, useCutOff } from "../hooks/lastRoom";
 import { useLanguage, useSiteButtons } from "../hooks/useStore";
 import { inPublic, tableCode } from "../publicRooms";
 import { t } from "../i18n";
+import { reloadedForNewer } from "../version";
 import { toast } from "react-hot-toast";
 
 // the games a room plays, by the room's `game` (Menu.jsx's useRoomGame),
@@ -276,18 +277,21 @@ function PublicSays({ game, n }) {
 }
 
 // A game, and what goes over it, once it's loaded; one that can't be is its
-// error's page (Caught). Not React's lazy() and Suspense: they hold back what
-// has loaded till 300 ms after the "..." showed, on a fast network most of
-// the wait.
+// error's page (Caught), or the page reloaded where a deploy took its file.
+// Not React's lazy() and Suspense: they hold back what has loaded till
+// 300 ms after the "..." showed, on a fast network most of the wait.
 function Loaded({ game, children }) {
   const [Game, setGame] = useState(() => loaded[game]);
   const [error, setError] = useState(null);
   useEffect(() => {
     if (Game) return;
-    GAMES[game]().then((m) => {
-      loaded[game] = m.default;
-      setGame(() => m.default);
-    }, setError);
+    GAMES[game]().then(
+      (m) => {
+        loaded[game] = m.default;
+        setGame(() => m.default);
+      },
+      async (e) => (await reloadedForNewer()) || setError(e),
+    );
   }, [Game, game]);
   if (error) throw error;
   if (!Game) return "...";

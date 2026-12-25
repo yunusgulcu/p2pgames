@@ -27,6 +27,23 @@ function useSiteBuild() {
   return build;
 }
 
+// For a file of the site's that didn't load: a deploy since this page opened
+// gives its files new names, the old ones gone. Reloads into the newer build,
+// once each; false when that's not it (no network, no newer build).
+export async function reloadedForNewer() {
+  try {
+    const r = await fetch("/version.json", { cache: "no-store" });
+    const build = Number((await r.json()).build) || 0;
+    if (build <= BUILD) return false;
+    if (sessionStorage.getItem("reloadedFor") === String(build)) return false;
+    sessionStorage.setItem("reloadedFor", build);
+    location.reload();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Everyone at a table says which build they run, and which `deal` of the
 // game they have (awareness): a newer build there, or on the site, is
 // offered in ⋯, a dot on it (DotsMenu.jsx). While no hand is on (`free`)
