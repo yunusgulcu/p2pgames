@@ -1,0 +1,16 @@
+/* the others' pointers go as far as the pieces do, past the drawing */
+.pz-board:has(> .jg-scene) > .pz-pointers {
+  overflow: visible;
+}
+
+/* closer up, the pieces go by under the names and what's said, and are
+   taken through the bare felt round those */
+.tb-around:has(.jg-scene) > :is(.tb-seats, .tb-says) {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tb-around:has(.jg-scene) > :is(.tb-seats, .tb-says) > * {
+  pointer-events: auto;
+}

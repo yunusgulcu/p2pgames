@@ -221,6 +221,25 @@ export const TR = [
   [/^The Hunters in the Snow$/, "Karda Avcılar"],
   [/^Impression, Sunrise$/, "İzlenim: Gün Doğumu"],
   [/^Luncheon of the Boating Party$/, "Teknede Öğle Yemeği"],
+  [/^The Tower of Babel$/, "Babil Kulesi"],
+  [/^Netherlandish Proverbs$/, "Hollanda Atasözleri"],
+  [/^Children's Games$/, "Çocuk Oyunları"],
+  [/^A Sunday on La Grande Jatte$/, "La Grande Jatte'ta Bir Pazar"],
+  [/^The Ninth Wave$/, "Dokuzuncu Dalga"],
+  [/^The Fighting Temeraire$/, "Savaşçı Temeraire"],
+  [/^Tiger in a Tropical Storm$/, "Tropik Fırtınada Kaplan"],
+  [/^Dance at Le Moulin de la Galette$/, "Moulin de la Galette'te Dans"],
+  [/^The School of Athens$/, "Atina Okulu"],
+  [/^The Hay Wain$/, "Saman Arabası"],
+  [/^View of Delft$/, "Delft Manzarası"],
+  [/^Almond Blossom$/, "Çiçek Açan Badem Ağacı"],
+  [/^The Bedroom$/, "Yatak Odası"],
+  [
+    /^The Entrance to the Grand Canal, Venice$/,
+    "Venedik, Büyük Kanal'ın Girişi",
+  ],
+  [/^Fine Wind, Clear Morning$/, "Hafif Rüzgâr, Açık Sabah"],
+  [/^Another each time$/, "Her seferinde başka"],
   // Nine men's morris, the wall race, Hangman
   [/^Pieces left$/, "Kalan taş"],
   [/^Three pieces left fly$/, "Üç taş kalınca uçar"],
@@ -869,8 +888,12 @@ export const TR = [
       "Parçayı çerçeveye sürükle. Kendi yerine yakın bırakırsan oraya oturur.",
     ],
     [
-      "A picture of your own can be the puzzle: ⋯, Settings.",
-      "Kendi resmin de yapboz olabilir: ⋯, Ayarlar.",
+      "Pick the picture, or one of your own, and how many pieces: ⋯, Settings.",
+      "Resmi, ya da kendi resmini, ve kaç parça olacağını seç: ⋯, Ayarlar.",
+    ],
+    [
+      "Scroll, or pinch, to look closer; drag the bare table to look round.",
+      "Yakından bakmak için kaydır ya da iki parmağınla aç; gezinmek için boş masayı sürükle.",
     ],
     [
       "The pieces are all the right way up.",
@@ -1451,6 +1474,10 @@ export const TR = [
     ["Send your guess", "Tahminini gönder"],
     ["Ready, in a ready check", "Hazır kontrolünde: hazırım"],
     ["Put it back where it was", "Aldığın yere geri koy"],
+    [
+      "Look closer, further off, or at all of it",
+      "Yakından, uzaktan ya da hepsine bak",
+    ],
     [
       "Play a card, of those you can, in order",
       "Oynayabileceğin kartlardan birini oyna, sırayla",
@@ -2126,6 +2153,14 @@ export const TR = [
   [
     /^Hold a square to put a flag on it$/,
     "Bayrak dikmek için kareye basılı tut",
+  ],
+  [
+    /^Scroll to look closer, and drag the bare table to look round$/,
+    "Yakından bakmak için kaydır, gezinmek için boş masayı sürükle",
+  ],
+  [
+    /^Pinch to look closer, and drag the bare table to look round$/,
+    "Yakından bakmak için iki parmağınla aç, gezinmek için boş masayı sürükle",
   ],
   [
     /^Tap a card early to play it on your turn$/,

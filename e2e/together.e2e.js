@@ -287,7 +287,7 @@ test("jigsaw: a picture of one's own, shared once they've seen who with, and tak
   // she's gone: he comes to a painting
   await page.goto("about:blank");
   await bora.reload();
-  await expect(his).toHaveAttribute("href", /\.jpg/, NET);
+  await expect(his).toHaveAttribute("href", /\.webp/, NET);
   await page.goto(`/${at}`);
   await expect(his).toHaveAttribute("href", /^data:image\/jpeg;base64,/, NET);
 
@@ -295,6 +295,279 @@ test("jigsaw: a picture of one's own, shared once they've seen who with, and tak
   await setState(page, "jigsaw", { turn: null, winners: [0] });
   await settings(page);
   await page.getByRole("button", { name: /^(Take it out|Kaldır)$/ }).click();
-  await expect(his).toHaveAttribute("href", /\.jpg/, NET);
+  await expect(his).toHaveAttribute("href", /\.webp/, NET);
   expect(await stored(page)).not.toContain("data:image");
+});
+
+// where the other points, to within a few pixels of the middle of `place`
+const pointedAt = async (page, place) => {
+  const tip = await page.locator(".pz-pointer svg").boundingBox();
+  const r = await place.boundingBox();
+  return (
+    tip && Math.hypot(tip.x - r.x - r.width / 2, tip.y - r.y - r.height / 2)
+  );
+};
+
+test("minesweeper: where the other points and presses is seen, by mouse and by keys", async ({
+  browser,
+}, info) => {
+  const [ayse, bora] = await both(browser, info, "minesweeper");
+  const square = (page, i) => page.locator(".ms-square").nth(i);
+  const seen = bora.locator(".pz-pointer");
+  await square(ayse, 40).hover();
+  await expect(seen).toHaveText("Ayşe", NET);
+  await expect.poll(() => pointedAt(bora, square(bora, 40))).toBeLessThan(6);
+  await expect(bora.locator(".pz-press")).toHaveCount(0);
+  await expect(ayse.locator(".pz-pointer")).toHaveCount(0);
+  // a flag, as the square could be a mine
+  await ayse.mouse.down({ button: "right" });
+  await expect(bora.locator(".pz-press")).toHaveCount(1);
+  await ayse.mouse.up({ button: "right" });
+  // off the board
+  await ayse.mouse.move(2, 300);
+  await expect(seen).toHaveCount(0);
+  await ayse.keyboard.press("ArrowRight");
+  await expect(seen).toHaveCount(1);
+  await expect
+    .poll(async () => pointedAt(bora, square(bora, await cursorOf(ayse))))
+    .toBeLessThan(6);
+});
+const cursorOf = (page) =>
+  page
+    .locator(".ms-square")
+    .evaluateAll((all) =>
+      all.findIndex((el) => el.classList.contains("spot-on")),
+    );
+
+test("jigsaw: a piece pointed at is the same one on a page held upright", async ({
+  browser,
+}, info) => {
+  const [ayse, bora] = await both(browser, info, "jigsaw");
+  await ayse.setViewportSize({ width: 1348, height: 760 });
+  await bora.setViewportSize({ width: 390, height: 660 });
+  // each laid out for its size, the pieces beside the frame and over it
+  for (const [page, box] of [
+    [ayse, /^-2\.16 /],
+    [bora, /^-0\.36 /],
+  ])
+    await expect(page.locator(".jg-scene")).toHaveAttribute("viewBox", box);
+  // and all come to rest there
+  await expect
+    .poll(() =>
+      ayse
+        .locator(".jg-piece")
+        .evaluateAll((all) => all.flatMap((el) => el.getAnimations()).length),
+    )
+    .toBe(0);
+  // the one on top, under no other's edge
+  const piece = (page) => page.locator(".jg-piece").last();
+  // near its corner, not in its middle alone
+  const spotOn = (page) =>
+    piece(page).evaluate((g) => {
+      const { a, d, e, f } = g.getScreenCTM();
+      return [e + a * 0.8, f + d * 0.3];
+    });
+  await ayse.mouse.move(...(await spotOn(ayse)));
+  await expect(bora.locator(".pz-pointer")).toHaveCount(1, NET);
+  await expect
+    .poll(async () => {
+      const [x, y] = await spotOn(bora);
+      const tip = await bora.locator(".pz-pointer svg").boundingBox();
+      return Math.hypot(tip.x - x, tip.y - y);
+    })
+    .toBeLessThan(4);
+});
+
+test("jigsaw: a piece lies anywhere on the bare felt, and within reach on a phone", async ({
+  browser,
+}, info) => {
+  const [ayse, bora] = await both(browser, info, "jigsaw");
+  await bora.setViewportSize({ width: 390, height: 660 });
+  const { length } = (await stateOf(ayse, "jigsaw")).strewn;
+  const piece = (page) =>
+    page.locator(".jg-piece", { has: page.locator(`#jg-${length - 1}`) });
+  // its middle on the screen, and whether that's it there to take
+  const middle = (page) =>
+    piece(page).evaluate((g) => {
+      const { a, d, e, f } = g.getScreenCTM();
+      const [x, y] = [e + a / 2, f + d / 2];
+      return { x, y, there: g.contains(document.elementFromPoint(x, y)) };
+    });
+  const drag = async (x, y) => {
+    const from = await middle(ayse);
+    await ayse.mouse.move(from.x, from.y);
+    await ayse.mouse.down();
+    await ayse.mouse.move(x, y, { steps: 5 });
+    await ayse.mouse.up();
+    await expect(ayse.locator(".jg-piece.held")).toHaveCount(0);
+  };
+  const { width, height } = ayse.viewportSize();
+  // under the names, then beside what's said: well past the drawing
+  for (const [x, y] of [
+    [90, height - 90],
+    [width - 90, height - 120],
+  ]) {
+    await drag(x, y);
+    await expect
+      .poll(async () => {
+        const at = await middle(ayse);
+        return at.there && Math.hypot(at.x - x, at.y - y);
+      })
+      .toBeLessThan(3);
+    await expect
+      .poll(async () => {
+        const at = await middle(bora);
+        return at.there && at.x > 0 && at.x < 390 && at.y > 0 && at.y < 660;
+      }, NET)
+      .toBe(true);
+  }
+  // let go on a name, it's beside it
+  const name = await ayse.locator(".tb-seat").first().boundingBox();
+  await drag(name.x + 60, name.y + name.height / 2);
+  await expect
+    .poll(async () => {
+      const { x, y, there } = await middle(ayse);
+      return there && (y > name.y + name.height || x > name.x + name.width);
+    })
+    .toBe(true);
+});
+
+test("jigsaw: a piece in another's hand is seen as it's carried, by mouse and by keys", async ({
+  browser,
+}, info) => {
+  const [ayse, bora] = await both(browser, info, "jigsaw");
+  const p = (await stateOf(ayse, "jigsaw")).strewn.length - 1;
+  const placeOf = (page) =>
+    page
+      .locator(".jg-piece", { has: page.locator(`#jg-${p}`) })
+      .evaluate((g) => {
+        const { a, d, e, f } = g.getScreenCTM();
+        return [e + a / 2, f + d / 2];
+      });
+  const apart = async () => {
+    const [[a, b], [c, d]] = [await placeOf(ayse), await placeOf(bora)];
+    return Math.hypot(a - c, b - d);
+  };
+  const carried = bora.locator(".jg-piece.carried");
+  const from = await placeOf(ayse);
+  await ayse.mouse.move(...from);
+  await ayse.mouse.down();
+  for (const to of [
+    [90, 700],
+    [640, 420],
+  ]) {
+    await ayse.mouse.move(...to, { steps: 4 });
+    await expect(carried).toHaveCount(1, NET);
+    await expect.poll(apart).toBeLessThan(3);
+    await expect
+      .poll(async () => (await placeOf(bora))[0] - to[0])
+      .toBeLessThan(3);
+    // nothing's written till it's let go
+    expect(
+      await bora.evaluate(() => document.querySelectorAll(".placed").length),
+    ).toBe(0);
+  }
+  await ayse.mouse.up();
+  await expect(carried).toHaveCount(0);
+  await expect.poll(apart).toBeLessThan(3);
+
+  await ayse.mouse.move(2, 500);
+  await ayse.keyboard.press("ArrowRight");
+  await ayse.keyboard.press("Space");
+  await ayse.keyboard.press("ArrowUp");
+  await expect(ayse.locator(".jg-piece.held")).toHaveCount(1);
+  await expect(carried).toHaveCount(1);
+  await ayse.keyboard.press("Escape");
+  await expect(carried).toHaveCount(0);
+});
+
+test("jigsaw: a thousand pieces, looked at closer by wheel and keys, and one put down there", async ({
+  browser,
+}, info) => {
+  const [ayse, bora] = await both(browser, info, "jigsaw");
+  const strewn = await ayse.evaluate(
+    async () =>
+      (await import("/src/Components/Jigsaw/rules.js")).newGame(
+        null,
+        ["a"],
+        "1000",
+      ).strewn,
+  );
+  await setState(ayse, "jigsaw", { mode: "1000", strewn });
+  for (const page of [ayse, bora])
+    await expect(page.locator(".jg-piece")).toHaveCount(1000, NET);
+  const wide = (page) =>
+    page
+      .locator(".jg-piece")
+      .last()
+      .evaluate((g) => g.getScreenCTM().a);
+  const [far, his] = [await wide(ayse), await wide(bora)];
+  // the point under the mouse stays there
+  const frame = await ayse.locator(".jg-frame").boundingBox();
+  const at = [frame.x + frame.width / 2, frame.y + frame.height / 2].map(
+    Math.round,
+  );
+  await ayse.mouse.move(...at);
+  for (let i = 0; i < 6; i++) await ayse.mouse.wheel(0, -150);
+  // all six drawn
+  await expect.poll(() => wide(ayse)).toBeGreaterThan(far * 6);
+  const near = await ayse.locator(".jg-frame").boundingBox();
+  const along = (r) => (at[0] - r.x) / r.width;
+  expect(along(near)).toBeCloseTo(along(frame), 3);
+  // his page as it was
+  expect(await wide(bora)).toBeCloseTo(his, 3);
+  // the bare table dragged, it goes along
+  await ayse.mouse.down();
+  await ayse.mouse.move(at[0] + 90, at[1] + 40, { steps: 3 });
+  await ayse.mouse.up();
+  await expect
+    .poll(async () => (await ayse.locator(".jg-frame").boundingBox()).x)
+    .toBeCloseTo(near.x + 90, 0);
+  await ayse.keyboard.press("0");
+  await expect.poll(() => wide(ayse)).toBeCloseTo(far, 3);
+  // by the keys: the piece under the cursor is the one come closer to
+  await ayse.keyboard.press("ArrowRight");
+  for (let i = 0; i < 5; i++) await ayse.keyboard.press("+");
+  await expect.poll(() => wide(ayse)).toBeGreaterThan(far * 4);
+  const on = await ayse.locator(".spot-on .jg-edge").boundingBox();
+  const { width, height } = ayse.viewportSize();
+  expect(on.x).toBeGreaterThan(0);
+  expect(on.x + on.width).toBeLessThan(width);
+  expect(on.y).toBeGreaterThan(0);
+  expect(on.y + on.height).toBeLessThan(height);
+  await ayse.keyboard.press("0");
+  // the last strewn to its place: 999, the frame's last corner
+  const from = await ayse
+    .locator(".jg-piece")
+    .last()
+    .evaluate((g) => {
+      const { a, d, e, f } = g.getScreenCTM();
+      return [e + a / 2, f + d / 2];
+    });
+  await ayse.mouse.move(...from);
+  await ayse.mouse.down();
+  await ayse.mouse.move(
+    frame.x + frame.width - far / 2 - far * 0.06,
+    frame.y + frame.height - far / 2 - far * 0.06,
+    { steps: 4 },
+  );
+  await ayse.mouse.up();
+  await expect(bora.locator(".jg-piece.placed")).toHaveCount(1, NET);
+});
+
+test("jigsaw: a painting picked in Settings is everyone's", async ({
+  browser,
+}, info) => {
+  const [ayse, bora] = await both(browser, info, "jigsaw");
+  await setState(ayse, "jigsaw", { turn: null, winners: [0] });
+  await settings(ayse);
+  await ayse
+    .getByRole("button", { name: /^(The Tower of Babel|Babil Kulesi),/ })
+    .click();
+  for (const page of [ayse, bora])
+    await expect(page.locator(".jg-scene image").first()).toHaveAttribute(
+      "href",
+      /babel.*\.webp/,
+      NET,
+    );
 });

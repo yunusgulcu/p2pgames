@@ -901,6 +901,8 @@
   --key-gap: 8px;
   --key-in: 18px;
   --jg-gap: 8px;
+  --jg-thumb: 76px;
+  --jg-picked: 3px;
   --pz-square: 24px;
   --pz-lift: 0 2px 5px var(--shade-3), 0 12px 30px var(--shade-3);
   --pz-beside: max(120px, 14cqw);

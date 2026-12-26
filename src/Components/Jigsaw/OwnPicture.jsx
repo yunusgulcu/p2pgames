@@ -13,7 +13,8 @@ export default function OwnPicture({ table }) {
   const [src, setSrc] = useState(null);
   const file = useRef(null);
   if (!setMode) return null;
-  const own = map.get("picture");
+  const picked = map.get("picture");
+  const own = picked?.id && picked;
   const choose = async (e) => {
     const [picked] = e.target.files;
     e.target.value = ""; // the same one can be picked again

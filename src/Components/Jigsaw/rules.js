@@ -8,23 +8,35 @@ import { newPuzzle } from "../Table/does";
 // each other away from it.
 //
 // Places are in pieces: the frame is `wide` by `high`, its corner at 0, 0,
-// and the table round it goes past it by MARGIN each way. The state beside
-// does.js's: `picture`, `seed` (the cut's), `strewn`, where each piece
-// starts. A move: { p: the piece, x, y: its corner let go }.
+// and the table goes on round it as far as each screen has it (room.js).
+// The state beside does.js's: `picture`, `seed` (the cut's), `strewn`, where each piece
+// starts. A move: { p: the piece, x, y: its corner let go, up: on a screen
+// where the pieces lie over and under the frame (`turned`) }.
 
 export const SIZES = {
   24: { wide: 6, high: 4 },
   48: { wide: 8, high: 6 },
   96: { wide: 12, high: 8 },
+  150: { wide: 15, high: 10 },
+  300: { wide: 20, high: 15 },
+  500: { wide: 25, high: 20 },
+  1000: { wide: 40, high: 25 },
 };
 export const sizeOf = (mode) => SIZES[mode] ?? SIZES[24];
 // how near its place a piece stays there
-export const NEAR = 0.35;
-// the table beside the frame and over it, of the frame's own size
+const NEAR = 0.35;
+// the table there is at the least beside the frame and over it, of the
+// frame's own size
 export const ASIDE = 0.36;
 export const OVER = 0.06;
 
 export const homeOf = ({ wide }, p) => [p % wide, Math.floor(p / wide)];
+export const isHome = (size, { p, x, y }) => {
+  const [a, b] = homeOf(size, p);
+  return Math.hypot(x - a, y - b) < NEAR;
+};
+// a place as it's kept: short, there are up to a thousand
+export const short = (v) => Math.round(v * 100) / 100;
 
 // the pieces in columns at both sides of the frame, in no order
 function strew(size) {
@@ -40,8 +52,8 @@ function strew(size) {
     const inset = ((aside - across) / (across + 1)) * (col + 1) + col;
     const jog = () => (Math.random() - 0.5) * 0.12;
     return [
-      (i % 2 ? wide + inset : inset - aside) + jog(),
-      Math.floor(k / across) * step - high * OVER + jog(),
+      short((i % 2 ? wide + inset : inset - aside) + jog()),
+      short(Math.floor(k / across) * step - high * OVER + jog()),
     ];
   });
   return shuffle(places);
@@ -58,26 +70,51 @@ export const newGame = (prev, players, mode = "24", pictures = 1) =>
     strewn: strew(sizeOf(mode)),
   });
 
-// `at`: where each piece is; `placed`: Map of those in their place, who put
-// each there; `top`: the loose ones, the last moved last; `did`: how many
+// `at`: where each piece is, [x, y, up]; `moved`: those let go somewhere;
+// `placed`: Map of those in their place, who put each there; `top`: the loose ones, the last moved last; `did`: how many
 // each seat placed
 export function boardOf({ mode, strewn, players }, moves) {
   const size = sizeOf(mode);
   const at = [...strewn];
   const placed = new Map();
+  const moved = new Set();
   const did = players.map(() => 0);
-  let top = at.map((_, p) => p);
-  for (const { p, x, y, seat } of moves) {
+  const top = new Set(at.keys());
+  for (const { p, x, y, up, seat } of moves) {
     if (placed.has(p) || !at[p]) continue;
-    const [hx, hy] = homeOf(size, p);
-    if (Math.hypot(x - hx, y - hy) < NEAR) {
-      at[p] = [hx, hy];
+    moved.add(p);
+    if (isHome(size, { p, x, y })) {
+      at[p] = homeOf(size, p);
       placed.set(p, seat);
       did[seat]++;
-    } else at[p] = [x, y];
-    top = [...top.filter((q) => q !== p), p];
+    } else at[p] = [x, y, !!up];
+    top.delete(p);
+    top.add(p);
   }
-  return { size, at, placed, top, did, done: placed.size === at.length };
+  return {
+    size,
+    at,
+    moved,
+    placed,
+    top: [...top],
+    did,
+    done: placed.size === at.length,
+  };
+}
+
+// Where a loose piece is on a screen, `upright` or not, with the table `box`
+// round the frame (room.js): where it was let go, turned if that was on the
+// other kind, or if there's no table there; not moved yet, down all of the
+// height there is
+export function lieOf({ size, at, moved }, p, upright, box) {
+  const [x, y, up = false] = at[p];
+  if (up !== upright) return (upright ? turned : unturned)(size, [x, y]);
+  if (upright && (x < box[0] - 0.5 || x > box[0] + box[2] - 0.5))
+    return turned(size, [x, y]);
+  if (upright || moved.has(p)) return [x, y];
+  const tall = size.high * (1 + 2 * OVER) - 1;
+  const down = (y + size.high * OVER) / tall;
+  return [x, box[1] + down * Math.max(box[3] - 1, tall)];
 }
 
 // On a screen held upright the pieces lie over and under the frame, not at
