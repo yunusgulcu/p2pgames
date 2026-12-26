@@ -71,6 +71,8 @@ import { LendItems, WatchItems, WatcherItems, useWatchAsks } from "../Watching";
 import TopRow from "../TopRow";
 import "./layer.float.css";
 
+// whether hands come by themselves: not in the e2e, but for a test that asks
+const comes = () => import.meta.env.MODE !== "e2e" || !!sessionStorage.autoNext;
 // what a turn's time can be, 0 for none
 const TURN_SECONDS = [0, 30, 60, 90, 120, 180];
 
@@ -100,7 +102,8 @@ const TURN_SECONDS = [0, 30, 60, 90, 120, 180];
 // it, 900 when not given }. Each game dealt has an `id`, as it's kept on
 // the device (Saves.jsx). `options`: a game played in hands (Batak),
 // `hand`: { over(state): one's over, the next to deal; next(state): its
-// deal }; a table that waits to start (`lobby`, Batak's):
+// deal, after(state): ms after which that comes by itself, where it does
+// (⋯ → Settings) }; a table that waits to start (`lobby`, Batak's):
 // a full table deals only at a player's Start (`start`), and a new game
 // goes back to that. `min`: the players a table plays with,
 // its seats not all taken (Tombala's), every seat when not given.
@@ -417,6 +420,29 @@ export function useTable(
       else again();
     },
   });
+  // or by itself, once what it brought has been seen, all its players here
+  const auto = map.get("byHand") !== true;
+  const rest =
+    auto &&
+    comes() &&
+    hand?.after &&
+    game &&
+    hand.over(game) &&
+    full &&
+    !check.open &&
+    !rolling &&
+    need.every((p) => p.here)
+      ? hand.after(game)
+      : null;
+  useEffect(() => {
+    if (!rest || !startsHere) return;
+    const timer = setTimeout(() => {
+      const now = map.get("game");
+      if (now?.id === game.id && now.last.n === game.last.n && hand.over(now))
+        put({ ...hand.next(now), touched: true });
+    }, rest);
+    return () => clearTimeout(timer);
+  }, [rest, startsHere, game?.id, game?.last?.n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A bot sits in an empty seat, either or both, and plays its turns
   // through the same rules, played by the page that seated it (`runner`),
@@ -789,6 +815,11 @@ export function useTable(
     // waits for everyone, who's pressed (`ready`, seats) and whether this
     // page has (`pressed`)
     deal: hosts && full ? together.press : null,
+    // ms till the next hand starts by itself, once one's over
+    rest,
+    // whether it does, and the room's switch for it, where a game can
+    auto,
+    setAuto: hand?.after && !open && ((on) => map.set("byHand", !on)),
     waits: together.waits,
     pressed: together.pressed,
     of: together.of,
@@ -1186,6 +1217,16 @@ export function Table({
                           </option>
                         ))}
                       </select>
+                    </label>
+                  )}
+                  {table.setAuto && (
+                    <label>
+                      <span>{t("Next round starts by itself")}</span>
+                      <input
+                        type="checkbox"
+                        checked={table.auto}
+                        onChange={(e) => table.setAuto(e.target.checked)}
+                      />
                     </label>
                   )}
                   {table.rolls && seats.length > 2 && <RollFor />}

@@ -32,6 +32,12 @@
   position: relative;
 }
 
+.tb-rest {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
 /* Batak's, under the deck */
 .bk-next .tb-next {
   inset: calc(100% + var(--apart)) auto auto 50%;

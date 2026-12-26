@@ -40,6 +40,19 @@
   animation: none;
 }
 
+/* how long till it comes by itself */
+.tb-rest {
+  background: var(--shade-2);
+  transform-origin: left;
+  animation: tb-rest var(--rest) linear both;
+}
+
+@keyframes tb-rest {
+  from {
+    scale: 0 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tb-next b {
     animation: none;

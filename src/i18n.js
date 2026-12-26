@@ -1830,6 +1830,7 @@ export const TR = [
   [/^Language$/, "Dil"],
   [/^Everyone here$/, "Buradaki herkes"],
   [/^Next round waits for$/, "Sonraki el kimi bekler"],
+  [/^Next round starts by itself$/, "Sonraki el kendiliğinden başlasın"],
   [/^Everyone$/, "Herkesi"],
   [/^Half$/, "Yarısını"],
   [/^No one$/, "Kimseyi"],
