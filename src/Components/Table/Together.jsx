@@ -39,7 +39,8 @@ export default function Together({
     return () => clearTimeout(timer);
   }, [ended, last]); // eslint-disable-line react-hooks/exhaustive-deps
   // everyone's moves heard, as they come
-  useHeard(game && { n: `${game.id}/${moves.length}` }, () => tok(), tok);
+  const n = `${game?.id}/${moves.at(-1)?.n ?? 0}`;
+  useHeard(game && { n }, () => tok(), tok);
   const roundEnd = useRoundEnd();
   useHeard(game?.last, ({ kind }) => kind === "lost" && roundEnd(false), tok);
   return (

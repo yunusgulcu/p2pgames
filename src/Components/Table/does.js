@@ -51,7 +51,8 @@ export const finish = (game, ids, did, won) => ({
   last: { n: game.last.n + 1, kind: won ? "solved" : "lost" },
 });
 
-// what's been done in the game in play, and `add(move)`, one more of yours
+// what's been done in the game in play, and `add(move, instead)`, one more of
+// yours, in place of those before it that `instead` says are nothing now
 export function useDoes({ map, seats, game, mine, check }) {
   const lists = seats.map((_, s) => {
     const own = game && map.get(`does-${s}`);
@@ -60,12 +61,13 @@ export function useDoes({ map, seats, game, mine, check }) {
   const moves = useMemo(() => inOrder(lists), lists); // eslint-disable-line react-hooks/exhaustive-deps
   const me = mine[0];
   const open = !!game && game.turn !== null && me !== undefined && !check.open;
-  const add = (move) => {
+  const add = (move, instead) => {
     if (!open) return;
     // as they are now: two moves can come before a page draws
     const own = map.get(`does-${me}`);
-    const list = own?.id === game.id ? own.list : [];
-    const n = Math.max(moves.at(-1)?.n ?? 0, list.at(-1)?.n ?? 0) + 1;
+    const all = own?.id === game.id ? own.list : [];
+    const list = instead ? all.filter((m) => !instead(m)) : all;
+    const n = Math.max(moves.at(-1)?.n ?? 0, all.at(-1)?.n ?? 0) + 1;
     map.set(`does-${me}`, { id: game.id, list: [...list, { ...move, n }] });
   };
   return { moves, add, open, me };

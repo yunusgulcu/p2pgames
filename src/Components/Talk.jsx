@@ -188,7 +188,7 @@ function keptIn(room) {
 // while the game's changed isn't lost
 let line = null;
 // the same line for what else goes only to the pages here now (the jigsaw's
-// own picture): `send(said, to)`, and `hear`, who takes what's said under
+// own picture, where each points at a puzzle): `send(said, to)`, and `hear`, who takes what's said under
 // each name
 export const straight = {
   send: (said, to) => line?.send(said, to) ?? false,
@@ -202,6 +202,7 @@ function tune(provider) {
   const hear = (said) => {
     if (said?.call) return void heardCall(said.call);
     if (said?.picture) return void straight.hear.picture?.(said.picture);
+    if (said?.point) return void straight.hear.point?.(said.point);
     const message = heardOf(said);
     if (!message || muted(message.user)) return;
     if (!inPublic() || plain(message)) add(message);

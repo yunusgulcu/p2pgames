@@ -5,6 +5,7 @@ import { holdTouch, letGo } from "../holdTouch";
 import { useTable } from "../Table";
 import { SIX } from "../Table/Around";
 import { tint } from "../Table/Face";
+import Pointers from "../Table/Pointers";
 import Spot, { useBoardKeys } from "../Table/Spot";
 import Together, { Level } from "../Table/Together";
 import { TOGETHER, useDoes } from "../Table/does";
@@ -34,7 +35,8 @@ function toward(from, x, y) {
   return from + n * (dy * SIDE + dx);
 }
 
-function Board({ game, board, does }) {
+function Board({ table, board, does }) {
+  const { game } = table;
   const { open, add, me } = does;
   const grid = useRef(null);
   // the line being drawn, from its first letter, by a drag or a tap at each end
@@ -82,7 +84,7 @@ function Board({ game, board, does }) {
   return (
     <div className="pz" data-felt="">
       <div className="pz-paper ws-sheet">
-        <div className="ws-grid" ref={grid}>
+        <div className="ws-grid pz-board" ref={grid}>
           <svg viewBox={`0 0 ${SIDE} ${SIDE}`} aria-hidden="true">
             {game &&
               [...board.found].map(([word, { from, to, seat }]) => (
@@ -115,6 +117,7 @@ function Board({ game, board, does }) {
               {l && shown(l, game.mode)}
             </Spot>
           ))}
+          <Pointers table={table} />
         </div>
       </div>
       {game && (
@@ -161,7 +164,7 @@ export default function WordSearch() {
         />
       }
     >
-      <Board key={game?.id} game={game} board={board} does={does} />
+      <Board key={game?.id} table={table} board={board} does={does} />
     </Together>
   );
 }

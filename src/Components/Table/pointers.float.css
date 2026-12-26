@@ -1,0 +1,74 @@
+/* The others' pointers, over a puzzle's board and under a tap */
+.pz-board {
+  position: relative;
+}
+
+/* clipped: a name past the edge would let a board that scrolls scroll on */
+.pz-pointers {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* its arrow's tip where they point */
+.pz-pointer {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transition:
+    left 0.08s linear,
+    top 0.08s linear;
+}
+
+.pz-pointer b {
+  position: absolute;
+  left: var(--pz-off);
+  top: var(--pz-off);
+}
+
+.pz-pointer.left b {
+  right: 0;
+  left: auto;
+}
+
+.pz-pointer.up b {
+  top: auto;
+  bottom: 0;
+}
+
+.pz-press {
+  position: absolute;
+  width: var(--pz-ring);
+  height: var(--pz-ring);
+  border: var(--pz-ring-line) solid var(--seat);
+  border-radius: 50%;
+  opacity: 0;
+  translate: -50% -50%;
+  animation: pz-press 0.7s ease-out;
+}
+
+@keyframes pz-press {
+  from {
+    opacity: 1;
+    scale: 0.2;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-pointer {
+    transition: none;
+  }
+
+  @keyframes pz-press {
+    from,
+    to {
+      opacity: 1;
+    }
+  }
+}

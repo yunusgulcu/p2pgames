@@ -1,9 +1,5 @@
 /* the lines round the words, over the grid's letters but under a tap */
-.ws-grid {
-  position: relative;
-}
-
-.ws-grid svg {
+.ws-grid > svg {
   position: absolute;
   inset: 0;
   width: 100%;

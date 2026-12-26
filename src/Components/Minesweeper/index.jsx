@@ -5,6 +5,7 @@ import { made } from "../../hooks/useStore";
 import { t } from "../../i18n";
 import { useTable } from "../Table";
 import { SIX, nameAt } from "../Table/Around";
+import Pointers from "../Table/Pointers";
 import Spot, { useBoardKeys } from "../Table/Spot";
 import Together, { Level } from "../Table/Together";
 import { TOGETHER, useDoes } from "../Table/does";
@@ -15,7 +16,8 @@ import "./minesweeper.css";
 const HOLD_MS = 350;
 const cursorAt = (s) => (s.on && s.at?.match(/^spot-sq(\d+)$/)?.[1]) || null;
 
-function Board({ game, mode, board, does }) {
+function Board({ table, board, does }) {
+  const { game, mode } = table;
   const { open, add } = does;
   const size = board?.size ?? sizeOf(mode);
   const over = !!game && game.turn === null;
@@ -75,7 +77,10 @@ function Board({ game, mode, board, does }) {
         className="ms-frame"
         style={{ "--wide": size.wide, "--high": size.high }}
       >
-        <div className="ms-grid" onContextMenu={(e) => e.preventDefault()}>
+        <div
+          className="ms-grid pz-board"
+          onContextMenu={(e) => e.preventDefault()}
+        >
           {all.map((i) => {
             const [name, what] = square(i);
             const dark =
@@ -96,6 +101,7 @@ function Board({ game, mode, board, does }) {
               </Spot>
             );
           })}
+          <Pointers table={table} />
         </div>
       </div>
     </div>
@@ -138,13 +144,7 @@ export default function Minesweeper() {
         />
       }
     >
-      <Board
-        key={game?.id}
-        game={game}
-        mode={table.mode}
-        board={board}
-        does={does}
-      />
+      <Board key={game?.id} table={table} board={board} does={does} />
     </Together>
   );
 }

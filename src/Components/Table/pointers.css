@@ -1,0 +1,28 @@
+/* Where the others point on a puzzle's board (Pointers.jsx), placed in
+   pointers.float.css */
+.pz-pointer svg {
+  display: block;
+  width: var(--pz-arrow);
+  height: var(--pz-arrow);
+  filter: drop-shadow(var(--lift-1));
+}
+
+.pz-pointer path {
+  fill: var(--seat);
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.pz-pointer b {
+  max-width: var(--pz-named);
+  padding: var(--pz-tag);
+  border-radius: var(--pill);
+  background: var(--seat);
+  color: #fff;
+  font-size: var(--pz-name);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

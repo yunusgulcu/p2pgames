@@ -904,6 +904,15 @@
   --pz-square: 24px;
   --pz-lift: 0 2px 5px var(--shade-3), 0 12px 30px var(--shade-3);
   --pz-beside: max(120px, 14cqw);
+  /* the others' pointers on it (Table/Pointers.jsx): the arrow, how far off
+     its tip the name starts, the ring as they press */
+  --pz-arrow: 20px;
+  --pz-off: 15px;
+  --pz-name: 12px;
+  --pz-named: 110px;
+  --pz-tag: 1px 7px;
+  --pz-ring: 56px;
+  --pz-ring-line: 4px;
   /* İsim Şehir Hayvan (NameCity/): its sheet, the letter, a line to write
      on, and each player's words */
   --nc-wide: 900px;

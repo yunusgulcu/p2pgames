@@ -6,6 +6,7 @@ import { seatColors } from "../Okey/constants";
 import { useTable } from "../Table";
 import { SIX } from "../Table/Around";
 import { tint } from "../Table/Face";
+import Pointers from "../Table/Pointers";
 import Spot, { useBoardKeys } from "../Table/Spot";
 import Together, { Level } from "../Table/Together";
 import { TOGETHER, useDoes } from "../Table/does";
@@ -22,7 +23,8 @@ const EMPTY = {
 // the square the keys' cursor is on
 const cursorAt = (s) => (s.on && s.at?.match(/^spot-sq(\d+)$/)?.[1]) || null;
 
-function Board({ game, board, does }) {
+function Board({ table, board, does }) {
+  const { game } = table;
   const { open, add } = does;
   const [picked, setPicked] = useState(null);
   const [pencil, setPencil] = useState(false);
@@ -54,7 +56,7 @@ function Board({ game, board, does }) {
   const left = (d) => 9 - squares.filter(({ v }) => v === d).length;
   return (
     <div className="pz sd" data-felt="">
-      <div className="pz-paper sd-grid">
+      <div className="pz-paper sd-grid pz-board">
         {squares.map(({ v, by, notes }, i) => (
           <Spot
             key={i}
@@ -83,6 +85,7 @@ function Board({ game, board, does }) {
               ))}
           </Spot>
         ))}
+        <Pointers table={table} />
       </div>
       {open && (
         <div className="sd-pad">
@@ -134,7 +137,7 @@ export default function Sudoku() {
         />
       }
     >
-      <Board key={game?.id} game={game} board={board} does={does} />
+      <Board key={game?.id} table={table} board={board} does={does} />
     </Together>
   );
 }

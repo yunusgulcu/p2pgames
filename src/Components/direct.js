@@ -9,6 +9,7 @@
 const CHANNEL = 100; // the same on both ends, so neither has to offer it
 const PIECE = 16000;
 const MOST = 400000; // letters: a longer one is dropped
+const KNOWN = 5000; // messages, not to be heard twice
 
 // `text` in pieces, each led by whether more follow. ASCII alone, so none is
 // cut inside a letter and a letter's a byte.
@@ -45,6 +46,10 @@ export function joining(take) {
 export function direct(provider, hear) {
   const lines = new Map(); // y-webrtc's connection → its channel
   const heard = new Set();
+  const know = (id) => {
+    heard.add(id);
+    if (heard.size > KNOWN) heard.delete(heard.values().next().value);
+  };
   const tabs = new BroadcastChannel(`talk-${provider.roomName}`);
   const pagesOf = (user) =>
     [...provider.awareness.getStates().values()]
@@ -81,7 +86,7 @@ export function direct(provider, hear) {
     if (heard.has(id)) return;
     // another tab's, in this browser
     if (only && !only.includes?.(provider.room?.peerId)) return;
-    heard.add(id);
+    know(id);
     hear(said);
     if (!only) pass({ id, reached, said });
   };
@@ -118,7 +123,7 @@ export function direct(provider, hear) {
   return {
     send(said, to) {
       const id = crypto.randomUUID();
-      heard.add(id);
+      know(id);
       return pass({ id, reached: [], said, to });
     },
     close() {
