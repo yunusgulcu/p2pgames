@@ -19,6 +19,18 @@ import {
 const WORDS = ["Ali", "Ankara", "Aslan", "Armut", "Anahtar", "Almanya"];
 const both = (browser, info, game) =>
   around(browser, info, game, { others: ["Bora"] });
+// the jigsaw's pieces done sliding, as they do from under a name that's come:
+// where one is till then isn't where it will be
+const atRest = async (page) => {
+  await drawn(page);
+  await expect
+    .poll(() =>
+      page
+        .locator(".jg-piece")
+        .evaluateAll((all) => all.flatMap((el) => el.getAnimations()).length),
+    )
+    .toBe(0);
+};
 
 test("sudoku: a digit of each one's on both pages, the last solves it @sizes", async ({
   browser,
@@ -210,6 +222,7 @@ test("jigsaw: a piece carried near its place stays there on both @sizes", async 
   // the last piece strewn, over any other
   const p = strewn.length - 1;
   const wide = 6;
+  await atRest(ayse);
   const [from, to] = await drag(ayse, p, [p % wide, Math.floor(p / wide)]);
   await ayse.mouse.move(...from);
   await ayse.mouse.down();
@@ -351,14 +364,7 @@ test("jigsaw: a piece pointed at is the same one on a page held upright", async 
     [bora, /^-0\.36 /],
   ])
     await expect(page.locator(".jg-scene")).toHaveAttribute("viewBox", box);
-  // and all come to rest there
-  await expect
-    .poll(() =>
-      ayse
-        .locator(".jg-piece")
-        .evaluateAll((all) => all.flatMap((el) => el.getAnimations()).length),
-    )
-    .toBe(0);
+  await atRest(ayse);
   // the one on top, under no other's edge
   const piece = (page) => page.locator(".jg-piece").last();
   // near its corner, not in its middle alone
@@ -394,6 +400,7 @@ test("jigsaw: a piece lies anywhere on the bare felt, and within reach on a phon
       return { x, y, there: g.contains(document.elementFromPoint(x, y)) };
     });
   const drag = async (x, y) => {
+    await atRest(ayse);
     const from = await middle(ayse);
     await ayse.mouse.move(from.x, from.y);
     await ayse.mouse.down();
@@ -449,6 +456,7 @@ test("jigsaw: a piece in another's hand is seen as it's carried, by mouse and by
     return Math.hypot(a - c, b - d);
   };
   const carried = bora.locator(".jg-piece.carried");
+  await atRest(ayse);
   const from = await placeOf(ayse);
   await ayse.mouse.move(...from);
   await ayse.mouse.down();
@@ -542,6 +550,7 @@ test("jigsaw: a thousand pieces, looked at closer by wheel and keys, and one put
   expect(f).toBeGreaterThanOrEqual(0);
   expect(f + d).toBeLessThanOrEqual(height);
   await ayse.keyboard.press("0");
+  await atRest(ayse);
   // the last strewn to its place: 999, the frame's last corner
   const from = await ayse
     .locator(".jg-piece")
