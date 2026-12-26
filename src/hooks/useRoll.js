@@ -1,55 +1,56 @@
-import { useCallback, useEffect, useMemo } from "react";
-import { groupBy, sortBy } from "lodash-es";
-import { inPublic } from "../publicRooms";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { groupBy } from "lodash-es";
 import { botPace } from "../utils/botPace";
 
-// The roll for who starts, before the first deal: everyone in turn, round
-// the table, throws a die, the highest starts, a tie at the top thrown again
-// by those in it. One value in the table's map, `roll`, written by whoever's
-// up: { who, seats, dice, ranked }, `who` naming everyone in it (a seat
-// changing hands ends it), `seats` their keys clockwise, `dice` each one's
-// throws. `ranked` (useRollOrder, where more than two can play): it's for
-// everyone's place in the order, the highest to the lowest, so any tie's
-// thrown again.
+// The roll for who starts, before the first deal: everyone throws a die, all
+// at once, the highest starts, a tie at the top thrown again by those in it.
+// In the table's map: `roll`, { id, who, seats, ranked }, `who` naming
+// everyone in it (a seat changing hands ends it), `seats` their keys
+// clockwise; and each one's throws by themselves, `roll-<key>`, { id, dice },
+// so two at the same moment both count. `ranked` (useRollOrder, where more
+// than two can play): it's for everyone's place in the order, the highest to
+// the lowest, so any tie's thrown again.
 
 // off in the e2e's, but for the tests of it (sessionStorage `roll`)
 const ROLLS =
   import.meta.env.MODE !== "e2e" || !!globalThis.sessionStorage?.roll;
 const BOT_MS = 2000;
-// a player's, thrown by itself in a public room, where no one's waited for
-const PLAYER_MS = 10000;
+// how long a throw's waited for, then thrown by the page that deals
+const WAIT_MS = 10000;
 // the last throw's flight, and how long who starts is up before the deal
 const SHOWN_MS = 3000;
 
 const d6 = () => 1 + Math.floor(Math.random() * 6);
 
-// `seats` by their throws, the `n`th on: whose next is still to come, or
-// null once no two are level
+const count = (dice, k) => dice[k]?.length ?? 0;
+
+// those of `seats` still to make their `n`th throw, or a later one where
+// two are level
 function level(seats, dice, n = 0) {
-  if (seats.length < 2) return null;
-  const up = seats.find((k) => !dice[k]?.[n]);
-  if (up !== undefined) return up;
-  const tied = sortBy(
-    groupBy(seats, (k) => dice[k][n]),
-    (g) => -dice[g[0]][n],
+  if (seats.length < 2) return [];
+  const up = seats.filter((k) => count(dice, k) <= n);
+  if (up.length) return up;
+  return Object.values(groupBy(seats, (k) => dice[k][n])).flatMap((g) =>
+    level(g, dice, n + 1),
   );
-  return tied.map((g) => level(g, dice, n + 1)).find((k) => k !== null) ?? null;
 }
 
-// who's to throw (`up`), or once it's settled who starts (`starter`)
+// who's to throw (`up`), and once no one is, who starts (`starter`)
 export function standing({ seats, dice, ranked }) {
   if (ranked) {
     const up = level(seats, dice);
-    const [starter] = up === null ? order({ seats, dice, ranked }) : [null];
-    return { up, starter };
+    return {
+      up,
+      starter: up.length ? null : order({ seats, dice, ranked })[0],
+    };
   }
   let left = seats;
   for (let n = 0; ; n++) {
-    const up = left.find((k) => !dice[k]?.[n]);
-    if (up !== undefined) return { up, starter: null };
+    const up = left.filter((k) => count(dice, k) <= n);
+    if (up.length) return { up, starter: null };
     const top = Math.max(...left.map((k) => dice[k][n]));
     left = left.filter((k) => dice[k][n] === top);
-    if (left.length === 1) return { up: null, starter: left[0] };
+    if (left.length === 1) return { up, starter: left[0] };
   }
 }
 
@@ -69,51 +70,97 @@ export function order({ seats, dice, ranked }) {
   return [...seats.slice(at), ...seats.slice(0, at)];
 }
 
-export function cast(roll, n = d6()) {
-  const { up } = standing(roll);
-  if (up === null) return roll;
-  const dice = { ...roll.dice, [up]: [...(roll.dice[up] ?? []), n] };
-  return { ...roll, dice };
-}
-
 // `who`: everyone at the table now, null while nobody could roll; `mine`,
 // `bots`: the keys this page throws for, its bots' by themselves; `starts`:
-// whether this page, the one page, deals (`go`, given the roll and who
-// starts) once it's settled; not while `hold`.
-// Returns null while there's none, else { seats, dice, up, starter, press },
-// `press` null when it isn't this page's throw; and `begin(seats, ranked)`.
+// whether this page, the one page, throws for whoever hasn't in time, and
+// deals (`go`, given the roll and who starts) once it's settled; not while
+// `hold`.
+// Returns null while there's none, else { seats, dice, ranked, up, starter,
+// next, press, time }: `next` the one of this page's to throw, by `press`,
+// null when none is, `time` what's left to throw in (TurnTime.jsx); and
+// `begin(seats, ranked)`.
 export function useRoll({ map, who, mine, bots, starts, hold, go }) {
   const kept = map.get("roll");
-  const roll = who && kept?.who === who ? kept : null;
-  const { up, starter } = roll ? standing(roll) : {};
-  const press = useCallback(() => map.set("roll", cast(roll)), [map, roll]);
+  const on = !!who && kept?.who === who;
+  const throws =
+    on &&
+    JSON.stringify(
+      kept.seats.map((k) => {
+        const its = map.get(`roll-${k}`);
+        return [k, its?.id === kept.id ? its.dice : []];
+      }),
+    );
+  const roll = useMemo(
+    () => throws && { ...kept, dice: Object.fromEntries(JSON.parse(throws)) },
+    [kept, throws],
+  );
+  const { up, starter } = useMemo(
+    () => (roll ? standing(roll) : { up: [], starter: null }),
+    [roll],
+  );
+  // which throw is waited for, the first nobody's behind on
+  const round = Math.min(...up.map((k) => count(roll.dice, k)));
 
-  const botUp = !!roll && !hold && bots.includes(up);
+  const cast = useCallback(
+    (keys) =>
+      map.doc.transact(() => {
+        for (const k of keys) {
+          const its = map.get(`roll-${k}`);
+          const dice = roll.dice[k];
+          // thrown since this page last drew
+          if (its?.id === roll.id && its.dice.length > dice.length) continue;
+          map.set(`roll-${k}`, { id: roll.id, dice: [...dice, d6()] });
+        }
+      }),
+    [map, roll],
+  );
+  // the timers' throws, of those up as they run out
+  const latest = useRef();
+  latest.current = { cast, up, roll, bots };
+
+  // each with its throws so far: one level again is up anew
+  const botsUp = hold
+    ? ""
+    : up
+        .flatMap((k) =>
+          bots.includes(k) ? [`${k}:${count(roll.dice, k)}`] : [],
+        )
+        .join();
   useEffect(() => {
-    if (!botUp) return;
-    const timer = setTimeout(press, Number(botPace() ?? BOT_MS));
+    if (!botsUp) return;
+    const timer = setTimeout(
+      () => {
+        const { cast, up, bots } = latest.current;
+        cast(up.filter((k) => bots.includes(k)));
+      },
+      Number(botPace() ?? BOT_MS),
+    );
     return () => clearTimeout(timer);
-  }, [botUp, press]);
+  }, [botsUp, roll?.id]);
 
-  const settled = !!roll && up === null && starts && !hold;
+  const waits = starts && !hold && up.length > 0;
+  useEffect(() => {
+    if (!waits) return;
+    const timer = setTimeout(() => {
+      const { cast, up, roll } = latest.current;
+      cast(up.filter((k) => count(roll.dice, k) === round));
+    }, WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [waits, roll?.id, round]);
+
+  const settled = !!roll && !up.length && starts && !hold;
   useEffect(() => {
     if (!settled) return;
     const timer = setTimeout(() => go(roll, starter), SHOWN_MS);
     return () => clearTimeout(timer);
-  }, [settled]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [settled, roll]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const begin = useCallback(
     (seats, ranked = false) =>
-      map.set("roll", { who, seats, dice: {}, ranked }),
+      map.set("roll", { id: Math.random(), who, seats, ranked }),
     [map, who],
   );
-  const canPress = !hold && mine.includes(up);
-  const late = canPress && !!inPublic();
-  useEffect(() => {
-    if (!late) return;
-    const timer = setTimeout(press, PLAYER_MS);
-    return () => clearTimeout(timer);
-  }, [late, press]);
+  const next = hold ? undefined : mine.find((k) => up.includes(k));
   const rolling = useMemo(
     () =>
       roll && {
@@ -122,9 +169,18 @@ export function useRoll({ map, who, mine, bots, starts, hold, go }) {
         ranked: roll.ranked,
         up,
         starter,
-        press: canPress ? press : null,
+        next,
+        press: next === undefined ? null : () => cast([next]),
+        time: up.length
+          ? {
+              key: `${roll.id}/${round}`,
+              total: WAIT_MS / 1000,
+              left: WAIT_MS / 1000,
+              runs: !hold,
+            }
+          : null,
       },
-    [roll, up, starter, canPress, press],
+    [roll, up, starter, next, cast, round, hold],
   );
-  return [rolling, ROLLS ? begin : null];
+  return [rolling || null, ROLLS ? begin : null];
 }

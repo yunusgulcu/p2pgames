@@ -22,7 +22,7 @@
   border-radius: var(--pill);
 }
 
-/* whose throw it is, then who starts */
+/* who's still to throw, then who starts */
 .roll-seat.up {
   background: var(--yellow);
   color: #000;

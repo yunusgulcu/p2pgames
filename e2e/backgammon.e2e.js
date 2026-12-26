@@ -285,23 +285,26 @@ test("players new to each other roll for who starts, a tie again", async ({
     await sits.last().click();
     pages.push(page);
   }
-  const [white, black] = pages;
+  const [white] = pages;
   const roll = (page) => page.locator(".roll-plate button");
-  // each in turn, the die theirs alone to throw
-  const throws = async (page, other, n) => {
-    await expect(roll(page)).toBeVisible(NET);
-    await expect(roll(other)).toHaveCount(0);
-    await page.evaluate((n) => {
-      const was = Math.random;
-      Math.random = () => (n - 0.5) / 6;
-      document.querySelector(".roll-plate button").click();
-      Math.random = was;
-    }, n);
+  // both at once, neither waiting for the other's
+  const throws = async (...dice) => {
+    for (const page of pages) await expect(roll(page)).toBeVisible(NET);
+    await Promise.all(
+      pages.map((page, i) =>
+        page.evaluate((n) => {
+          const was = Math.random;
+          Math.random = () => (n - 0.5) / 6;
+          document.querySelector(".roll-plate button").click();
+          Math.random = was;
+        }, dice[i]),
+      ),
+    );
   };
-  await throws(white, black, 4);
-  await throws(black, white, 4);
-  await throws(white, black, 2);
-  await throws(black, white, 5);
+  await throws(4, 4);
+  for (const page of pages)
+    await expect(page.locator(".roll-seat .tb-cube")).toHaveCount(2, NET);
+  await throws(2, 5);
   // black's the higher: they start, playing both dice
   const first = white.locator(".roll-seat.up");
   await expect(first).toHaveText(/Bora/, NET);
@@ -313,6 +316,33 @@ test("players new to each other roll for who starts, a tie again", async ({
   }
   const g = await game(white);
   expect([g.turn, g.opening, g.left]).toEqual([1, [2, 5], [2, 5]]);
+});
+
+test("whoever hasn't rolled for who starts in ten seconds is rolled for", async ({
+  browser,
+}, info) => {
+  const at = room("bg");
+  const rolls = () => (sessionStorage.roll = "1");
+  const pages = [];
+  for (const name of ["Ayşe", "Bora"]) {
+    const page = await enter(browser, info, at, "backgammon", name, rolls);
+    const sits = page.locator(".tb-plate").getByRole("button", { name: SIT });
+    await sits.last().click();
+    pages.push(page);
+  }
+  const [white, black] = pages;
+  const roll = (page) => page.locator(".roll-plate button");
+  await expect(roll(white)).toBeVisible(NET);
+  await expect(roll(black)).toBeVisible(NET);
+  // the page that deals has thrown, the other hasn't: a tie's thrown again
+  // the same way
+  await white.keyboard.press("Space");
+  await expect(roll(white)).toHaveCount(0);
+  await expect
+    .poll(() => game(black), { timeout: 60_000, intervals: [500] })
+    .toBeTruthy();
+  const { opening } = await game(white);
+  expect(opening[0]).not.toBe(opening[1]);
 });
 
 // on a phone a wider page takes the buttons on the right off the screen
