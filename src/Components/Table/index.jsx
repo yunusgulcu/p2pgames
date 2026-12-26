@@ -1083,7 +1083,7 @@ export function Table({
   children,
 }) {
   const { seats, game, mine, seated, both, full, near, far, across } = table;
-  useApplause(game);
+  useApplause(game, table.showing);
   const { hints } = useKeyHints();
   const talkTips = useTalkTips(table.talk, !nameless && !bare);
   const score = game?.score ?? seats.map(() => 0);
@@ -1341,12 +1341,13 @@ export function useHeard(last, hear, sample) {
   useSample(sample);
 }
 
-// A game won, seen being played: the table clapping, as at the Okey table
+// A game won, seen being played to its end (`showing`: its last play still
+// going on on the board): the table clapping, as at the Okey table
 // when a round's finished (finish.mp3, OkeyContext.jsx); a match of rounds
 // on a sheet (Batak's) for longer, as Okey's game over (won.mp3), its
 // rounds' ends with sounds of their own (useRoundEnd). Dev-only
 // window.tableApplause counts them.
-function useApplause(game) {
+function useApplause(game, showing) {
   const { volume } = useVolume();
   const [clap] = useSound(applause, { volume: 0.5 * volume });
   const [long] = useSound(cheer, { volume: 0.5 * volume });
@@ -1354,7 +1355,7 @@ function useApplause(game) {
   // played again, won already) isn't a win seen
   const was = useRef(game?.id);
   useHeard(
-    game?.last,
+    showing ? undefined : game?.last,
     () => {
       const same = was.current === game.id;
       was.current = game.id;
