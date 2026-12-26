@@ -30,6 +30,18 @@ export const hit = ([side, top]) => {
   return far > OFF ? [(side / far) * OFF, (top / far) * OFF] : [side, top];
 };
 
+// how much of its speed a ball keeps hit off its middle, the rest of the
+// cue's gone into its spin and lost at the tip
+// (https://drdavepoolinfo.com/technical_proofs/new/TP_A-30.pdf, equation 19;
+// a 6 oz ball, a 19 oz cue, a leather tip)
+const CUE = 6 / 19;
+const TIP = 0.87;
+const sent = (off) => {
+  const turn = 1 + TURNS * off;
+  return (1 + Math.sqrt(TIP - ((1 - TIP) * turn) / CUE)) / (CUE + turn);
+};
+export const keeps = ([side, top]) => sent(side * side + top * top) / sent(0);
+
 // a ball's own turning, and what the cloth makes of it: slower or faster till
 // it rolls, then slower till it stops. (ux, uy): how fast it would go rolling
 // as it turns; w: how fast its side goes round
@@ -75,8 +87,9 @@ function rebound(c, nx, ny, { bounce, grip = 0, nose = 0 }) {
   c.uy -= TURNS * nose * push * ny;
 }
 
-// The shot played: disc `k` set off at (vx, vy), hit `side` of its middle
-// (right of it, as it goes) and `top` over it (`hit`). `frames`: each a flat
+// The shot played: disc `k` set off at (vx, vy), a ball's speed were it hit in
+// its middle (`keeps`), hit `side` of it (right of it, as it goes) and `top`
+// over it (`hit`). `frames`: each a flat
 // list, x, y of every disc, null for one gone; `turns`, of balls: as flat,
 // each one's ux, uy and w; `end`: the discs as they stopped; `first`: the
 // disc `k` met first, or null; `path`: all it touched, { at: the disc, or -1
@@ -86,12 +99,15 @@ function rebound(c, nx, ny, { bounce, grip = 0, nose = 0 }) {
 export function play(table, discs, k, vx, vy, [side, top] = [0, 0]) {
   const { wide, high, pockets, slide, slow, knock } = table;
   const d = discs.map((c) => c && { ...c, vx: 0, vy: 0, ux: 0, uy: 0, w: 0 });
-  Object.assign(d[k], { vx, vy });
   if (slide) {
+    const kept = keeps([side, top]);
+    vx *= kept;
+    vy *= kept;
     d[k].ux = TURNS * top * vx;
     d[k].uy = TURNS * top * vy;
     d[k].w = -TURNS * side * Math.sqrt(vx * vx + vy * vy);
   }
+  Object.assign(d[k], { vx, vy });
   const out = {
     frames: [],
     turns: [],
@@ -272,6 +288,11 @@ export const lasts = ({ frames }) => Math.round((frames.length / 60) * 1000);
 // then rolling
 const loses = ({ slide, slow }) =>
   slide ? 49 / (24 / slide + 25 / slow) : slow;
+
+// how fast the weakest shot worth playing sets off: a quarter of the table
+// with nothing in the way, about as far as the nearest disc mostly lies
+export const softest = (table) =>
+  Math.sqrt(2 * loses(table) * (table.wide / 4));
 
 // The shots a bot tries: disc `k` sent at each of `targets` so it goes in at
 // each pocket, the likeliest first: [{ vx, vy, worth }], `worth` over 2 with

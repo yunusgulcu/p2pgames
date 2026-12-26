@@ -1,6 +1,6 @@
 import { useUpright } from "../Okey/constants";
 import { t } from "../../i18n";
-import { Table, useRoundEnd, useHeard, useTable, useTok } from "../Table";
+import { Table, useHeard, useTable, useTok } from "../Table";
 import { Ball, Bed, Spot, cue, paint } from "../Table/Billiards";
 import Shot, { CM, Spin, Strength, useShot } from "../Table/Shot";
 import Stage from "../Table/Stage";
@@ -12,6 +12,7 @@ import {
   HEAD,
   R,
   TABLE,
+  eightTo,
   kindOf,
   leftOf,
   newGame,
@@ -61,13 +62,17 @@ const Numbered = ({ n, face }) => (
 const CLOTH = ["#23a88d", "#128068", "#0a4f41"];
 const WOOD = ["#9a5a2e", "#6f3b1c", "#532a11", "#331707"];
 
-const Felt = () => (
+// `lit`: the one pocket the 8 may go in, or null
+const Felt = ({ lit }) => (
   <Bed wide={W} high={H} edge={EDGE} cloth={CLOTH} wood={WOOD}>
     <path className="pl-line" d={`M${HEAD.x * CM} 0V${H}`} />
     <Spot {...FOOT} />
     {TABLE.pockets.map(({ x, y, r }, i) => (
       <g key={i} transform={`translate(${x * CM} ${y * CM})`}>
-        <circle className="pl-ring" r={r * CM * 1.02} />
+        <circle
+          className={`pl-ring${i === lit ? " lit" : ""}`}
+          r={r * CM * 1.02}
+        />
         <circle className="pl-pocket" r={r * CM * 0.86} />
       </g>
     ))}
@@ -84,10 +89,13 @@ function firstAt({ balls, kinds, broken }, seat) {
 }
 
 // What's to know as a turn starts
-function said({ last, hand, kinds, broken }, seat) {
+function said(state, seat) {
+  const { last, hand, kinds, broken } = state;
   if (hand) return t("Foul: the white's yours to place");
   if (last.kind === "new" || !broken) return t("Break");
   if (!kinds) return t("Any ball but the 8");
+  if (eightTo(state, seat) !== null) return t("The 8, in the lit pocket");
+  if (!leftOf(state, seat)) return t("The 8");
   return kinds[seat] === "solid" ? t("Yours: 1 to 7") : t("Yours: 9 to 15");
 }
 
@@ -96,7 +104,7 @@ const EMPTY = { ...newGame(null, []), turn: null };
 
 // Pool, eight-ball, at the table for two (rules.js)
 export default function Pool() {
-  const table = useTable("pool", newGame, ["Red", "Blue"], null, bot, {
+  const table = useTable("pool", newGame, ["Red", "Blue"], "any", bot, {
     shows: (last) => last.ms ?? 0,
   });
   const { game, mine, live, act, showing, across, near } = table;
@@ -119,11 +127,7 @@ export default function Pool() {
     onPut: (x, y) => act(place(state, turn, x, y)),
   });
   const tok = useTok();
-  const roundEnd = useRoundEnd();
   useHeard(game?.last, ({ kind }) => kind === "new" && tok(), tok);
-  useHeard(game?.winner && !showing ? { n: game.last.n } : undefined, () =>
-    roundEnd(true),
-  );
   return (
     <Table
       table={table}
@@ -146,6 +150,20 @@ export default function Pool() {
         (() => act(resign(game, mine.includes(turn) ? turn : mine[0])))
       }
       ending="Resign"
+      everyone={
+        table.setMode && (
+          <label>
+            <span>{t("The 8 goes in across from your last ball")}</span>
+            <input
+              type="checkbox"
+              checked={table.mode === "across"}
+              onChange={(e) =>
+                table.setMode(e.target.checked ? "across" : "any")
+              }
+            />
+          </label>
+        )
+      }
     >
       <Stage
         table={table}
@@ -177,7 +195,7 @@ export default function Pool() {
           paint={paint}
           tool={(power, spin) => cue(R * CM, power, spin)}
         >
-          <Felt />
+          <Felt lit={showing || turn === null ? null : eightTo(state, turn)} />
         </Shot>
       </Stage>
     </Table>

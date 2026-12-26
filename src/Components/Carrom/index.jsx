@@ -166,9 +166,10 @@ export default function Carrom() {
   const tok = useTok();
   const roundEnd = useRoundEnd();
   useHeard(game?.last, ({ kind }) => kind === "new" && tok(), tok);
+  // a board's end; the game's own applause is Table's
   useHeard(
-    game && !showing && (rest || game.winner) ? { n: game.last.n } : undefined,
-    () => roundEnd(true),
+    showing ? undefined : game?.last,
+    () => rest && !game.winner && roundEnd(true),
   );
   const took = !showing && (rest || state.winner) && state.took;
   return (

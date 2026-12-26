@@ -19,6 +19,13 @@
   stroke-width: 0.9;
 }
 
+/* the one the 8 has to go in */
+.pl-ring.lit {
+  stroke: var(--yellow);
+  stroke-width: 2.4;
+  filter: drop-shadow(var(--pl-lit) var(--yellow));
+}
+
 .pl-pocket {
   fill: #050505;
   stroke: #1c1408;

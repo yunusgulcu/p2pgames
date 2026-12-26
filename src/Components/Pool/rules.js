@@ -12,6 +12,10 @@ import { givenTo } from "../Table/match";
 //   touched. The other has the white in hand, anywhere on the table.
 // - The 8 potted before yours are all in, or with a foul, loses the game; on
 //   the break it's put back on its spot.
+// - A house rule, with no reference of its own ("across", the table's mode;
+//   "any" at first): the 8 goes in the pocket across the middle of the table
+//   from the last of yours, whoever potted that; in another it loses, as one
+//   not called does in the reference.
 // Our own choices: a shot isn't called, any of yours in counts; the winner
 // of a game breaks the next in turn, the break changing sides each game; and
 // a break is good whatever it does, but for the white's foul.
@@ -19,6 +23,8 @@ import { givenTo } from "../Table/match";
 // The state, the same in every page (Table: `turn`, `winner`, `score`):
 // - balls: the sixteen by number, { x, y, r, m } or null for one potted
 // - kinds: each seat's, "solid" | "stripe", or null while the table's open
+// - mode: "any" | "across"; into: the pocket the last of each kind went in,
+//   { solid, stripe }, each none till one has
 // - broken: whether the break's been played; hand: the white's to be placed
 // - last: { n, kind: "new" | "shot" | "place", from: the balls before it,
 //   vx, vy, spin (discs.js), foul, potted, ms: how long it rolls }
@@ -73,7 +79,7 @@ export function rack() {
   return balls;
 }
 
-export function newGame(prev, ids, mode, rolled) {
+export function newGame(prev, ids, mode = "any", rolled) {
   const same =
     !!prev && prev.players[0] === ids[0] && prev.players[1] === ids[1];
   const starter = !same
@@ -83,6 +89,8 @@ export function newGame(prev, ids, mode, rolled) {
       : 1 - prev.starter;
   return {
     players: ids,
+    mode,
+    into: {},
     score: same ? prev.score : [0, 0],
     starter,
     turn: starter,
@@ -97,6 +105,15 @@ export function newGame(prev, ids, mode, rolled) {
 
 export const leftOf = ({ balls, kinds }, seat) =>
   kinds ? balls.filter((b, n) => b && kindOf(n) === kinds[seat]).length : 7;
+
+// the only pocket the 8 may go in for `seat`, on it now, or null
+export function eightTo(state, seat) {
+  const { mode, kinds, into } = state;
+  if (mode !== "across" || !kinds || leftOf(state, seat)) return null;
+  // the pockets are listed so each is as far from the end as the one across
+  // from it is from the start
+  return TABLE.pockets.length - 1 - into[kinds[seat]];
+}
 
 // the white put down, where there's room for it
 export function place(state, seat, x, y) {
@@ -132,9 +149,15 @@ export function shoot(state, seat, vx, vy, spin = [0, 0]) {
   let winner = null;
   if (inn.includes(8)) {
     if (!broken) balls = balls.with(8, spot(balls));
-    else winner = last && !foul ? seat : 1 - seat;
+    else {
+      const to = eightTo(state, seat);
+      const there = to === null || potted.some(([n, p]) => n === 8 && p === to);
+      winner = last && !foul && there ? seat : 1 - seat;
+    }
   }
   const kept = inn.filter((n) => n && n !== 8);
+  const into = { ...state.into };
+  for (const [n, p] of potted) if (kindOf(n)) into[kindOf(n)] = p;
   const picked = broken && !kinds && !foul && kept.length > 0;
   const mine = picked ? kindOf(kept[0]) : own;
   const now = picked
@@ -148,6 +171,7 @@ export function shoot(state, seat, vx, vy, spin = [0, 0]) {
   const next = {
     ...state,
     balls,
+    into,
     kinds: now,
     broken: true,
     hand: foul && winner === null,

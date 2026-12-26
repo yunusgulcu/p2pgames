@@ -158,6 +158,110 @@ test("carrom: the other sees it lined up, and moving the striker keeps the aim",
   await expect(second.locator(".sh-sight")).toHaveCount(0);
 });
 
+// the last ball on its way in still: the table claps once all's stopped, and
+// once, for a game (the 8 potted) as for a board (Carrom's last piece)
+for (const [game, title, down, state] of [
+  [
+    "pool",
+    "pool: a game won",
+    0,
+    {
+      kinds: ["solid", "stripe"],
+      broken: true,
+      hand: false,
+      balls: Object.assign(Array(16).fill(null), {
+        0: { x: 1.9, y: 0.64, r: 0.0286, m: 1 },
+        8: { x: 2.25, y: 0.29, r: 0.0286, m: 1 },
+      }),
+    },
+  ],
+  [
+    "carrom",
+    "carrom: a board won",
+    3,
+    {
+      white: 0,
+      queen: { by: 0, covered: true },
+      discs: Object.assign(Array(20).fill(null), {
+        0: { x: 0.37, y: 0.6225, r: 0.0206, m: 15 },
+        1: { x: 0.0724, y: 0.1088, r: 0.0159, m: 5.5 },
+        10: { x: 0.6, y: 0.3, r: 0.0159, m: 5.5 },
+      }),
+    },
+  ],
+])
+  test(`${title} is clapped once it's seen won`, async ({ browser }, info) => {
+    const page = await againstBot(browser, info, room(game), game);
+    await expect
+      .poll(async () => (await shots(page, game))?.kind, NET)
+      .toBe("new");
+    await setState(page, game, { turn: 0, ...state });
+    await expect(page.locator(".sh-disc")).toHaveCount(
+      lying(state).filter(Boolean).length,
+    );
+    const heard = page.evaluate(
+      (game) =>
+        new Promise((done) => {
+          let from = 0;
+          const timer = setInterval(() => {
+            const { last } = window[game].get();
+            if (last.kind === "shot") from ||= Date.now();
+            if (!window.tableApplause && !window.tableRounds) return;
+            clearInterval(timer);
+            done({ after: Date.now() - from, ms: last.ms });
+          }, 10);
+        }),
+      game,
+    );
+    for (let i = 0; i < down; i++) await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Space");
+    const { after, ms } = await heard;
+    expect(ms).toBeGreaterThan(500);
+    expect(after).toBeGreaterThan(ms - 100);
+    await page.waitForTimeout(300);
+    expect(
+      await page.evaluate(() => [
+        window.tableApplause ?? 0,
+        window.tableRounds ?? [],
+      ]),
+    ).toEqual(game === "pool" ? [1, []] : [0, ["clap"]]);
+  });
+
+// a house rule, off till it's switched on between games: once yours are in,
+// the one pocket the 8 may go in is lit, over the table's middle from theirs
+test("pool: the 8 across from the last ball, switched on in Settings", async ({
+  browser,
+}, info) => {
+  const game = "pool";
+  const page = await againstBot(browser, info, room(game), game);
+  await expect
+    .poll(async () => (await shots(page, game))?.kind, NET)
+    .toBe("new");
+  const rule = page.getByLabel(
+    /^(The 8 goes in across from your last ball|8, son topun karşısındaki deliğe girer)$/,
+  );
+  await settings(page);
+  await expect(rule).not.toBeChecked();
+  await rule.check();
+  await expect
+    .poll(async () => (await stateOf(page, game)).mode)
+    .toBe("across");
+  await page.keyboard.press("Escape");
+  await setState(page, game, {
+    turn: 0,
+    kinds: ["solid", "stripe"],
+    broken: true,
+    into: { solid: 0 },
+    balls: Object.assign(Array(16).fill(null), {
+      0: { x: 1.4, y: 0.6, r: 0.0286, m: 1 },
+      8: { x: 2, y: 0.5, r: 0.0286, m: 1 },
+      9: { x: 0.6, y: 0.9, r: 0.0286, m: 1 },
+    }),
+  });
+  await expect(page.locator(".pl-ring").nth(5)).toHaveClass(/lit/);
+  await expect(page.locator(".pl-ring.lit")).toHaveCount(1);
+});
+
 // a table that hears two things of its game (the shot and a foul) tries the
 // new level by the one that has a sound for it
 test("a new sound level is tried out with no error", async ({

@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { free, nearest, play, sight } from "./discs";
+import { free, keeps, nearest, play, sight, softest } from "./discs";
 
 const table = {
   wide: 2,
@@ -62,16 +62,34 @@ const cloth = {
 };
 
 test("hit high a ball follows on, hit low it comes back", () => {
+  const long = { ...cloth, wide: 40 };
   const after = (top) =>
-    play(cloth, [at(0.5, 0.5), at(1, 0.5)], 0, 2, 0, [0, top]).end[0].x;
-  assert.isAbove(after(0.4), 1.05);
-  assert.isBelow(after(-0.5), 0.8);
+    play(long, [at(20, 0.5), at(20.5, 0.5)], 0, 3.4, 0, [0, top]).end[0].x;
+  assert.isAbove(after(0.4), 20.55);
+  assert.isBelow(after(-0.5), 20.3);
+});
+
+// TP A.30's own figures: 0.746 of the cue's speed there, 1.275 in the middle
+test("hit off its middle it gives up speed for its spin", () => {
+  assert.equal(keeps([0, 0]), 1);
+  assert.closeTo(keeps([0.3, -0.4]), 0.746 / 1.275, 0.001);
+  // the hardest draw comes back about a table, not four
+  const long = { ...cloth, wide: 40, high: 40 };
+  const { path, end } = play(
+    long,
+    [at(20, 20), at(21, 20)],
+    0,
+    7.5,
+    0,
+    [0, -0.5],
+  );
+  assert.closeTo(path[0].x - end[0].x, 3, 0.8);
 });
 
 test("hit on its right it leaves a cushion to the right, never bent before it", () => {
   // up the table: its right is the right
   const way = (side) =>
-    play(cloth, [at(1, 0.5)], 0, 0, -2, [side, 0]).path.slice(0, 2);
+    play(cloth, [at(1, 0.5)], 0, 0, -3.4, [side, 0]).path.slice(0, 2);
   assert.equal(way(0.5)[0].x, 1);
   assert.isAbove(way(0.5)[1].x, 1.1);
   assert.isBelow(way(-0.5)[1].x, 0.9);
@@ -106,7 +124,7 @@ test("a few shots, held to the last bit", () => {
   const sum = shots
     .flatMap(({ end }) => end.flatMap((c) => (c ? [c.x, c.y] : [])))
     .reduce((h, n) => BigInt.asUintN(64, (h ^ bits(n)) * 1099511628211n), 7n);
-  assert.equal(sum.toString(16), "d03eb65fa7db4881");
+  assert.equal(sum.toString(16), "9a18a82b15ad2315");
 });
 
 test("an aim starts at the nearest of yours with nothing before it", () => {
@@ -117,4 +135,11 @@ test("an aim starts at the nearest of yours with nothing before it", () => {
   assert.equal(nearest(table, discs, 0, [2]), near);
   assert.equal(nearest(table, discs, 0, [1, 2, 3]), discs[1]);
   assert.isUndefined(nearest(table, discs, 0, []));
+});
+
+test("the weakest shot goes a quarter of the table, sliding or rolling", () => {
+  for (const t of [table, cloth]) {
+    const { end } = play(t, [at(0.5, 0.5)], 0, softest(t), 0);
+    assert.closeTo(end[0].x - 0.5, t.wide / 4, 0.03);
+  }
 });

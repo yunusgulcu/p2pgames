@@ -81,6 +81,7 @@ const POOL = {
     "Pot one of yours and you play on.",
     "A foul: the white goes in, meets no ball or not one of yours first, or no ball goes in and none touches a cushion after. The other puts the white where they like: drag it.",
     "The 8 in before the rest of yours, or with a foul, loses the game. On the break it's just put back.",
+    "A house rule, in ⋯ → Settings: the 8 goes in the pocket across the middle of the table from where the last of yours went in, lit once it's its turn. In any other it loses the game.",
   ],
 };
 const THREE_CUSHION = {

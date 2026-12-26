@@ -1,6 +1,15 @@
 import { assert, test } from "vitest";
 import { act } from "./bot";
-import { R, TABLE, kindOf, newGame, place, rack, shoot } from "./rules";
+import {
+  R,
+  TABLE,
+  eightTo,
+  kindOf,
+  newGame,
+  place,
+  rack,
+  shoot,
+} from "./rules";
 
 const ids = ["a", "b"];
 const at = (x, y) => ({ x, y, r: R, m: 1 });
@@ -64,16 +73,62 @@ test("the 8 wins once yours are all in, and loses it before", () => {
   assert.deepEqual(shoot(early, 0, 0, -1.6).winner, { seat: 1 });
 });
 
-test("two bots play a game to its end", async () => {
-  let game = newGame(null, ids);
-  let n = 0;
-  while (!game.winner && n++ < 400) game = await act(game, game.turn);
-  assert.isOk(game.winner, `${n} shots`);
-  assert.isTrue(game.score[game.winner.seat] === 1);
-  assert.isTrue(
-    game.balls.every(
-      (b) => !b || (b.x > 0 && b.y > 0 && b.x < TABLE.wide && b.y < TABLE.high),
-    ),
-  );
-  assert.equal(kindOf(8), null);
-}, 30000);
+test("across: the 8 only wins in the pocket across from the last of yours", () => {
+  // the 3 up into the far side's middle pocket, then the 8 in one of the two
+  const after = (mode) =>
+    shoot(
+      lying(
+        { 0: at(1.27, 0.8), 3: at(1.27, 0.3), 8: at(1.6, 0.6), 9: at(2, 1) },
+        { ...KINDS, mode },
+      ),
+      0,
+      0,
+      -1.6,
+    );
+  const [next, any] = [after("across"), after("any")];
+  assert.equal(next.into.solid, 1);
+  assert.equal(eightTo(next, 0), 4);
+  assert.isNull(eightTo(next, 1));
+  assert.isNull(eightTo(any, 0));
+  const pot = ({ mode, into }, way) => {
+    const balls = { 0: at(1.27, 0.635), 8: at(1.27, 0.635 + way * 0.3) };
+    const game = lying(balls, { ...KINDS, mode, into });
+    return shoot(game, 0, 0, way * 1.6).winner;
+  };
+  assert.deepEqual(pot(next, 1), { seat: 0 });
+  assert.deepEqual(pot(next, -1), { seat: 1 });
+  assert.deepEqual(pot(any, -1), { seat: 0 });
+  // each corner's the one diagonally across
+  const corner = (p) =>
+    eightTo(
+      lying(
+        { 0: at(1, 1), 8: at(2, 1) },
+        { ...KINDS, mode: "across", into: { solid: p } },
+      ),
+      0,
+    );
+  for (const [p, { x, y }] of TABLE.pockets.entries()) {
+    const to = TABLE.pockets[corner(p)];
+    assert.closeTo(to.x + x, TABLE.wide, 1e-9);
+    assert.closeTo(to.y + y, TABLE.high, 1e-9);
+  }
+});
+
+test.each(["any", "across"])(
+  "two bots play a game to its end: %s",
+  async (mode) => {
+    let game = newGame(null, ids, mode);
+    let n = 0;
+    while (!game.winner && n++ < 400) game = await act(game, game.turn);
+    assert.isOk(game.winner, `${n} shots`);
+    assert.isTrue(game.score[game.winner.seat] === 1);
+    assert.isTrue(
+      game.balls.every(
+        (b) =>
+          !b || (b.x > 0 && b.y > 0 && b.x < TABLE.wide && b.y < TABLE.high),
+      ),
+    );
+    assert.equal(kindOf(8), null);
+  },
+  30000,
+);

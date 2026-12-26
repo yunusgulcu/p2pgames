@@ -932,6 +932,7 @@
   --sh-least: 150px;
   --sh-inner: inset 0 1px 4px var(--shade-4);
   --pl-number: 1.8px;
+  --pl-lit: 0 0 3px;
   /* Draw and guess (DrawGuess/): the word, one to pick, the seconds left */
   --dg-word: clamp(16px, 5cqmin, 32px);
   --dg-pick: 180px;

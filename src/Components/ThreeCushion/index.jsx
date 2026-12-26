@@ -1,6 +1,6 @@
 import { useUpright } from "../Okey/constants";
 import { t } from "../../i18n";
-import { Table, useHeard, useRoundEnd, useTable, useTok } from "../Table";
+import { Table, useHeard, useTable, useTok } from "../Table";
 import { Ball, Bed, Spot, cue, paint } from "../Table/Billiards";
 import Shot, { CM, Spin, Strength, useShot } from "../Table/Shot";
 import Stage from "../Table/Stage";
@@ -95,11 +95,7 @@ export default function ThreeCushion() {
     onShoot: (...shot) => act(shoot(state, turn, ...shot)),
   });
   const tok = useTok();
-  const roundEnd = useRoundEnd();
   useHeard(game?.last, ({ kind }) => kind === "new" && tok(), tok);
-  useHeard(game?.winner && !showing ? { n: last.n } : undefined, () =>
-    roundEnd(true),
-  );
   // the point's told once it's seen made
   const before = (seat) =>
     state.points[seat] - Number(showing && !!last.made && last.seat === seat);

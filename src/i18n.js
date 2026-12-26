@@ -156,6 +156,12 @@ export const TR = [
   [/^Break$/, "Açılış"],
   [/^Foul: the white's yours to place$/, "Faul: beyazı istediğin yere koy"],
   [/^Any ball but the 8$/, "8 dışında her top"],
+  [/^The 8$/, "Sıra 8'de"],
+  [/^The 8, in the lit pocket$/, "8, parlayan deliğe"],
+  [
+    /^The 8 goes in across from your last ball$/,
+    "8, son topun karşısındaki deliğe girer",
+  ],
   [/^Yours: 1 to 7$/, "Seninkiler: 1-7"],
   [/^Yours: 9 to 15$/, "Seninkiler: 9-15"],
   [/^Spin$/, "Falso"],
@@ -700,6 +706,10 @@ export const TR = [
     [
       "The 8 in before the rest of yours, or with a foul, loses the game. On the break it's just put back.",
       "8'i diğerlerinden önce ya da faulle sokan kaybeder. Açılışta girerse yerine konur.",
+    ],
+    [
+      "A house rule, in ⋯ → Settings: the 8 goes in the pocket across the middle of the table from where the last of yours went in, lit once it's its turn. In any other it loses the game.",
+      "⋯ → Ayarlar'da bir ev kuralı: 8, son topunun girdiği deliğin masanın ortasına göre tam karşısındaki deliğe girer; sırası gelince o delik parlar. Başka deliğe sokan kaybeder.",
     ],
     [
       "Drag the dot on the small ball to hit yours off its middle: high and it follows on, low and it comes back, to a side and it turns off the cushions. A tap puts the dot back.",

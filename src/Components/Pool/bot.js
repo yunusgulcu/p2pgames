@@ -1,5 +1,5 @@
 import { free, lines, rest, shaken } from "../Table/discs";
-import { FAST, R, TABLE, kindOf, leftOf, place, shoot } from "./rules";
+import { FAST, R, TABLE, eightTo, kindOf, leftOf, place, shoot } from "./rules";
 
 // A bot (Table's): it lines each of its balls up with each pocket, tries the
 // likeliest on the table as it lies, and plays the best of them, its hand
@@ -19,7 +19,9 @@ function aims(state, seat) {
       ? [n]
       : [],
   );
-  return lines(TABLE, balls, 0, own, FAST);
+  const to = eightTo(state, seat);
+  const pockets = TABLE.pockets.filter((_, i) => to === null || i === to);
+  return lines({ ...TABLE, pockets }, balls, 0, own, FAST);
 }
 
 async function best(state, seat) {

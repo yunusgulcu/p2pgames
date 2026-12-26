@@ -4,7 +4,7 @@ import { holdTouch, letGo } from "../holdTouch";
 import { useTok } from ".";
 import { useChangedAt } from "../../hooks/useChangedAt";
 import { useWake } from "../../hooks/useWake";
-import { OFF, hit, play, sight } from "./discs";
+import { OFF, hit, keeps, play, sight, softest } from "./discs";
 import { LAID, turned } from "./ball";
 import "./shot.css";
 
@@ -116,7 +116,8 @@ export function useShot({
   const shoot = (p) => {
     setPower(0);
     if (!can || p < LEAST) return;
-    const v = fast * p ** 1.5;
+    const soft = softest(table) / keeps(spin);
+    const v = soft + (fast - soft) * p ** 1.5;
     onShoot(Math.cos(angle) * v, Math.sin(angle) * v, spin);
   };
   const move = (x, y) => {
