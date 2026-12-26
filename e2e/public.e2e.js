@@ -238,31 +238,152 @@ test("each name's table plays its own way, or in its language", async ({
   }
 });
 
-test("at a public drawing table a stranger's guess shows only if it's a word there is, and a drawer gone is skipped", async ({
+// a room by a link: a code as the site makes them
+const PRIVATE = /\/[\w-]{4}$/;
+const playing = (page) =>
+  page.evaluate(async () => {
+    const { usePlaying } = await import("/src/Components/HowToPlay.jsx");
+    return usePlaying.getState().mode;
+  });
+
+test("a game played in its players' own words or lines has no public table: its name opens a new private room at it, each their own", async ({
   browser,
 }, info) => {
-  const state = (page) => page.evaluate(() => window.drawguess?.get());
-  const ayse = await join(browser, info, "cizbil-61", "Ayşe");
-  await expect(plate(ayse, 0)).toContainText(await alias(ayse), NET);
-  const bora = await join(browser, info, "cizbil-61", "Bora");
-  await expect(plate(ayse, 1)).toContainText(await alias(bora), NET);
+  const urls = [];
+  for (const [code, name, mode] of [
+    ["cizbil", /Draw and guess|Çiz ve bil/, "tr"],
+    ["drawandguess-61", /Draw and guess|Çiz ve bil/, "en"],
+    ["isimsehir-2", /Name, city, animal|İsim şehir hayvan/, "tr"],
+    ["NameCity", /Name, city, animal|İsim şehir hayvan/, "en"],
+    // the same name again: another room
+    ["cizbil", /Draw and guess|Çiz ve bil/, "tr"],
+  ]) {
+    const page = await join(browser, info, code, "Ayşe");
+    await expect(page).toHaveURL(PRIVATE);
+    urls.push(page.url());
+    // a room by a link, as any: her own name, words to say, and no way to a
+    // public table of it
+    await expect(
+      page.locator(".tb-plate").filter({ hasText: "Ayşe" }),
+    ).toBeVisible(NET);
+    await expect.poll(() => playing(page), NET).toBe(mode);
+    await page.locator('[data-talk="own"]').click();
+    await expect(page.locator(".talk input")).toHaveAttribute(
+      "placeholder",
+      /Say something|Bir şey söyle/,
+    );
+    await page.keyboard.press("Escape");
+    await siteMenu(page).click();
+    await expect(page.locator(".site-menu .games .active")).toContainText(name);
+    await expect(page.locator(".site-menu .here .rename")).toHaveCount(1);
+    await expect(page.locator(".site-menu .anyone")).toHaveCount(0);
+    await page.context().close();
+  }
+  expect(new Set(urls).size).toBe(urls.length);
+
+  // picked in a public table's ☰, it's a room of one's own too
+  const page = await join(browser, info, "yacht-72", "Ayşe");
+  await siteMenu(page).click();
+  await page
+    .locator(".site-menu .games")
+    .getByRole("button", { name: /^(Name, city, animal|İsim şehir hayvan)/ })
+    .click();
+  await expect(page).toHaveURL(PRIVATE, NET);
+  await expect(
+    page.locator(".tb-plate").filter({ hasText: "Ayşe" }),
+  ).toBeVisible(NET);
+});
+
+test("at a public Hangman table the word is one the word list has, and one that isn't, written in by another page, is given back", async ({
+  browser,
+}, info) => {
+  const state = (page) => page.evaluate(() => window.hangman?.get());
+  const set = (page, more) =>
+    page.evaluate((more) => {
+      const g = window.hangman.get();
+      const last = { n: g.last.n + 1, kind: "word" };
+      window.hangman.set({ ...g, last, ...more });
+    }, more);
+  const ayse = await join(browser, info, "hangman-71", "Ayşe");
+  await expect(
+    ayse.locator(".tb-plate").filter({ hasText: await alias(ayse) }),
+  ).toBeVisible(NET);
+  const bora = await join(browser, info, "hangman-71", "Bora");
+  // two sat down: the game's there
+  for (const page of [ayse, bora])
+    await expect
+      .poll(async () => (await state(page))?.players.every(Boolean), NET)
+      .toBe(true);
+  await set(ayse, { thinks: 0, turn: 0, word: null, tried: [], winner: null });
+  // letters that are no word aren't one to think of
+  const think = ayse.locator(".hm-think input");
+  await think.fill("qwxq");
+  await ayse.locator(".hm-think button").click();
+  await expect(
+    ayse.getByText(/QWXQ (isn't in the word list|kelime listesinde yok)/),
+  ).toBeVisible();
+  expect((await state(ayse)).word).toBeNull();
+  await think.fill("tea");
+  await ayse.locator(".hm-think button").click();
+  const key = (l) =>
+    bora.locator(".hm-keys button").filter({ hasText: new RegExp(`^${l}$`) });
+  await expect(key("T")).toBeEnabled(NET);
+  await key("T").click();
+  await expect(bora.locator(".hm-letter")).toHaveText(["T"]);
+
+  // her page changed to write her own in: his gives it back, hers to think
+  // of again, and shows none of it
+  const { n } = (await state(bora)).last;
+  await set(ayse, { word: "qwxq", tried: ["q", "w", "x"], turn: 1 });
+  await expect
+    .poll(async () => {
+      const { word, turn, last } = await state(bora);
+      return { word, turn, more: last.n > n + 1 };
+    }, NET)
+    .toEqual({ word: null, turn: 0, more: true });
+  await expect(bora.locator(".hm-letter")).toHaveCount(0);
+  await expect(think).toBeVisible();
+  // nor as a game already over, its word for all to see
+  await set(ayse, { word: "seniseviyorum", turn: null, winner: { seat: 0 } });
+  await expect.poll(async () => (await state(bora)).turn, NET).toBeNull();
+  await drawn(bora);
+  await expect(bora.locator(".hm-letter")).toHaveCount(0);
+  await expect(bora.getByText(/seniseviyorum/i)).toHaveCount(0);
+});
+
+test("at a public Word tiles table a row of letters the word list hasn't, written in by another page, shows as blanks", async ({
+  browser,
+}, info) => {
+  const state = (page) => page.evaluate(() => window.wordtiles?.get());
+  const ayse = await join(browser, info, "wordtiles-71", "Ayşe");
+  await expect(
+    ayse.locator(".tb-plate").filter({ hasText: await alias(ayse) }),
+  ).toBeVisible(NET);
+  await ayse.getByRole("button", { name: BOT }).first().click();
   await ayse.getByRole("button", { name: START }).click();
-  await ayse.locator(".dg-pick button").first().click();
-  const guess = bora.locator(".dg-guess input");
-  await guess.fill("qwxq");
-  await guess.press("Enter");
-  await expect(ayse.locator(".dg-said")).toContainText("…", NET);
-  await expect(ayse.locator(".dg-said")).not.toContainText("qwxq");
-  // back to picking, and she's gone: his turn, no bot in her seat
+  await expect.poll(() => state(ayse), NET).toBeTruthy();
+  // her page changed to write on the board: a word there is over the
+  // middle, and one of her own in a corner, said to have been played
   await ayse.evaluate(() => {
-    const game = window.drawguess.get();
-    window.drawguess.set({ ...game, phase: "pick", word: null });
+    const g = window.wordtiles.get();
+    const board = [...g.board];
+    const middle = (board.length - 1) / 2;
+    [..."cat"].forEach((l, i) => (board[middle - 1 + i] = l));
+    [..."xyzq"].forEach((l, i) => (board[i] = l));
+    const moves = [...g.moves, { seat: 0, points: 5, words: ["xyzq"] }];
+    const last = { ...g.last, n: g.last.n + 1 };
+    window.wordtiles.set({ ...g, board, moves, last });
   });
-  await expect.poll(async () => (await state(bora)).phase, NET).toBe("pick");
-  await leave(ayse);
-  await expect.poll(async () => (await state(bora)).turn, GONE).toBe(1);
-  await expect(bora.locator(".dg-pick button")).toHaveCount(3);
-  await expect(plate(bora, 0)).not.toContainText("Bot");
+  const bora = await join(browser, info, "wordtiles-71", "Bora");
+  await expect.poll(async () => (await state(bora))?.board[0], NET).toBe("x");
+  for (const page of [bora, ayse]) {
+    await drawn(page);
+    const faces = page.locator(".wt-board .wt-tile b");
+    await expect
+      .poll(async () => (await faces.allInnerTexts()).sort().join(""), NET)
+      .toBe("ACT★★★★");
+    await expect(page.getByText("XYZQ")).toHaveCount(0);
+  }
 });
 
 // a page with a relay's login, as the site's /api/turn gives it, keeping each

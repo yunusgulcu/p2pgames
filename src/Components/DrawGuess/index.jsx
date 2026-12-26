@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { toast } from "react-hot-toast";
 import { t } from "../../i18n";
-import { PUBLIC_SECONDS } from "../../publicRooms";
 import { seatColors } from "../Okey/constants";
 import { holdTouch, letGo } from "../holdTouch";
 import { useChangedAt, useHeard, useRoundEnd, useTable } from "../Table";
@@ -20,7 +18,6 @@ import {
   close,
   foundBy,
   isIt,
-  isWord,
   newGame,
   next,
   seenAs,
@@ -234,13 +231,6 @@ export default function DrawGuess() {
   useEffect(() => {
     if (skip) act(next(map.get("game"), ids.current));
   }, [skip]); // eslint-disable-line react-hooks/exhaustive-deps
-  // at a public table nobody waits long for a word to be picked
-  const picking = table.open && game?.phase === "pick" && drawer;
-  const asked = useChangedAt(picking ? of : null, live);
-  useClock(picking && !check.open, asked, PUBLIC_SECONDS * 1000, () => {
-    table.stand();
-    toast(t("Your time ran out: sit down to play on"), { id: "idle" });
-  });
   const guess = (text) => {
     const own = map.get(`does-${me}`);
     const list = own?.id === of ? own.list : [];
@@ -307,12 +297,7 @@ export default function DrawGuess() {
                     <b style={{ background: seatColors[tint(seat)] }}>
                       {nameAt(table, seat)}
                     </b>{" "}
-                    {/* a stranger's only if it's a word there is to draw */}
-                    {right
-                      ? "✓"
-                      : !table.open || isWord(game, text)
-                        ? text
-                        : "…"}
+                    {right ? "✓" : text}
                   </li>
                 );
               })}

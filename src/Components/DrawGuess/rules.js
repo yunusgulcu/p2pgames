@@ -65,10 +65,6 @@ const plain = (text, mode) => small(text, mode).replace(/[\s-]/g, "");
 export const isIt = ({ word, mode }, text) =>
   !!word && plain(text, mode) === plain(word, mode);
 
-// one of the words there are to draw
-export const isWord = ({ mode }, text) =>
-  (COMMON[mode] ?? COMMON.tr).some((w) => plain(w, mode) === plain(text, mode));
-
 // the seats that found it, the soonest first, out of the guesses in order
 // ([{ seat, text }]); whoever draws can't
 export function foundBy(state, guesses) {

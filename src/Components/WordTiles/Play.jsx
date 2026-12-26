@@ -23,7 +23,7 @@ import {
   whyNotSwap,
 } from "./rules";
 import { Bag, Crossed, Letters, Tile } from "./Tile";
-import { load } from "./words";
+import { useWords } from "./words";
 
 const LANGUAGES = [
   ["tr", "Turkish"],
@@ -69,21 +69,6 @@ function arranged(order, hand) {
   return [...kept, ...left];
 }
 
-// the dictionary of the language played, null till it's come; none for a
-// page that only watches
-function useWords(mode) {
-  const [got, setGot] = useState(null);
-  useEffect(() => {
-    if (!mode) return;
-    let on = true;
-    load(mode).then((dict) => on && setGot({ mode, dict }));
-    return () => {
-      on = false;
-    };
-  }, [mode]);
-  return got?.mode === mode ? got.dict : null;
-}
-
 // The board, and beside it (under it upright) your rack. A tile goes down by
 // a drag, by a tap on it and on a square, or by a tap on a square, then the
 // word's letters, tapped or typed: a second tap on the square turns the word
@@ -101,6 +86,7 @@ export default function Play({ table, late }) {
   const me = mine.find((s) => state.hands[s]);
   const on = me !== undefined && turn !== null;
   const yours = on && turn === me;
+  // none for a page that only watches
   const dict = useWords(table.seated && (game ? mode : table.mode));
   const tok = useTok();
 

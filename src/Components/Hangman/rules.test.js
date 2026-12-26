@@ -3,7 +3,9 @@ import { COMMON } from "../commonWords";
 import bot from "./bot";
 import {
   LIVES,
+  again,
   guess,
+  isWord,
   letterOf,
   lettersOf,
   newGame,
@@ -59,4 +61,41 @@ test("every common word can be one, and the bot finds what it thinks of", () => 
     while (state.turn !== null) state = bot.play(state, 1);
     assert.isNotNull(state.winner);
   }
+});
+
+test("at a public table the word is one the word list has, or one everyone knows", () => {
+  const has = (w) => ["kitap", "apple"].includes(w);
+  assert.isTrue(isWord({ mode: "tr", word: "kitap" }, has));
+  assert.isTrue(isWord({ mode: "en", word: "apple" }, has));
+  // a bot's, whatever the list has
+  for (const mode of ["tr", "en"])
+    for (const word of COMMON[mode])
+      if (!whyNot({ mode }, word))
+        assert.isTrue(
+          isWord({ mode, word }, () => false),
+          word,
+        );
+  // letters that are no word, words of one's own, and what's no word at all
+  for (const word of [
+    "qwxq",
+    "seniseviyorum",
+    "ki tap",
+    "",
+    null,
+    7,
+    ["kitap"],
+  ])
+    assert.isFalse(isWord({ mode: "tr", word }, has), String(word));
+  // letters of another language's, though the list had it
+  assert.isFalse(isWord({ mode: "en", word: "çay" }, () => true));
+});
+
+test("a word that isn't one is its thinker's to think of again, the score as it was", () => {
+  const junk = { ...game("elma"), word: "qwxq", tried: ["q"], score: [2, 1] };
+  const back = again(junk);
+  assert.include(back, { word: null, turn: 0, thinks: 0, winner: null });
+  assert.deepEqual(back.tried, []);
+  assert.deepEqual(back.score, [2, 1]);
+  assert.equal(back.last.n, junk.last.n + 1);
+  assert.equal(think(back, 0, "armut").word, "armut");
 });

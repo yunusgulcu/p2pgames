@@ -1,3 +1,4 @@
+import { COMMON } from "../commonWords";
 import { typed } from "../WordTiles/letters";
 import { givenTo } from "../Table/match";
 
@@ -8,6 +9,8 @@ import { givenTo } from "../Table/match";
 // the other's; who thinks of it changes each game.
 // - Any word of 3 to 12 letters, no spaces, in the language played (the
 //   table's mode, "tr" or "en"): nobody checks it's one, as at a table.
+//   Our own choice at a public table (publicRooms.js), where no one says
+//   anything of their own to strangers: one the word list has (`isWord`).
 //
 // The state, the same in every page (Table: `turn`, `winner`, `score`):
 // - thinks: the seat with the word; word: it, null till it's thought of
@@ -61,6 +64,23 @@ export function whyNot(state, word) {
   if (letters.length < SHORT || letters.length > LONG)
     return `${SHORT} to ${LONG} letters`;
 }
+
+// one there is: in the word list (`has`, WordTiles/words.js), or among those
+// everyone knows, which a bot thinks of
+export const isWord = ({ mode, word }, has) =>
+  typeof word === "string" &&
+  !whyNot({ mode }, word) &&
+  ((COMMON[mode] ?? COMMON.tr).includes(word) || has(word));
+
+// a word that isn't one given back: its thinker's to think of again
+export const again = (state) => ({
+  ...state,
+  word: null,
+  tried: [],
+  turn: state.thinks,
+  winner: null,
+  last: { n: state.last.n + 1, kind: "new" },
+});
 
 export function think(state, seat, text) {
   const word = small(text, state.mode);

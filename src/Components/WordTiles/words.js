@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import en from "./assets/en.txt?url";
 import tr from "./assets/tr.txt?url";
 
@@ -46,3 +47,18 @@ export function dictionary(lists) {
 const kept = {};
 export const load = (mode) =>
   (kept[mode] ??= Promise.all(URLS[mode].map(read)).then(dictionary));
+
+// the dictionary of the language played, null till it's come, and with no
+// `mode`
+export function useWords(mode) {
+  const [got, setGot] = useState(null);
+  useEffect(() => {
+    if (!mode) return;
+    let on = true;
+    load(mode).then((dict) => on && setGot({ mode, dict }));
+    return () => {
+      on = false;
+    };
+  }, [mode]);
+  return got?.mode === mode ? got.dict : null;
+}

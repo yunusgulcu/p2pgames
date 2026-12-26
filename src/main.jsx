@@ -19,7 +19,7 @@ import NewRoom from "./routes/newRoom";
 import { peerOpts, webrtc } from "./constants";
 import { t } from "./i18n";
 import { useAuthStore } from "./hooks/useStore";
-import { publicRoom } from "./publicRooms";
+import { closedRoom, publicRoom } from "./publicRooms";
 import { linkedKey, startCloud } from "./cloud";
 import { offerKey } from "./Components/YourGames";
 
@@ -125,10 +125,13 @@ function PublicRoom() {
   return ready ? <Root /> : null;
 }
 
-// a public room, at its one code; any other's a private one
+// a public room, at its one code; any other's a private one, and the name of
+// a game that has no public room, a new one at it
 function Room() {
   const { roomId } = useParams();
   const open = publicRoom(roomId);
+  const none = closedRoom(roomId);
+  if (none) return <NewRoom game={none.game} mode={none.mode} />;
   if (open)
     return open.id === roomId ? (
       <PublicRoom />

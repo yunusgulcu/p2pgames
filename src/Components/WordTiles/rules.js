@@ -167,6 +167,40 @@ export function laid({ board, mode }, placed) {
   };
 }
 
+// A game as a public table's pages take it (publicRooms.js), whatever
+// another's sent: a tile in a row the word list hasn't (`has`), or that's no
+// tile, is a joker's blank face, and so is a word a move says it made. No
+// row of letters there is anyone's own words.
+export function checked(state, has) {
+  const { board, mode } = state;
+  const size = sizeOf(board);
+  const tile = (s) =>
+    typeof s === "string" &&
+    !!lettersOf(mode)[s[0]] &&
+    (s.length === 1 || s === s[0] + JOKER);
+  const off = new Set(
+    board.flatMap((s, i) => (s === null || tile(s) ? [] : i)),
+  );
+  const all = board.map((s, i) => (off.has(i) ? JOKER : s));
+  for (const step of [1, size])
+    for (const i of all.keys()) {
+      if (all[i] === null) continue;
+      const line = run(all, i, step);
+      // each row once, from its first square
+      if (line[0] !== i || line.length < 2) continue;
+      if (!has(line.map((at) => all[at][0]).join("")))
+        line.forEach((at) => off.add(at));
+    }
+  const word = (w) => (typeof w === "string" && has(w) ? w : JOKER);
+  return {
+    ...state,
+    board: board.map((s, i) => (off.has(i) ? JOKER : s)),
+    moves: state.moves.map((m) =>
+      Array.isArray(m.words) ? { ...m, words: m.words.map(word) } : m,
+    ),
+  };
+}
+
 // `hand` without `tiles`, or null when it hasn't them
 function without(hand, tiles) {
   const left = [...hand];

@@ -1,11 +1,12 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { Table, useHeard, useTable, useTok } from "../Table";
 import { Face } from "../Table/Face";
 import Around, { SIX, nameAt } from "../Table/Around";
 import Play from "./Play";
 import bot from "./bot";
 import { shown } from "./letters";
-import { closeSeat, joinSeat, newGame } from "./rules";
+import { checked, closeSeat, joinSeat, newGame } from "./rules";
+import { useWords } from "./words";
 import "./wordtiles.css";
 import "./wordtiles.float.css";
 
@@ -50,7 +51,7 @@ function sheetOf({ hands, moves, level, ends, score, mode }) {
 export default function WordTiles() {
   // the move that ends a turn out of time (Play)
   const late = useRef(null);
-  const table = useTable("wordtiles", newGame, SIX, "tr", bot, {
+  const room = useTable("wordtiles", newGame, SIX, "tr", bot, {
     lobby: true,
     min: 2,
     closeSeat,
@@ -58,7 +59,17 @@ export default function WordTiles() {
     timeOut: (game, seat) => late.current(game, seat),
     holds: (game, seat) => !!game.hands[seat],
   });
-  const { game, seats } = table;
+  // at a public table the board has only the word list's words on it,
+  // whatever another page wrote there (rules.js): none till the list's come,
+  // and no move from here till then, which would write that board back
+  const open = room.open && !!room.game;
+  const list = useWords(open ? room.game.mode : null);
+  const game = useMemo(
+    () => (open ? checked(room.game, list?.has ?? (() => false)) : room.game),
+    [open, room.game, list],
+  );
+  const table = { ...room, game, act: open && !list ? () => {} : room.act };
+  const { seats } = table;
   // everyone hears a word laid, someone else's a tile at a time as it comes
   // down (wordtiles.css); a new sound level is heard as a tile
   const tok = useTok();

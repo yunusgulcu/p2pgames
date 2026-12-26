@@ -10,6 +10,7 @@ import NextTap from "../Table/NextTap";
 import {
   LONG,
   guess,
+  isWord,
   letterOf,
   lettersOf,
   small,
@@ -38,7 +39,8 @@ const man = () => [
 ];
 
 // The word its thinker types, theirs alone to see
-function Think({ state, put }) {
+// `list`: at a public table, the words it can be (null till they've come)
+function Think({ state, put, list }) {
   const [text, setText] = useState("");
   const { mode } = state;
   return (
@@ -47,7 +49,13 @@ function Think({ state, put }) {
       data-private=""
       onSubmit={(e) => {
         e.preventDefault();
-        const why = whyNot(state, small(text, mode));
+        const word = small(text, mode);
+        if (list === null) return tell("The word list is still on its way");
+        const why =
+          whyNot(state, word) ??
+          (list && !isWord({ mode, word }, list.has)
+            ? `${shown(word, mode)} isn't in the word list`
+            : null);
         if (why) tell(why);
         else put(text);
       }}
@@ -69,7 +77,7 @@ function Think({ state, put }) {
   );
 }
 
-export default function Sheet({ state, table }) {
+export default function Sheet({ state, table, list }) {
   const { live, mine, names, note, act, deal } = table;
   const { word, tried, thinks, turn, winner, last, mode } = state;
   const me = mine.includes(turn) ? turn : null;
@@ -127,6 +135,7 @@ export default function Sheet({ state, table }) {
             <Think
               key={`think-${state.sheet}`}
               state={state}
+              list={list}
               put={(text) => act(think(state, turn, text))}
             />
           )

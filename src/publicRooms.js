@@ -50,10 +50,6 @@ export const PUBLIC = {
   pool: at("pool", undefined, "bilardo"),
   threecushion: at("threecushion", undefined, "3cushion", "ucbant", "3bant"),
   carrom: at("carrom", undefined, "karom"),
-  namecity: at("namecity", "en"),
-  isimsehir: at("namecity", "tr"),
-  drawandguess: at("drawguess", "en"),
-  cizbil: at("drawguess", "tr"),
   sudoku: at("sudoku"),
   minesweeper: at("minesweeper", undefined, "mayintarlasi"),
   wordsearch: at("wordsearch", "en"),
@@ -70,24 +66,48 @@ export const PUBLIC = {
   supertictactoe: at("tictactoe", "super", "superxox"),
 };
 
+// The games played in their players' own words or lines have none: what's
+// written or drawn there is all the game, and strangers say nothing of their
+// own. Their names are no room's, a table's number after one neither: each
+// who opens one has a new private room at that game (main.jsx).
+export const CLOSED = {
+  namecity: at("namecity", "en"),
+  isimsehir: at("namecity", "tr"),
+  drawandguess: at("drawguess", "en"),
+  cizbil: at("drawguess", "tr"),
+};
+
+// what a code names among `rooms`: { name, n: which table } and its game
+function roomIn(rooms, code) {
+  const [, by, n = "1"] =
+    code.toLowerCase().match(/^([a-z0-9]+)(?:-([1-9]\d?))?$/) ?? [];
+  const name = Object.keys(rooms).find(
+    (c) => c === by || rooms[c].also.includes(by),
+  );
+  return name ? { ...rooms[name], name, n: Number(n) } : null;
+}
 // the public room a code is, { game, mode, name: its game's code, n: which
 // table, id: its one code }, or null
 export function publicRoom(code) {
-  const [, by, n = "1"] =
-    code.toLowerCase().match(/^([a-z0-9]+)(?:-([1-9]\d?))?$/) ?? [];
-  const name = Object.keys(PUBLIC).find(
-    (c) => c === by || PUBLIC[c].also.includes(by),
-  );
-  if (!name) return null;
-  const { game, mode } = PUBLIC[name];
-  return { game, mode, name, n: Number(n), id: tableCode(name, Number(n)) };
+  const room = roomIn(PUBLIC, code);
+  if (!room) return null;
+  const { game, mode, name, n } = room;
+  return { game, mode, name, n, id: tableCode(name, n) };
 }
+// the game a code would be the public room of, had it one: { game, mode }
+export const closedRoom = (code) => roomIn(CLOSED, code);
 export const tableCode = (name, n) => (n > 1 ? `${name}-${n}` : name);
-// the code of a way to play a game (one of PLAYS), in this page's language
-export const codeOf = ({ game, mode, first }) =>
-  Object.keys(PUBLIC).find(
-    (c) => PUBLIC[c].game === game && PUBLIC[c].mode === (mode ?? first?.()),
-  );
+// the code of a way to play a game (one of PLAYS), in this page's language:
+// its public room's, or none
+const codeIn =
+  (rooms) =>
+  ({ game, mode, first }) =>
+    Object.keys(rooms).find(
+      (c) => rooms[c].game === game && rooms[c].mode === (mode ?? first?.()),
+    );
+export const codeOf = codeIn(PUBLIC);
+// where a public room's page goes for it: there, or to a room of its own
+export const addressOf = (play) => codeOf(play) ?? codeIn(CLOSED)(play);
 
 // the one this page is in, or null; a page never changes rooms
 export const inPublic = () =>

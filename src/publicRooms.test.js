@@ -1,7 +1,15 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, test, vi } from "vitest";
 import { nameFor } from "./Components/botName";
-import { PUBLIC, codeOf, publicRoom, shown } from "./publicRooms";
+import {
+  CLOSED,
+  PUBLIC,
+  addressOf,
+  closedRoom,
+  codeOf,
+  publicRoom,
+  shown,
+} from "./publicRooms";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -24,7 +32,25 @@ test("a public room by any of its names, and its next tables", () => {
     expect(publicRoom(code)).toBeNull();
 });
 
-test("every way to play has a public room, and no name is two's", () => {
+test("a game played in its players' own words or lines has no public room, by any name or number", () => {
+  for (const code of ["namecity", "isimsehir", "drawandguess", "cizbil"])
+    for (const at of [code, `${code}-2`, code.toUpperCase(), `${code}-61`]) {
+      expect(publicRoom(at), at).toBeNull();
+      expect(closedRoom(at), at).toMatchObject(CLOSED[code]);
+    }
+  expect(closedRoom("cizbil")).toMatchObject({ game: "drawguess", mode: "tr" });
+  for (const game of ["namecity", "drawguess"])
+    expect(Object.values(PUBLIC).some((p) => p.game === game)).toBe(false);
+  // nothing leads to one: where a public room's page goes for it is a room
+  // of its own
+  const play = { game: "drawguess", first: () => "en" };
+  expect(codeOf(play)).toBeUndefined();
+  expect(addressOf(play)).toBe("drawandguess");
+  expect(addressOf({ game: "yacht" })).toBe("yacht");
+  for (const code of ["yacht", "k7qp", ""]) expect(closedRoom(code)).toBeNull();
+});
+
+test("every way to play has a public room or is one without, and no name is two's", () => {
   const menu = readFileSync("src/Components/Menu.jsx", "utf8");
   const plays = [
     ...menu.matchAll(/\bgame: "(\w+)",(?:\s*mode: "(\w+)")?(\s*first:)?/g),
@@ -32,10 +58,14 @@ test("every way to play has a public room, and no name is two's", () => {
   expect(plays.length).toBeGreaterThan(40);
   for (const [, game, mode, first] of plays)
     for (const lang of ["tr", "en"]) {
-      const code = codeOf({ game, mode, first: first && (() => lang) });
-      expect(PUBLIC[code], `${game} ${mode}`).toMatchObject({ game });
+      const code = addressOf({ game, mode, first: first && (() => lang) });
+      expect({ ...PUBLIC, ...CLOSED }[code], `${game} ${mode}`).toMatchObject({
+        game,
+      });
     }
-  const names = Object.entries(PUBLIC).flatMap(([c, { also }]) => [c, ...also]);
+  const names = Object.entries({ ...PUBLIC, ...CLOSED }).flatMap(
+    ([c, { also }]) => [c, ...also],
+  );
   expect(new Set(names).size).toBe(names.length);
 });
 

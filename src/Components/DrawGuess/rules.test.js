@@ -6,7 +6,6 @@ import {
   close,
   foundBy,
   isIt,
-  isWord,
   newGame,
   next,
   seenAs,
@@ -28,11 +27,6 @@ test("the word counts in any case, in its own language's", () => {
   assert.isTrue(isIt(drawing(), " IŞIK "));
   assert.isFalse(isIt(drawing(), "işik"));
   assert.isTrue(isIt({ word: "icecream", mode: "en" }, "Ice cream"));
-});
-
-test("a guess is one of the words there are to draw, or not", () => {
-  assert.isTrue(isWord(start(), start().words[0].toLocaleUpperCase("tr")));
-  assert.isFalse(isWord(start(), "qwxq"));
 });
 
 test("a drawer gone before picking is skipped, by one page alone", () => {

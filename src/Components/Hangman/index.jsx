@@ -1,16 +1,37 @@
+import { useEffect } from "react";
 import { t } from "../../i18n";
 import { Table, useHeard, useTable } from "../Table";
 import { usePen } from "../TicTacToe/ink";
 import Sheet from "./Sheet";
 import bot from "./bot";
-import { newGame, resign } from "./rules";
+import { useWords } from "../WordTiles/words";
+import { again, isWord, newGame, resign } from "./rules";
 import "./hangman.float.css";
 
 // Hangman at the table, on Tic-tac-toe's paper with its pen
 export default function Hangman() {
   const table = useTable("hangman", newGame, ["Blue", "Red"], "tr", bot);
   const { game, mine } = table;
-  const state = game ?? {
+  // At a public table the word is one there is (rules.js), where it's
+  // thought of and on every page it comes to: till a page knows it is, it's
+  // not yet thought of there, and one that isn't, whoever's to find it gives
+  // back.
+  const list = useWords(table.open && game ? game.mode : null);
+  const unsure =
+    table.open && !!game?.word && !(list && isWord(game, list.has));
+  const back = unsure && !!list && mine.includes(game.turn);
+  useEffect(() => {
+    if (back) table.act(again(game));
+  }, [back]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = unsure
+    ? {
+        ...game,
+        word: null,
+        tried: [],
+        turn: game.turn === null ? null : game.thinks,
+      }
+    : game;
+  const state = shown ?? {
     ...newGame(null, [], table.mode),
     turn: null,
   };
@@ -55,7 +76,7 @@ export default function Hangman() {
         )
       }
     >
-      <Sheet state={state} table={table} />
+      <Sheet state={state} table={table} list={table.open ? list : undefined} />
     </Table>
   );
 }

@@ -3,6 +3,7 @@ import { assert, test } from "vitest";
 import { JOKER, allTiles, alphabet, shown, typed } from "./letters";
 import {
   bonusOf,
+  checked,
   closeSeat,
   joinSeat,
   laid,
@@ -241,6 +242,8 @@ test("the bot plays whole games, each word it finds one that counts", () => {
         : swap(g, g.turn, []);
       assert.isOk(g);
       assert.equal(count(g), all);
+      // every row on the board a word: a public table takes it as it is
+      assert.deepEqual(checked(g, dict.has), g);
     }
     assert.equal(g.turn, null);
   }
@@ -261,4 +264,34 @@ test("one who joins is dealt a hand, level with whoever's last", () => {
   assert.lengthOf(next.hands[1], 7);
   assert.equal(count(next), count(g));
   assert.isUndefined(joinSeat({ ...g, bag: g.bag.slice(0, 6) }, 1, "c"));
+});
+
+test("a public table takes no row of letters the word list hasn't, nor a word a move only says it made", () => {
+  let g = game([[..."catsxyz"], [..."dogsxyz"]]);
+  g = play(g, 0, put("cat", MIDDLE - 1), en.has);
+  assert.deepEqual(checked(g, en.has), g);
+  // written in by another page: letters in a row, a tile that's none, and a
+  // word in what's been played
+  const board = [...g.board];
+  [..."xyz"].forEach((l, i) => (board[i] = l));
+  board[SIZE * 3] = "words of my own";
+  const moves = [...g.moves, { seat: 1, points: 9, words: ["xyz", "cat", 7] }];
+  const seen = checked({ ...g, board, moves }, en.has);
+  assert.deepEqual(seen.board.slice(0, 3), [JOKER, JOKER, JOKER]);
+  assert.equal(seen.board[SIZE * 3], JOKER);
+  // the word that is one stays
+  assert.deepEqual(
+    seen.board.slice(MIDDLE - 1, MIDDLE + 2),
+    g.board.slice(MIDDLE - 1, MIDDLE + 2),
+  );
+  assert.deepEqual(seen.moves.at(-1).words, [JOKER, "cat", JOKER]);
+  assert.deepEqual(seen.moves[0], g.moves[0]);
+  // a letter beside a word, making one that isn't: both rows
+  const beside = [...g.board];
+  beside[MIDDLE + 2] = "q";
+  const off = checked({ ...g, board: beside }, en.has);
+  assert.deepEqual(
+    off.board.slice(MIDDLE - 1, MIDDLE + 3),
+    Array(4).fill(JOKER),
+  );
 });

@@ -12,7 +12,7 @@ import { usePlaying } from "./HowToPlay";
 import coffee from "../assets/coffee.svg";
 import king from "./Chess/assets/kl.svg";
 import { t, turkish } from "../i18n";
-import { codeOf, inPublic, shown } from "../publicRooms";
+import { addressOf, codeOf, inPublic, shown } from "../publicRooms";
 import "./menu.css";
 import "./menu.float.css";
 import "./nudge.float.css";
@@ -1173,11 +1173,12 @@ export default function Menu({ onClose }) {
   const [game, setGame] = useRoomGame();
   const mode = usePlaying((s) => s.mode);
   const at = (p) => p.game === game && (!p.mode || p.mode === mode);
+  const anyone = codeOf(PLAYS.find(at) ?? PLAYS.find((p) => p.game === game));
   const pick = (p) => {
     onClose();
     if (at(p)) return;
     // a public room stays at its game: another's is somewhere else
-    if (inPublic()) return location.assign(`/${codeOf(p)}`);
+    if (inPublic()) return location.assign(`/${addressOf(p)}`);
     if (p.game !== game) {
       const { why } = usePlaying.getState();
       if (why) return toast(t(why), { id: "why" });
@@ -1267,14 +1268,11 @@ export default function Menu({ onClose }) {
         {!plays.length && <p className="none">{t("No game by that name")}</p>}
         <aside>
           <Here>
-            {/* the public table of the game this room is at */}
-            {!inPublic() && (
+            {/* the public table of the game this room is at, where it has
+                one */}
+            {!inPublic() && anyone && (
               <li className="anyone">
-                <a
-                  href={`/${codeOf(PLAYS.find(at) ?? PLAYS.find((p) => p.game === game))}`}
-                >
-                  {t("Play with anyone")}
-                </a>
+                <a href={`/${anyone}`}>{t("Play with anyone")}</a>
               </li>
             )}
           </Here>
