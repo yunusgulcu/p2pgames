@@ -17,7 +17,7 @@ import Drawing from "../Drawing";
 import { useUpright } from "./constants";
 
 import * as bots from "./bot";
-import { readState, replaceState, writeState } from "./sync";
+import { readState, replaceState, unnamed, writeState } from "./sync";
 import { t } from "../../i18n";
 import tile1 from "./assets/tile-1.mp3";
 import finished from "./assets/finish.mp3";
@@ -801,7 +801,7 @@ export function OkeyProvider({ children }) {
       const drawPile = invalid(setup)
         ? okeyState.drawPile
         : okey.pileFor(setup, okeyState.drawPile);
-      setOkeyState({ ...okeyState, setup, drawPile });
+      setOkeyState({ ...okeyState, setup: unnamed(setup), drawPile });
     },
     [okeyState, setOkeyState],
   );

@@ -1,6 +1,8 @@
 import { isEqual, omit } from "lodash-es";
 import { nameFor } from "../botName";
 import { inPublic, shown } from "../../publicRooms";
+import { t } from "../../i18n";
+import { PRESETS } from "./rulesets";
 
 // The game state is split into Yjs keys by who writes them, so moves made at
 // the same moment by different players don't overwrite each other: a hand is
@@ -62,6 +64,20 @@ const seated = (seat) =>
       }
     : seat;
 
+// Rules as a public room names them (publicRooms.js), read or written: a
+// preset's by its own name, any other's "Custom", a name someone typed
+// being words to strangers. The same one for the same rules read, so
+// nothing drawn from them is drawn again.
+const plain = new WeakMap();
+export function unnamed(rules) {
+  if (!rules || !inPublic()) return rules;
+  if (!plain.has(rules)) {
+    const name = PRESETS.find((p) => p.id === rules.id)?.name ?? t("Custom");
+    plain.set(rules, { ...rules, name });
+  }
+  return plain.get(rules);
+}
+
 export function readState(map) {
   const deal = map.get("deal") ?? "lobby";
   const get = (key) => map.get(`${deal}/${key}`);
@@ -69,8 +85,8 @@ export function readState(map) {
   return (
     seats && {
       ...get("turn"),
-      rules: get("rules") ?? null,
-      setup: get("setup") ?? null,
+      rules: unnamed(get("rules") ?? null),
+      setup: unnamed(get("setup") ?? null),
       deal,
       message: get("message"),
       drawPile: get("drawPile"),

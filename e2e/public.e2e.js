@@ -526,4 +526,27 @@ test("at a public Okey table a name its page wrote in is never shown", async ({
   ).toBeVisible();
   for (const page of [ayse, bora])
     await expect(page.getByText(/merhaba|Ayşe/)).toHaveCount(0);
+
+  // nor a name for the rules: none to type there, and one written in reads
+  // as no one's
+  await ayse.evaluate(async () => {
+    const { AMERICANO } = await import("/src/Components/Okey/rulesets.js");
+    const setup = { ...AMERICANO, id: "x1", name: "merhaba kurallar" };
+    window.okey.set({ ...window.okey.get(), setup });
+  });
+  for (const page of [bora, ayse]) {
+    await expect(page.locator(".start-game")).toHaveText(
+      /^(Start Custom|Özel başlat)$/,
+      NET,
+    );
+    await page.getByRole("button", { name: MENU }).click();
+    await page.getByRole("button", { name: /^(Rules|Kurallar)$/ }).click();
+    await expect(page.locator(".ruleset option:checked")).toHaveText(
+      /^(Custom|Özel)$/,
+    );
+    await expect(page.locator(".settings .start")).toBeVisible();
+    await expect(page.locator(".settings p.inline")).toHaveCount(0);
+    await expect(page.getByText(/merhaba/)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+  }
 });

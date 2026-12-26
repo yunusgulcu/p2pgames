@@ -23,6 +23,7 @@ import {
 } from "./rulesets";
 import { customNanoid } from "../../utils/customNanoid";
 import { t } from "../../i18n";
+import { inPublic } from "../../publicRooms";
 import "./settings.css";
 import "./settings.float.css";
 
@@ -539,25 +540,31 @@ export function LobbyRules({ onClose }) {
       >
         {t("Add a round")}
       </button>
-      <h4>{t("Keep on this device")}</h4>
-      <p className="inline">
-        <input
-          aria-label={t("Name")}
-          placeholder={t("Name")}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <button onClick={save}>{t("Save")}</button>
-        {mine && (
-          <Confirm
-            label={t("Delete")}
-            onConfirm={() => {
-              dropRuleset(setup.id);
-              kept();
-            }}
-          />
-        )}
-      </p>
+      {/* not at a public table, where rules go by no name of anyone's own
+          (sync.js) */}
+      {!inPublic() && (
+        <>
+          <h4>{t("Keep on this device")}</h4>
+          <p className="inline">
+            <input
+              aria-label={t("Name")}
+              placeholder={t("Name")}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <button onClick={save}>{t("Save")}</button>
+            {mine && (
+              <Confirm
+                label={t("Delete")}
+                onConfirm={() => {
+                  dropRuleset(setup.id);
+                  kept();
+                }}
+              />
+            )}
+          </p>
+        </>
+      )}
       <p className="actions">
         <button className="start" onClick={start}>
           {t("Start Game")}

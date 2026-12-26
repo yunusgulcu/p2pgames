@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { agree, needed, stamp } from "./useRoom";
+import { agree, checkOf, needed, stamp } from "./useRoom";
 
 // the stores and Yjs hooks aren't reached by the pure functions tested here
 vi.mock("./useStore", () => ({}));
@@ -35,4 +35,15 @@ describe("a room setting, between the room and each device", () => {
 test("the presses that start the next round: all, or half rounded up", () => {
   expect([1, 2, 3, 4].map((n) => needed("all", n))).toEqual([1, 2, 3, 4]);
   expect([1, 2, 3, 4].map((n) => needed("half", n))).toEqual([1, 1, 2, 2]);
+});
+
+test("a ready check is the room's by a link, and none at a public table, whatever's written there", () => {
+  const check = { at: 1, by: { id: "a", name: "words of my own" } };
+  const map = new Map([["check", check]]);
+  vi.stubGlobal("location", { pathname: "/k7qp" });
+  expect(checkOf(map)).toBe(check);
+  expect(checkOf(new Map())).toBeNull();
+  vi.stubGlobal("location", { pathname: "/okey-2" });
+  expect(checkOf(map)).toBeNull();
+  vi.unstubAllGlobals();
 });

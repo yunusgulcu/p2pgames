@@ -182,9 +182,15 @@ export function useTogether({
 // Everyone standing up leaves it open, for the next to sit to press or end.
 // R presses Ready in one, its keycap on Ready; ⇧R starts one, or ends it: a
 // bare letter pressed by accident would hold everyone's game up.
+// the room's ready check, or null: a public room has none (publicRooms.js),
+// whatever another page wrote there, so nobody's game is held up by one,
+// nor anyone told of it under a name of its writer's own
+export const checkOf = (map) =>
+  inPublic() ? null : (map.get("check") ?? null);
+
 export function useReadyCheck({ map, need, mine, starts }) {
   const me = useAuthStore((s) => s.currentUser);
-  const check = map.get("check") ?? null;
+  const check = checkOf(map);
   const close = useCallback(
     () =>
       map.doc.transact(() => {

@@ -2060,6 +2060,7 @@ export const TR = [
   ],
   // by its rules: "Start Americano"
   [/^Start (.+)$/, "$1 başlat"],
+  [/^Custom$/, "Özel"],
   [/^Out of pocket$/, "Cebinden"],
   [
     exact("Whoever threw a claimed tile gives its extra tile from their hand"),
