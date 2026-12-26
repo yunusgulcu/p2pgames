@@ -7,6 +7,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "react-hot-toast";
+import useSound from "use-sound";
 import { create } from "zustand";
 import { useDismiss, useKey } from "../hooks/useKey";
 import {
@@ -15,6 +16,7 @@ import {
   muted,
   useAuthStore,
   useMuted,
+  useVolume,
 } from "../hooks/useStore";
 import { t } from "../i18n";
 import { inPublic } from "../publicRooms";
@@ -27,6 +29,7 @@ import {
   setMic,
   useCall,
 } from "./call";
+import chime from "./chime.mp3";
 import { direct } from "./direct";
 import { EMOTES, found, lastWord, offered, wordsOf, withEmote } from "./emotes";
 import { seatColors } from "./Okey/constants";
@@ -793,6 +796,23 @@ function Plate({ others, say, close }) {
   );
 }
 
+// a soft chime for what someone else says, one for several close together
+const CHIME_GAP = 2000; // ms
+function useChime() {
+  const { volume } = useVolume();
+  const [ring] = useSound(chime, { volume: 0.12 * volume });
+  const last = useTalk((s) => s.list.at(-1));
+  const rang = useRef(0);
+  useEffect(() => {
+    const now = Date.now();
+    // not what's kept from before a reload
+    if (!last || now - last.at > 1000 || now - rang.current < CHIME_GAP) return;
+    if (last.user === useAuthStore.getState().currentUser?.id) return;
+    rang.current = now;
+    ring();
+  }, [last]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 // `provider`: the room; `me`: the seat this page talks from, null without
 // one: it talks all the same, but not at Okey (`seatOnly`), where it's your
 // name that opens the plate; `others`: the other players here, bots left out, each { id (the
@@ -807,6 +827,7 @@ export default function Talk({
   seatOnly,
 }) {
   const { open, now } = useTalk();
+  useChime();
   const close = () => useTalk.setState({ open: null });
   const can = me != null || !seatOnly;
   useKey("m", can && (() => openAt("own")));

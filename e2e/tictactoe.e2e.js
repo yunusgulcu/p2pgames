@@ -450,6 +450,37 @@ test("a knock on the felt is heard across the board; on the paper, none", async 
   await expect.poll(() => heard(o), NET).toHaveLength(2);
 });
 
+test("what's said chimes for who hears it, once for several close together", async ({
+  browser,
+}, info) => {
+  const { x, o } = await twoPlayers(browser, info);
+  for (const page of [x, o])
+    await page.evaluate(() => {
+      window.chimes = 0;
+      const { start } = AudioBufferSourceNode.prototype;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        // the chime by its length (chime.mp3)
+        if (Math.abs(this.buffer.duration - 0.75) < 0.06) window.chimes++;
+        return start.apply(this, args);
+      };
+    });
+  const say = async (text) => {
+    await x.locator('[data-talk="own"]').click();
+    await x.locator(".talk input").fill(text);
+    await x.keyboard.press("Enter");
+    await expect(o.locator(".said")).toHaveText(text, NET);
+  };
+  const chimes = (page) => page.evaluate(() => window.chimes);
+  await say("Selam");
+  await expect.poll(() => chimes(o)).toBe(1);
+  await say("Hazır mısın?");
+  expect(await chimes(o)).toBe(1);
+  await x.waitForTimeout(2000);
+  await say("Başla");
+  await expect.poll(() => chimes(o)).toBe(2);
+  expect(await chimes(x)).toBe(0);
+});
+
 test("said from the 💬 button, or M, it shows at your seat on both pages, then goes", async ({
   browser,
 }, info) => {
