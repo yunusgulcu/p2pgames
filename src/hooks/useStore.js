@@ -2,14 +2,30 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { customNanoid } from "../utils/customNanoid";
 import { speak } from "../i18n";
-import { randomName } from "../Components/botName";
+import { nameFor, randomName } from "../Components/botName";
+import { inPublic } from "../publicRooms";
 
 // No player till one's made (below); `named`: the name's the player's own,
-// not one picked for them
+// not one picked for them; `own`: that name, in a public room
 const initialState = {
   currentUser: null,
   named: true,
+  own: null,
 };
+
+// In a public room (publicRooms.js) the player goes by the name picked for
+// their id, a typed one being words to strangers. Their own is kept beside
+// it, for this device and the site (`self`), never for the room.
+const abroad = (s) =>
+  inPublic() && s.currentUser
+    ? {
+        ...s,
+        own: s.currentUser.name,
+        currentUser: { ...s.currentUser, name: nameFor(s.currentUser.id) },
+      }
+    : s;
+const selfOf = ({ currentUser, own }) =>
+  currentUser && own != null ? { ...currentUser, name: own } : currentUser;
 
 const colors = ["red", "green", "blue", "orange", "yellow"];
 
@@ -37,18 +53,28 @@ export const useAuthStore = create(
   persist(
     (set) => ({
       ...initialState,
-      login: (currentUser) => set(() => ({ currentUser })),
+      login: (currentUser) => set(() => abroad({ currentUser })),
       // a new name (the sidebar): the same player
       rename: (name) =>
-        set(({ currentUser }) => ({
-          currentUser: { ...currentUser, name },
-          named: true,
-        })),
+        set(({ currentUser }) =>
+          abroad({ currentUser: { ...currentUser, name }, named: true }),
+        ),
       logout: () => set(initialState),
     }),
-    { name: "user", storage: createJSONStorage(() => localStorage) },
+    {
+      name: "user",
+      storage: createJSONStorage(() => localStorage),
+      // what's kept is the player under their own name, wherever it's read
+      partialize: ({ own, ...s }) => ({
+        ...s,
+        currentUser: selfOf({ ...s, own }),
+      }),
+      merge: (kept, now) => abroad({ ...now, ...kept }),
+    },
   ),
 );
+// the player under their own name, a public room's page too
+export const self = () => selfOf(useAuthStore.getState());
 
 // this device's sound level, 0 to 1, for every game (each table's ⋯ menu)
 export const useVolume = create(
@@ -223,5 +249,7 @@ try {
 // a browser with no player yet plays at once, under a name picked for it,
 // changed where it likes (☰ → ✎), the menu dotted till it is (SiteButtons)
 if (!useAuthStore.getState().currentUser) {
-  useAuthStore.setState({ currentUser: newUser(randomName()), named: false });
+  useAuthStore.setState(
+    abroad({ currentUser: newUser(randomName()), named: false }),
+  );
 }

@@ -2238,8 +2238,8 @@ export const TR = [
   [/^No game by that name$/, "Bu adda oyun yok"],
   [/^Play with anyone$/, "Herkesle oyna"],
   [
-    /^Public table: anyone can join, and sees your name$/,
-    "Herkese açık masa: isteyen oturabilir, adını herkes görür",
+    /^Public table: anyone can join, each under a name picked for them$/,
+    "Herkese açık masa: isteyen oturabilir, herkes kendisine seçilen adla",
   ],
   [/^This table's full$/, "Bu masa dolu"],
   [

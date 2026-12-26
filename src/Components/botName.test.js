@@ -1,5 +1,12 @@
 import { assert, test } from "vitest";
-import { BOT_NAMES, botName, initial } from "./botName";
+import {
+  ANIMALS,
+  BOT_NAMES,
+  MOODS,
+  botName,
+  initial,
+  nameFor,
+} from "./botName";
 
 test("every bot name its own first letter", () => {
   const letters = BOT_NAMES.map(initial);
@@ -28,6 +35,17 @@ test("a bot's name starts with a letter no one in the room has", () => {
     botName(room, () => 0.999),
     "🤖 Zübük",
   );
+});
+
+test("the name picked for an id is the same each time, and one of ours", () => {
+  for (const id of ["u1", "V1StGXR8_Z5jdHi6B-myT", "", undefined]) {
+    const [mood, animal, ...more] = nameFor(id).split(" ");
+    assert.include(MOODS, mood);
+    assert.include(ANIMALS, animal);
+    assert.lengthOf(more, 0);
+    assert.equal(nameFor(id), nameFor(id));
+  }
+  assert.notEqual(nameFor("u1"), nameFor("u2"));
 });
 
 test("every letter taken: a name no bot here has", () => {

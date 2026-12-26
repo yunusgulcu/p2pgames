@@ -24,13 +24,34 @@ const leave = (page) => page.goto("about:blank");
 const GONE = { timeout: 45000 };
 test.beforeEach(() => test.setTimeout(90000));
 const URL_AT = (code) => new RegExp(`/${code}$`);
+// who a page's player is at a public table: the name picked for them, not
+// the one they typed (publicRooms.js)
+const alias = (page) =>
+  page.evaluate(async () => {
+    const { useAuthStore } = await import("/src/hooks/useStore.js");
+    return useAuthStore.getState().currentUser.name;
+  });
 
 test("whoever opens a game's name takes a bot's seat there, and a bot theirs once they're gone", async ({
   browser,
 }, info) => {
   const ayse = await join(browser, info, "yat-31", "Ayşe");
   await expect(ayse).toHaveURL(URL_AT("yacht-31"));
-  await expect(plate(ayse, 0)).toContainText("Ayşe", NET);
+  // under a name picked for her, her own kept for the rooms by a link, and
+  // not hers to change here
+  const a = await alias(ayse);
+  expect(a).not.toBe("Ayşe");
+  await expect(plate(ayse, 0)).toContainText(a, NET);
+  await expect(plate(ayse, 0)).not.toContainText("Ayşe");
+  expect(
+    await ayse.evaluate(
+      () => JSON.parse(localStorage.getItem("user")).state.currentUser.name,
+    ),
+  ).toBe("Ayşe");
+  await siteMenu(ayse).click();
+  await expect(ayse.locator(".site-menu .here .me")).toContainText(a);
+  await expect(ayse.locator(".site-menu .here .rename")).toHaveCount(0);
+  await ayse.keyboard.press("Escape");
   await plate(ayse, 1).getByRole("button", { name: BOT }).click();
   await drawn(ayse);
   await ayse.getByRole("button", { name: START }).click();
@@ -38,16 +59,21 @@ test("whoever opens a game's name takes a bot's seat there, and a bot theirs onc
   const { id } = await yacht(ayse);
 
   const bora = await join(browser, info, "yat-31", "Bora");
+  const b = await alias(bora);
   await expect.poll(async () => (await yacht(bora))?.id, NET).toBe(id);
   // two in it still, the bot's column his
   const heads = (page) =>
     page.locator(".yt-sheet").first().locator(".tb-face").allInnerTexts();
   const two = async (page) => (await heads(page)).slice(0, 2).map((l) => l[0]);
-  await expect.poll(() => two(ayse), NET).toEqual(["A", "B"]);
+  await expect.poll(() => two(ayse), NET).toEqual([a[0], b[0]]);
+  await expect.poll(() => two(bora), NET).toEqual([a[0], b[0]]);
+  await expect(bora.getByText("Ayşe")).toHaveCount(0);
   expect((await yacht(ayse)).cards.filter(Boolean)).toHaveLength(2);
-  // she can send him a reaction, but writes and says nothing
+  // she can send him a reaction, but writes and says nothing, and there's
+  // no voice call
   await ayse.locator('[data-talk="own"]').click();
   await expect(ayse.locator(".talk .reactions button")).toHaveCount(6);
+  await expect(ayse.locator(".talk .call")).toHaveCount(0);
   // its line only finds an emote: what's written is never said
   await expect(ayse.locator(".talk input")).toHaveAttribute(
     "placeholder",
@@ -60,7 +86,7 @@ test("whoever opens a game's name takes a bot's seat there, and a bot theirs onc
   await expect(
     ayse.locator(".talk .emotes button img").first(),
   ).toHaveAttribute("alt", "KEKW");
-  await expect(ayse.locator(".talk .mic")).toBeHidden();
+  await expect(ayse.locator(".talk .mic")).toHaveCount(0);
   await ayse.keyboard.press("Escape");
   // again till he hears one: it goes to the pages there then, and his may
   // still be opening the channel it comes by
@@ -87,9 +113,10 @@ test("whoever opens a game's name takes a bot's seat there, and a bot theirs onc
 
   // a bot plays on for him, till someone else comes
   await leave(bora);
-  await expect.poll(async () => (await two(ayse))[1], GONE).not.toBe("B");
+  await expect.poll(async () => (await two(ayse))[1], GONE).not.toBe(b[0]);
   const can = await join(browser, info, "yat-31", "Can");
-  await expect.poll(() => two(ayse), NET).toEqual(["A", "C"]);
+  const c = await alias(can);
+  await expect.poll(() => two(ayse), NET).toEqual([a[0], c[0]]);
   await expect.poll(async () => (await yacht(can))?.id, NET).toBe(id);
   const now = await yacht(can);
   expect(now.cards.filter(Boolean)).toHaveLength(2);
@@ -99,9 +126,10 @@ test("a full public table says so, and where the next one is", async ({
   browser,
 }, info) => {
   const ayse = await join(browser, info, "okey-41", "Ayşe");
+  const a = await alias(ayse);
   await expect
     .poll(async () => (await okey(ayse))?.players[0]?.user?.name, NET)
-    .toBe("Ayşe");
+    .toBe(a);
   await ayse.evaluate(async () => {
     const { AMERICANO } = await import("/src/Components/Okey/rulesets.js");
     const setup = { ...AMERICANO, seats: 2 };
@@ -114,7 +142,7 @@ test("a full public table says so, and where the next one is", async ({
         (await okey(ayse)).players.map((p) => p.user?.name).filter(Boolean),
       NET,
     )
-    .toEqual(["Ayşe", "Bora"]);
+    .toEqual([a, await alias(bora)]);
   const can = await join(browser, info, "okey-41", "Can");
   await can
     .getByRole("button", { name: /^(Next table|Sıradaki masa)$/ })
@@ -122,7 +150,7 @@ test("a full public table says so, and where the next one is", async ({
   await expect(can).toHaveURL(URL_AT("okey-42"));
   await expect
     .poll(async () => (await okey(can))?.players[0]?.user?.name, NET)
-    .toBe("Can");
+    .toBe(await alias(can));
   // and another game's in the menu leaves for its public table, Ayşe's as it
   // was
   await siteMenu(can).click();
@@ -131,7 +159,7 @@ test("a full public table says so, and where the next one is", async ({
     .getByRole("button", { name: "Mangala" })
     .click();
   await expect(can).toHaveURL(URL_AT("mangala"), NET);
-  expect((await okey(bora)).players[0].user.name).toBe("Ayşe");
+  expect((await okey(bora)).players[0].user.name).toBe(a);
 });
 
 test("at a public Okey table whoever comes plays a bot's hand on", async ({
@@ -140,7 +168,7 @@ test("at a public Okey table whoever comes plays a bot's hand on", async ({
   const ayse = await join(browser, info, "okey-51", "Ayşe");
   await expect
     .poll(async () => (await okey(ayse))?.players[0]?.user?.name, NET)
-    .toBe("Ayşe");
+    .toBe(await alias(ayse));
   await ayse.evaluate(async () => {
     const okey = await import("/src/Components/Okey/okey.js");
     const { seatBot } = await import("/src/Components/Okey/bot.js");
@@ -157,11 +185,12 @@ test("at a public Okey table whoever comes plays a bot's hand on", async ({
       p.user?.bot ? "bot" : p.user?.name,
     );
   const bora = await join(browser, info, "okey-51", "Bora");
-  await expect.poll(() => names(ayse), NET).toContain("Bora");
-  await expect.poll(() => names(bora), NET).toContain("Bora");
+  const b = await alias(bora);
+  await expect.poll(() => names(ayse), NET).toContain(b);
+  await expect.poll(() => names(bora), NET).toContain(b);
   const { gameState, players } = await okey(bora);
   expect(gameState).toBe("play");
-  const seat = players.findIndex((p) => p.user?.name === "Bora");
+  const seat = players.findIndex((p) => p.user?.name === b);
   const { hand } = players[seat];
   expect(hand.filter(Boolean).length).toBeGreaterThan(0);
   // gone, a bot has it, the hand as it was
@@ -198,7 +227,7 @@ test("each name's table plays its own way, or in its language", async ({
   ]) {
     const page = await join(browser, info, code, "Ayşe");
     await expect(
-      page.locator(".tb-plate").filter({ hasText: "Ayşe" }),
+      page.locator(".tb-plate").filter({ hasText: await alias(page) }),
     ).toBeVisible(NET);
     await page.getByRole("button", { name: BOT }).first().click();
     const start = page.getByRole("button", { name: START });
@@ -214,9 +243,9 @@ test("at a public drawing table a stranger's guess shows only if it's a word the
 }, info) => {
   const state = (page) => page.evaluate(() => window.drawguess?.get());
   const ayse = await join(browser, info, "cizbil-61", "Ayşe");
-  await expect(plate(ayse, 0)).toContainText("Ayşe", NET);
+  await expect(plate(ayse, 0)).toContainText(await alias(ayse), NET);
   const bora = await join(browser, info, "cizbil-61", "Bora");
-  await expect(plate(ayse, 1)).toContainText("Bora", NET);
+  await expect(plate(ayse, 1)).toContainText(await alias(bora), NET);
   await ayse.getByRole("button", { name: START }).click();
   await ayse.locator(".dg-pick button").first().click();
   const guess = bora.locator(".dg-guess input");
@@ -281,7 +310,7 @@ const ways = (page) =>
     };
   });
 
-test("at a public table two meet and talk through the relay alone, a voice call for those who join it, whoever's in it a tap to mute @sizes", async ({
+test("at a public table two meet through the relay alone, with no voice call, and nothing of its own another page sends is taken @sizes", async ({
   browser,
 }, info) => {
   // a table for each size
@@ -291,47 +320,89 @@ test("at a public table two meet and talk through the relay alone, a voice call 
   for (const name of ["Ayşe", "Bora"])
     pages.push(await join(browser, info, at, name, relayed, relay));
   const [ayse, bora] = pages;
-  await expect.poll(() => plate(ayse, 1).innerText(), NET).toContain("Bora");
-  for (const page of pages)
-    await page.evaluate(() => {
-      navigator.mediaDevices.getUserMedia = async () => {
-        const sound = new AudioContext();
-        const tone = sound.createOscillator();
-        const out = sound.createMediaStreamDestination();
-        tone.connect(out);
-        tone.start();
-        return out.stream;
-      };
-    });
-  const press = async (page, name) => {
-    if (!(await page.locator(".talk").count()))
-      await page.locator('[data-talk="own"]').click();
-    await page.locator(".talk .call").getByRole("button", { name }).click();
-  };
-  // still no voice messages
-  await press(ayse, /^(Start a voice call|Sesli görüşme başlat)$/);
-  await expect(ayse.locator(".talk .mic")).toHaveCount(0);
-  const his = bora.locator("audio[data-call]");
-  await expect(his).toHaveCount(0);
-  await press(bora, /^(Join the voice call|Sesli görüşmeye katıl)$/);
-  const heard = (page) =>
-    page.evaluate(() => {
-      const audio = document.querySelector("audio[data-call]");
-      return !!audio?.srcObject && audio.currentTime > 0 && !audio.muted;
-    });
-  await expect.poll(() => heard(ayse), NET).toBe(true);
-  await expect.poll(() => heard(bora), NET).toBe(true);
-  // the table's connection and the call's: neither learns the other's address
+  const a = await alias(ayse);
+  await expect
+    .poll(() => plate(ayse, 1).innerText(), NET)
+    .toContain(await alias(bora));
+  // no call to start, no voice message to hold for
+  for (const page of pages) {
+    await page.locator('[data-talk="own"]').click();
+    await expect(page.locator(".talk .reactions button")).toHaveCount(6);
+    await expect(page.locator(".talk .call")).toHaveCount(0);
+    await expect(page.locator(".talk .mic")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+  }
+  // the table's connection, the only one: neither learns the other's address
   for (const page of pages)
     await expect
       .poll(() => ways(page), NET)
-      .toEqual({ live: 2, by: ["relay"], given: ["relay"] });
-  // her name's row in the list of who's here
-  await bora.locator(".talk .to").click();
-  const mute = bora.locator(".talk .whom .mute");
-  await mute.click();
-  await expect.poll(() => heard(bora)).toBe(false);
-  expect(await heard(ayse)).toBe(true);
-  await mute.click();
-  await expect.poll(() => heard(bora)).toBe(true);
+      .toEqual({ live: 1, by: ["relay"], given: ["relay"] });
+
+  // her page changed to send what it likes down the line: words, a voice
+  // message, a call's offer, and a reaction under a name she typed. Again
+  // till he hears the reaction: his may still be opening the channel
+  const his = await bora.evaluate(() => window.room.me());
+  await expect(async () => {
+    await ayse.evaluate(async (to) => {
+      const { straight } = await import("/src/Components/Talk.jsx");
+      const { useAuthStore } = await import("/src/hooks/useStore.js");
+      const user = useAuthStore.getState().currentUser.id;
+      const say = (what) =>
+        straight.send({ by: 0, user, from: { name: "merhaba" }, ...what });
+      say({ text: "merhaba" });
+      say({ clip: { type: "audio/mp4", secs: 2, data: "AAAA" } });
+      const pc = new RTCPeerConnection();
+      pc.addTransceiver("audio");
+      await pc.setLocalDescription();
+      const { type, sdp } = pc.localDescription;
+      straight.send({
+        call: { from: window.room.me(), to, sdp: { type, sdp } },
+      });
+      say({ text: "👍" });
+    }, his);
+    await expect(bora.locator(".said.reaction").first()).toHaveText("👍", {
+      timeout: 1500,
+    });
+  }).toPass(NET);
+  const heard = await bora.evaluate(
+    () => JSON.parse(sessionStorage.getItem("talk")).list,
+  );
+  expect(heard.length).toBeGreaterThan(0);
+  for (const { text, clip, from } of heard)
+    expect({ text, clip, name: from.name }).toEqual({ text: "👍", name: a });
+  await expect(bora.getByText("merhaba")).toHaveCount(0);
+  // no line made for a call, and nothing to hear one by
+  expect(await bora.evaluate(() => window.peers.length)).toBe(1);
+  await expect(bora.locator("audio[data-call]")).toHaveCount(0);
+});
+
+test("at a public Okey table a name its page wrote in is never shown", async ({
+  browser,
+}, info) => {
+  const ayse = await join(browser, info, "okey-71", "Ayşe");
+  const a = await alias(ayse);
+  await expect
+    .poll(async () => (await okey(ayse))?.players[0]?.user?.name, NET)
+    .toBe(a);
+  // her page changed to put words where her name goes
+  await ayse.evaluate(() => {
+    const s = window.okey.get();
+    const players = s.players.map((p) =>
+      p.user ? { ...p, user: { ...p.user, name: "merhaba dünya" } } : p,
+    );
+    window.okey.set({ ...s, players });
+  });
+  const bora = await join(browser, info, "okey-71", "Bora");
+  await expect
+    .poll(
+      async () =>
+        (await okey(bora))?.players.map((p) => p.user?.name).filter(Boolean),
+      NET,
+    )
+    .toEqual([a, await alias(bora)]);
+  await expect(
+    bora.locator(".name").filter({ hasText: a }).first(),
+  ).toBeVisible();
+  for (const page of [ayse, bora])
+    await expect(page.getByText(/merhaba|Ayşe/)).toHaveCount(0);
 });

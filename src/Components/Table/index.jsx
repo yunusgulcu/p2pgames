@@ -62,7 +62,12 @@ import "./top.float.css";
 import { useMedia } from "../Okey/constants";
 import DotsMenu from "../DotsMenu";
 import { useGone } from "../../hooks/useGone";
-import { PUBLIC_SECONDS, giveUp, inPublic } from "../../publicRooms";
+import {
+  PUBLIC_SECONDS,
+  giveUp,
+  inPublic,
+  shown as inName,
+} from "../../publicRooms";
 import ReportItem from "../ReportItem";
 import TurnTime from "./TurnTime";
 import { useWatch } from "../../hooks/useWatch";
@@ -153,7 +158,7 @@ export function useTable(
   // a public room's way to play is its name's
   const base = inPublic()?.mode ?? first;
   // each seat its own key, so two sitting down at once both stay
-  const seats = sides.map((_, i) => map.get(`seat-${i}`) ?? null);
+  const seats = sides.map((_, i) => inName(map.get(`seat-${i}`) ?? null));
   const game = map.get("game") ?? null;
   const { facing, setFacing } = useFacing();
   const live = !!game || seats.some(Boolean);

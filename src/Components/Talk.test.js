@@ -1,5 +1,6 @@
 import { assert, test } from "vitest";
-import { heardOf, plain } from "./Talk";
+import { nameFor } from "./botName";
+import { heardOf, picked, plain } from "./Talk";
 
 const heard = (said) => heardOf({ by: 1, from: { name: "Ayşe" }, ...said });
 
@@ -31,4 +32,21 @@ test("in a public room only a reaction or an emote is heard, not words", () => {
   assert.isTrue(plain({ text: "EZ" }));
   for (const said of [{ text: "EZ gel" }, { text: "👍👍" }, { clip: {} }])
     assert.isFalse(plain(said));
+});
+
+test("in a public room what's heard is under the name picked for its sayer", () => {
+  const said = heard({
+    user: "u1",
+    text: "👍",
+    to: { name: "words", tint: 2 },
+  });
+  assert.deepEqual(picked(said, "Calm Owl"), {
+    by: 1,
+    user: "u1",
+    text: "👍",
+    from: { name: nameFor("u1"), tint: 0 },
+    to: { name: "Calm Owl", tint: 2 },
+  });
+  // from no one: not heard
+  assert.isNull(picked(heard({ text: "👍" }), "Calm Owl"));
 });

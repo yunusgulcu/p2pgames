@@ -3,22 +3,23 @@ import { create } from "zustand";
 import { peerOpts, webrtc } from "../constants";
 import { muted, useAuthStore, useMuted } from "../hooks/useStore";
 import { t } from "../i18n";
+import { inPublic } from "../publicRooms";
 
 // A voice call in the room, for whoever joins it (Talk.jsx's plate): the
 // others neither hear it nor are heard. Each two in it have a connection of
 // their own beside the game's, so nothing that goes wrong with it touches
 // the game; it's set up over the pages' direct line (direct.js), and a
 // page says it's in it in its presence (`call`). Nothing's kept or recorded.
-// A page leaves by itself when it's reloaded or goes to another room. In a
-// public room it goes through the relay alone, as the game does (peerOpts,
-// main.jsx): no one learns another's address.
+// A page leaves by itself when it's reloaded or goes to another room. A
+// public room (publicRooms.js) has none: strangers don't hear each other,
+// whatever another page says of one.
 //
 // `on`: this page is in it; `mic`: heard, or silent in it; `who`: the others
 // in it, [{ id, name }]
 export const useCall = create(() => ({ on: false, mic: true, who: [] }));
 
 export const canCall = () =>
-  webrtc && !!globalThis.navigator?.mediaDevices?.getUserMedia;
+  webrtc && !!globalThis.navigator?.mediaDevices?.getUserMedia && !inPublic();
 
 const LOOK_MS = 2000; // how often one that didn't connect is tried again
 const WAIT_MS = 10000; // an offer not answered by then is made again
@@ -32,9 +33,11 @@ const pages = () => [...(room?.provider.awareness.getStates().values() ?? [])];
 const myId = () => useAuthStore.getState().currentUser?.id;
 // the others' pages in the call, not another of your own
 const callers = () =>
-  pages().filter(
-    (s) => s?.call === true && s.peer && s.user?.id && s.user.id !== myId(),
-  );
+  inPublic()
+    ? []
+    : pages().filter(
+        (s) => s?.call === true && s.peer && s.user?.id && s.user.id !== myId(),
+      );
 
 function drop(peer) {
   const line = lines.get(peer);
@@ -82,7 +85,8 @@ async function offer(peer, user) {
 // What another page sent to set its line up
 export async function heardCall({ from, to, sdp, ice }) {
   const me = room?.provider.room?.peerId;
-  if (!own || !me || to !== me || typeof from !== "string") return;
+  if (!own || !canCall()) return;
+  if (!me || to !== me || typeof from !== "string") return;
   const user = pages().find((s) => s?.peer === from)?.user?.id;
   if (!user || user === myId()) return;
   const pc = sdp?.type === "offer" ? open(from, user).pc : lines.get(from)?.pc;

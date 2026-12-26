@@ -1,4 +1,6 @@
 import { isEqual, omit } from "lodash-es";
+import { nameFor } from "../botName";
+import { inPublic, shown } from "../../publicRooms";
 
 // The game state is split into Yjs keys by who writes them, so moves made at
 // the same moment by different players don't overwrite each other: a hand is
@@ -50,6 +52,16 @@ function parts(s) {
   };
 }
 
+// a seat as a public room names who's at it, and whose it is (publicRooms.js)
+const seated = (seat) =>
+  inPublic()
+    ? {
+        ...seat,
+        user: shown(seat.user),
+        ...(seat.awayName != null && { awayName: nameFor(seat.away) }),
+      }
+    : seat;
+
 export function readState(map) {
   const deal = map.get("deal") ?? "lobby";
   const get = (key) => map.get(`${deal}/${key}`);
@@ -63,7 +75,7 @@ export function readState(map) {
       message: get("message"),
       drawPile: get("drawPile"),
       players: seats.map((seat) => ({
-        ...seat,
+        ...seated(seat),
         hand: get(`hand-${seat.id}`) ?? [],
         discardPile: get(`discard-${seat.id}`) ?? [],
         inbox: get(`inbox-${seat.id}`) ?? [],

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuthStore, useKeyHints, useSiteButtons } from "../hooks/useStore";
 import { t } from "../i18n";
+import { inPublic } from "../publicRooms";
 import "./SiteButtons.css";
 import "./corner.float.css";
 import "./nudge.float.css";
@@ -22,8 +23,9 @@ export function SiteButtons() {
   return (
     <>
       <button
-        // a dot till the name picked for you is changed (useStore.js)
-        className={named ? "menu-toggle" : "menu-toggle nudge"}
+        // a dot till the name picked for you is changed (useStore.js), where
+        // it can be
+        className={named || inPublic() ? "menu-toggle" : "menu-toggle nudge"}
         aria-label={t("Menu")}
         aria-expanded={open}
         onClick={() => useSiteButtons.setState({ menu: !open })}

@@ -1,4 +1,5 @@
 import { toast } from "react-hot-toast";
+import { BOT_NAMES, nameFor } from "./Components/botName";
 import { t } from "./i18n";
 
 // The rooms anyone can walk into: a game's name is the code of one, always
@@ -8,13 +9,15 @@ import { t } from "./i18n";
 // there, so in one:
 // - pages reach each other only through the TURN relay (main.jsx), so no one
 //   learns another's address;
-// - what's said is a reaction or an emote (Talk.jsx), or on a voice call to
-//   whoever joins it, each of them a tap to mute (call.js); nothing's drawn
+// - nothing of one's own is said: a reaction or an emote (Talk.jsx), no
+//   words, voice message or voice call (call.js), and each goes by a name
+//   picked for them (`shown`), not the one they typed; nothing's drawn
 //   (Drawing.jsx), and no page keeps the room (lastRoom.js);
 // - a turn has its time, whoever's gone is played by a bot (hooks/useGone.js),
 //   a player whose turns run out in a row too (hooks/useTurnTimer.js),
 //   and nothing that ends or replaces a game, or frees another's seat, is in ⋯.
-// Every page keeps to it by itself: there's no server to hold one to it.
+// Every page keeps to it by itself, and to what it takes from the others:
+// there's no server to hold one to it.
 // Every game (Menu.jsx's PLAYS) has one, by its code: the room's `game`, the
 // `mode` it's played in where a game has more than one, and its other names.
 const at = (game, mode, ...also) => ({ game, mode, also });
@@ -89,6 +92,25 @@ export const codeOf = ({ game, mode, first }) =>
 // the one this page is in, or null; a page never changes rooms
 export const inPublic = () =>
   publicRoom(globalThis.location?.pathname.split("/")[1] ?? "");
+
+// A player as a public room's pages name them, whatever their page sent: by
+// the name picked for their id, a bot by one of the bots' own, and so whose
+// seat they play meanwhile (`away`). The same one for the same player sent,
+// so nothing drawn from it is drawn again.
+const BOTS = new Set(BOT_NAMES.map((n) => `🤖 ${n}`));
+const named = new WeakMap();
+export function shown(user) {
+  if (!user || typeof user !== "object" || !inPublic()) return user;
+  if (!named.has(user)) {
+    const bot = BOTS.has(user.name) ? user.name : `🤖 ${BOT_NAMES[0]}`;
+    named.set(user, {
+      ...user,
+      name: user.bot ? bot : nameFor(user.id),
+      ...(user.awayName != null && { awayName: nameFor(user.away) }),
+    });
+  }
+  return named.get(user);
+}
 
 // a turn's seconds there, where no more or less was picked
 export const PUBLIC_SECONDS = 60;

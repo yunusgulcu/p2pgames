@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { withSave } from "./Components/saveCode";
-import { deviceSecret, useAuthStore } from "./hooks/useStore";
+import { deviceSecret, self, useAuthStore } from "./hooks/useStore";
 import { add, sent, unsent, useStatsTick } from "./Components/Stats/store";
 
 // Cloud saves (YourGames.jsx): this player's finished games and saves put up
@@ -36,7 +36,7 @@ const post = (body) =>
   });
 
 const player = () => {
-  const { id, name } = useAuthStore.getState().currentUser;
+  const { id, name } = self();
   return { id, name, secret: deviceSecret() };
 };
 

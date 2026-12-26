@@ -283,10 +283,13 @@ function RoomSync() {
 function PublicSays({ name, n }) {
   const full = usePlaying((s) => s.full);
   useEffect(() => {
-    toast(t("Public table: anyone can join, and sees your name"), {
-      id: "public",
-      duration: 5000,
-    });
+    toast(
+      t("Public table: anyone can join, each under a name picked for them"),
+      {
+        id: "public",
+        duration: 5000,
+      },
+    );
   }, []);
   useEffect(() => {
     if (!full) return;

@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "vitest";
-import { PUBLIC, codeOf, publicRoom } from "./publicRooms";
+import { afterEach, expect, test, vi } from "vitest";
+import { nameFor } from "./Components/botName";
+import { PUBLIC, codeOf, publicRoom, shown } from "./publicRooms";
+
+afterEach(() => vi.unstubAllGlobals());
 
 test("a public room by any of its names, and its next tables", () => {
   const yacht = { game: "yacht", name: "yacht", n: 1, id: "yacht" };
@@ -34,4 +37,24 @@ test("every way to play has a public room, and no name is two's", () => {
     }
   const names = Object.entries(PUBLIC).flatMap(([c, { also }]) => [c, ...also]);
   expect(new Set(names).size).toBe(names.length);
+});
+
+test("in a public room a player is who their id says, whatever name their page sent", () => {
+  const typed = { id: "u1", name: "words of my own", color: "red" };
+  // a room by a link: as they named themselves
+  vi.stubGlobal("location", { pathname: "/k7qp" });
+  expect(shown(typed)).toBe(typed);
+  vi.stubGlobal("location", { pathname: "/yacht-2" });
+  expect(shown(typed)).toEqual({ ...typed, name: nameFor("u1") });
+  // the same one each time it's read
+  expect(shown(typed)).toBe(shown(typed));
+  // whose seat they play meanwhile too
+  expect(shown({ ...typed, away: "u2", awayName: "more words" })).toMatchObject(
+    { name: nameFor("u1"), awayName: nameFor("u2") },
+  );
+  // a bot by a bot's name, and no other
+  const bot = { id: "b1", bot: true, name: "🤖 Muhtar" };
+  expect(shown(bot).name).toBe("🤖 Muhtar");
+  expect(shown({ ...bot, name: "🤖 words" }).name).toBe("🤖 Abi");
+  expect(shown(null)).toBeNull();
 });

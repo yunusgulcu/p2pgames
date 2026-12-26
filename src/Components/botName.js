@@ -79,3 +79,12 @@ export const ANIMALS = [
 ];
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 export const randomName = () => `${t(any(MOODS))} ${t(any(ANIMALS))}`;
+
+// the one picked for a player's id, the same on every page, each in its own
+// language: who they are in a public room (publicRooms.js)
+export function nameFor(id) {
+  let n = 0;
+  for (const c of String(id)) n = (n * 31 + c.codePointAt(0)) >>> 0;
+  const mood = MOODS[n % MOODS.length];
+  return `${t(mood)} ${t(ANIMALS[(n >>> 8) % ANIMALS.length])}`;
+}

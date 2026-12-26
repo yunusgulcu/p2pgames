@@ -31,6 +31,7 @@ import {
 } from "./call";
 import chime from "./chime.mp3";
 import { direct } from "./direct";
+import { nameFor } from "./botName";
 import { EMOTES, found, lastWord, offered, wordsOf, withEmote } from "./emotes";
 import { seatColors } from "./Okey/constants";
 import { canRecord, isClip, play, record, SECS } from "./voice";
@@ -43,6 +44,7 @@ import "./talk.float.css";
 // hold a button for, heard before it's sent if you like. In place of what's
 // been said it opens 7TV's emotes (emotes.js, 😀), or the people here, to
 // pick whom it's for or mute one; over them, a voice call to join (call.js).
+// A public room (publicRooms.js) has the reactions and the emotes alone.
 // Another player's name opens it at theirs, to them alone; 💬, to everyone
 // each time. What's said shows as a bubble at its sayer's seat for a
 // while (`Talk`), or in from the screen's edge, with their name, where they
@@ -167,6 +169,16 @@ export function heardOf(said) {
 // All there is to say in a public room, to strangers: a reaction or an emote
 // by itself, whatever their pages send
 export const plain = ({ text }) => REACTIONS.includes(text) || EMOTES.has(text);
+// and whose it is there: by the name picked for its sayer, to `me`, this
+// page's own, where it's for one alone; null from no one
+export const picked = ({ from, to, ...said }, me) =>
+  said.user
+    ? {
+        ...said,
+        from: { ...from, name: nameFor(said.user) },
+        to: to && { ...to, name: me },
+      }
+    : null;
 
 // this tab's own, the latest room's; the oldest voice messages left out
 // where they don't all fit
@@ -208,7 +220,10 @@ function tune(provider) {
     if (said?.point) return void straight.hear.point?.(said.point);
     const message = heardOf(said);
     if (!message || muted(message.user)) return;
-    if (!inPublic() || plain(message)) add(message);
+    if (!inPublic()) return add(message);
+    const { name } = useAuthStore.getState().currentUser;
+    const theirs = plain(message) && picked(message, name);
+    if (theirs) add(theirs);
   };
   const { send, close } = direct(provider, hear);
   const hangUp = callIn(provider, send);

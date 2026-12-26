@@ -12,7 +12,7 @@ import { usePlaying } from "./HowToPlay";
 import coffee from "../assets/coffee.svg";
 import king from "./Chess/assets/kl.svg";
 import { t, turkish } from "../i18n";
-import { codeOf, inPublic } from "../publicRooms";
+import { codeOf, inPublic, shown } from "../publicRooms";
 import "./menu.css";
 import "./menu.float.css";
 import "./nudge.float.css";
@@ -1067,7 +1067,8 @@ const share = () =>
 // who's in the room, once each (a player's tabs are one player), you
 // first. Your name is changed where it is: ✎ or a tap on it, then Enter or
 // a tap away keeps it, Esc leaves it as it was, and so does an empty one.
-// The new name goes on your seat (OkeyContext, Table).
+// The new name goes on your seat (OkeyContext, Table). Not in a public room,
+// where each has the name picked for them (publicRooms.js).
 function Here({ children }) {
   const { roomId } = useParams();
   const provider = useWebRtc(roomId, { signaling: signalingServers, peerOpts });
@@ -1078,16 +1079,17 @@ function Here({ children }) {
   const [editing, setEditing] = useState(false);
   const mine = (u) => u.id === me.id;
   const here = uniqBy(
-    [...states.values()].map((s) => s?.user).filter(Boolean),
+    [...states.values()].map((s) => shown(s?.user)).filter(Boolean),
     "id",
   ).sort((a, b) => mine(b) - mine(a));
+  const open = !!inPublic();
   return (
     <ul className="here">
       {here.map((u) => (
         <li
           key={u.id}
           className={mine(u) ? "me" : undefined}
-          onClick={() => mine(u) && setEditing(true)}
+          onClick={() => mine(u) && !open && setEditing(true)}
         >
           <span className="dot" style={{ background: u.color }}>
             {u.name?.[0]?.toUpperCase()}
@@ -1122,20 +1124,22 @@ function Here({ children }) {
               {mine(u) && (
                 <>
                   <small>({t("you")})</small>
-                  <button
-                    className={named ? "rename" : "rename nudge"}
-                    aria-label={t("Change your name")}
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinejoin="round"
+                  {!open && (
+                    <button
+                      className={named ? "rename" : "rename nudge"}
+                      aria-label={t("Change your name")}
                     >
-                      <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
-                    </svg>
-                  </button>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+                      </svg>
+                    </button>
+                  )}
                 </>
               )}
             </>

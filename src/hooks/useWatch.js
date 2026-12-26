@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { shown } from "../publicRooms";
 
 // Watching a player's hand, by their leave. It travels as each page's
 // presence (awareness), never the game: a watcher writes nothing to it.
@@ -26,7 +27,7 @@ export function useWatch(awareness, states, user) {
   // read at every render: `states` is one map, changed in place
   const others = [...states.values()]
     .filter((s) => s?.user?.id && s.user.id !== me)
-    .map((s) => ({ ...s.user, watch: s.watch ?? {} }));
+    .map((s) => ({ ...shown(s.user), watch: s.watch ?? {} }));
   const lets = (o) => o.watch.lets ?? [];
   const allowed = others.filter((o) => lets(o).includes(me)).map((o) => o.id);
   const sees = allowed.includes(mine.sees) ? mine.sees : null;
