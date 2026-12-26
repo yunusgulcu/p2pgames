@@ -529,12 +529,18 @@ test("jigsaw: a thousand pieces, looked at closer by wheel and keys, and one put
   await ayse.keyboard.press("ArrowRight");
   for (let i = 0; i < 5; i++) await ayse.keyboard.press("+");
   await expect.poll(() => wide(ayse)).toBeGreaterThan(far * 4);
-  const on = await ayse.locator(".spot-on .jg-edge").boundingBox();
+  // all of it there, but for a tab where it lies along the table's edge
+  const { a, d, e, f } = await ayse
+    .locator(".jg-piece.spot-on")
+    .evaluate((g) => {
+      const { a, d, e, f } = g.getScreenCTM();
+      return { a, d, e, f };
+    });
   const { width, height } = ayse.viewportSize();
-  expect(on.x).toBeGreaterThan(0);
-  expect(on.x + on.width).toBeLessThan(width);
-  expect(on.y).toBeGreaterThan(0);
-  expect(on.y + on.height).toBeLessThan(height);
+  expect(e).toBeGreaterThanOrEqual(0);
+  expect(e + a).toBeLessThanOrEqual(width);
+  expect(f).toBeGreaterThanOrEqual(0);
+  expect(f + d).toBeLessThanOrEqual(height);
   await ayse.keyboard.press("0");
   // the last strewn to its place: 999, the frame's last corner
   const from = await ayse

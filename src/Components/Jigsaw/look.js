@@ -91,8 +91,11 @@ export function useLook(scene, room, least, { focus, onPinch }) {
   const byKey = (by) => () => {
     const { room, least, focus, view } = latest.current;
     const [a, b, w, h] = shown(room, least, view);
-    const [x, y] = focus() ?? [a + w / 2 - 0.5, b + h / 2 - 0.5];
+    const piece = focus();
+    const [x, y] = piece ?? [a + w / 2 - 0.5, b + h / 2 - 0.5];
     look.closer(by, [x + 0.5, y + 0.5]);
+    // larger now, and by the screen's edge a part of it off it
+    if (piece) look.show(piece);
   };
   useKey("+", byKey(STEP));
   useKey("=", byKey(STEP));
