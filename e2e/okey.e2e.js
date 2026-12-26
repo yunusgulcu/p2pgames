@@ -3382,9 +3382,9 @@ test("another player's move flies across the table", async ({ page }) => {
   await expect.poll(flights).toBeGreaterThan(before);
 });
 
-// a tile is whatever another page wrote: its rank is shown as text, lying
-// on the table and flying across it
-test("markup a changed page writes as a tile's rank is never drawn as markup", async ({
+// a tile is whatever another page wrote: it's read by its id alone, its
+// rank made from that, and one whose id is no tile's is left out
+test("a tile a changed page writes shows the rank its id has, and one that's no tile isn't shown", async ({
   page,
   browser,
 }) => {
@@ -3395,18 +3395,39 @@ test("markup a changed page writes as a tile's rank is never drawn as markup", a
   await table(page, "start", 4);
   await table(page, "play", 1); // my discard
   const MARKUP = '<img src="x" onerror="window.drawn = 1">';
-  await page.evaluate((rank) => {
+  const real = await page.evaluate((rank) => {
     const s = window.okey.get();
+    const [mine] = s.players[0].discardPile;
     const players = s.players.map((p, i) =>
-      i ? p : { ...p, discardPile: [{ ...p.discardPile[0], rank }] },
+      i === 0
+        ? { ...p, discardPile: [{ ...mine, rank }] }
+        : i === 1
+          ? // a rank that's no text at all, and ids that are no tile's
+            {
+              ...p,
+              discardPile: [
+                { ...p.hand.find(Boolean), rank: { words: "merhaba" } },
+                { id: 5, rank },
+                { id: "merhaba", rank: 7 },
+                null,
+              ],
+            }
+          : p,
     );
     window.okey.set({ ...s, players });
+    return mine.rank;
   }, MARKUP);
-  for (const p of [page, guest])
-    await expect(p.locator(".tile .rank", { hasText: MARKUP })).toBeVisible(
-      NET,
-    );
-  // and the third seat takes it, the tile flying there face up
+  for (const p of [page, guest]) {
+    await expect
+      .poll(async () => (await state(p)).players[1].discardPile.length, NET)
+      .toBe(1);
+    const s = await state(p);
+    expect(s.players[0].discardPile[0].rank).toBe(real);
+    expect(typeof s.players[1].discardPile[0].rank).not.toBe("object");
+    await expect(p.locator(".rack").first()).toBeVisible();
+    await expect(p.getByText(/merhaba|onerror/)).toHaveCount(0);
+  }
+  // and the third seat takes mine, the tile flying there face up
   const flights = (p) => p.evaluate(() => window.okeyFlights ?? 0);
   const before = [await flights(page), await flights(guest)];
   await page.evaluate(() => {

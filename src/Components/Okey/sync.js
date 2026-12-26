@@ -3,6 +3,7 @@ import { nameFor } from "../botName";
 import { inPublic, shown } from "../../publicRooms";
 import { t } from "../../i18n";
 import { PRESETS } from "./rulesets";
+import { colorMap } from "./constants";
 
 // The game state is split into Yjs keys by who writes them, so moves made at
 // the same moment by different players don't overwrite each other: a hand is
@@ -78,23 +79,65 @@ export function unnamed(rules) {
   return plain.get(rules);
 }
 
+// A tile is whatever another page wrote, so it's read by its id alone
+// (red7-0: its colour, its rank, which copy): the rank, colour and name are
+// made from that again, and one whose id isn't a tile's is no tile. Its own
+// object where nothing's wrong, so nothing drawn from it is drawn again.
+const ID = new RegExp(
+  `^(${Object.keys(colorMap).join("|")})([1-9]|1\\d|👌)-\\d$`,
+);
+export function tile(t) {
+  const [, color, n] = (typeof t?.id === "string" && t.id.match(ID)) || [];
+  if (!color) return null;
+  const rank = n === "👌" ? n : +n;
+  const name = color + n;
+  return t.rank === rank && t.color === colorMap[color] && t.name === name
+    ? t
+    : { ...t, rank, color: colorMap[color], name };
+}
+// tiles in a row; a rack's keep their slots, an empty one where one's refused
+function tilesOf(list, slots) {
+  if (!Array.isArray(list)) return [];
+  const read = list.map((t) => (t == null && slots ? null : tile(t)));
+  const kept = slots ? read : read.filter(Boolean);
+  return kept.length === list.length && kept.every((t, i) => t === list[i])
+    ? list
+    : kept;
+}
+// the turn's own: the indicator, the tile thrown to finish, the melds laid
+function turnOf(turn) {
+  if (!turn) return turn;
+  const read = {
+    okeyTile: turn.okeyTile && tile(turn.okeyTile),
+    finishTile: turn.finishTile && tile(turn.finishTile),
+    melds: turn.melds?.map((m) => {
+      const tiles = tilesOf(m?.tiles);
+      return tiles === m?.tiles ? m : { ...m, tiles };
+    }),
+  };
+  if (read.melds?.every((m, i) => m === turn.melds[i])) read.melds = turn.melds;
+  return Object.keys(read).every((k) => read[k] === turn[k])
+    ? turn
+    : { ...turn, ...read };
+}
+
 export function readState(map) {
   const deal = map.get("deal") ?? "lobby";
   const get = (key) => map.get(`${deal}/${key}`);
   const seats = get("seats");
   return (
     seats && {
-      ...get("turn"),
+      ...turnOf(get("turn")),
       rules: unnamed(get("rules") ?? null),
       setup: unnamed(get("setup") ?? null),
       deal,
       message: get("message"),
-      drawPile: get("drawPile"),
+      drawPile: get("drawPile") && tilesOf(get("drawPile")),
       players: seats.map((seat) => ({
         ...seated(seat),
-        hand: get(`hand-${seat.id}`) ?? [],
-        discardPile: get(`discard-${seat.id}`) ?? [],
-        inbox: get(`inbox-${seat.id}`) ?? [],
+        hand: tilesOf(get(`hand-${seat.id}`), true),
+        discardPile: tilesOf(get(`discard-${seat.id}`)),
+        inbox: tilesOf(get(`inbox-${seat.id}`)),
         claim: get(`claim-${seat.id}`) ?? null,
         caught: get(`caught-${seat.id}`) ?? [],
         ...(get(`calls-${seat.id}`) && { calls: get(`calls-${seat.id}`) }),

@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { AMERICANO } from "./rulesets";
-import { readState, unnamed } from "./sync";
+import { readState, tile, unnamed } from "./sync";
+import { tiles } from "./game";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -34,4 +35,71 @@ test("a public table reads rules by a preset's own name or as Custom, and writes
   // the same one each time it's read, and what a page writes
   expect(readState(lobby(typed)).setup).toBe(unnamed(typed));
   expect(unnamed(null)).toBeNull();
+});
+
+test("a tile is read by its id: its rank made from it, one that's no tile's refused", () => {
+  const [red1] = tiles;
+  expect(tile(red1)).toBe(red1);
+  const fake = tiles.find((t) => t.rank === "👌");
+  expect(tile(fake)).toBe(fake);
+  expect(tile({ ...red1, rank: "<b>words</b>" })).toEqual(red1);
+  expect(tile({ ...red1, rank: { a: 1 }, color: "url(x)", name: 5 })).toEqual(
+    red1,
+  );
+  for (const id of [
+    5,
+    null,
+    "merhaba",
+    "red0-0",
+    "red7",
+    "red7-0 x",
+    "pink7-0",
+  ])
+    expect(tile({ ...red1, id })).toBe(null);
+  expect(tile(null)).toBe(null);
+  expect(tile("red7-0")).toBe(null);
+});
+
+test("a game is read with its tiles checked, wherever they lie, and as it was where they're right", () => {
+  const [a, b, c, d, e] = tiles;
+  const bad = { id: "merhaba", rank: "words" };
+  const game = (extra) =>
+    new Map([
+      ["lobby/seats", [{ id: 1 }]],
+      [
+        "lobby/turn",
+        { okeyTile: a, finishTile: null, melds: [{ tiles: [b] }] },
+      ],
+      ["lobby/drawPile", [c]],
+      ["lobby/hand-1", [d, null]],
+      ["lobby/discard-1", [e]],
+      ...extra,
+    ]);
+  const right = game([]);
+  const s = readState(right);
+  expect(s.okeyTile).toBe(a);
+  expect(s.melds).toBe(right.get("lobby/turn").melds);
+  expect(s.drawPile).toBe(right.get("lobby/drawPile"));
+  expect(s.players[0].hand).toBe(right.get("lobby/hand-1"));
+  expect(s.players[0].discardPile).toBe(right.get("lobby/discard-1"));
+
+  const wrong = readState(
+    game([
+      [
+        "lobby/turn",
+        { okeyTile: bad, finishTile: bad, melds: [{ tiles: [b, bad] }] },
+      ],
+      ["lobby/drawPile", [bad, c, null]],
+      ["lobby/hand-1", [bad, null, { ...d, rank: "words" }]],
+      ["lobby/discard-1", "words"],
+      ["lobby/inbox-1", [bad]],
+    ]),
+  );
+  expect(wrong.okeyTile).toBe(null);
+  expect(wrong.finishTile).toBe(null);
+  expect(wrong.melds).toEqual([{ tiles: [b] }]);
+  expect(wrong.drawPile).toEqual([c]);
+  expect(wrong.players[0].hand).toEqual([null, null, d]);
+  expect(wrong.players[0].discardPile).toEqual([]);
+  expect(wrong.players[0].inbox).toEqual([]);
 });
