@@ -1,6 +1,7 @@
 import { sample, shuffle } from "lodash-es";
 import { COMMON } from "../commonWords";
 import { lettersOf } from "../Hangman/rules";
+import { seeded } from "../Tombala/rules";
 import { newPuzzle } from "../Table/does";
 
 // Word search (https://en.wikipedia.org/wiki/Word_search): words hidden in a
@@ -14,6 +15,7 @@ import { newPuzzle } from "../Table/does";
 
 export const SIDE = 11;
 export const WORDS = 10;
+const ALL = Array.from({ length: SIDE * SIDE }, (_, i) => i);
 const TO = [-1, 0, 1].flatMap((x) => [-1, 0, 1].map((y) => [x, y]));
 const WAYS = TO.filter(([x, y]) => x || y);
 
@@ -113,6 +115,32 @@ export function newGame(prev, players, mode = "tr") {
   let full = fill();
   while (rude(full, words)) full = fill();
   return newPuzzle(prev, players, mode, { grid: full, words });
+}
+
+// The puzzle as a public room reads it (publicRooms.js), whoever's page
+// wrote it: the words of ours that are in its grid, and the letters between
+// them made again from the game's id, the same on every page
+export function hidden(game) {
+  const lines = ALL.flatMap((from) =>
+    ALL.map((to) => line(from, to)).filter((at) => at.length > 1),
+  );
+  const ours = new Set(COMMON[game.mode] ?? COMMON.tr);
+  const grid = Array(SIDE * SIDE).fill("");
+  const words = [...new Set(game.words)].slice(0, WORDS).filter((w) => {
+    const at =
+      ours.has(w) &&
+      lines.find((l) => l.map((i) => game.grid?.[i]).join("") === w);
+    if (at) at.forEach((i) => (grid[i] = game.grid[i]));
+    return at;
+  });
+  const own = lettersOf(game.mode);
+  const random = seeded(String(game.id));
+  const fill = () =>
+    grid.map((l) => l || own[Math.floor(random() * own.length)]);
+  let full = fill();
+  // (two words crossing can spell one whatever fills the rest)
+  for (let i = 0; i < 20 && rude(full, words); i++) full = fill();
+  return { ...game, grid: full, words };
 }
 
 // The word marked by a move, either way, or undefined

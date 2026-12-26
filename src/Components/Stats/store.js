@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { isEqual } from "lodash-es";
 import { useDoc, useMap } from "../../vendor/y-react";
 import { BUILD } from "../../version";
+import { told } from "../fair";
 import { decodeSave, encodeSave } from "../saveCode";
 import { DEFAULTS } from "../Okey/rulesets";
 import {
@@ -390,7 +391,9 @@ export function useSharedSummary(id, me, game) {
     });
   }, [summary, map, id, me]);
   const posts = id
-    ? [...map.entries()].filter(([k]) => k.startsWith(`${id}/`))
+    ? [...map.entries()].flatMap(([k, players]) =>
+        k.startsWith(`${id}/`) ? [[k, told(players)]] : [],
+      )
     : [];
   // kept with the game, so its summary on this device is the room's too
   const kept = JSON.stringify(posts);

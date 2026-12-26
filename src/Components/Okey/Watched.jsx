@@ -3,6 +3,7 @@ import { useDragDropManager } from "react-dnd";
 import { useAuthStore } from "../../hooks/useStore";
 import { OkeyContext } from "./OkeyContext";
 import { TileFace } from "./Tile";
+import { tile } from "./sync";
 
 // The tile a player holds, shown over their own rack to those they let watch
 // (useWatch): sent as presence only while someone watches, and only as it
@@ -74,7 +75,7 @@ export default function Watched() {
     (s) => s?.user?.id === sees && s.hand,
   );
   const el = theirs && elementAt(theirs.hand);
-  if (!el) return null;
+  if (!el || !tile({ id: theirs.hand.holds })) return null;
   const r = el.getBoundingClientRect();
   const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
   return (

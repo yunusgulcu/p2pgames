@@ -552,3 +552,63 @@ test("at a public Okey table a name its page wrote in is never shown", async ({
     await page.keyboard.press("Escape");
   }
 });
+
+// a page changed to put words where its game has numbers, names or none
+test("at a public table what another page writes into the game is read as its game's own", async ({
+  browser,
+}, info) => {
+  const ayse = await join(browser, info, "mahjong-71", "Ayşe");
+  const bora = await join(browser, info, "mahjong-71", "Bora");
+  for (const page of [ayse, bora])
+    await expect(page.locator(".tb-plate").first()).toBeVisible(NET);
+  await ayse.evaluate(async () => {
+    const { newGame } = await import("/src/Components/Mahjong/rules.js");
+    const s = { ...newGame(null, ["a", "b", "c", "d"]), id: "k3j2" };
+    window.mahjong.set({
+      ...s,
+      score: ["merhaba", 5551234567, 3, 4],
+      rows: [
+        {
+          dealer: 0,
+          points: ["merhaba", 5551234567, 0, 0],
+          by: 0,
+          from: null,
+          faan: 3,
+          what: [["merhaba", 3]],
+        },
+      ],
+    });
+  });
+  for (const page of [ayse, bora]) {
+    await expect
+      .poll(() => page.evaluate(() => window.mahjong.get().score[2]), NET)
+      .toBe(3);
+    await expect(
+      page.locator(".tb-table, .table, #root").first(),
+    ).toBeVisible();
+    await expect(page.getByText(/merhaba|5551234567/)).toHaveCount(0);
+  }
+});
+
+test("at a public word search the words are the list's, and what's laid between them isn't shown", async ({
+  browser,
+}, info) => {
+  const ayse = await join(browser, info, "wordsearch-71", "Ayşe");
+  const bora = await join(browser, info, "wordsearch-71", "Bora");
+  for (const page of [ayse, bora])
+    await expect(page.locator(".tb-plate").first()).toBeVisible(NET);
+  await ayse.evaluate(async () => {
+    const { newGame } = await import("/src/Components/WordSearch/rules.js");
+    const ids = window.wordsearch.get()?.players ?? [window.room.me()];
+    const game = { ...newGame(null, ids, "en"), id: "k3j2" };
+    const grid = game.grid.map((l, i) => (i < 11 ? "merhabaisim"[i] : l));
+    const words = [...game.words.slice(0, 9), "merhabalar"];
+    window.wordsearch.set({ ...game, grid, words });
+  });
+  for (const page of [ayse, bora]) {
+    await expect(page.locator(".ws-words li").first()).toBeVisible(NET);
+    await expect(page.locator(".ws-words")).not.toContainText(/merhabalar/i);
+    const row = await page.locator(".ws-grid").innerText();
+    expect(row.replace(/\s/g, "").toLowerCase()).not.toMatch(/^merhabaisim/);
+  }
+});

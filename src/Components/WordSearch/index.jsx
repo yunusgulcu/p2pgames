@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { t } from "../../i18n";
+import { inPublic } from "../../publicRooms";
 import { seatColors } from "../Okey/constants";
 import { holdTouch, letGo } from "../holdTouch";
 import { useTable } from "../Table";
@@ -10,7 +11,7 @@ import Spot, { useBoardKeys } from "../Table/Spot";
 import Together, { Level } from "../Table/Together";
 import { TOGETHER, useDoes } from "../Table/does";
 import { shown } from "../WordTiles/letters";
-import { SIDE, boardOf, line, newGame, wordAt } from "./rules";
+import { SIDE, boardOf, hidden, line, newGame, wordAt } from "./rules";
 import "./wordsearch.css";
 import "./wordsearch.float.css";
 
@@ -147,7 +148,11 @@ function Board({ table, board, does }) {
 // The room's word search, its words found by everyone at the table at once
 export default function WordSearch() {
   const table = useTable("wordsearch", newGame, SIX, "tr", null, TOGETHER);
-  const { game } = table;
+  const dealt = table.game;
+  const game = useMemo(
+    () => (dealt && inPublic() ? hidden(dealt) : dealt),
+    [dealt],
+  );
   const does = useDoes(table);
   const board = game ? boardOf(game, does.moves) : { did: [] };
   return (
@@ -164,7 +169,12 @@ export default function WordSearch() {
         />
       }
     >
-      <Board key={game?.id} table={table} board={board} does={does} />
+      <Board
+        key={game?.id}
+        table={{ ...table, game }}
+        board={board}
+        does={does}
+      />
     </Together>
   );
 }

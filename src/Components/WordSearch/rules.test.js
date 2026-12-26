@@ -1,5 +1,14 @@
 import { assert, test } from "vitest";
-import { SIDE, WORDS, boardOf, line, newGame, rude, wordAt } from "./rules";
+import {
+  SIDE,
+  WORDS,
+  boardOf,
+  hidden,
+  line,
+  newGame,
+  rude,
+  wordAt,
+} from "./rules";
 
 const ends = (game, word) => {
   for (let from = 0; from < SIDE * SIDE; from++)
@@ -53,4 +62,28 @@ test("the letters between spell nothing rude, any way", () => {
     const { grid: full, words } = newGame(null, ["a"], "en");
     assert.isFalse(rude(full, words));
   }
+});
+
+test("a public page reads the words of ours in the grid, and no letters another page laid between them", () => {
+  for (const mode of ["tr", "en"]) {
+    const game = { ...newGame(null, ["a"], mode), id: "k3j2" };
+    const read = hidden(game);
+    assert.deepEqual(read.words, game.words);
+    assert.deepEqual(hidden(game), read);
+    for (const w of game.words) {
+      const { from, to } = ends(game, w);
+      assert.equal(wordAt(read, { from, to }), w);
+    }
+    const wrote = {
+      ...game,
+      grid: game.grid.map((l, i) => (i < 5 ? "merha"[i] : l)),
+      words: [...game.words.slice(0, 9), "merhabalar"],
+    };
+    const now = hidden(wrote);
+    assert.notInclude(now.words, "merhabalar");
+    assert.notEqual(now.grid.slice(0, 5).join(""), "merha");
+  }
+  const none = hidden({ mode: "en", id: "x", grid: null, words: null });
+  assert.deepEqual(none.words, []);
+  assert.lengthOf(none.grid, SIDE * SIDE);
 });

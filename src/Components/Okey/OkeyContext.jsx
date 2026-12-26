@@ -37,6 +37,7 @@ import { useSample } from "../../hooks/useSample";
 import { useWatch } from "../../hooks/useWatch";
 import { useOkeyTimer } from "./turnTimer";
 import { useWatchAsks } from "../Watching";
+import { fair } from "../fair";
 import { useRecord } from "../Stats/store";
 import { worstCase } from "./worst";
 import { invalid, setupOf } from "./rulesets";
@@ -79,7 +80,7 @@ export function OkeyProvider({ children }) {
   const [playWon] = useSound(won, { volume: 0.5 * volume });
   useSample(playTile1Sound);
   useMap("okey-state"); // re-render on every change
-  const map = useDoc().getMap("okey-state");
+  const map = fair(useDoc().getMap("okey-state"), "okey");
   const shared = readState(map);
   // as this build plays it, whichever build wrote it
   const synced = shared ?? okey.initialState;

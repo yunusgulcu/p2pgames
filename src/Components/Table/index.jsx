@@ -69,6 +69,7 @@ import {
   shown as inName,
 } from "../../publicRooms";
 import ReportItem from "../ReportItem";
+import { fair } from "../fair";
 import TurnTime from "./TurnTime";
 import { useWatch } from "../../hooks/useWatch";
 import { useTurnTimer } from "../../hooks/useTurnTimer";
@@ -154,7 +155,7 @@ export function useTable(
   const { states, localID, setLocalState } = useAwareness(provider.awareness);
   const currentUser = useAuthStore((s) => s.currentUser);
   useMap(name); // re-render on every change
-  const map = useDoc().getMap(name);
+  const map = fair(useDoc().getMap(name), name);
   // a public room's way to play is its name's
   const base = inPublic()?.mode ?? first;
   // each seat its own key, so two sitting down at once both stay
