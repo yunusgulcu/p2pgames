@@ -58,13 +58,20 @@ function places(s) {
 const same = (a, b) =>
   a.in === b.in && a.p === b.p && a.i === b.i && a.m === b.m;
 
-// a tile as the table shows it, for a copy flying into a seat
+// a tile as the table shows it, for a copy flying into a seat. Built node
+// by node, its rank as text: a tile is whatever another page wrote
+const div = (className, text = "") =>
+  Object.assign(document.createElement("div"), {
+    className,
+    textContent: text,
+  });
 function face(tile, up) {
-  if (!up) return `<div class="tile back"></div>`;
-  const color = tile.id.match(/^[a-z]+/)[0];
-  const sym =
-    tile.rank === "👌" ? "" : `<div class="sym">${symbols[color]}</div>`;
-  return `<div class="tile c-${color}"><div class="rank">${tile.rank}</div>${sym}</div>`;
+  if (!up) return div("tile back");
+  const color = String(tile.id).match(/^[a-z]+/)?.[0];
+  const el = div(`tile c-${color}`);
+  el.append(div("rank", tile.rank));
+  if (tile.rank !== "👌") el.append(div("sym", symbols[color]));
+  return el;
 }
 
 // the copies fly in a layer over the page, in screen pixels
@@ -79,10 +86,8 @@ function overlay() {
   return layer;
 }
 
-function copy(html) {
-  const box = document.createElement("div");
-  box.innerHTML = html;
-  const el = box.firstElementChild;
+function copy(node) {
+  const el = node.cloneNode(true);
   el.classList.remove("selected");
   el.removeAttribute("style");
   overlay().append(el);
@@ -116,13 +121,13 @@ export const flightTime = (tiles) =>
 // measured upright, and the copy turns to its angle on the way, about its
 // middle as the tile does, so it lands as the tile lies. It takes longer
 // the farther it goes (`duration` unless given, flightTime).
-function fly(from, to, { html, delay = 0, duration, into = false }) {
+function fly(from, to, { as, delay = 0, duration, into = false }) {
   if (!from || !to) return;
   const angle = into ? "none" : getComputedStyle(to).rotate;
   if (angle !== "none") to.style.rotate = "none";
   const b = tileRect(to);
   to.style.rotate = "";
-  const el = copy(html ?? to.outerHTML);
+  const el = copy(as ?? to);
   if (import.meta.env.DEV) window.okeyFlights = (window.okeyFlights ?? 0) + 1;
   // its own size, before scaling (an svg has no offsetWidth)
   const { width: w, height: h } = el.getBoundingClientRect();
@@ -218,7 +223,7 @@ function slide(from, el, duration) {
 function pop(at, text, className = "pop") {
   if (!at) return;
   const r = at.getBoundingClientRect();
-  const el = copy(`<div class="${className}"></div>`);
+  const el = copy(div(className));
   el.textContent = text;
   const x = r.left + r.width / 2 - el.offsetWidth / 2;
   // near the top edge it drops below instead of rising off the screen
@@ -242,7 +247,7 @@ function drift(from, to, text) {
   if (!from || !to) return;
   const a = from.getBoundingClientRect();
   const b = to.getBoundingClientRect();
-  const el = copy(`<div class="score fine"></div>`);
+  const el = copy(div("score fine"));
   el.textContent = text;
   const x = a.left + a.width / 2 - el.offsetWidth / 2;
   const at = (dx, dy, s = 1) =>
@@ -264,7 +269,7 @@ function drift(from, to, text) {
 function countUp(at, value) {
   if (!at) return;
   const r = at.getBoundingClientRect();
-  const el = copy(`<div class="score"></div>`);
+  const el = copy(div("score"));
   el.textContent = `${value}`;
   // towards the table: under a seat along the top, over your name
   const x = r.left + r.width / 2 - el.offsetWidth / 2;
@@ -296,7 +301,7 @@ function deal(next, me) {
     const el = tile && slotEl(slot)?.querySelector(".tile");
     if (el)
       fly(pile, el, {
-        html: face(tile, false),
+        as: face(tile, false),
         delay: i++ * 110,
         duration: 300,
       });
@@ -305,7 +310,7 @@ function deal(next, me) {
     others.forEach((p, j) => {
       if (k < p.hand.filter(Boolean).length) {
         fly(pile, seatEl(p.id), {
-          html: face(null, false),
+          as: face(null, false),
           delay: k * 110 + (j + 1) * 27,
           duration: 300,
           into: true,
@@ -419,18 +424,19 @@ export function useMoves() {
         // an okey on the table lies face down (Tile.jsx)
         const up =
           upFrom && !(from.in === "meld" && isOkey(from.tile, next.okeyTile));
-        fly(fromRect, target, { html: face(from.tile, up), into: true });
+        fly(fromRect, target, { as: face(from.tile, up), into: true });
       } else if (to.in === "discard" || to.in === "finish") {
         const el =
           to.in === "finish"
             ? q(".draw .thrown")
-            : q(`[data-pile="${to.p}"] [data-tile-id="${id}"]`);
+            : q(`[data-pile="${to.p}"] [data-tile-id="${CSS.escape(id)}"]`);
         if (id !== drop) fly(fromRect, el, {});
       } else if (to.in === "meld") {
         const el =
-          q(`.melds [data-tile-id="${id}"]`) ?? q(`[data-meld="${to.m}"]`);
+          q(`.melds [data-tile-id="${CSS.escape(id)}"]`) ??
+          q(`[data-meld="${to.m}"]`);
         fly(fromRect, el, {
-          html: el?.matches(".tile") ? undefined : face(to.tile, true),
+          as: el?.matches(".tile") ? undefined : face(to.tile, true),
           delay: laid++ * 90,
         });
       }
@@ -452,7 +458,7 @@ export function useMoves() {
     const seen = new Set(prev.caught.map(([p, id]) => `${p}:${id}`));
     for (const [p, id] of last.current.caught) {
       if (seen.has(`${p}:${id}`)) continue;
-      const tile = q(`.discardPile [data-tile-id="${id}"]`);
+      const tile = q(`.discardPile [data-tile-id="${CSS.escape(id)}"]`);
       const from = next.players.find((x) =>
         x.discardPile.some((y) => y.id === id),
       );

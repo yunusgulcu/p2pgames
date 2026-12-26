@@ -3382,6 +3382,53 @@ test("another player's move flies across the table", async ({ page }) => {
   await expect.poll(flights).toBeGreaterThan(before);
 });
 
+// a tile is whatever another page wrote: its rank is shown as text, lying
+// on the table and flying across it
+test("markup a changed page writes as a tile's rank is never drawn as markup", async ({
+  page,
+  browser,
+}) => {
+  const room = await sitDown(page);
+  const guest = await (await browser.newContext()).newPage();
+  await sitDown(guest, { room, name: "Efe", sit: false });
+  await arrived(guest);
+  await table(page, "start", 4);
+  await table(page, "play", 1); // my discard
+  const MARKUP = '<img src="x" onerror="window.drawn = 1">';
+  await page.evaluate((rank) => {
+    const s = window.okey.get();
+    const players = s.players.map((p, i) =>
+      i ? p : { ...p, discardPile: [{ ...p.discardPile[0], rank }] },
+    );
+    window.okey.set({ ...s, players });
+  }, MARKUP);
+  for (const p of [page, guest])
+    await expect(p.locator(".tile .rank", { hasText: MARKUP })).toBeVisible(
+      NET,
+    );
+  // and the third seat takes it, the tile flying there face up
+  const flights = (p) => p.evaluate(() => window.okeyFlights ?? 0);
+  const before = [await flights(page), await flights(guest)];
+  await page.evaluate(() => {
+    const s = window.okey.get();
+    const [tile] = s.players[0].discardPile;
+    const players = s.players.map((p, i) =>
+      i === 0
+        ? { ...p, discardPile: [] }
+        : i === 2
+          ? { ...p, hand: [...p.hand, tile] }
+          : p,
+    );
+    window.okey.set({ ...s, players });
+  });
+  for (const [i, p] of [page, guest].entries()) {
+    await expect.poll(() => flights(p), NET).toBeGreaterThan(before[i]);
+    await expect(p.locator(".flights > *")).toHaveCount(0);
+    expect(await p.evaluate(() => window.drawn)).toBeUndefined();
+    await expect(p.locator('img[src="x"]')).toHaveCount(0);
+  }
+});
+
 test("tiles taken out of turn fly into their slots on my rack", async ({
   page,
 }) => {
