@@ -1,0 +1,54 @@
+/* The dealer's side of a big 21 table (House.jsx): its tray, its shoe and
+   the felt's print, laid along the table's straight side */
+.to-house {
+  grid-area: 1 / 1;
+  align-self: start;
+  width: var(--arc-inside);
+  height: auto;
+  margin-top: var(--arc-house);
+  pointer-events: none;
+}
+
+.to-print text {
+  fill: #e8c66a;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: var(--to-print);
+  font-weight: 700;
+  letter-spacing: var(--to-print-apart);
+  text-anchor: middle;
+}
+
+.to-print .small text {
+  fill: var(--paper);
+  font-size: var(--to-print-small);
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+/* clear of the chips to bet with, there first */
+.tb-middle:has(.to-circle) .to-print {
+  display: none;
+}
+
+/* a seat's bet, in its circle on the felt, lit on their turn */
+.to-spot {
+  display: grid;
+  place-items: center;
+  width: var(--to-spot);
+  height: var(--to-spot-tall);
+  border: var(--drop-line) solid var(--shine-4);
+  border-radius: 50%;
+  background: var(--shade-1);
+}
+
+.to-spot.now {
+  border-color: var(--yellow);
+  box-shadow: var(--turn-glow);
+}
+
+/* a laptop's low window has no room for the print between the hands */
+@container (max-height: 720px) {
+  .to-print {
+    display: none;
+  }
+}

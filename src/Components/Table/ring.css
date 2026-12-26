@@ -1,0 +1,81 @@
+/* The players round a whole table (Around.jsx's `ring`, on a big screen),
+   your hand under it. Where they are is in ring.float.css. */
+.ring > .tb-middle::before {
+  grid-area: 1 / 1;
+  align-self: start;
+  width: var(--ring-wide);
+  height: var(--ring-tall);
+  margin-top: var(--ring-top);
+  border-radius: var(--pill);
+}
+
+.tb-around.ring > .tb-seats {
+  place-self: start center;
+  width: var(--ring-wide);
+  height: var(--ring-tall);
+  margin-top: var(--ring-top);
+}
+
+.ring .tb-lobby {
+  align-self: start;
+  margin-top: var(--ring-lobby);
+}
+
+/* a hand's row, and the buttons', whether there's one or not */
+.ring .cd-felt {
+  grid-template-rows: var(--ring-over) var(--ring-hand) var(--ring-acts);
+}
+
+.ring .py-felt {
+  grid-template-rows: var(--ring-over) var(--ring-hand);
+}
+
+.ring .cd-felt > .cd-acts {
+  grid-row: 3;
+}
+
+/* what's on it, in the middle, clear of the seats' own */
+.ring :is(.cd-top, .py-piles) {
+  width: var(--ring-in);
+  margin: var(--ring-clear) 0 var(--ring-clear-low);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* whose turn, over the end of a long hand */
+.tb-around.ring > .tb-side {
+  max-width: var(--ring-side);
+  margin-bottom: var(--ring-side-up);
+  padding: 0 var(--g4) 0 0;
+}
+
+/* what a seat has before it: its hand held, its bet, what it's played */
+.tb-before {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--g3);
+}
+
+.tb-before.left {
+  flex-direction: row;
+}
+
+.tb-before.right {
+  flex-direction: row-reverse;
+}
+
+/* a hand held takes the room it's fanned over (Deck.jsx) */
+.tb-before .cd-fan {
+  width: var(--fan-wide);
+}
+
+/* a laptop's low window: side by side across from you, for the height */
+@container (max-height: 720px) {
+  .tb-before.top {
+    flex-direction: row;
+  }
+}

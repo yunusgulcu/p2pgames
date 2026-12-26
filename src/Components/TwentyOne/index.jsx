@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useKey } from "../../hooks/useKey";
 import { useHeard, useRoundEnd, useTable } from "../Table";
-import { SIX, nameAt, saysOf } from "../Table/Around";
+import { SIX, saysOf } from "../Table/Around";
 import Round from "../Table/Round";
-import { Chip, Chips } from "../Table/Chips";
+import { Chip, Chips, Stack } from "../Table/Chips";
 import { useCardSounds } from "../Cards/sounds";
+import { useBig } from "../Okey/constants";
 import Felt, { Row } from "../Cards/Felt";
 import { sheetOf } from "../PisYedili";
 import { t } from "../../i18n";
 import bot from "./bot";
+import House from "./House";
 import {
   LEAST,
   ROUNDS,
@@ -38,7 +40,7 @@ const said = (cards) => {
 
 // a hand on the table, its bet and count, and once the round's over what
 // came of it
-function Hand({ hand, name, over, ...props }) {
+function Hand({ hand, over, plain, ...props }) {
   const { cards, bet: chips, pays } = hand;
   const { total } = countOf(cards);
   const [good, word] = !over
@@ -51,14 +53,17 @@ function Hand({ hand, name, over, ...props }) {
   return (
     <Row cards={cards} face={faceOf} {...props}>
       <span className="to-word">
-        {name && <span className="to-name">{name}</span>}
         <span>
           {isBlackjack(hand)
             ? t("Blackjack")
             : total > 21
               ? t("Over 21")
               : said(cards)}{" "}
-          {word ? <b className={good}>{word}</b> : <Chips n={chips} />}
+          {word ? (
+            <b className={good}>{word}</b>
+          ) : (
+            !plain && <Chips n={chips} />
+          )}
         </span>
       </span>
     </Row>
@@ -66,7 +71,8 @@ function Hand({ hand, name, over, ...props }) {
 }
 
 // your bet in its circle, chip by chip, last round's to begin with
-function Bet({ game, seat, act }) {
+function Bet({ game, seat, act, children }) {
+  const big = useBig();
   const most = game.score[seat];
   const [chips, setChips] = useState(() =>
     Math.min(most, game.was[seat] ?? 50),
@@ -74,9 +80,22 @@ function Bet({ game, seat, act }) {
   const go = () => act(bet(game, seat, chips));
   useKey("enter", chips >= LEAST && go);
   return (
-    <>
+    <Felt
+      acts={
+        <>
+          <button disabled={!chips} onClick={() => setChips(0)}>
+            {t("Clear")}
+          </button>
+          <button className="main" disabled={chips < LEAST} onClick={go}>
+            {t(`Bet ${chips}`)}
+            <kbd>⏎</kbd>
+          </button>
+        </>
+      }
+    >
+      {children}
       <span className="to-circle">
-        <Chips n={chips} />
+        {big ? <Stack n={chips} /> : <Chips n={chips} />}
       </span>
       <div className="cd-acts">
         {BETS.map((n) => (
@@ -88,22 +107,13 @@ function Bet({ game, seat, act }) {
           />
         ))}
       </div>
-      <div className="cd-acts">
-        <button disabled={!chips} onClick={() => setChips(0)}>
-          {t("Clear")}
-        </button>
-        <button className="main" disabled={chips < LEAST} onClick={go}>
-          {t(`Bet ${chips}`)}
-          <kbd>⏎</kbd>
-        </button>
-      </div>
-    </>
+    </Felt>
   );
 }
 
 function Middle({ table }) {
   const { game, mine, act } = table;
-  const { phase, hands, dealer, turn, at, bets, players } = game;
+  const { phase, dealer, turn, players } = game;
   const me = mine.find((s) => players[s]);
   const yours = me !== undefined && turn === me;
   const playing = yours && phase === "play";
@@ -113,7 +123,6 @@ function Middle({ table }) {
   useKey("s", playing && go(stand));
   useKey("d", playing && canDouble(game, me) && go(double));
   useKey("p", playing && canSplit(game, me) && go(split));
-  const others = hands.flatMap((h, s) => (h && s !== me ? [s] : []));
   const acts = playing ? (
     <>
       <button className="main" onClick={go(hit)}>
@@ -136,71 +145,88 @@ function Middle({ table }) {
       )}
     </>
   ) : null;
+  if (phase === "bet") {
+    const round = (
+      <span className="cd-pill">
+        {t(`Round ${game.round} of ${game.rounds}`)}
+      </span>
+    );
+    return yours ? (
+      <Bet key={game.round} game={game} seat={me} act={act}>
+        {round}
+      </Bet>
+    ) : (
+      <Felt>{round}</Felt>
+    );
+  }
   return (
     <Felt acts={acts}>
-      {phase === "bet" ? (
-        <>
-          <span className="cd-pill">
-            {t(`Round ${game.round} of ${game.rounds}`)}
-          </span>
-          <span className="cd-word to-bets">
-            {players.map(
-              (id, s) =>
-                id &&
-                bets[s] && (
-                  <span key={s}>
-                    {nameAt(table, s)} <Chips n={bets[s]} />
-                  </span>
-                ),
-            )}
-          </span>
-          {yours && <Bet key={game.round} game={game} seat={me} act={act} />}
-        </>
-      ) : (
-        <>
-          <Row
-            className="to-row"
-            small
-            face={faceOf}
-            cards={over ? dealer : dealer.slice(0, 1)}
-            down={over ? 0 : 1}
-          >
-            {t("The dealer")}{" "}
-            {isBlackjack({ cards: dealer }) && over
-              ? t("Blackjack")
-              : said(over ? dealer : dealer.slice(0, 1))}
-          </Row>
-          {others.length > 0 && (
-            <div className="cd-line to-others">
-              {others.flatMap((s) =>
-                hands[s].map((hand, i) => (
-                  <Hand
-                    key={`${s}-${i}`}
-                    small
-                    hand={hand}
-                    over={over}
-                    name={nameAt(table, s)}
-                    lit={!over && turn === s && at === i}
-                  />
-                )),
-              )}
-            </div>
-          )}
-          {me !== undefined && hands[me] && (
-            <div className="cd-line to-own">
-              {hands[me].map((hand, i) => (
-                <Hand
-                  key={i}
-                  hand={hand}
-                  over={over}
-                  lit={playing && at === i}
-                />
-              ))}
-            </div>
-          )}
-        </>
-      )}
+      <Row
+        className="to-row"
+        small
+        face={faceOf}
+        cards={over ? dealer : dealer.slice(0, 1)}
+        down={over ? 0 : 1}
+      >
+        {t("The dealer")}{" "}
+        {isBlackjack({ cards: dealer }) && over
+          ? t("Blackjack")
+          : said(over ? dealer : dealer.slice(0, 1))}
+      </Row>
     </Felt>
+  );
+}
+
+// what's on the table before a seat: their hand, two once split, or the bet
+// they've put down; on a big one that's in its circle over the hand
+function Before({ table, seat }) {
+  const { phase, hands, bets, turn } = table.game;
+  const big = useBig();
+  const over = phase === "over";
+  if (big) {
+    const all = hands[seat]?.reduce((n, hand) => n + hand.bet, 0);
+    const chips = phase === "bet" ? bets[seat] : over ? 0 : all;
+    return (
+      <>
+        {!over && (
+          <span className={`to-spot${turn === seat ? " now" : ""}`}>
+            {chips > 0 && <Stack n={chips} />}
+          </span>
+        )}
+        {phase !== "bet" && <Hands table={table} seat={seat} plain />}
+      </>
+    );
+  }
+  if (phase === "bet")
+    return (
+      bets[seat] && (
+        <span className="cd-word to-bet">
+          <Chips n={bets[seat]} />
+        </span>
+      )
+    );
+  return <Hands table={table} seat={seat} />;
+}
+
+function Hands({ table, seat, plain }) {
+  const { phase, hands, turn, at } = table.game;
+  const over = phase === "over";
+  const own = table.mine.includes(seat);
+  return (
+    hands[seat] && (
+      <div className={`to-hands${own ? " own" : ""}`}>
+        {hands[seat].map((hand, i) => (
+          <Hand
+            key={i}
+            small={!own}
+            hand={hand}
+            plain={plain}
+            over={over}
+            lit={!over && turn === seat && at === i}
+          />
+        ))}
+      </div>
+    )
   );
 }
 
@@ -211,6 +237,7 @@ export default function TwentyOne() {
     hand: {
       over: (s) => s.phase === "over" && s.turn !== null,
       next: betNext,
+      after: () => 6000,
     },
     lobby: true,
     min: 1,
@@ -237,10 +264,12 @@ export default function TwentyOne() {
     sound.put,
   );
   const lost = game?.winners?.length === 0;
+  const big = useBig();
   return (
     <Round
       table={table}
       draws={{ area: ".cd-felt" }}
+      arc={(s) => game && <Before table={table} seat={s} />}
       says={
         lost
           ? t("The dealer wins!")
@@ -267,6 +296,7 @@ export default function TwentyOne() {
         )
       }
     >
+      {big && <House />}
       {game && <Middle table={table} />}
     </Round>
   );

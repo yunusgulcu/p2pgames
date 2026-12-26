@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useDismiss, useKey } from "../../hooks/useKey";
-import { useMedia, useUpright } from "../Okey/constants";
+import { useBig, useMedia, useUpright } from "../Okey/constants";
 import {
   Table,
   tell,
@@ -15,7 +15,7 @@ import NextTap from "../Table/NextTap";
 import Spot, { useBoardKeys } from "../Table/Spot";
 import Start from "../Table/Start";
 import { Card, Suit } from "../Cards/Card";
-import { Deck } from "../Cards/Deck";
+import { Deck, Fan } from "../Cards/Deck";
 import { usePick } from "../Cards/pick";
 import { useCardSounds } from "../Cards/sounds";
 import Layer from "../Layer";
@@ -42,6 +42,8 @@ import "./pisyedili.float.css";
 // a big screen
 const ACROSS = 7;
 const WIDE = 13;
+// at a big table, in one row, closer the more there are
+const ROW = 24;
 
 // The score sheet: a row a round, what each was left with
 export function sheetOf({ players, rows, score }, best) {
@@ -114,7 +116,12 @@ function Felt({ table }) {
   const take = () => yours && act(draw(game, me));
   useKey("d", yours && take);
   useBoardKeys(open, hand[0] ?? "deck");
-  const most = useMedia("(max-width: 1100px)") ? ACROSS : WIDE;
+  const small = useMedia("(max-width: 1100px)");
+  const most = useBig()
+    ? Math.min(Math.max(hand.length, 2), ROW)
+    : small
+      ? ACROSS
+      : WIDE;
   const inIt = game.players.filter(Boolean).length;
   const top = pile.at(-1);
   // the way round: down the list of the players or up it, along it upright
@@ -266,7 +273,15 @@ export default function PisYedili() {
       }
     >
       {(plate) => (
-        <Around table={table} plate={plate} playing={playing} counts>
+        <Around
+          table={table}
+          plate={plate}
+          playing={playing}
+          counts
+          ring={(s) =>
+            !mine.includes(s) && <Fan n={game?.hands[s]?.length ?? 0} />
+          }
+        >
           <div className="tb-middle" data-hint="" data-felt="">
             {game ? (
               <Felt table={table} />

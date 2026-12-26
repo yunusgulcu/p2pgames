@@ -17,6 +17,10 @@ export default function Round({
   colours,
   counts,
   bare,
+  arc,
+  ring,
+  clockwise,
+  acts,
   rest = table.game?.phase === "over",
   children,
   ...props
@@ -39,6 +43,10 @@ export default function Round({
           colours={colours}
           counts={counts}
           bare={bare}
+          arc={arc}
+          ring={ring}
+          clockwise={clockwise}
+          acts={acts}
           playing={!!game && mine.some((s) => game.players[s])}
         >
           <div className="tb-middle" data-hint="" data-felt="">

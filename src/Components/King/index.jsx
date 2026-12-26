@@ -1,10 +1,12 @@
 import { tell, useHeard, useRoundEnd, useTable } from "../Table";
-import { SIX, brought, nameAt, saysOf } from "../Table/Around";
+import { SIX, brought, held, nameAt, saysOf } from "../Table/Around";
 import Round from "../Table/Round";
 import { useBoardKeys } from "../Table/Spot";
 import { Card, Suit } from "../Cards/Card";
+import { useBig } from "../Okey/constants";
 import { usePick } from "../Cards/pick";
 import { useCardSounds } from "../Cards/sounds";
+import { Fan } from "../Cards/Deck";
 import Felt from "../Cards/Felt";
 import { t } from "../../i18n";
 import bot from "./bot";
@@ -84,9 +86,42 @@ function Calls({ game, seat, onPick }) {
   );
 }
 
+// the trick as it's seen: the one just taken stays up a moment, its taker's
+// card lit
+const trickOf = ({ game, showing }) => {
+  const done = (showing && game.last.kind === "trick") || game.phase === "over";
+  return {
+    cards: done ? (game.lastTrick?.cards ?? []) : game.trick,
+    by: done ? game.lastTrick?.by : undefined,
+  };
+};
+
+// what's on a big table before a seat: their hand held, the card they've
+// played
+function Before({ table, seat }) {
+  const { game, mine } = table;
+  // the hands to name take the middle
+  if (game.phase === "call") return null;
+  const { cards, by } = trickOf(table);
+  const played = cards.find((p) => p.seat === seat);
+  return (
+    <>
+      {!mine.includes(seat) && <Fan n={game.hands[seat]?.length ?? 0} />}
+      <span className={`cd-row small${by === seat ? " lit" : ""}`}>
+        {played ? (
+          <Card card={played.card} className="cd-in" />
+        ) : (
+          <span className="cd-slot" />
+        )}
+      </span>
+    </>
+  );
+}
+
 function Middle({ table }) {
   const { game, mine, act, showing, watch } = table;
-  const { hands, trick, lastTrick, last, turn, phase, call, taken } = game;
+  const { hands, last, turn, phase, call, taken } = game;
+  const big = useBig();
   const me = mine[0];
   const open = me !== undefined && phase === "play";
   const yours = open && turn === me && !showing;
@@ -106,9 +141,7 @@ function Middle({ table }) {
   });
   const hand = hands[me ?? watch.seat] ?? [];
   useBoardKeys(open, hand[0]);
-  // the trick just taken stays up a moment, its taker's card lit
-  const done = (showing && last.kind === "trick") || phase === "over";
-  const cards = done ? (lastTrick?.cards ?? []) : trick;
+  const { cards, by } = trickOf(table);
   // round the table from your own seat, yours the first
   const from = me ?? 0;
   const naming = phase === "call" && turn === me;
@@ -130,16 +163,13 @@ function Middle({ table }) {
       </span>
       {naming ? (
         <Calls game={game} seat={me} onPick={(c) => act(name(game, me, c))} />
-      ) : (
+      ) : big ? null : (
         <div className="kg-trick">
           {[0, 1, 2, 3].map((i) => {
             const seat = (from + i) % 4;
             const played = cards.find((p) => p.seat === seat);
             return (
-              <span
-                key={seat}
-                className={`cd-row${done && lastTrick?.by === seat ? " lit" : ""}`}
-              >
+              <span key={seat} className={`cd-row${by === seat ? " lit" : ""}`}>
                 {played ? (
                   <Card card={played.card} className="cd-in" />
                 ) : (
@@ -170,6 +200,7 @@ export default function King() {
     shows: (last) => (last.kind === "trick" ? TRICK_MS : 0),
   });
   const { game, mine } = table;
+  const big = useBig();
   const sound = useCardSounds();
   const roundEnd = useRoundEnd();
   useHeard(
@@ -194,7 +225,15 @@ export default function King() {
       draws={{ area: ".cd-felt" }}
       tips={game?.phase === "play" ? ["ahead"] : []}
       says={round && !game.winners ? t("The hand's over") : saysOf(table)}
-      info={(s) => round && brought(round.points[s])}
+      ring={(s) => game && <Before table={table} seat={s} />}
+      info={(s) =>
+        round
+          ? brought(round.points[s])
+          : big &&
+            game &&
+            game.phase !== "call" &&
+            held(game.taken[s], t("Tricks taken"))
+      }
       sheet={
         game && {
           rows: game.rows.map(({ call, points }, i) => ({

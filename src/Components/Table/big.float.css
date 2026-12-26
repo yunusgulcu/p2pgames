@@ -1,0 +1,6 @@
+/* whose turn, and the next game's tap: over the felt, whose box is all the
+   room (big.css) */
+.big > .tb-side {
+  position: relative;
+  z-index: 1;
+}

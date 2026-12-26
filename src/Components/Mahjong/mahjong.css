@@ -143,3 +143,19 @@
     animation: none;
   }
 }
+
+/* a big table's (Table/ring.css) */
+.ring .mj-river {
+  max-width: 100%;
+}
+
+.tb-before .mj-laid {
+  --cw: var(--mj-small);
+
+  max-width: var(--ring-laid);
+}
+
+.tb-before:is(.top, .me) .mj-laid {
+  flex-wrap: nowrap;
+  max-width: none;
+}

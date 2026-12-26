@@ -3,7 +3,7 @@ import { useKey } from "../../hooks/useKey";
 import { t } from "../../i18n";
 import { useCardSounds } from "../Cards/sounds";
 import Felt from "../Cards/Felt";
-import { seatColors } from "../Okey/constants";
+import { seatColors, useBig } from "../Okey/constants";
 import { useHeard, useRoundEnd, useTable, useTok } from "../Table";
 import { SIX, brought, nameAt } from "../Table/Around";
 import { tint } from "../Table/Face";
@@ -85,11 +85,25 @@ function Won({ table, row }) {
   );
 }
 
-// The middle: what each has laid down, the tiles thrown in the order they
+// what a seat has laid down
+const Laid = ({ table, seat }) =>
+  table.game.melds[seat].length > 0 && (
+    <span
+      className="mj-laid"
+      style={{ "--seat": seatColors[tint(seat)] }}
+      title={table.seats[seat] && nameAt(table, seat)}
+    >
+      {table.game.melds[seat].map((m) => (
+        <Tiles key={m.at} tiles={m.tiles} down={m.hidden} />
+      ))}
+    </span>
+  );
+
+// The middle: what each has laid down (on a big table, before them), the tiles thrown in the order they
 // were, the last one, which may be claimed, larger; your hand under them
 function Board({ table }) {
-  const { game, mine, act, seats, check } = table;
-  const { hands, melds, river, phase, turn, wall, asked, drawn } = game;
+  const { game, mine, act, check } = table;
+  const { hands, river, phase, turn, wall, asked, drawn } = game;
   const me = mine[0];
   const viewer = me ?? table.watch.seat;
   const hand = hands[viewer] ?? [];
@@ -147,6 +161,7 @@ function Board({ table }) {
     },
   ].filter(Boolean);
   const over = phase === "over";
+  const big = useBig();
   // those with something laid down, from whoever's after you
   const order = [1, 2, 3, 0].map((k) => ((viewer ?? 0) + k) % 4);
   const last = asked?.tile ?? river.at(-1)?.tile;
@@ -168,23 +183,11 @@ function Board({ table }) {
         )
       }
     >
-      {!over && (
+      {!over && !big && (
         <div className="mj-line">
-          {order.map(
-            (s) =>
-              melds[s].length > 0 && (
-                <span
-                  key={s}
-                  className="mj-laid"
-                  style={{ "--seat": seatColors[tint(s)] }}
-                  title={seats[s] && nameAt(table, s)}
-                >
-                  {melds[s].map((m) => (
-                    <Tiles key={m.at} tiles={m.tiles} down={m.hidden} />
-                  ))}
-                </span>
-              ),
-          )}
+          {order.map((s) => (
+            <Laid key={s} table={table} seat={s} />
+          ))}
         </div>
       )}
       {over ? (
@@ -260,6 +263,8 @@ export default function Mahjong() {
     <Round
       table={table}
       colours
+      ring={(s) => game && !over && <Laid table={table} seat={s} />}
+      acts
       draws={{ area: ".cd-felt" }}
       says={
         over && game.turn !== null

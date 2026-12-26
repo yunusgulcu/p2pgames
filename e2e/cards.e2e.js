@@ -1,5 +1,5 @@
 import { expect, test } from "./test";
-import { NET, NEXT, START, around, setState, stateOf } from "./seats";
+import { NET, NEXT, START, around, setState, settings, stateOf } from "./seats";
 
 // The card tables with no file of their own, and Mahjong, whose tiles are
 // held as cards are: each one's buttons and hand at every size
@@ -218,4 +218,59 @@ test("mahjong: a tile thrown, one claimed, a hand won against bots @sizes", asyn
     .toMatchObject({ by: 0 });
   await page.getByRole("button", { name: NEXT_ROUND }).click();
   await expect.poll(async () => (await state()).hand).toBe(2);
+});
+
+test("21 and poker: the next round comes by itself, but not once that's off in Settings", async ({
+  browser,
+}, info) => {
+  // round the arc in turn, yours in its middle
+  const [page] = await around(browser, info, "twentyone", { bots: 2 });
+  const plates = await page
+    .locator(".tb-seat .tb-plate")
+    .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().toJSON()));
+  expect(plates).toHaveLength(3);
+  const [mine, next, last] = plates;
+  expect(next.x).toBeLessThan(mine.x);
+  expect(last.x).toBeGreaterThan(mine.x);
+  expect(next.y).toBeLessThan(mine.y);
+
+  await page.evaluate(() => sessionStorage.setItem("autoNext", "1"));
+  const state = (key) => async () => (await stateOf(page, "twentyone"))?.[key];
+  const over = () =>
+    setState(page, "twentyone", {
+      phase: "over",
+      turn: 0,
+      hands: [[{ cards: cards("5♠ 7♦"), bet: 50, pays: 0 }], ...EMPTY],
+      dealer: cards("10♠ 7♣"),
+      rows: [{ points: [-50, 0, 0, 0, 0, 0] }],
+    });
+  await over();
+  await expect(page.locator(".tb-rest")).toBeVisible();
+  await expect.poll(state("round"), { timeout: 9000 }).toBe(2);
+  await settings(page);
+  await page
+    .getByLabel(/^(Next round starts by itself|Sonraki el kendiliğinden)/)
+    .uncheck();
+  await page.keyboard.press("Escape");
+  await over();
+  await expect(page.getByRole("button", { name: NEXT_ROUND })).toBeVisible();
+  await expect(page.locator(".tb-rest")).toHaveCount(0);
+  await page.waitForTimeout(6500);
+  expect(await state("round")()).toBe(2);
+});
+
+test("poker: what you're in for is what you've put in over the whole hand", async ({
+  browser,
+}, info) => {
+  const [page] = await around(browser, info, "poker", { bots: 1 });
+  await setState(page, "poker", {
+    put: [120, 120, 0, 0, 0, 0],
+    bets: [0, 0, 0, 0, 0, 0],
+    board: cards("5♠ 7♦ 9♣"),
+    phase: "play",
+    turn: 0,
+  });
+  await expect(
+    page.getByText(/^(You're in for|Bu elde koyduğun)\s+120$/),
+  ).toBeVisible();
 });

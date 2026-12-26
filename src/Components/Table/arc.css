@@ -1,0 +1,133 @@
+/* The players round a half-moon table, the dealer across from them
+   (Around.jsx's `arc`): each's plate at its rail and what's before them
+   over it. Where they are is in arc.float.css. */
+.tb-around.arc:has(> .tb-middle) {
+  grid-template-columns: minmax(0, 1fr) var(--py-beside);
+}
+
+.arc > :is(.tb-seats, .tb-middle) {
+  grid-area: 1 / 1;
+}
+
+/* the table: straight along the dealer's side, a rail round the rest */
+.arc > .tb-middle::before {
+  content: "";
+  grid-area: 1 / 1;
+  align-self: start;
+  width: var(--arc-table);
+  height: var(--arc-tall);
+  border: var(--arc-rail) solid #5a3318;
+  border-top-width: 0;
+  border-radius: 0 0 50% 50% / 0 0 var(--arc-round) var(--arc-round);
+  background: radial-gradient(
+    ellipse at 50% 20%,
+    var(--shine-1),
+    var(--shade-1)
+  );
+  box-shadow: var(--cd-sunk);
+}
+
+.arc .cd-felt {
+  grid-template-rows: minmax(0, 1fr) var(--arc-acts);
+}
+
+/* its own table's, not the round one within the felt */
+.arc .cd-top {
+  justify-content: start;
+  width: 100%;
+  margin: 0;
+  padding-top: var(--arc-top);
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Start, or what it waits for, clear of the seats */
+.arc .tb-lobby {
+  align-self: start;
+  margin-top: var(--arc-lobby);
+}
+
+.arc > .tb-seats {
+  display: block;
+  padding: 0;
+}
+
+.arc .tb-seat {
+  display: grid;
+  justify-items: center;
+  gap: var(--wt-pad);
+  width: max-content;
+}
+
+.arc .tb-seat .tb-plate {
+  width: var(--arc-plate);
+  height: var(--arc-plate-tall);
+  background: var(--arc-name);
+}
+
+/* on a small screen the name over the chips, no face */
+@media (max-width: 1100px) {
+  .arc .tb-seat .tb-plate {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding: 0 var(--tb-gap-up);
+    line-height: 1.2;
+  }
+
+  .arc .tb-seat .tb-plate:has(.tb-sit, .tb-bot) {
+    flex-flow: row wrap;
+    height: auto;
+    min-height: var(--arc-plate-tall);
+  }
+
+  .arc .tb-seat .tb-plate :is(.tb-mark, .name.empty) {
+    display: none;
+  }
+
+  .arc .tb-seat .name {
+    max-width: 100%;
+    font-size: var(--tb-seat-name);
+  }
+
+  .arc .tb-seat .tb-points {
+    margin: 0;
+  }
+}
+
+@media (orientation: portrait) {
+  .tb-around.arc:has(> .tb-middle) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .arc {
+    --arc-deep: var(--arc-deep-up);
+    --arc-plate: var(--arc-plate-up);
+  }
+}
+
+/* in full on a big screen (big.css), a rail along the dealer's side too */
+.arc.big > .tb-middle::before {
+  width: var(--arc-wide);
+  height: var(--arc-tall);
+  margin-top: var(--arc-top);
+  border-top-width: var(--rail);
+  border-radius: var(--arc-corner) var(--arc-corner) 50% 50% / var(--arc-corner)
+    var(--arc-corner) var(--arc-round) var(--arc-round);
+}
+
+.arc.big > .tb-seats {
+  justify-self: center;
+  width: var(--arc-wide);
+}
+
+.arc.big .cd-top {
+  padding-top: var(--arc-dealer);
+}
+
+.arc.big .tb-seat .tb-plate {
+  width: max-content;
+  max-width: var(--arc-plate);
+}

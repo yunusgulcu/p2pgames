@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useKey } from "../../hooks/useKey";
+import { useBig } from "../Okey/constants";
 import { useHeard, useTable } from "../Table";
 import { SIX, nameAt, saysOf } from "../Table/Around";
 import Round from "../Table/Round";
-import { Chips } from "../Table/Chips";
+import { Chips, Stack } from "../Table/Chips";
 import { useCardSounds } from "../Cards/sounds";
+import { Fan } from "../Cards/Deck";
 import Felt, { Row } from "../Cards/Felt";
 import { sheetOf } from "../PisYedili";
 import { t } from "../../i18n";
@@ -94,25 +96,34 @@ function Acts({ game, seat, act }) {
 
 function Middle({ table }) {
   const { game, mine, act, watch } = table;
-  const { hands, board, phase, turn, result, folded, blinds } = game;
+  const { hands, board, phase, turn, result, folded, blinds, put } = game;
   const me = mine.find((s) => hands[s]);
   const own = hands[me ?? watch.seat];
   const yours = phase === "play" && turn === me && me !== undefined;
   const over = phase === "over";
   const shown = over ? result.shown : [];
+  const big = useBig();
   const pot = over ? result.won.reduce((a, b) => a + b, 0) : potOf(game);
   return (
     <Felt
-      cards={own && !shown.includes(me) ? own : []}
+      cards={own && (big || !shown.includes(me)) ? own : []}
       no={() => folded[me] ?? false}
       acts={yours && <Acts game={game} seat={me} act={act} />}
     >
       <span className="cd-pill">
-        {t("Pot")} <Chips n={pot} />
-        {!over && own && board.length > 0
-          ? ` · ${nameOf([...own, ...board])}`
-          : ` · ${t("Blinds")} ${blinds.join("/")}`}
+        {t("Pot")} {big ? <Stack n={pot} /> : <Chips n={pot} />}
+        <span>
+          {" · "}
+          {!over && own && board.length > 0
+            ? nameOf([...own, ...board])
+            : `${t("Blinds")} ${blinds.join("/")}`}
+        </span>
       </span>
+      {!over && me !== undefined && put[me] > 0 && (
+        <span className="cd-word">
+          {t("You're in for")} <Chips n={put[me]} />
+        </span>
+      )}
       <div className="pk-board">
         {[0, 1, 2, 3, 4].map((i) =>
           board[i] === undefined ? (
@@ -122,7 +133,7 @@ function Middle({ table }) {
           ),
         )}
       </div>
-      {over ? (
+      {big ? null : over ? (
         <div className="cd-line">
           {shown.length
             ? shown.map((s) => (
@@ -161,6 +172,34 @@ function Middle({ table }) {
   );
 }
 
+// what's on a big table before a seat: their cards, face down till they're
+// shown, and what they've put in this round of betting, or won
+function Before({ table, seat }) {
+  const { hands, folded, bets, phase, result, board } = table.game;
+  const over = phase === "over";
+  const won = over && result.won[seat];
+  if (!hands[seat]) return null;
+  const own = seat === (table.mine[0] ?? table.watch.seat);
+  return (
+    <>
+      {over && result.shown.includes(seat) ? (
+        <Row small={!own} cards={own ? [] : hands[seat]} lit={won > 0}>
+          <span className="pk-shown">
+            <span>{nameOf([...hands[seat], ...board])}</span>
+            {won > 0 && <b className="good">+{won}</b>}
+          </span>
+        </Row>
+      ) : (
+        <>
+          {!own && !folded[seat] && <Fan n={2} />}
+          {won > 0 && <b className="cd-pill good">+{won}</b>}
+        </>
+      )}
+      {!over && bets[seat] > 0 && <Stack n={bets[seat]} />}
+    </>
+  );
+}
+
 // The room's poker table, two to six players, from a player's Start.
 // Everyone's hand is in the room's state, shown only to its player.
 export default function Poker() {
@@ -168,6 +207,8 @@ export default function Poker() {
     hand: {
       over: (s) => s.phase === "over" && s.turn !== null,
       next: dealNext,
+      // the cards shown read, or a fold seen
+      after: (s) => (s.result.shown.length ? 7000 : 3500),
     },
     lobby: true,
     min: 2,
@@ -199,6 +240,9 @@ export default function Poker() {
     <Round
       table={table}
       draws={{ area: ".cd-felt" }}
+      ring={(s) => game && <Before table={table} seat={s} />}
+      clockwise
+      acts
       says={over ? t("The hand's over") : saysOf(table)}
       info={(s) =>
         game?.hands[s] && {

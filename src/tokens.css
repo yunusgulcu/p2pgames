@@ -876,12 +876,77 @@
   --ch-small: 14px;
   --ch-big: clamp(var(--tap), 9cqmin, 60px);
   --ch-edge: 3px;
+  /* a bet's piles on a big table: a chip, how far one's over the next, and
+     the room it takes there, the number by them */
+  --ch-disc: 28px;
+  --ch-up: -5px;
+  --ch-high: 5px;
+  --ch-lift: 0 2px 1px var(--shade-4), 0 0 0 1px var(--shade-3);
+  --ch-count: 17px;
   --ch-text: 15px;
   /* Poker (Poker/): the raise's slider and its shares of the pot */
   --pk-raise: 480px;
+  /* players round a half-moon table (Table/arc.css): a plate, how far up the
+     ends of the arc are, the buttons' row under it, the dealer's top, and the
+     table itself */
+  --arc-plate: min(170px, (100cqw - var(--py-beside)) / 6 - 6px);
+  --arc-plate-up: max(15cqw, 58px);
+  --arc-plate-tall: 44px;
+  --arc-acts: calc(var(--tap) + 16px);
+  --arc-deep: 60cqh;
+  --arc-deep-up: 44cqh;
+  --arc-top: var(--edge);
+  --arc-lobby: max(var(--strip), 20cqh);
+  --arc-table: 96%;
+  --arc-tall: calc(100% - var(--arc-acts) - 18px);
+  --arc-round: 72%;
+  --arc-rail: clamp(6px, 1.6cqmin, 16px);
+  --arc-name: rgba(16, 40, 14, 0.92);
+  /* a table in full on a big screen (Table/big.css): the room it's in, its
+     felt, its wooden rail and the padded leather round it, a plate and its
+     face on it, and the corner whose turn it is is said in */
+  --room: radial-gradient(
+    ellipse at 50% 40%,
+    #503a2b 0%,
+    #2c1e16 55%,
+    #150e0a 100%
+  );
+  --big-felt: radial-gradient(
+    ellipse at 50% 40%,
+    #2f8a4a 0%,
+    #1c6636 60%,
+    #114524 100%
+  );
+  --rail: 16px;
+  --rail-out: 64px 21px 21px;
+  --rail-wood: linear-gradient(
+    180deg,
+    #a9703a 0%,
+    #7a4a22 30%,
+    #5b3416 65%,
+    #8a5529 100%
+  );
+  --rail-light: radial-gradient(
+    ellipse at 50% 30%,
+    var(--shine-1),
+    transparent 60%
+  );
+  --rail-lift:
+    inset 0 4px 16px var(--shade-5), 0 0 0 2px #1a100a, 0 0 0 20px #2b2522,
+    0 0 0 21px #4a413c, 0 -1px 0 21px #6b5f58, 0 24px 50px 10px var(--shade-5);
+  --big-face: 50px;
+  --big-plate: 190px;
+  --big-plate-sit: 236px;
+  --big-name: #1d1512;
+  --big-side: 210px;
   /* 21 (TwentyOne/): the circle a bet goes in */
-  --to-over: calc(clamp(34px, min(11cqh, 9cqw), 88px) * -0.62);
-  --to-circle: clamp(76px, 24cqh, 170px);
+  --to-card: clamp(34px, min(11cqh, 6cqw), 80px);
+  --to-own: clamp(44px, min(14cqh, 7cqw), 88px);
+  /* its felt's print, in the drawing's own units */
+  --to-print: 34px;
+  --to-print-small: 17px;
+  --to-print-apart: 0.06em;
+  --to-circle: clamp(64px, 18cqh, 130px);
   --pk-part: 58px;
   --pk-slide: 60px;
   --pk-dealer: 18px;
@@ -1638,8 +1703,91 @@
   --cd-under: calc(max(0px, var(--cd-card) * 1.4 - var(--cd-rows)) + 4px);
 }
 
-.cd-felt :is(.cd-cards, .cd-slot) {
+/* A half-moon table in full (Table/arc.css): 21's felt, its rail, the plates
+   on it, and along the dealer's side the tray over their cards */
+.arc.big {
+  --big-felt: radial-gradient(
+    ellipse at 50% 30%,
+    #2a63ad 0%,
+    #1b4580 55%,
+    #102b55 100%
+  );
+  --arc-wide: min(100cqw - 330px, 150cqh);
+  --arc-inside: calc(var(--arc-wide) - 60px);
+  --arc-top: 56px;
+  --arc-house: calc(var(--arc-top) + var(--rail) + 6px);
+  --arc-dealer: calc(var(--arc-house) + var(--arc-wide) * 0.058 + 8px);
+  --arc-tall: calc(100cqh - var(--arc-acts) - var(--arc-top) - 22px);
+  --arc-corner: 70px;
+  --arc-in: -140px;
+  --arc-deep: calc(var(--arc-tall) * 0.7);
+  --arc-plate: min(var(--big-plate), var(--arc-wide) / 6 - 4px);
+  --arc-lobby: 46cqh;
+  --to-card: min(var(--arc-wide) * 0.075, 12cqh);
+  --to-own: min(var(--arc-wide) * 0.085, 14cqh);
+  --to-spot: 96px;
+  --to-spot-tall: 58px;
+}
+
+/* Players round a whole table on a big screen (Table/ring.css): the table,
+   your hand and its buttons under it, what's in the middle, clear of what's
+   before each seat, and how far out that is; whose turn it is, over the
+   hand's end */
+.ring {
+  --back: min(4.8cqh, 40px);
+  --om-card: min(10cqh, 88px);
+  --om-laid: calc(var(--ring-card) * 0.84 + 28px);
+  --ring-card: clamp(76px, 14cqh, 150px);
+  --ring-top: 48px;
+  --ring-under: 46px;
+  --ring-hand: calc(var(--ring-card) * 1.4 + 8px);
+  --ring-acts: 0px;
+  --ring-over: calc(100cqh - var(--ring-hand) - var(--ring-acts));
+  --ring-wide: min(100cqw - 250px, 178cqh);
+  --ring-tall: calc(var(--ring-over) - var(--ring-top) - var(--ring-under));
+  --ring-in: calc(var(--ring-wide) * 0.56);
+  --ring-clear: calc(var(--ring-top) + 60px);
+  --ring-clear-low: calc(var(--ring-under) + 60px);
+  --ring-lobby: calc(var(--ring-top) + var(--ring-tall) * 0.36);
+  --ring-before-y: 42%;
+  --ring-in-up: min(3.8cqh, 30px);
+  --ring-in-side: 84px;
+  --ring-side: 170px;
+  --ring-side-up: calc(var(--ring-hand) + var(--ring-acts) + 4px);
+  --ring-board: calc(var(--ring-card) * 0.74);
+  --ring-laid: calc(var(--ring-wide) * 0.2);
+}
+
+.ring.acts {
+  --ring-acts: calc(var(--tap) + 20px);
+}
+
+.ring .cd-felt {
+  --cd-card: var(--ring-card);
+  --cd-small: calc(var(--ring-card) * 0.6);
+}
+
+.ring .py-felt {
+  --py-card: var(--ring-card);
+}
+
+.arc.big .cd-felt {
+  --cd-small: min(var(--arc-wide) * 0.075, 104px);
+}
+
+.ring .tb-seats {
+  --cd-small: calc(var(--ring-card) * 0.54);
+  --mj-small: clamp(24px, 4.6cqh, 46px);
+}
+
+.tb-before .cd-fan {
+  --fan-wide: calc(var(--back) * var(--reach) * 2);
+}
+
+:is(.cd-felt, .tb-seats) :is(.cd-cards, .cd-slot) {
   --cd-high: calc(var(--cw) * 1.4);
+  --to-lap: calc(var(--cw) * -0.6);
+  --to-lap-more: calc(var(--cw) * -0.72);
 }
 
 /* Pişti's deck (Pisti/), as wide as the card lying across under it */

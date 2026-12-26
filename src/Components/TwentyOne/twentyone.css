@@ -5,21 +5,6 @@
   justify-items: center;
 }
 
-.to-name {
-  overflow: hidden;
-  max-width: var(--kg-name);
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.to-bets {
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--wt-pad) var(--tm-gap);
-  min-height: var(--ps-word);
-}
-
 .to-circle {
   display: grid;
   place-items: center;
@@ -32,44 +17,41 @@
   font-weight: 800;
 }
 
-/* a hand of more cards laid closer, each one's corner showing */
-.to-others .cd-card + .cd-card {
-  margin-left: calc(var(--cw) / -2);
+/* a bet put down, before the cards come */
+.to-bet {
+  padding: var(--wt-pad) var(--tm-gap);
+  border-radius: var(--pill);
+  background: var(--shade-4);
 }
 
-.to-own .cd-row:has(.cd-card:nth-child(4)) .cd-card + .cd-card {
-  margin-left: calc(var(--cw) / -2);
+/* a player's hand, or the two it's split into */
+.to-hands {
+  display: flex;
+  align-items: end;
 }
 
-/* a phone's side: the words beside the cards, for the height, and the
-   others in one row */
+.to-hands .cd-row {
+  --cw: var(--to-card);
+
+  padding: var(--hairline);
+}
+
+.to-hands.own .cd-row {
+  --cw: var(--to-own);
+}
+
+/* laid close, each card's corner showing */
+.to-hands .cd-card + .cd-card {
+  margin-left: var(--to-lap);
+}
+
+.to-hands .cd-cards:has(> :nth-child(5)) .cd-card + .cd-card {
+  margin-left: var(--to-lap-more);
+}
+
+/* a phone's side: the words beside the dealer's cards, for the height */
 @media (max-width: 1100px) and (orientation: landscape) {
-  .to-others {
-    flex-wrap: nowrap;
-    gap: 0;
-    width: 100%;
-  }
-
-  /* each its share of the row, its name cut to it */
-  .to-others .cd-row {
-    flex: 0 1 auto;
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-    padding: 0 var(--hairline);
-  }
-
-  .to-others .to-word {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: stretch;
-    max-width: 100%;
-  }
-
-  .to-others .cd-card + .cd-card {
-    margin-left: var(--to-over);
-  }
-
-  .to-row,
-  .to-own .cd-row {
+  .to-row {
     grid-auto-flow: column;
     align-items: center;
     gap: var(--apart);

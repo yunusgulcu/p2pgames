@@ -310,7 +310,7 @@ export default function Dominoes() {
       }
     >
       {(plate) => (
-        <Around table={table} plate={plate} playing={playing} counts>
+        <Around table={table} plate={plate} playing={playing} counts railed>
           {game ? (
             <Play table={table} />
           ) : (

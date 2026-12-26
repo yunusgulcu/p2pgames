@@ -1,0 +1,47 @@
+/* where each sits round the table (arc.js's ringOf), on its rail, and what's
+   before them, in from it; over the felt, which takes what isn't on a plate */
+.ring > .tb-seats {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ring .tb-seat .tb-plate,
+.tb-before {
+  --at-x: calc(50% + var(--x) * 50%);
+  --at-y: calc(50% + var(--y) * 50%);
+
+  position: absolute;
+  top: var(--at-y);
+  left: var(--at-x);
+  translate: -50% -50%;
+}
+
+.ring .tb-seat .tb-plate {
+  pointer-events: auto;
+}
+
+/* in from the plate, whatever its size */
+.tb-before.top {
+  top: calc(var(--at-y) + var(--ring-in-up));
+  translate: -50% 0;
+}
+
+.tb-before.me {
+  top: calc(var(--at-y) - var(--ring-in-up));
+  translate: -50% -100%;
+}
+
+.tb-before:is(.left, .right) {
+  top: calc(50% + var(--y) * var(--ring-before-y));
+}
+
+.tb-before.left {
+  left: calc(var(--at-x) + var(--ring-in-side));
+  translate: 0 -50%;
+}
+
+.tb-before.right {
+  left: calc(var(--at-x) - var(--ring-in-side));
+  translate: -100% -50%;
+}

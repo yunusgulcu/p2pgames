@@ -65,3 +65,20 @@
     flex: 1 1 var(--pk-slide);
   }
 }
+
+/* a big table's (Table/ring.css) */
+.ring .pk-board {
+  --cw: var(--ring-board);
+}
+
+.big .tb-plate:has(.pk-out) {
+  opacity: 1;
+  filter: grayscale(0.7) brightness(0.55);
+}
+
+/* across from you, beside their cards: the board's right under them */
+.tb-before.top .cd-row:has(.pk-shown) {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: var(--apart);
+}

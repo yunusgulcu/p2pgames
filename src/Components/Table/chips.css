@@ -42,3 +42,33 @@
     display: none;
   }
 }
+
+/* a bet in piles of chips, how many by them */
+.ch-stack {
+  display: flex;
+  align-items: center;
+  gap: var(--g3);
+  font-size: var(--ch-count);
+  text-shadow: var(--lift-1);
+}
+
+.ch-piles {
+  display: flex;
+  gap: var(--g1);
+}
+
+.ch-pile {
+  display: grid;
+  padding-top: calc(var(--n) * var(--ch-high));
+}
+
+.ch-disc {
+  grid-area: 1 / 1;
+  width: var(--ch-disc);
+  height: var(--ch-disc);
+  border: var(--ch-edge) dashed var(--paper);
+  border-radius: 50%;
+  background: var(--chip);
+  box-shadow: var(--ch-lift);
+  translate: 0 calc(var(--i) * var(--ch-up));
+}

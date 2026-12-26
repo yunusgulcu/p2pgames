@@ -1,0 +1,38 @@
+/* where each sits round the arc (arc.js), over the table and its felt, which
+   takes what isn't on a plate */
+.arc > .tb-seats {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.arc .tb-seat {
+  position: absolute;
+  bottom: calc(var(--arc-acts) + var(--up) * var(--arc-deep));
+  left: calc(50% + var(--x) * 50%);
+  translate: -50% 0;
+}
+
+/* what's before a seat at the side in over the table, not off the screen */
+.arc .tb-seat > :not(.tb-plate) {
+  translate: calc(var(--x) * (var(--arc-plate) / 2 - 50%)) 0;
+}
+
+.arc .tb-plate {
+  pointer-events: auto;
+}
+
+.arc.big .tb-seat > :not(.tb-plate) {
+  translate: calc(var(--x) * var(--up) * var(--arc-in)) 0;
+}
+
+@media (orientation: portrait) {
+  .arc .tb-seat {
+    bottom: calc(var(--arc-acts) + var(--uup) * var(--arc-deep));
+    left: calc(50% + var(--ux) * (50% - var(--arc-plate) / 2));
+  }
+
+  .arc .tb-seat > :not(.tb-plate) {
+    translate: calc(var(--ux) * (var(--arc-plate) / 2 - 50%)) 0;
+  }
+}

@@ -44,6 +44,13 @@ export const seatColors = {
 export const UPRIGHT = "(orientation: portrait) and (max-width: 1100px)";
 export const useUpright = () => useMedia(UPRIGHT);
 
+// a screen with room for a table in full: its rail, the seats round it, each
+// hand and bet before them (Table/big.css); smaller ones have the simple one
+export const useBig = () =>
+  useMedia(
+    "(min-width: 1101px) and (min-height: 600px) and (orientation: landscape)",
+  );
+
 // whether the screen is as a CSS media query says, now and as it changes
 export const useMedia = (query) =>
   useSyncExternalStore(

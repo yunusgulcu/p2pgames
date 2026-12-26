@@ -5,6 +5,7 @@ import { useBoardKeys } from "../Table/Spot";
 import { Card } from "../Cards/Card";
 import { usePick } from "../Cards/pick";
 import { useCardSounds } from "../Cards/sounds";
+import { Fan } from "../Cards/Deck";
 import Felt, { Row } from "../Cards/Felt";
 import { sheetOf } from "../PisYedili";
 import { useWake } from "../../hooks/useWake";
@@ -145,6 +146,7 @@ export default function Pisti() {
     <Round
       table={table}
       counts
+      ring={(s) => !mine.includes(s) && <Fan n={game?.hands[s]?.length ?? 0} />}
       draws={{ area: ".cd-felt" }}
       tips={game?.phase === "play" ? ["ahead"] : []}
       says={round && !game.winners ? t("The deal's over") : saysOf(table)}

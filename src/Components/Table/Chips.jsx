@@ -10,6 +10,39 @@ export const Chips = ({ n }) => (
   </span>
 );
 
+// so many in a bet on a big table: piles of each worth, the largest first,
+// what's under the smallest left to the number by them
+const PILE = 5;
+export function Stack({ n }) {
+  let left = n;
+  const piles = Object.keys(COLORS)
+    .map(Number)
+    .sort((a, b) => b - a)
+    .flatMap((worth) => {
+      const many = Math.floor(left / worth);
+      left -= many * worth;
+      return many ? [{ worth, many: Math.min(many, PILE) }] : [];
+    });
+  return (
+    <span className="ch-stack">
+      <span className="ch-piles">
+        {(piles.length ? piles : [{ worth: 10, many: 1 }]).map((p) => (
+          <span key={p.worth} className="ch-pile" style={{ "--n": p.many - 1 }}>
+            {Array.from({ length: p.many }, (_, i) => (
+              <i
+                key={i}
+                className="ch-disc"
+                style={{ "--i": i, "--chip": COLORS[p.worth] }}
+              />
+            ))}
+          </span>
+        ))}
+      </span>
+      <b>{nice(n)}</b>
+    </span>
+  );
+}
+
 // one to tap, worth `n`
 export const Chip = ({ n, ...props }) => (
   <button className="ch-big" style={{ "--chip": COLORS[n] }} {...props}>

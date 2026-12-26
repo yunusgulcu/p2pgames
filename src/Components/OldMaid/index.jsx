@@ -3,6 +3,7 @@ import { SIX, brought, held, nameAt, saysOf } from "../Table/Around";
 import Round from "../Table/Round";
 import Spot, { useBoardKeys } from "../Table/Spot";
 import { useCardSounds } from "../Cards/sounds";
+import { Fan } from "../Cards/Deck";
 import Felt, { Row } from "../Cards/Felt";
 import { sheetOf } from "../PisYedili";
 import { t } from "../../i18n";
@@ -94,6 +95,12 @@ export default function OldMaid() {
     <Round
       table={table}
       counts
+      // the hand held out is in the middle
+      ring={(s) =>
+        game?.hands[s] &&
+        !mine.includes(s) &&
+        (round || s !== game.from) && <Fan n={game.hands[s].length} />
+      }
       draws={{ area: ".cd-felt" }}
       says={
         round && !game.winners
