@@ -123,8 +123,10 @@ test("messages with names and numbers translate both ways", () => {
 });
 
 test("every game's How to play reads in Turkish, and in English as written", () => {
-  for (const { title, lines } of Object.values(RULES).flatMap(Object.values)) {
-    for (const line of [title, ...lines]) {
+  for (const { title, lines, keys = [] } of Object.values(RULES).flatMap(
+    Object.values,
+  )) {
+    for (const line of [title, ...lines, ...keys.map(([, does]) => does)]) {
       // names the same in Turkish
       if (
         ![

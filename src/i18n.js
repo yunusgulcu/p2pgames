@@ -682,8 +682,8 @@ export const TR = [
     ],
     ["Pool", "Bilardo"],
     [
-      "Tap where the white's to go, or drag to turn the aim; then drag the strength along its bar and let go. By keys: ← → turn it, , and . finely, ↑ ↓ the strength, Space shoots.",
-      "Beyazın gideceği yere dokun ya da sürükleyip nişanı çevir; sonra çubukta gücü çekip bırak. Tuşlarla: ← → çevirir, , ve . ince ayar, ↑ ↓ güç, Boşluk vurur.",
+      "Tap where the white's to go, or drag to turn the aim; then drag the strength along its bar and let go.",
+      "Beyazın gideceği yere dokun ya da sürükleyip nişanı çevir; sonra çubukta gücü çekip bırak.",
     ],
     [
       "One has the balls 1 to 7, the other 9 to 15: the first ball in after the break says whose are whose. Pot all of yours, then the 8, and you win.",
@@ -702,13 +702,13 @@ export const TR = [
       "8'i diğerlerinden önce ya da faulle sokan kaybeder. Açılışta girerse yerine konur.",
     ],
     [
-      "Drag the dot on the small ball to hit yours off its middle: high and it follows on, low and it comes back, to a side and it turns off the cushions. A tap puts the dot back. By keys: W A S D.",
-      "Kendi topunun vurulacağı yeri küçük topun üstündeki noktayı sürükleyerek seç: üstten vurursan top ileri gider, alttan geri gelir, yandan bantlarda döner. Dokununca nokta ortaya döner. Tuşlarla: W A S D.",
+      "Drag the dot on the small ball to hit yours off its middle: high and it follows on, low and it comes back, to a side and it turns off the cushions. A tap puts the dot back.",
+      "Kendi topunun vurulacağı yeri küçük topun üstündeki noktayı sürükleyerek seç: üstten vurursan top ileri gider, alttan geri gelir, yandan bantlarda döner. Dokununca nokta ortaya döner.",
     ],
     ["Three-cushion", "Üç bant"],
     [
-      "Tap where your ball's to go, or drag to turn the aim; then drag the strength along its bar and let go. By keys: ← → turn it, , and . finely, ↑ ↓ the strength, Space shoots.",
-      "Topunun gideceği yere dokun ya da sürükleyip nişanı çevir; sonra çubukta gücü çekip bırak. Tuşlarla: ← → çevirir, , ve . ince ayar, ↑ ↓ güç, Boşluk vurur.",
+      "Tap where your ball's to go, or drag to turn the aim; then drag the strength along its bar and let go.",
+      "Topunun gideceği yere dokun ya da sürükleyip nişanı çevir; sonra çubukta gücü çekip bırak.",
     ],
     [
       "One plays the white, the other the yellow. A point: your ball meets both others, and touches the cushions three times or more before it meets the second one. The same cushion counts again.",
@@ -732,8 +732,8 @@ export const TR = [
     ],
     ["Carrom", "Karom"],
     [
-      "Drag the striker along your line, tap where it's to go or drag to turn the aim, then drag the strength along its bar and let go. By keys: Shift with ← → moves it, ← → turn the aim, ↑ ↓ the strength, Space shoots.",
-      "Vurucuyu çizginde sürükle, gideceği yere dokun ya da sürükleyip nişanı çevir, sonra çubukta gücü çekip bırak. Tuşlarla: Shift ile ← → taşır, ← → nişanı çevirir, ↑ ↓ güç, Boşluk vurur.",
+      "Drag the striker along your line, tap where it's to go or drag to turn the aim, then drag the strength along its bar and let go.",
+      "Vurucuyu çizginde sürükle, gideceği yere dokun ya da sürükleyip nişanı çevir, sonra çubukta gücü çekip bırak.",
     ],
     [
       "Send your nine pieces into the pockets. Pot one of yours and you strike again. White starts.",
@@ -1421,9 +1421,39 @@ export const TR = [
     ["Pick up, then put down", "Kaldır, sonra bırak"],
     ["Move over the board", "Tahtada gez"],
     ["Tap where you are", "Bulunduğun yere dokun"],
+    ["Take your last move back", "Son hamleni geri al"],
+    ["Hold it to see the scores", "Basılı tutarken puanları gösterir"],
+    ["Turn the aim", "Nişanı çevir"],
+    ["Turn it finely", "İnce ayarla çevir"],
+    ["The strength", "Vuruşun gücü"],
+    ["Shoot", "Vur"],
+    ["Where the ball's hit", "Topun vurulacağı yer"],
+    [
+      "Move the white, when it's yours to place",
+      "Beyazı taşı, yerini sen seçeceksen",
+    ],
+    ["Move the striker", "Vurucuyu taşı"],
+    [
+      "Press the buttons under your hand, in order",
+      "Elinin altındaki düğmeler, sırayla",
+    ],
+    ["On to the next word", "Sonraki kelimeye geç"],
+    ["Send your guess", "Tahminini gönder"],
+    ["Ready, in a ready check", "Hazır kontrolünde: hazırım"],
+    ["Put it back where it was", "Aldığın yere geri koy"],
+    [
+      "Play a card, of those you can, in order",
+      "Oynayabileceğin kartlardan birini oyna, sırayla",
+    ],
+    ["Take your bid back", "İhaleni geri al"],
+    ["Let go of the piece you picked", "Seçtiğin taşı bırak"],
+    ["Pick what a pawn becomes", "Piyonun ne olacağını seç"],
     ["Cancel, then unselect", "Vazgeç, sonra seçimi kaldır"],
     ["Lay what's selected", "Seçilenleri aç"],
-    ["Throw the tile", "Taşı at"],
+    [
+      "Throw the tile, or go on to the next round",
+      "Taşı at ya da sonraki ele geç",
+    ],
     ["Finish with it", "Onunla bitir"],
     ["Turn the tile over", "Taşı çevir"],
     ["Draw a tile", "Ortadan çek"],
@@ -1777,6 +1807,7 @@ export const TR = [
   [/^Waiting to start$/, "Başlaması bekleniyor"],
   // a ready check after a break (⋯, hooks/useRoom.js)
   [/^Start a ready check$/, "Hazır kontrolü başlat"],
+  [/^Start a ready check, or end it$/, "Hazır kontrolü başlat ya da bitir"],
   [/^Ready check$/, "Hazır kontrolü"],
   [/^(.+) started a ready check$/, "$1 hazır kontrolü başlattı"],
   [/^Ready$/, "Hazırım"],

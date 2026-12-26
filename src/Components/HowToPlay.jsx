@@ -30,6 +30,19 @@ const BOARD_KEYS = [
   ["← → ↑ ↓", "Move over the board"],
   ["Space", "Tap where you are"],
 ];
+// where a move can be taken back (Table's Undo), and where scores are kept
+// (ScoreSheet.jsx)
+const UNDO_KEY = MAC ? "⌘ Z" : "Ctrl Z";
+const UNDO = [UNDO_KEY, "Take your last move back"];
+const SCORES = ["Tab", "Hold it to see the scores"];
+// a table shot across (Table/Shot.jsx), and a ball hit off its middle too
+const SHOT_KEYS = [
+  ["← →", "Turn the aim"],
+  [", .", "Turn it finely"],
+  ["↑ ↓", "The strength"],
+  ["Space", "Shoot"],
+];
+const CUE_KEYS = [...SHOT_KEYS, ["W A S D", "Where the ball's hit"]];
 const WORD_SEARCH = {
   title: "Word search",
   keys: BOARD_KEYS,
@@ -41,6 +54,11 @@ const WORD_SEARCH = {
 };
 const MAHJONG = {
   title: "Mahjong",
+  keys: [
+    ...BOARD_KEYS,
+    ["1 … 9", "Press the buttons under your hand, in order"],
+    SCORES,
+  ],
   lines: [
     "Four players, 13 tiles each: characters, circles and bamboos from 1 to 9, four winds and three dragons, four of each. Draw a tile, throw one, till your hand is four sets of three and a pair.",
     "A set is three alike (a pung) or three in a row of one kind (a chow); four alike are a kong, with a tile more to draw for it.",
@@ -52,9 +70,13 @@ const MAHJONG = {
 };
 const POOL = {
   title: "Pool",
+  keys: [
+    ...CUE_KEYS,
+    ["Shift ← → ↑ ↓", "Move the white, when it's yours to place"],
+  ],
   lines: [
-    "Tap where the white's to go, or drag to turn the aim; then drag the strength along its bar and let go. By keys: ← → turn it, , and . finely, ↑ ↓ the strength, Space shoots.",
-    "Drag the dot on the small ball to hit yours off its middle: high and it follows on, low and it comes back, to a side and it turns off the cushions. A tap puts the dot back. By keys: W A S D.",
+    "Tap where the white's to go, or drag to turn the aim; then drag the strength along its bar and let go.",
+    "Drag the dot on the small ball to hit yours off its middle: high and it follows on, low and it comes back, to a side and it turns off the cushions. A tap puts the dot back.",
     "One has the balls 1 to 7, the other 9 to 15: the first ball in after the break says whose are whose. Pot all of yours, then the 8, and you win.",
     "Pot one of yours and you play on.",
     "A foul: the white goes in, meets no ball or not one of yours first, or no ball goes in and none touches a cushion after. The other puts the white where they like: drag it.",
@@ -63,9 +85,10 @@ const POOL = {
 };
 const THREE_CUSHION = {
   title: "Three-cushion",
+  keys: CUE_KEYS,
   lines: [
-    "Tap where your ball's to go, or drag to turn the aim; then drag the strength along its bar and let go. By keys: ← → turn it, , and . finely, ↑ ↓ the strength, Space shoots.",
-    "Drag the dot on the small ball to hit yours off its middle: high and it follows on, low and it comes back, to a side and it turns off the cushions. A tap puts the dot back. By keys: W A S D.",
+    "Tap where your ball's to go, or drag to turn the aim; then drag the strength along its bar and let go.",
+    "Drag the dot on the small ball to hit yours off its middle: high and it follows on, low and it comes back, to a side and it turns off the cushions. A tap puts the dot back.",
     "One plays the white, the other the yellow. A point: your ball meets both others, and touches the cushions three times or more before it meets the second one. The same cushion counts again.",
     "Score and you play on. Miss, and it's the other's turn.",
     "The opening shot has to meet the red first.",
@@ -75,8 +98,9 @@ const THREE_CUSHION = {
 };
 const CARROM = {
   title: "Carrom",
+  keys: [["Shift ← →", "Move the striker"], ...SHOT_KEYS],
   lines: [
-    "Drag the striker along your line, tap where it's to go or drag to turn the aim, then drag the strength along its bar and let go. By keys: Shift with ← → moves it, ← → turn the aim, ↑ ↓ the strength, Space shoots.",
+    "Drag the striker along your line, tap where it's to go or drag to turn the aim, then drag the strength along its bar and let go.",
     "Send your nine pieces into the pockets. Pot one of yours and you strike again. White starts.",
     "The red queen can go in once one of yours has, and is yours if you pot one of your own with her or right after. If not, she's back in the middle.",
     "The striker in a pocket is a foul: what you potted with it comes back, and one more of yours.",
@@ -85,6 +109,7 @@ const CARROM = {
 };
 const NAME_CITY = {
   title: "Name, city, animal",
+  keys: [["Enter", "On to the next word"], SCORES],
   lines: [
     "2 to 6 players, all writing at once. A letter's drawn: write a name, a city, an animal, a plant, a thing and a country starting with it.",
     "The first one done gives the others a minute more.",
@@ -95,6 +120,7 @@ const NAME_CITY = {
 };
 const DRAW_GUESS = {
   title: "Draw and guess",
+  keys: [["Enter", "Send your guess"], SCORES],
   lines: [
     "2 to 6 players. In your turn, pick one of three words and draw it, with no letters or numbers.",
     "The others write what they think it is, as many times as they like, in 80 seconds. Two of its letters show on the way.",
@@ -142,20 +168,23 @@ const OKEY_KEYS = [
   ["Space", "Pick up, then put down"],
   ["Esc", "Cancel, then unselect"],
   ["L", "Lay what's selected"],
-  ["Enter", "Throw the tile"],
+  ["Enter", "Throw the tile, or go on to the next round"],
   ["Shift Enter", "Finish with it"],
   ["F", "Turn the tile over"],
   ["D", "Draw a tile"],
   ["T", "Take the discard, or put it back"],
   ["C", "Call it"],
+  SCORES,
   [
     "Ctrl",
     "Spread the discards, while it's held, where they can be looked through",
   ],
 ];
-// and at every table
+// and at every table; Okey goes on with Enter
+const NEXT = ["N", "Start, or the next game"];
 const KEYS = [
-  ["Shift R", "Start a ready check"],
+  ["R", "Ready, in a ready check"],
+  ["Shift R", "Start a ready check, or end it"],
   ["K", "Knock on the table"],
   ["M", "Say something"],
   ["Tab", "As you write: finish an emote's name, then on to the next match"],
@@ -169,7 +198,7 @@ export const RULES = {
   tictactoe: {
     classic: {
       title: "Tic-tac-toe",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, UNDO],
       lines: [
         TTT,
         "Three of yours in a row, across, down or diagonally, wins the game and a point.",
@@ -177,7 +206,7 @@ export const RULES = {
     },
     super: {
       title: "Super tic-tac-toe",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, UNDO],
       lines: [
         TTT,
         "Nine small boards in one. Where you mark in a small board sends the other to that board of the nine.",
@@ -188,7 +217,7 @@ export const RULES = {
   dots: {
     dots: {
       title: "Dots and boxes",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, UNDO],
       lines: [
         "Take turns drawing a line between two dots, side by side or one over the other: tap between them. The other starts the next game.",
         "Draw a box's fourth side and it's yours, and you draw again.",
@@ -267,7 +296,7 @@ export const RULES = {
   pisyedili: {
     pisyedili: {
       title: "Pis yedili",
-      keys: [["D", "Draw a card, or pass"], ...BOARD_KEYS],
+      keys: [["D", "Draw a card, or pass"], ...BOARD_KEYS, SCORES],
       lines: [
         "2 to 6 players, seven cards each; two decks from five players up. Be the first out of cards.",
         "The round's first card is a club; its starter draws till there's one. That card has no power.",
@@ -284,7 +313,7 @@ export const RULES = {
   dominoes: {
     dominoes: {
       title: "Dominoes",
-      keys: [["D", "Draw a tile"], ...BOARD_KEYS],
+      keys: [["D", "Draw a tile"], ...BOARD_KEYS, SCORES],
       lines: [
         "2 to 4 players, seven tiles each of the 28; the rest are the yard, face down.",
         "Lay a tile at either end of the line, its number touching the same number. Tap it, and the end if it fits both, or drag it there.",
@@ -297,7 +326,7 @@ export const RULES = {
   oldmaid: {
     oldmaid: {
       title: "Old Maid",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, SCORES],
       lines: [
         "2 to 6 players. Three of the four kings are taken out, and the rest of the cards dealt.",
         "Two cards of the same number are a pair, laid down at once.",
@@ -310,7 +339,7 @@ export const RULES = {
   pisti: {
     pisti: {
       title: "Pişti",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, SCORES],
       lines: [
         "2 to 4 players; four play as partners, across from each other. Four cards on the table, the last face up, and four each.",
         "In your turn, play a card on the pile. The same number as the top one, or a jack, takes the whole pile.",
@@ -324,7 +353,7 @@ export const RULES = {
   king: {
     king: {
       title: "King",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, SCORES],
       lines: [
         "4 players, each on their own, 13 cards each, the ace high; twenty hands.",
         "Each player names what's played in five of the hands: trumps twice, and three penalties. No penalty is named more than twice in a game.",
@@ -379,7 +408,7 @@ export const RULES = {
   morris: {
     morris: {
       title: "Nine men's morris",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, UNDO],
       lines: [
         "Nine pieces each. First take turns putting them down on the points, one at a time.",
         "Then move one along a line to the next point: tap it, then where it goes, or drag it there.",
@@ -392,7 +421,7 @@ export const RULES = {
   wallrace: {
     wallrace: {
       title: "Wall race",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, UNDO],
       lines: [
         "2 to 4 players, each starting in the middle of a side. The first to any square of the side across wins.",
         "In your turn, step to the next square, or put up a wall two squares long between squares: tap there to see it, then again to put it up.",
@@ -469,6 +498,7 @@ export const RULES = {
       keys: [
         ["← → ↑ ↓", "Move over the pieces, or the one in hand"],
         ["Space", "Pick a piece up, or put it down"],
+        ["Esc", "Put it back where it was"],
       ],
       lines: [
         "Everyone at the table puts the same picture together at once, no turns.",
@@ -485,7 +515,7 @@ export const RULES = {
   sos: {
     sos: {
       title: "SOS",
-      keys: [["S, O", "Pick the letter"], ...BOARD_KEYS],
+      keys: [["S, O", "Pick the letter"], ...BOARD_KEYS, UNDO],
       lines: [
         "Take turns writing an S or an O: pick the letter below the squares, then tap an empty one. The other starts the next game.",
         "Make S-O-S in a line, across, down or diagonally, with any letters there, and it's yours, and you write again.",
@@ -496,7 +526,7 @@ export const RULES = {
   backgammon: {
     tavla: {
       title: "Backgammon",
-      keys: [["Space", "Roll"], ...BOARD_KEYS],
+      keys: [["Space", "Roll"], ...BOARD_KEYS, UNDO],
       lines: [
         "Race your 15 checkers round to your home, the last six points, then bear them off. The first to bear off all 15 wins.",
         "Tap Roll to throw the dice. Each die moves a checker that many points; a double moves four times. Every die that can be played must be.",
@@ -508,7 +538,7 @@ export const RULES = {
     },
     checkers: {
       title: "Checkers",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, ["Esc", "Let go of the piece you picked"], UNDO],
       lines: [
         "Men step diagonally forward on the dark squares; black moves first, and you swap colours each game.",
         "Jump a piece next to yours, onto the empty square past it, to take it, and jump on while you can. A jump has to be taken.",
@@ -518,7 +548,7 @@ export const RULES = {
     },
     dama: {
       title: "Dama",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, ["Esc", "Let go of the piece you picked"], UNDO],
       lines: [
         "Men step straight forward or sideways, never back; white moves first, and you swap colours each game.",
         "Jump a piece next to yours to take it, and jump on while you can. A jump has to be taken, and of them the one taking the most.",
@@ -530,7 +560,12 @@ export const RULES = {
   chess: {
     chess: {
       title: "Chess",
-      keys: BOARD_KEYS,
+      keys: [
+        ...BOARD_KEYS,
+        ["Esc", "Let go of the piece you picked"],
+        ["← →", "Pick what a pawn becomes"],
+        UNDO,
+      ],
       lines: [
         "Tap a piece, then where it goes, or drag it there. White moves first, and you swap colours each game.",
         "Attack the other's king so that it can't get away, checkmate, to win the game and a point. A king in check has to be made safe at once.",
@@ -543,7 +578,7 @@ export const RULES = {
   go: {
     go: {
       title: "Go",
-      keys: [...BOARD_KEYS, ["P", "Pass"]],
+      keys: [...BOARD_KEYS, ["P", "Pass"], UNDO],
       lines: [
         "Take turns putting a stone on an empty point, black first; you swap colours each game. Tap your bowl to pass.",
         "Stones with no empty point beside them, alone or joined in a line, are captured.",
@@ -557,7 +592,7 @@ export const RULES = {
   fourinarow: {
     fourinarow: {
       title: "Four in a row",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, UNDO],
       lines: [
         "Take turns dropping a disc down a column, where it rests on the ones under it. Black starts; the other starts the next game.",
         "Four or more of yours in a line, across, down or diagonally, wins the game and a point.",
@@ -568,7 +603,7 @@ export const RULES = {
   mangala: {
     mangala: {
       title: "Mangala",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, UNDO],
       lines: [
         "The pits along your edge are yours, and the store on your right. Tap a pit to sow its stones to the right, one by one, the first back into it; one alone goes to the next pit. They go on round the board, past the other's store.",
         "The last stone in your store: you play again.",
@@ -581,7 +616,7 @@ export const RULES = {
   gomoku: {
     gomoku: {
       title: "Five in a row",
-      keys: BOARD_KEYS,
+      keys: [...BOARD_KEYS, UNDO],
       lines: [
         "Take turns putting a stone on an empty point of the 15×15 board. Black starts; the other starts the next game.",
         "Five or more of yours in a line, across, down or diagonally, wins the game and a point.",
@@ -597,7 +632,6 @@ export const RULES = {
         ["0 … 9", "Type a number on your card to cover it, or uncover it"],
         ["D", "Draw a number"],
         ["Enter", "Call"],
-        ["N", "Start, or the next game"],
         ["B", "Every number drawn"],
       ],
       lines: [
@@ -614,6 +648,11 @@ export const RULES = {
   batak: {
     batak: {
       title: "Batak",
+      keys: [
+        ["1 … 9, 0", "Play a card, of those you can, in order"],
+        [UNDO_KEY, "Take your bid back"],
+        SCORES,
+      ],
       lines: [
         "Four players, each on their own, 13 cards each, the ace high.",
         "Bid in turn the tricks you'll take, at least 5 and more than the last bid, or pass, out for the deal. The last one in names trumps and leads; if everyone passes, the first to bid takes it at 4.",
@@ -738,12 +777,14 @@ export default function HowToPlay({ game, mode, hints, onClose }) {
           <>
             <h3>{t("Keys")}</h3>
             <dl className="key-list">
-              {[...keys, ...KEYS].map(([key, does]) => (
-                <Fragment key={key}>
-                  <dt>{t(key)}</dt>
-                  <dd>{t(does)}</dd>
-                </Fragment>
-              ))}
+              {[...keys, ...(game === "okey" ? [] : [NEXT]), ...KEYS].map(
+                ([key, does]) => (
+                  <Fragment key={does}>
+                    <dt>{t(key)}</dt>
+                    <dd>{t(does)}</dd>
+                  </Fragment>
+                ),
+              )}
             </dl>
           </>
         )}
