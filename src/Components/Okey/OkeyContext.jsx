@@ -394,8 +394,9 @@ export function OkeyProvider({ children }) {
   // others' time to take or catch the discard), local only, not shared: a
   // draw waits as a ghost in the slot it was dropped on, a discard on my
   // pile, out of my rack, and is made when the wait is up, a discard's never
-  // under TAKE_BACK_MS (`until`), nor while it's dragged. Dragging a held
-  // discard back, or a held draw's ghost off my rack, cancels it.
+  // under TAKE_BACK_MS (`until`), nor while it's touched or dragged. Touching a
+  // held discard, or dragging it back, or a held draw's ghost off my rack,
+  // cancels it.
   const [hold, setHold] = React.useState(null); // { tile, toIndex, flies, until }
   const held = hold?.tile.source === `hand-${me}` ? hold.tile.id : null;
   const heldDraw = hold && !held ? hold : null;
@@ -403,6 +404,8 @@ export function OkeyProvider({ children }) {
   // whether a tile, by its id, is being dragged now (Rack.jsx, in the drag's
   // own context)
   const dragging = React.useRef(() => false);
+  // whether a held discard is pressed now, on its pile (Rack.jsx)
+  const touched = React.useRef(false);
   // The tile waiting on my rack, not in my hand yet: my claim on the
   // discard on offer (till the current player discards), or my draw held
   // above. The rack shows it in its slot, turned as I turned it, and the
@@ -609,7 +612,7 @@ export function OkeyProvider({ children }) {
       const wait = Math.max(
         okey.waitBefore(okeyState, me, tile, now, at) * 1000,
         until - now,
-        discard && dragging.current(tile.id) ? 100 : 0,
+        discard && (touched.current || dragging.current(tile.id)) ? 100 : 0,
       );
       if (wait > 0) {
         timer = setTimeout(move, wait);
@@ -1113,6 +1116,7 @@ export function OkeyProvider({ children }) {
       select,
       held,
       dragging,
+      touched,
       heldDraw,
       unhold,
       waiting,

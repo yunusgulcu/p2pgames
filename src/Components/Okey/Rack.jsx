@@ -682,6 +682,7 @@ export function DiscardPile({ player, small }) {
     heldDraw,
     unhold,
     dragging,
+    touched,
     myHand,
     drawTile,
   } = useContext(OkeyContext);
@@ -748,6 +749,23 @@ export function DiscardPile({ player, small }) {
   // my discard, there to take back a moment, or till the others' time to
   // take the last one ends
   const ghost = held && player === me && myHand(me).find((t) => t?.id === held);
+  // a touch takes it back to where it was on my rack, unless it's dragged to
+  // another place there; the click that ends the touch is for nothing else
+  const kept = useRef(false);
+  const touch = () => {
+    touched.current = kept.current = true;
+    const end = (e) => {
+      removeEventListener("pointerup", end);
+      removeEventListener("pointercancel", end);
+      touched.current = false;
+      // a drag ends after this, where it's dropped
+      if (monitor.isDragging()) return;
+      if (e.type === "pointerup") made("unthrow");
+      unhold();
+    };
+    addEventListener("pointerup", end);
+    addEventListener("pointercancel", end);
+  };
   // Call! for the latest discard, whoever threw it, always over the pile
   // left of your rack, beside Take: two answers to the same tile, a thumb
   // away (along the top it would lie on the melds or on the tile you'd
@@ -804,6 +822,8 @@ export function DiscardPile({ player, small }) {
       ref={pileRef}
       className={`discardPile ${small ? "small" : ""} ${pile.length ? "" : "empty"}`}
       data-pile={player}
+      onPointerDownCapture={() => (kept.current = false)}
+      onClickCapture={(e) => kept.current && e.stopPropagation()}
       onClick={(e) => canPeek && !e.target.closest("button") && setPeek(!peek)}
     >
       <span className="count">{pile.length}</span>
@@ -829,6 +849,7 @@ export function DiscardPile({ player, small }) {
                   : ""
         }
         onDrop={onDiscard}
+        onPointerDown={ghost ? touch : undefined}
         tile={ghost || taken?.tile || top}
         disabled={!ghost && !!taken}
         // the latest discard lies turned on the tile before it, both in

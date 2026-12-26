@@ -916,6 +916,32 @@ test("Escape takes back my discard held for the others' time", async ({
   await expect(slot(page, 5).locator(`[data-tile-id="${id}"]`)).toBeVisible();
 });
 
+// pressed past its time it isn't thrown under the finger, and the tap that
+// takes it back neither picks it nor spreads the pile
+test("a tap on my discard takes it back @sizes", async ({ page }) => {
+  await sitDown(page);
+  await table(page, "start", 4);
+  await table(page, "toMyTurn");
+  const id = (await handIds(page))[5];
+  const pile = page.locator('[data-pile="1"]');
+  await drag(page, slot(page, 5).locator(".tile"), pile.locator(".slot"));
+  const ghost = pile.locator(`.ghost [data-tile-id="${id}"]`);
+  await expect(ghost).toBeVisible();
+  const { x, y, width, height } = await ghost.boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(1300);
+  await expect(ghost).toBeVisible();
+  await page.mouse.up();
+  await expect(pile.locator(".ghost")).toHaveCount(0);
+  const mine = slot(page, 5).locator(`[data-tile-id="${id}"]`);
+  await expect(mine).toBeVisible();
+  await expect(mine).not.toHaveClass(/selected/);
+  await expect(pile.locator(".peek")).toHaveCount(0);
+  await page.waitForTimeout(1200);
+  expect(await handIds(page)).toContain(id);
+});
+
 // changed your mind: the waiting draw's ghost goes round the rack, and let
 // go anywhere off it, nothing is drawn
 test("a draw waiting the others' time is undone by dragging it off the rack", async ({

@@ -2146,8 +2146,8 @@ export const TR = [
     "Taşını çevirmek için basılı tutup bırak",
   ],
   [
-    /^Drag a tile you've just thrown back within a second to keep it$/,
-    "Attığın taşı bir saniye içinde geri sürüklersen elinde kalır",
+    /^Tap a tile you've just thrown within a second to keep it$/,
+    "Attığın taşa bir saniye içinde dokunursan elinde kalır",
   ],
   [
     /^Tap a pile of discards to look through it$/,
