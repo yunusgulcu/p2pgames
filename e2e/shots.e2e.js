@@ -96,6 +96,68 @@ test("three-cushion: hit off its middle by W A S D, shot with Space, a bot answe
     .toBeGreaterThan(n);
 });
 
+// what's lined up shows on the other's page as it is, the striker still in
+// hand too, and stays aimed where it was as the striker's moved
+test("carrom: the other sees it lined up, and moving the striker keeps the aim", async ({
+  browser,
+}, info) => {
+  test.slow();
+  const game = "carrom";
+  const at = room(game);
+  const ayse = await sitDown(browser, info, at, game, "Ayşe", 0);
+  const bora = await sitDown(browser, info, at, game, "Bora", 1);
+  for (const page of [ayse, bora])
+    await expect
+      .poll(async () => (await shots(page, game))?.kind, NET)
+      .toBe("new");
+  const { turn } = await stateOf(ayse, game);
+  const [first, second] = turn === 0 ? [ayse, bora] : [bora, ayse];
+  const line = (page) =>
+    page.locator(".sh-sight path").first().getAttribute("d");
+  const striker = (page) =>
+    page.locator(".sh-disc").first().getAttribute("transform");
+  await expect(second.locator(".sh-sight")).toHaveCount(0);
+  await first.keyboard.press("ArrowRight");
+  await first.keyboard.press(".");
+  await expect(second.locator(".sh-sight")).toHaveCount(1, NET);
+  await expect.poll(() => line(second)).toBe(await line(first));
+
+  // the piece it meets, before and after
+  const met = async () => {
+    const box = await first.locator(".sh-sight circle").boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const before = await met();
+  await first.keyboard.press("Shift+ArrowRight");
+  await expect.poll(async () => (await shots(first, game)).kind).toBe("place");
+  const after = await met();
+  expect(Math.hypot(after[0] - before[0], after[1] - before[1])).toBeLessThan(
+    12,
+  );
+  await expect.poll(() => line(second)).toBe(await line(first));
+
+  // dragged, and not let go yet
+  const from = await first.locator(".sh-disc").first().boundingBox();
+  const [x, y] = [from.x + from.width / 2, from.y + from.height / 2];
+  const { n } = await shots(first, game);
+  await first.mouse.move(x, y);
+  await first.mouse.down();
+  await first.mouse.move(x + 20, y);
+  await first.mouse.move(x + 40, y);
+  await expect.poll(() => striker(second)).toBe(await striker(first));
+  expect((await shots(second, game)).n).toBe(n);
+  await expect.poll(() => line(second)).toBe(await line(first));
+  await first.mouse.up();
+  await expect.poll(async () => (await shots(second, game)).n).toBe(n + 1);
+  await expect.poll(() => line(second)).toBe(await line(first));
+
+  await first.keyboard.press("Space");
+  await expect
+    .poll(async () => (await shots(second, game)).kind, NET)
+    .toBe("shot");
+  await expect(second.locator(".sh-sight")).toHaveCount(0);
+});
+
 // a table that hears two things of its game (the shot and a foul) tries the
 // new level by the one that has a sound for it
 test("a new sound level is tried out with no error", async ({

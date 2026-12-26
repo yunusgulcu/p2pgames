@@ -4,6 +4,7 @@ import { Table, useRoundEnd, useHeard, useTable, useTok } from "../Table";
 import { Ball, Bed, Spot, cue, paint } from "../Table/Billiards";
 import Shot, { CM, Spin, Strength, useShot } from "../Table/Shot";
 import Stage from "../Table/Stage";
+import { nearest } from "../Table/discs";
 import bot from "./bot";
 import {
   FAST,
@@ -76,13 +77,10 @@ const Felt = () => (
 // where the aim starts: at the nearest ball that's theirs to hit
 function firstAt({ balls, kinds, broken }, seat) {
   if (!broken || !balls[0]) return FOOT;
-  const own = balls.filter(
-    (b, n) => b && n && (!kinds || kindOf(n) === kinds[seat]),
+  const own = [...balls.keys()].filter(
+    (n) => balls[n] && n && (!kinds || kindOf(n) === kinds[seat]),
   );
-  const far = (b) => Math.hypot(b.x - balls[0].x, b.y - balls[0].y);
-  return (own.length ? own : [balls[8]])
-    .filter(Boolean)
-    .sort((a, b) => far(a) - far(b))[0];
+  return own.length ? nearest(TABLE, balls, 0, own) : balls[8];
 }
 
 // What's to know as a turn starts
@@ -107,6 +105,7 @@ export default function Pool() {
   const { turn } = state;
   const can = !showing && mine.includes(turn);
   const shot = useShot({
+    room: table,
     table: TABLE,
     discs: state.balls,
     last: state.last,

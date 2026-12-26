@@ -13,7 +13,8 @@ import "./shot.css";
 // by a drag anywhere on the table or a tap where it's to go, where a ball's
 // hit (`Spin`), and a strength (`Strength`), let go to shoot. By keys: ← →
 // turn it, `,` and `.` finely, W A S D move where it's hit, ↑ ↓ the
-// strength, Space shoots, ⇧ and the arrows move the one shot.
+// strength, Space shoots, ⇧ and the arrows move the one shot. Everyone else
+// sees it lined up as it is (`useAims`).
 
 // drawn in centimetres: a browser rounds what's as small as a metre's
 // hundredths
@@ -29,14 +30,48 @@ const HITS = {
   KeyS: [0, -0.05],
 };
 const MIDDLE = [0, 0];
+const SEND_MS = 70;
 const KEYS = { ArrowLeft: -1, ArrowRight: 1, ",": -0.1, ".": 0.1 };
 
-// The shot in hand: `discs` as they lie, `last` the state's, disc `k` played
-// by this page if `can`, aimed first at `to`; `fast`: its speed at full
-// strength; `spins`: whether it's a ball, hit off its middle too;
-// `onShoot(vx, vy, spin)`; `put(x, y)`: the state's discs with it moved
-// there, or nothing, and `onPut(x, y)` to leave it there
+// What this page lines up, `mine` ({ angle, power, spin, at }, null for
+// nothing yet), told the others as its presence (awareness), never in the
+// game, so a watcher joining has none of it kept. Returns what the player to
+// play lines up on their page, or null.
+function useAims({ awareness, states, seats, game }, mine) {
+  const said = JSON.stringify(mine && { play: game?.id, ...mine });
+  const sent = useRef(0);
+  useEffect(() => {
+    const send = () => {
+      sent.current = Date.now();
+      awareness.setLocalStateField("aims", JSON.parse(said));
+    };
+    // never far below 0: a browser's timers wrap round to days
+    const wait = Math.max(sent.current + SEND_MS - Date.now(), 0);
+    const timer = setTimeout(send, wait);
+    return () => clearTimeout(timer);
+  }, [awareness, said]);
+  useEffect(
+    () => () => awareness.setLocalStateField("aims", null),
+    [awareness],
+  );
+  const by = seats[game?.turn]?.id;
+  const theirs = [...states].find(
+    ([id, s]) =>
+      id !== awareness.clientID &&
+      by !== undefined &&
+      s?.user?.id === by &&
+      s.aims?.play === game.id,
+  );
+  return theirs?.[1].aims ?? null;
+}
+
+// The shot in hand, at `room` (Table's useTable): `discs` as they lie, `last`
+// the state's, disc `k` played by this page if `can`, aimed first at `to`;
+// `fast`: its speed at full strength; `spins`: whether it's a ball, hit off
+// its middle too; `onShoot(vx, vy, spin)`; `put(x, y)`: the state's discs
+// with it moved there, or nothing, and `onPut(x, y)` to leave it there
 export function useShot({
+  room,
   table,
   discs,
   last,
@@ -55,16 +90,26 @@ export function useShot({
   const [power, setPower] = useState(0);
   const [moved, setMoved] = useState(null);
   const [struck, setStruck] = useState(null);
-  const of = last.n;
-  const lie = (moved?.of === of && put?.(moved.x, moved.y)) || discs;
+  // the shot it's lined up for: the one shot put elsewhere is no new one
+  const shotAt = useRef(last.n);
+  if (last.kind !== "place") shotAt.current = last.n;
+  const of = shotAt.current;
+  const at = moved?.of === last.n ? { x: moved.x, y: moved.y } : null;
+  const lie = (at && put?.(at.x, at.y)) || discs;
   const c = lie[k];
-  const angle =
-    aim?.of === of
-      ? aim.angle
-      : c && to
-        ? Math.atan2(to.y - c.y, to.x - c.x)
-        : 0;
-  const turnTo = (a) => setAim({ of, angle: a });
+  // aimed at a place, not along an angle: it stays aimed there as the one
+  // shot is moved
+  const target = aim?.of === of ? aim : to;
+  const angle = c && target ? Math.atan2(target.y - c.y, target.x - c.x) : 0;
+  const turnTo = (a) => {
+    const [ux, uy] = [Math.cos(a), Math.sin(a)];
+    const met = sight(table, lie, k, ux, uy);
+    // abreast of what it meets, never so near that a move would swing it
+    const { x, y } = lie[met.at] ?? met;
+    const far = Math.max((x - c.x) * ux + (y - c.y) * uy, c.r);
+    setAim({ of, x: c.x + ux * far, y: c.y + uy * far });
+  };
+  const keepAim = () => target && setAim({ of, x: target.x, y: target.y });
   // each shot's hit in the middle till it's moved
   const spin = struck?.of === of ? struck.spin : MIDDLE;
   const setSpin = (to) => setStruck({ of, spin: hit(to) });
@@ -74,7 +119,16 @@ export function useShot({
     const v = fast * p ** 1.5;
     onShoot(Math.cos(angle) * v, Math.sin(angle) * v, spin);
   };
-  const move = (x, y) => put?.(x, y) && setMoved({ of, x, y });
+  const move = (x, y) => {
+    if (!put?.(x, y)) return;
+    keepAim();
+    setMoved({ of: last.n, x, y });
+  };
+  const lined = aim?.of === of || power > 0 || struck?.of === of || at;
+  const theirs = useAims(
+    room,
+    can && lined ? { angle, power, spin, at } : null,
+  );
   const latest = useRef();
   latest.current = (e) => {
     if (!can || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -88,7 +142,10 @@ export function useShot({
       }[e.key] ?? [];
     if (e.shiftKey && dx !== undefined && put) {
       const [x, y] = [c.x + dx / CM, c.y + dy / CM];
-      if (put(x, y)) onPut(x, y);
+      if (put(x, y)) {
+        keepAim();
+        onPut(x, y);
+      }
     } else if (spins && HITS[e.code]) {
       const [x, y] = HITS[e.code];
       setSpin([spin[0] + x, spin[1] + y]);
@@ -115,8 +172,17 @@ export function useShot({
       move,
       put,
       onPut,
-      moved: moved?.of === of ? moved : null,
+      moved: at,
     },
+    // someone else's to play: theirs, as they line it up
+    ...(!can &&
+      theirs && {
+        theirs: true,
+        angle: theirs.angle,
+        power: theirs.power,
+        spin: theirs.spin,
+        lie: (theirs.at && put?.(theirs.at.x, theirs.at.y)) || discs,
+      }),
   };
 }
 
@@ -234,7 +300,9 @@ export default function Shot({
   const c = lie[k];
   const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
   const aims = can && !rolls && c;
-  const seen = aims && sight(table, lie, k, ux, uy);
+  // lined up here, or by whoever's to play
+  const shows = !rolls && c && (can || shot.theirs);
+  const seen = shows && sight(table, lie, k, ux, uy);
   // the way of the one it meets, as far as it goes free
   const sent = seen && seen.at !== null && lie[seen.at];
   const free = sent && sight(table, lie, seen.at, seen.nx, seen.ny);
@@ -363,7 +431,7 @@ export default function Shot({
             r={c.r * CM * 1.5}
           />
         )}
-        {aims && tool && (
+        {shows && tool && (
           <g
             className="sh-tool"
             transform={`translate(${c.x * CM} ${c.y * CM}) rotate(${(angle * 180) / Math.PI})`}

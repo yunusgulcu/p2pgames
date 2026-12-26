@@ -251,6 +251,20 @@ export function sight({ wide, high }, discs, k, dx, dy) {
   return { x, y, at, nx: (q.x - x) / r, ny: (q.y - y) / r };
 }
 
+// where disc `k`'s aim starts: at the nearest of `own` (their numbers) with
+// nothing before it, or the nearest when there's none
+export function nearest(table, discs, k, own) {
+  const c = discs[k];
+  const far = (n) => Math.hypot(discs[n].x - c.x, discs[n].y - c.y);
+  const near = own.toSorted((a, b) => far(a) - far(b));
+  const free = near.find((n) => {
+    const { x, y } = discs[n];
+    const d = far(n);
+    return sight(table, discs, k, (x - c.x) / d, (y - c.y) / d).at === n;
+  });
+  return discs[free ?? near[0]];
+}
+
 // how long a shot goes on on the page, in ms
 export const lasts = ({ frames }) => Math.round((frames.length / 60) * 1000);
 

@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { free, play, sight } from "./discs";
+import { free, nearest, play, sight } from "./discs";
 
 const table = {
   wide: 2,
@@ -107,4 +107,14 @@ test("a few shots, held to the last bit", () => {
     .flatMap(({ end }) => end.flatMap((c) => (c ? [c.x, c.y] : [])))
     .reduce((h, n) => BigInt.asUintN(64, (h ^ bits(n)) * 1099511628211n), 7n);
   assert.equal(sum.toString(16), "d03eb65fa7db4881");
+});
+
+test("an aim starts at the nearest of yours with nothing before it", () => {
+  const near = at(1, 0.5);
+  const far = at(0.5, 0.95);
+  const discs = [at(0.5, 0.5), at(0.8, 0.5), near, far];
+  assert.equal(nearest(table, discs, 0, [2, 3]), far);
+  assert.equal(nearest(table, discs, 0, [2]), near);
+  assert.equal(nearest(table, discs, 0, [1, 2, 3]), discs[1]);
+  assert.isUndefined(nearest(table, discs, 0, []));
 });

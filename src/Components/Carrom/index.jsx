@@ -3,6 +3,7 @@ import { Table, useHeard, useRoundEnd, useTable, useTok } from "../Table";
 import { brought } from "../Table/Around";
 import Shot, { CM, Strength, useShot } from "../Table/Shot";
 import Stage from "../Table/Stage";
+import { nearest } from "../Table/discs";
 import bot from "./bot";
 import {
   ENDS,
@@ -125,12 +126,11 @@ const Wood = () => (
 
 // the aim starts at the nearest of theirs
 function firstAt(state, seat) {
-  const c = state.discs[0];
-  if (!c) return null;
-  const far = (d) => Math.hypot(d.x - c.x, d.y - c.y);
-  return state.discs
-    .filter((d, n) => d && colorOf(n) === colorFor(state, seat))
-    .sort((a, b) => far(a) - far(b))[0];
+  const { discs } = state;
+  const own = [...discs.keys()].filter(
+    (n) => discs[n] && colorOf(n) === colorFor(state, seat),
+  );
+  return discs[0] && nearest(TABLE, discs, 0, own);
 }
 
 function said({ last, queen, turn }) {
@@ -151,6 +151,7 @@ export default function Carrom() {
   const rest = state.phase === "over";
   const can = !showing && !rest && mine.includes(turn);
   const shot = useShot({
+    room: table,
     table: TABLE,
     discs: state.discs,
     last: state.last,
@@ -159,7 +160,7 @@ export default function Carrom() {
     to: turn === null ? null : firstAt(state, turn),
     fast: FAST,
     onShoot: (vx, vy) => act(shoot(state, turn, vx, vy)),
-    put: can ? (x) => place(state, turn, x)?.discs : undefined,
+    put: turn === null ? undefined : (x) => place(state, turn, x)?.discs,
     onPut: (x) => act(place(state, turn, x)),
   });
   const tok = useTok();

@@ -82,6 +82,7 @@ export default function ThreeCushion() {
   const { turn, last, balls } = state;
   const can = !showing && mine.includes(turn);
   const shot = useShot({
+    room: table,
     table: TABLE,
     discs: balls,
     last,
