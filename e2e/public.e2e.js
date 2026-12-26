@@ -531,8 +531,10 @@ test("at a public Okey table a name its page wrote in is never shown", async ({
   // as no one's
   await ayse.evaluate(async () => {
     const { AMERICANO } = await import("/src/Components/Okey/rulesets.js");
-    const setup = { ...AMERICANO, id: "x1", name: "merhaba kurallar" };
-    window.okey.set({ ...window.okey.get(), setup });
+    // the rounds' names and the table's line too
+    const rounds = AMERICANO.rounds.map((r) => ({ ...r, name: "merhaba el" }));
+    const setup = { ...AMERICANO, id: "x1", name: "merhaba kurallar", rounds };
+    window.okey.set({ ...window.okey.get(), setup, message: "merhaba masa" });
   });
   for (const page of [bora, ayse]) {
     await expect(page.locator(".start-game")).toHaveText(

@@ -1,8 +1,8 @@
 import { isEqual, omit } from "lodash-es";
-import { nameFor } from "../botName";
+import { ANIMALS, BOT_NAMES, MOODS, nameFor } from "../botName";
 import { inPublic, shown } from "../../publicRooms";
 import { t } from "../../i18n";
-import { PRESETS } from "./rulesets";
+import { DEFAULTS, PRESETS, invalid, roundName } from "./rulesets";
 import { colorMap } from "./constants";
 
 // The game state is split into Yjs keys by who writes them, so moves made at
@@ -65,19 +65,80 @@ const seated = (seat) =>
       }
     : seat;
 
-// Rules as a public room names them (publicRooms.js), read or written: a
+// Rules as a public room reads them (publicRooms.js), and writes them: a
 // preset's by its own name, any other's "Custom", a name someone typed
-// being words to strangers. The same one for the same rules read, so
-// nothing drawn from them is drawn again.
+// being words to strangers; each round by the name its opening makes, and
+// every setting of the kind it is, or they're the preset's own. The same
+// one for the same rules read, so nothing drawn from them is drawn again.
 const plain = new WeakMap();
+const sized = (v) => typeof v !== "number" || Math.abs(v) <= 1000;
+function playable(rules) {
+  try {
+    return (
+      !invalid({ ...rules, name: "-" }) &&
+      Object.entries(DEFAULTS).every(
+        ([k, to]) =>
+          rules[k] === undefined ||
+          (to === null && rules[k] === null) ||
+          (typeof rules[k] === typeof (to ?? 0) && sized(rules[k])),
+      )
+    );
+  } catch {
+    return false;
+  }
+}
 export function unnamed(rules) {
   if (!rules || !inPublic()) return rules;
   if (!plain.has(rules)) {
-    const name = PRESETS.find((p) => p.id === rules.id)?.name ?? t("Custom");
-    plain.set(rules, { ...rules, name });
+    const preset = PRESETS.find((p) => p.id === rules.id);
+    plain.set(
+      rules,
+      playable(rules)
+        ? {
+            ...rules,
+            id: String(rules.id),
+            name: preset?.name ?? t("Custom"),
+            rounds: rules.rounds.map((r) => ({
+              ...r,
+              name: r.opening ? `${r.opening.points}` : roundName(r.melds),
+            })),
+          }
+        : (preset ?? PRESETS[0]),
+    );
   }
   return plain.get(rules);
 }
+
+// What the table says of a move, as a public room reads it: one of the
+// lines the game writes, the names in it of the words the picked names and
+// the bots' are made of, in either language; any other line is none.
+const WORDS = ["Someone", "Player", ...BOT_NAMES, ...MOODS, ...ANIMALS]
+  .flatMap((w) => [w, t(w, false), t(w, true)])
+  .join("|");
+const SAID = [
+  "",
+  "Partners take four players",
+  "not enough players to start the game",
+  "Up to N players with these rules",
+  "Round N: dealt again",
+  "Round N: no tiles left(, dealt again)?",
+  "@ left",
+  "@ plays for @",
+  "@ (opened a seat|closed a seat|changed the rules)",
+  "@ put the tile back: \\+N",
+  "@ called @: \\+N",
+  "@ finished round N( ×N)?",
+  "@( & @)? wins?( with -?N|!)",
+].map(
+  (line) =>
+    new RegExp(
+      `^${line
+        .replaceAll("N", "\\d{1,4}")
+        .replaceAll("@", `(🤖 )?(${WORDS})( (${WORDS}))?`)}$`,
+    ),
+);
+export const said = (message) =>
+  !inPublic() || SAID.some((re) => re.test(message)) ? message : "";
 
 // A tile is whatever another page wrote, so it's read by its id alone
 // (red7-0: its colour, its rank, which copy): the rank, colour and name are
@@ -131,7 +192,7 @@ export function readState(map) {
       rules: unnamed(get("rules") ?? null),
       setup: unnamed(get("setup") ?? null),
       deal,
-      message: get("message"),
+      message: said(get("message")),
       drawPile: get("drawPile") && tilesOf(get("drawPile")),
       players: seats.map((seat) => ({
         ...seated(seat),

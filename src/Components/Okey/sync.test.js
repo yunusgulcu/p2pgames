@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { AMERICANO } from "./rulesets";
-import { readState, tile, unnamed } from "./sync";
+import { AMERICANO, PRESETS } from "./rulesets";
+import { readState, said, tile, unnamed } from "./sync";
 import { tiles } from "./game";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -102,4 +102,60 @@ test("a game is read with its tiles checked, wherever they lie, and as it was wh
   expect(wrong.players[0].hand).toEqual([null, null, d]);
   expect(wrong.players[0].discardPile).toEqual([]);
   expect(wrong.players[0].inbox).toEqual([]);
+});
+
+test("a public table's rounds go by the names their openings make, and rules with a setting of the wrong kind are the preset's", () => {
+  vi.stubGlobal("location", { pathname: "/okey" });
+  for (const preset of PRESETS) expect(unnamed(preset)).toEqual(preset);
+  const rounds = AMERICANO.rounds.map((r) => ({ ...r, name: "words" }));
+  expect(unnamed({ ...AMERICANO, id: "x1", rounds }).rounds).toEqual(
+    AMERICANO.rounds,
+  );
+  for (const wrong of [
+    { maxTakes: "words" },
+    { catchPenalty: 1e9 },
+    { partners: "words" },
+    { rounds: "words" },
+    { rounds: [{ name: "x", melds: [["kut", "words"]] }] },
+    { rounds: [{ name: "x", opening: { points: "words", pairs: 5 } }] },
+  ])
+    expect(unnamed({ ...AMERICANO, ...wrong })).toBe(AMERICANO);
+  expect(unnamed({ ...AMERICANO, id: "x1", seats: "words" })).toBe(PRESETS[0]);
+});
+
+test("a public table's line is one the game writes, of names picked or a bot's, or none", () => {
+  const lines = [
+    "",
+    "Round 3: dealt again",
+    "Wise Cat left",
+    "Someone left",
+    "🤖 Usta plays for Bilge Kedi",
+    "Sly Fox called 🤖 Hemşo: +20",
+    "Sly Fox finished round 2 ×4",
+    "Sly Fox & 🤖 Abi win with -40",
+    "🤖 Abi wins!",
+    "Calm Owl changed the rules",
+  ];
+  const words = [
+    "merhaba",
+    "Wise Cat left merhaba",
+    "merhaba left",
+    "Wise Cat merhaba left",
+    "Round merhaba: dealt again",
+    5,
+    { a: 1 },
+  ];
+  vi.stubGlobal("location", { pathname: "/okey" });
+  for (const line of lines) expect(said(line)).toBe(line);
+  for (const line of words) expect(said(line)).toBe("");
+  expect(
+    readState(
+      new Map([
+        ["lobby/seats", []],
+        ["lobby/message", "hi"],
+      ]),
+    ).message,
+  ).toBe("");
+  vi.stubGlobal("location", { pathname: "/k7qp" });
+  for (const line of words) expect(said(line)).toBe(line);
 });
