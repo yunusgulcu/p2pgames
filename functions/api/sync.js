@@ -1,26 +1,37 @@
+import { DATA, STEPS } from "../../src/cloudLimits.js";
 import { bad, hash, id, isPlayer, owns, text } from "./games.js";
 
 // A player's games and saves kept for their other devices (D1's `kept`,
 // db/schema.sql): what a device puts up, and what came from the others since
 // it last asked. Whose they are is by the player's secret, as with a
 // finished game's post (games.js).
-const MAX = 4 * 1024 * 1024;
+const MAX = 2 * 1024 * 1024; // twice what a page sends at once
 const PUTS = 40; // items a post
-const DATA = 128 * 1024;
-const STEPS = 1024 * 1024;
 const PAGE = 20; // items an answer
 // what's kept for a player, the latest played: games with their steps, saves,
-// and all together
+// and all together; and the bytes of the steps and of the rest, over which
+// the oldest give way, never the new (some 130 matches of Okey with their
+// steps, and 1,900 without)
 const LATEST = 100;
 const SAVES = 60;
 const ITEMS = 5000;
+const ALL_STEPS = 8 * 1024 * 1024;
+const ALL_DATA = 16 * 1024 * 1024;
+// a player's rows past the latest `most` bytes of `what`
+const past = (what, most) =>
+  `SELECT n FROM (
+     SELECT n, sum(length(CAST(${what} AS BLOB)))
+       OVER (ORDER BY at DESC, n DESC) AS upto
+     FROM kept WHERE player = ?1 AND ${what} IS NOT NULL)
+   WHERE upto > ${most}`;
 
 const isItem = (i) =>
   typeof i?.item === "string" &&
   /^(game:[\w-]{1,64}|save:[a-z0-9]{1,32}:[\w-]{1,64})$/.test(i.item) &&
   Number.isFinite(i.at) &&
-  text(i.data, DATA) &&
-  (i.steps == null || text(i.steps, STEPS));
+  typeof i.data === "string" &&
+  (i.steps == null || typeof i.steps === "string");
+const fits = (i) => text(i.data, DATA) && text(i.steps ?? "", STEPS);
 
 export async function onRequestPost({ request, env }) {
   // none on a preview deploy, as games.js's
@@ -58,6 +69,7 @@ export async function onRequestPost({ request, env }) {
     put.length <= PUTS &&
     put.every(isItem);
   if (!ok) return bad(400);
+  if (!put.every(fits)) return bad(413);
   if (!(await owns(env, player))) return bad(403);
   const me = player.id;
   const run = (sql, ...args) => env.DB.prepare(sql).bind(me, ...args);
@@ -80,7 +92,9 @@ export async function onRequestPost({ request, env }) {
          SELECT ?1, ?2, ?3, ?4, ?5 WHERE NOT EXISTS (
            SELECT 1 FROM kept WHERE player = ?1 AND item = ?2 AND at > ?3)`,
         i.item,
-        i.at,
+        // a device whose clock is ahead has nothing newer than now, or what
+        // comes after would lose to it for good
+        Math.min(i.at, Date.now()),
         i.data,
         i.steps ?? null,
       ),
@@ -103,6 +117,14 @@ export async function onRequestPost({ request, env }) {
             `DELETE FROM kept WHERE player = ?1 AND n NOT IN (
                SELECT n FROM kept WHERE player = ?1
                ORDER BY at DESC LIMIT ${ITEMS})`,
+          ),
+          run(
+            `UPDATE kept SET steps = NULL
+             WHERE player = ?1 AND n IN (${past("steps", ALL_STEPS)})`,
+          ),
+          run(
+            `DELETE FROM kept
+             WHERE player = ?1 AND n IN (${past("data", ALL_DATA)})`,
           ),
         ]
       : []),

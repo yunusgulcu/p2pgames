@@ -4,7 +4,7 @@
 // keeps the secret's hash, and later posts for that id must match it. A post
 // adds its own account of the game beside the others' (plays, by poster),
 // and names another's id only till that id has posted.
-const MAX = 32 * 1024;
+const MAX = 16 * 1024; // three times a match of Okey's 50 rounds long
 export const id = (v) => typeof v === "string" && /^[\w-]{1,64}$/.test(v);
 export const text = (v, n) => typeof v === "string" && v.length <= n;
 

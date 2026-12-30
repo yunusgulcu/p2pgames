@@ -56,6 +56,8 @@ test("a player's posts need their first secret; only a player posts a game", asy
     400,
   );
   expect(await post(env, game("short"))).toBe(400);
+  const settings = "x".repeat(16 * 1024);
+  expect(await post(env, game(secret, { settings }))).toBe(413);
   expect(await post({}, game(secret))).toBe(404);
   const rows = db.prepare("SELECT at, settings FROM posts").all();
   expect(rows).toEqual([{ at: 2, settings: '{"rules":{"botSkill":50}}' }]);

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { DATA, STEPS } from "./cloudLimits";
 import { withSave } from "./Components/saveCode";
 import { deviceSecret, self, useAuthStore } from "./hooks/useStore";
 import { customNanoid } from "./utils/customNanoid";
@@ -131,15 +132,17 @@ async function sync(fetching) {
   const saves = savesHere().filter((s) => up[parsed(s.data).game] !== s.at);
   const games = (await unsent(who.id)).map(({ game, summary }) => {
     const { packed, sent: _, ...rest } = game; // eslint-disable-line no-unused-vars
-    const pruned = rest.pruned || !packed;
+    const steps = packed?.length <= STEPS ? packed : undefined;
+    const pruned = rest.pruned || !steps;
     return {
       item: `game:${game.id}`,
       at: summary.end,
       data: JSON.stringify({ game: { ...rest, pruned }, summary }),
-      steps: packed,
+      steps,
     };
   });
-  const all = [...saves, ...games];
+  // (one the site has no room for would have the rest refused with it)
+  const all = [...saves, ...games].filter((i) => i.data.length <= DATA);
   let more = fetching || all.length > 0;
   while (more) {
     const put = [];

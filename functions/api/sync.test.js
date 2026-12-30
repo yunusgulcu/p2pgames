@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { DATA, STEPS } from "../../src/cloudLimits";
 import { onRequestPost } from "./sync";
 
 // D1's prepare/bind/run/all and batch over Node's SQLite
@@ -104,6 +105,65 @@ test("the later of two wins; the steps of the latest games alone are kept", asyn
   const withSteps = rows.filter((r) => r.steps);
   expect(withSteps).toHaveLength(100);
   expect(withSteps[0].at).toBe(20);
+});
+
+test("what's longer than any game is refused, and nothing with it kept", async () => {
+  const { db, DB } = d1();
+  const env = { DB };
+  const long = (more) => post(env, { put: [game(1), { ...game(2), ...more }] });
+  expect(await long({ data: "x".repeat(DATA + 1) })).toBe(413);
+  expect(await long({ steps: "x".repeat(STEPS + 1) })).toBe(413);
+  const all = Array.from({ length: 40 }, (_, i) => ({
+    ...game(i),
+    data: "x".repeat(DATA),
+  }));
+  expect(await post(env, { put: all })).toBe(413);
+  expect(db.prepare("SELECT count(*) AS n FROM kept").get().n).toBe(0);
+  const whole = { data: "x".repeat(DATA), steps: "x".repeat(STEPS) };
+  expect((await long(whole)).items).toEqual([]);
+});
+
+test("however much one player puts up, the oldest give way and the new are kept", async () => {
+  const { db, DB } = d1();
+  const env = { DB };
+  const put = async (n, more) => {
+    const all = Array.from({ length: n.length }, (_, i) => ({
+      ...game(n.from + i),
+      ...more,
+    }));
+    for (let i = 0; i < all.length; i += n.a)
+      expect(
+        (await post(env, { put: all.slice(i, i + n.a) })).since,
+      ).toBeTruthy();
+  };
+  const kept = () =>
+    db
+      .prepare(
+        `SELECT count(*) AS n, min(at) AS first, max(at) AS last,
+         sum(steps IS NOT NULL) AS whole, sum(length(CAST(data AS BLOB))) AS data,
+         sum(length(CAST(steps AS BLOB))) AS steps FROM kept`,
+      )
+      .get();
+  // steps: the oldest games' go, the games stay
+  await put({ from: 1, length: 30, a: 3 }, { steps: "x".repeat(STEPS) });
+  expect(kept()).toMatchObject({ n: 30, whole: 16, steps: 16 * STEPS });
+  expect(
+    db.prepare("SELECT steps FROM kept WHERE at = 30").get().steps,
+  ).toBeTruthy();
+  // the rest, three bytes a letter
+  await put({ from: 100, length: 150, a: 10 }, { data: "→".repeat(DATA) });
+  const now = kept();
+  expect(now.data).toBeLessThanOrEqual(16 * 1024 * 1024);
+  expect([now.n, now.first, now.last]).toEqual([85, 165, 249]);
+});
+
+test("a device whose clock is ahead keeps nothing after it out", async () => {
+  const env = { DB: d1().DB };
+  const save = (at, data) => ({ item: "save:chess:g1", at, data });
+  await post(env, { put: [save(Date.now() + 1e10, "ahead")] });
+  await new Promise((r) => setTimeout(r, 2));
+  await post(env, { put: [save(Date.now(), "after")] });
+  expect((await post(env, {})).items.map((i) => i.data)).toEqual(["after"]);
 });
 
 test("only with the player's secret; checked without making a player", async () => {

@@ -510,6 +510,7 @@ export async function unsent(me) {
   });
 }
 export async function sent(ids, me) {
+  if (!ids.length) return;
   const tx = (await db()).transaction("games", "readwrite");
   const games = tx.objectStore("games");
   for (const id of ids) {
