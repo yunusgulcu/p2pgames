@@ -2,13 +2,12 @@ import { playerOf } from "../presence";
 import { inPublic } from "../publicRooms";
 
 // What's sent straight to the pages in the room now, and to no one who comes
-// later: never the room's shared state, which a page that joins is given
-// whole, in one message that has to stay under 256 KB. It goes down a data
-// channel of its own (Chrome's and Safari's limit a message too, so in
-// pieces) on each connection y-webrtc has made, and to this browser's other
-// tabs, which have none. What's for one player alone goes only to their own
-// pages, each page's `peer` in its presence beside whose it is, and through
-// no one else's.
+// later: never the room's shared state, which every page that joins is given
+// whole, for as long as the room lasts. It goes down a data channel of its
+// own (in pieces: browsers limit a message) on each connection y-webrtc has
+// made, and to this browser's other tabs, which have none. What's for one
+// player alone goes only to their own pages, each page's `peer` in its
+// presence beside whose it is, and through no one else's.
 const CHANNEL = 100; // the same on both ends, so neither has to offer it
 const PIECE = 16000;
 const MOST = 400000; // letters: a longer one is dropped

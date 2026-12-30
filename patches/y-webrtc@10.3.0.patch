@@ -1,8 +1,21 @@
 diff --git a/src/y-webrtc.js b/src/y-webrtc.js
-index 609328a25583f5000571bdec8b3e5ff53b322315..b370bd7ed65b1f581fb274a9b3d2086d8cda0185 100644
+index 609328a25583f5000571bdec8b3e5ff53b322315..b7930f506f8b166a8faec07d1f680fb2414822c4 100644
 --- a/src/y-webrtc.js
 +++ b/src/y-webrtc.js
-@@ -54,13 +54,42 @@ const checkIsSynced = room => {
+@@ -26,6 +26,12 @@ const messageSync = 0
+ const messageQueryAwareness = 3
+ const messageAwareness = 1
+ const messageBcPeerId = 4
++// one piece of a message too long to go at once (p2pgames)
++const messagePiece = 5
++// bytes: what every browser takes in one, Chrome no more than 256 KB; and of
++// one in pieces, as much as Chrome holds to be sent
++const PIECE = 60000
++const WHOLE = 16 * 1024 * 1024
+ 
+ /**
+  * @type {Map<string, SignalingConn>}
+@@ -54,13 +60,42 @@ const checkIsSynced = room => {
    }
  }
  
@@ -46,7 +59,7 @@ index 609328a25583f5000571bdec8b3e5ff53b322315..b370bd7ed65b1f581fb274a9b3d2086d
    const decoder = decoding.createDecoder(buf)
    const encoder = encoding.createEncoder()
    const messageType = decoding.readVarUint(decoder)
-@@ -88,7 +117,7 @@ const readMessage = (room, buf, syncedCallback) => {
+@@ -88,7 +123,7 @@ const readMessage = (room, buf, syncedCallback) => {
        sendReply = true
        break
      case messageAwareness:
@@ -55,16 +68,74 @@ index 609328a25583f5000571bdec8b3e5ff53b322315..b370bd7ed65b1f581fb274a9b3d2086d
        break
      case messageBcPeerId: {
        const add = decoding.readUint8(decoder) === 1
-@@ -136,7 +165,7 @@ const readPeerMessage = (peerConn, buf) => {
+@@ -136,7 +171,39 @@ const readPeerMessage = (peerConn, buf) => {
      peerConn.synced = true
      log('synced ', logging.BOLD, room.name, logging.UNBOLD, ' with ', logging.BOLD, peerConn.remotePeerId)
      checkIsSynced(room)
 -  })
 +  }, peerConn.remotePeerId)
++}
++
++/**
++ * @param {Peer} peer
++ * @param {Uint8Array} m
++ */
++const sendWhole = (peer, m) => {
++  if (m.length <= PIECE) return peer.send(m)
++  for (let i = 0; i < m.length; i += PIECE) {
++    const part = m.subarray(i, i + PIECE)
++    const piece = new Uint8Array(part.length + 2)
++    piece.set([messagePiece, i + PIECE < m.length ? 1 : 0])
++    piece.set(part, 2)
++    peer.send(piece)
++  }
++}
++
++/**
++ * The message a piece ends, or null till it has, and for one past WHOLE.
++ * @param {WebrtcConn} conn
++ * @param {Uint8Array} piece
++ */
++const wholeOf = (conn, piece) => {
++  const { pieces } = conn
++  const at = pieces.reduce((sum, p) => sum + p.length, 0)
++  if (at <= WHOLE) pieces.push(piece.slice(2))
++  if (piece[1] === 1) return null
++  conn.pieces = []
++  if (at > WHOLE) return null
++  const whole = new Uint8Array(at + piece.length - 2)
++  pieces.reduce((to, p) => { whole.set(p, to); return to + p.length }, 0)
++  return whole
  }
  
  /**
-@@ -211,6 +240,8 @@ export class WebrtcConn {
+@@ -146,7 +213,7 @@ const readPeerMessage = (peerConn, buf) => {
+ const sendWebrtcConn = (webrtcConn, encoder) => {
+   log('send message to ', logging.BOLD, webrtcConn.remotePeerId, logging.UNBOLD, logging.GREY, ' (', webrtcConn.room.name, ')', logging.UNCOLOR)
+   try {
+-    webrtcConn.peer.send(encoding.toUint8Array(encoder))
++    sendWhole(webrtcConn.peer, encoding.toUint8Array(encoder))
+   } catch (e) {}
+ }
+ 
+@@ -158,7 +225,7 @@ const broadcastWebrtcConn = (room, m) => {
+   log('broadcast message in ', logging.BOLD, room.name, logging.UNBOLD)
+   room.webrtcConns.forEach(conn => {
+     try {
+-      conn.peer.send(m)
++      sendWhole(conn.peer, m)
+     } catch (e) {}
+   })
+ }
+@@ -178,6 +245,7 @@ export class WebrtcConn {
+     this.closed = false
+     this.connected = false
+     this.synced = false
++    this.pieces = []
+     /**
+      * @type {any}
+      */
+@@ -211,6 +279,8 @@ export class WebrtcConn {
      this.peer.on('close', () => {
        this.connected = false
        this.closed = true
@@ -73,7 +144,7 @@ index 609328a25583f5000571bdec8b3e5ff53b322315..b370bd7ed65b1f581fb274a9b3d2086d
        if (room.webrtcConns.has(this.remotePeerId)) {
          room.webrtcConns.delete(this.remotePeerId)
          room.provider.emit('peers', [{
-@@ -223,11 +254,11 @@ export class WebrtcConn {
+@@ -223,14 +293,16 @@ export class WebrtcConn {
        checkIsSynced(room)
        this.peer.destroy()
        log('closed connection to ', logging.BOLD, remotePeerId)
@@ -86,8 +157,14 @@ index 609328a25583f5000571bdec8b3e5ff53b322315..b370bd7ed65b1f581fb274a9b3d2086d
 +      announceAgain(room)
      })
      this.peer.on('data', data => {
-       const answer = readPeerMessage(this, data)
-@@ -278,6 +309,23 @@ const announceSignalingInfo = room => {
+-      const answer = readPeerMessage(this, data)
++      const message = data[0] === messagePiece ? wholeOf(this, data) : data
++      if (message === null) return
++      const answer = readPeerMessage(this, message)
+       if (answer !== null) {
+         sendWebrtcConn(this, answer)
+       }
+@@ -278,6 +350,23 @@ const announceSignalingInfo = room => {
    })
  }
  
@@ -111,7 +188,7 @@ index 609328a25583f5000571bdec8b3e5ff53b322315..b370bd7ed65b1f581fb274a9b3d2086d
  /**
   * @param {Room} room
   */
-@@ -520,6 +568,10 @@ export class SignalingConn extends ws.WebsocketClient {
+@@ -520,6 +609,10 @@ export class SignalingConn extends ws.WebsocketClient {
                  }
                  break
                case 'signal':
@@ -122,7 +199,7 @@ index 609328a25583f5000571bdec8b3e5ff53b322315..b370bd7ed65b1f581fb274a9b3d2086d
                  if (data.signal.type === 'offer') {
                    const existingConn = webrtcConns.get(data.from)
                    if (existingConn) {
-@@ -527,15 +579,29 @@ export class SignalingConn extends ws.WebsocketClient {
+@@ -527,15 +620,29 @@ export class SignalingConn extends ws.WebsocketClient {
                      const localToken = existingConn.glareToken
                      if (localToken && localToken > remoteToken) {
                        log('offer rejected: ', data.from)

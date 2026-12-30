@@ -652,6 +652,29 @@ test("at a public table what another page writes into the game is read as its ga
   }
 });
 
+test("a room grown past what one message holds, 256 KB, is there for whoever joins, and each hears the other", async ({
+  browser,
+}, info) => {
+  const said = (page, k) => page.evaluate((k) => window.yacht?.map.get(k), k);
+  const says = (page, k) => page.evaluate((k) => window.yacht.map.set(k, 1), k);
+  const ayse = await join(browser, info, "yacht-77", "Ayşe");
+  await expect.poll(() => said(ayse, "seat-0"), NET).toBeTruthy();
+  await ayse.evaluate(() => {
+    for (let i = 0; i < 50; i++)
+      window.yacht.map.set(`x${i}`, "ç".repeat(10000));
+  });
+  await says(ayse, "hers");
+  const bora = await join(browser, info, "yacht-77", "Bora");
+  await expect.poll(() => said(bora, "hers"), NET).toBe(1);
+  // and one write as long
+  await bora.evaluate(() => window.yacht.map.set("x", "ç".repeat(500_000)));
+  await says(bora, "his");
+  await expect.poll(() => said(ayse, "his"), NET).toBe(1);
+  // (a string where no game writes one is read as none, publicRooms.js)
+  const long = await ayse.evaluate(() => window.yacht.map.toJSON().x?.length);
+  expect(long).toBe(500_000);
+});
+
 test("a public table whose game crashes is kept for two tries, then started afresh for everyone", async ({
   browser,
 }, info) => {
