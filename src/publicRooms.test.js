@@ -87,4 +87,9 @@ test("in a public room a player is who their id says, whatever name their page s
   expect(shown(bot).name).toBe("🤖 Muhtar");
   expect(shown({ ...bot, name: "🤖 words" }).name).toBe("🤖 Abi");
   expect(shown(null)).toBeNull();
+  // nor a picture for a colour, or anything but an id for one
+  const image = 'url("data:image/png;base64,AAAA")';
+  expect(shown({ ...typed, color: image }).color).toBe("gray");
+  for (const id of [{ toString: 1 }, 5, undefined])
+    expect(shown({ ...typed, id })).toBeNull();
 });

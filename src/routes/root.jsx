@@ -14,6 +14,7 @@ import { useRoomSync } from "../hooks/useRoom";
 import { useKey } from "../hooks/useKey";
 import { lastRoom, useCutOff } from "../hooks/lastRoom";
 import { useLanguage, useSiteButtons } from "../hooks/useStore";
+import { checkPresence } from "../presence";
 import { inPublic, tableCode } from "../publicRooms";
 import { t } from "../i18n";
 import { sendError } from "../reported";
@@ -85,6 +86,8 @@ const QUIET = 2000;
 function useKnown() {
   const { roomId } = useParams();
   const provider = useWebRtc(roomId, { signaling: signalingServers, peerOpts });
+  // before anyone's come: the room connects once this has run
+  checkPresence(provider.awareness);
   const room = useDoc().getMap("room");
   const has = room.has("game") || room.has("seed");
   const [heard, setHeard] = useState(() => {

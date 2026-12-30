@@ -113,6 +113,11 @@ export const addressOf = (play) => codeOf(play) ?? codeIn(CLOSED)(play);
 export const inPublic = () =>
   publicRoom(globalThis.location?.pathname.split("/")[1] ?? "");
 
+// a player's colour there: one by its name, as useStore.js picks them, never
+// a picture
+export const colour = (c) =>
+  typeof c === "string" && /^[a-z]{1,20}$/.test(c) ? c : "gray";
+
 // A player as a public room's pages name them, whatever their page sent: by
 // the name picked for their id, a bot by one of the bots' own, and so whose
 // seat they play meanwhile (`away`). The same one for the same player sent,
@@ -121,11 +126,14 @@ const BOTS = new Set(BOT_NAMES.map((n) => `🤖 ${n}`));
 const named = new WeakMap();
 export function shown(user) {
   if (!user || typeof user !== "object" || !inPublic()) return user;
+  // no player's: nobody
+  if (typeof user.id !== "string") return null;
   if (!named.has(user)) {
     const bot = BOTS.has(user.name) ? user.name : `🤖 ${BOT_NAMES[0]}`;
     named.set(user, {
       ...user,
       name: user.bot ? bot : nameFor(user.id),
+      ...(user.color != null && { color: colour(user.color) }),
       ...(user.awayName != null && { awayName: nameFor(user.away) }),
     });
   }

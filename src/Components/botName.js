@@ -84,7 +84,9 @@ export const randomName = () => `${t(any(MOODS))} ${t(any(ANIMALS))}`;
 // language: who they are in a public room (publicRooms.js)
 export function nameFor(id) {
   let n = 0;
-  for (const c of String(id)) n = (n * 31 + c.codePointAt(0)) >>> 0;
+  // (another page's could be anything, String of which may throw)
+  for (const c of typeof id === "string" ? id : "")
+    n = (n * 31 + c.codePointAt(0)) >>> 0;
   const mood = MOODS[n % MOODS.length];
   return `${t(mood)} ${t(ANIMALS[(n >>> 8) % ANIMALS.length])}`;
 }
