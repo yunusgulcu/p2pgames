@@ -203,9 +203,13 @@ for (const [game, title, down, state] of [
       (game) =>
         new Promise((done) => {
           let from = 0;
+          // as it's written: a timer comes late on a busy machine
+          window[game].map.observe(() => {
+            if (window[game].map.get("game").last.kind === "shot")
+              from ||= Date.now();
+          });
           const timer = setInterval(() => {
             const { last } = window[game].get();
-            if (last.kind === "shot") from ||= Date.now();
             if (!window.tableApplause && !window.tableRounds) return;
             clearInterval(timer);
             done({ after: Date.now() - from, ms: last.ms });

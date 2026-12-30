@@ -256,7 +256,10 @@ export async function movedOnReload(page, selector, there) {
 // seated in seat 1 at Okey, as a page joining a table sits down by itself
 export const inSeat1 = (page, name = "Ayşe") =>
   expect
-    .poll(() => page.evaluate(() => window.okey?.get()?.players[0].user?.name))
+    .poll(
+      () => page.evaluate(() => window.okey?.get()?.players[0].user?.name),
+      NET,
+    )
     .toBe(name);
 
 // A game going at a table seated round it (Table/Round.jsx): Ayşe in the
