@@ -115,24 +115,33 @@ function number(n, key, game) {
     : Math.round(near * 2) / 2;
 }
 
+// lists and maps inside each other, further than any game goes: one a few
+// thousand deep, a few KB to send, would run a page that reads it out of
+// stack, here and wherever it's drawn
+const DEEP = 16;
+
 // `value`, read under `key` in `game`'s map: the same one where nothing's
 // wrong in it, so nothing drawn from it is drawn again
 const read = new WeakMap();
-export function checked(value, key, game) {
+export function checked(value, key, game, depth = 0) {
   if (typeof value === "string")
     return SAYS[key]?.(value) || (game === "okey" && TILE.test(value))
       ? value
       : null;
   if (typeof value === "number") return number(value, key, game);
   if (!value || typeof value !== "object") return value;
+  if (depth > DEEP) return null;
   if (read.has(value)) return read.get(value);
   const list = Array.isArray(value);
   // a type of Yjs's own, bytes: no game writes one
   if (!list && Object.getPrototypeOf(value) !== Object.prototype) return null;
   const now = list
-    ? value.map((v) => checked(v, key, game))
+    ? value.map((v) => checked(v, key, game, depth + 1))
     : Object.fromEntries(
-        Object.entries(value).map(([k, v]) => [k, checked(v, k, game)]),
+        Object.entries(value).map(([k, v]) => [
+          k,
+          checked(v, k, game, depth + 1),
+        ]),
       );
   const same = Object.keys(value).every((k) => Object.is(now[k], value[k]));
   read.set(value, same ? value : now);

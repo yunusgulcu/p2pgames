@@ -163,6 +163,20 @@ test("words written where a game has none are none, and a number no game comes t
     expect(checked(mode, "mode", "batak")).toBe(null);
 });
 
+test("lists inside each other further than any game goes are none, however deep", () => {
+  const nested = (deep) => {
+    let value = 7;
+    for (let i = 0; i < deep; i++) value = i % 2 ? [value] : { rows: value };
+    return value;
+  };
+  // 6 KB as Yjs sends it, and a stack run out by reading it
+  expect(() => checked(nested(5000), "game", "yacht")).not.toThrow();
+  const flat = (v) =>
+    v && typeof v === "object" ? flat(Object.values(v)[0]) : v;
+  expect(flat(checked(nested(5000), "game", "yacht"))).toBe(null);
+  expect(flat(checked(nested(12), "game", "yacht"))).toBe(7);
+});
+
 test("only a public table's map is read so, whatever key it's under", () => {
   const map = new Map([
     ["mode", "words"],
