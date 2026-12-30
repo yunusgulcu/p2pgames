@@ -14,6 +14,7 @@ import { useRoomSync } from "../hooks/useRoom";
 import { useKey } from "../hooks/useKey";
 import { lastRoom, useCutOff } from "../hooks/lastRoom";
 import { useLanguage, useSiteButtons } from "../hooks/useStore";
+import { crashed, forget, spent, WELL } from "../crashes";
 import { checkPresence } from "../presence";
 import { inPublic, tableCode } from "../publicRooms";
 import { t } from "../i18n";
@@ -222,14 +223,35 @@ function useKnown() {
 // everyone's, so a crash that came with it would come back on a reload.
 // Anyone can take the room to another game from it (the menu: no table
 // says why not), which starts afresh (its `key`); Sentry hears of it. Tried
-// again it's drawn anew; one that couldn't load (`load`) by a reload, as a
+// again it's drawn anew, and at a public table (`table`, its name), where
+// it may crash for whoever comes, it's started afresh once it has crashed
+// each time (crashes.js); one that couldn't load (`load`) by a reload, as a
 // browser may not ask for the same file twice.
 class Caught extends Component {
   state = { error: null, told: undefined };
   static getDerivedStateFromError(error) {
     return { error };
   }
+  componentDidMount() {
+    this.running();
+  }
+  componentDidUpdate(_, was) {
+    if (was.error && !this.state.error) this.running();
+  }
+  componentWillUnmount() {
+    clearTimeout(this.well);
+  }
+  running() {
+    const { table } = this.props;
+    clearTimeout(this.well);
+    if (table && !this.state.error)
+      this.well = setTimeout(() => forget(table), WELL);
+  }
   componentDidCatch(error) {
+    const { table } = this.props;
+    clearTimeout(this.well);
+    // (not a file that didn't load: nothing in the room did that)
+    if (table && !error.load) crashed(table);
     console.error(error);
     sendError(error).then((told) => this.setState({ told }));
     // nor is the last table's mode this one's: the one picked for it, if any
@@ -250,13 +272,25 @@ class Caught extends Component {
           again={() => location.reload()}
         />
       );
+    const { table } = this.props;
+    const afresh = !!table && spent(table);
     return (
       <GameTrouble
         title="Something went wrong at this table"
-        says="Try again, or play another game"
+        says={
+          afresh
+            ? "It keeps going wrong: try again for a new game"
+            : "Try again, or play another game"
+        }
         error={error}
         told={told}
-        again={() => this.setState({ error: null, told: undefined })}
+        again={(map) => {
+          if (afresh) {
+            map.doc.transact(() => map.clear());
+            forget(table);
+          }
+          this.setState({ error: null, told: undefined });
+        }}
       />
     );
   }
@@ -267,7 +301,7 @@ function GameTrouble({ again, ...props }) {
   const map = useDoc().getMap(game);
   return (
     <Trouble {...props} state={map.toJSON()}>
-      <button onClick={again}>{t("Try again")}</button>
+      <button onClick={() => again(map)}>{t("Try again")}</button>
       <button onClick={() => useSiteButtons.setState({ menu: true })}>
         {t("Another game")}
       </button>
@@ -430,7 +464,7 @@ export default function Root() {
       {menuOpen && <Menu onClose={closeMenu} />}
       <Corner />
       <div id="detail">
-        <Caught key={game}>
+        <Caught key={game} table={inPublic() && `${location.pathname} ${game}`}>
           <RoomHeard.Provider value={sure}>
             <Loaded game={game}>
               {cut && !alone && <Reconnecting onCarry={() => setAlone(true)} />}

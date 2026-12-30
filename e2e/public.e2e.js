@@ -652,6 +652,56 @@ test("at a public table what another page writes into the game is read as its ga
   }
 });
 
+test("a public table whose game crashes is kept for two tries, then started afresh for everyone", async ({
+  browser,
+}, info) => {
+  const ayse = await join(browser, info, "yacht-76", "Ayşe");
+  const bora = await join(browser, info, "yacht-76", "Bora");
+  const has = (page, key) =>
+    page.evaluate((k) => window.yacht?.map.get(k) !== undefined, key);
+  for (const page of [ayse, bora])
+    await expect.poll(() => has(page, "seat-1"), NET).toBe(true);
+  // one that passes for a game, till it's drawn
+  await ayse.evaluate(() =>
+    window.yacht.map.set("game", {
+      id: "k3j2",
+      players: ["a", "b", null, null, null, null],
+      last: { n: 1 },
+      turn: 0,
+    }),
+  );
+  const plate = (page) => page.locator("#error-page");
+  const again = (page) =>
+    page.getByRole("button", { name: /^(Try again|Tekrar|Yeniden dene)$/ });
+  const says = (page) => plate(page).locator("p");
+  const last = /^(It keeps going wrong|Hep bozuluyor)/;
+  for (const page of [ayse, bora]) await expect(plate(page)).toBeVisible(NET);
+  await expect(says(bora)).not.toHaveText(last);
+  await again(bora).click();
+  await drawn(bora);
+  await expect(says(bora)).not.toHaveText(last);
+  // a reload is a try too
+  await bora.reload();
+  await expect(says(bora)).toHaveText(last, NET);
+  expect(await has(bora, "game")).toBe(true);
+  await again(bora).click();
+  await expect(plate(bora)).toHaveCount(0);
+  await expect.poll(() => has(ayse, "game"), NET).toBe(false);
+  // whoever's still at the crash has the new one with a try
+  await again(ayse).click();
+  await expect(plate(ayse)).toHaveCount(0);
+  for (const page of [ayse, bora])
+    await expect
+      .poll(
+        async () => [await has(page, "seat-0"), await has(page, "seat-1")],
+        NET,
+      )
+      .toEqual([true, true]);
+  await bora.getByRole("button", { name: START }).click();
+  await expect.poll(() => has(ayse, "game"), NET).toBe(true);
+  await expect(plate(ayse)).toHaveCount(0);
+});
+
 test("at a public table a game or a deal written in without what one has leaves the table standing, and playable", async ({
   browser,
 }, info) => {

@@ -2219,6 +2219,10 @@ export const TR = [
   [/^Try again, or open a new room$/, "Yeniden dene ya da yeni bir oda aç"],
   [/^Something went wrong at this table$/, "Bu masada bir şeyler ters gitti"],
   [
+    /^It keeps going wrong: try again for a new game$/,
+    "Hep bozuluyor: yeniden dene, yeni oyun açılsın",
+  ],
+  [
     /^Try again, or play another game$/,
     "Yeniden dene ya da başka bir oyun oyna",
   ],
