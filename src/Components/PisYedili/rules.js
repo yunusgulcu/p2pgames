@@ -108,11 +108,14 @@ function dealt(state, starter) {
 }
 
 // the next in the game from `seat`, `dir` round the table
-function after({ players }, seat, dir) {
+export function after({ players }, seat, dir) {
   const n = players.length;
   let to = seat;
-  do to = (to + dir + n) % n;
-  while (!players[to]);
+  // once round at most: from another page there may be no one (fair.js)
+  for (let i = 0; i < n; i++) {
+    to = (to + dir + n) % n;
+    if (players[to]) break;
+  }
   return to;
 }
 

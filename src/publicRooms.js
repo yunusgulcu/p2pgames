@@ -125,7 +125,7 @@ export const colour = (c) =>
 const BOTS = new Set(BOT_NAMES.map((n) => `🤖 ${n}`));
 const named = new WeakMap();
 export function shown(user) {
-  if (!user || typeof user !== "object" || !inPublic()) return user;
+  if (!user || !inPublic()) return user;
   // no player's: nobody
   if (typeof user.id !== "string") return null;
   if (!named.has(user)) {

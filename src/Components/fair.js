@@ -101,14 +101,23 @@ const TIMES = words("turnMs longest");
 // where things lie anywhere on the table, not in whole squares
 const BALLS = words("pool threecushion carrom jigsaw");
 const MOST = 1e5;
+// how many there are to draw, one by one: a point's checkers, pieces still in
+// hand (cards elsewhere), a match's deals on its sheet, a card's place in
+// Tombala's box, as big as the furthest one picked; never fewer than none
+const COUNTS = { checkers: 30, hand: 500, deals: 100 };
+const mostOf = (key, game) =>
+  (TIMES.includes(key) && 1e8) ||
+  (game === "tombala" && key === "k" && 100) ||
+  COUNTS[key] ||
+  MOST;
 function number(n, key, game) {
   if (!Number.isFinite(n)) return 0;
   if (LONG.includes(key)) return n;
   // when Okey's discard came, what's left to wait counted from it; elsewhere
   // a square
   if (key === "at" && n > MOST) return Math.min(n, Date.now() + 10_000);
-  const most = TIMES.includes(key) ? 1e8 : MOST;
-  const near = Math.max(-most, Math.min(most, n));
+  const most = mostOf(key, game);
+  const near = Math.max(COUNTS[key] ? 0 : -most, Math.min(most, n));
   // half a point at the least (Go's komi)
   return BALLS.includes(game) && key !== "score"
     ? near
@@ -148,6 +157,15 @@ export function checked(value, key, game, depth = 0) {
   return read.get(value);
 }
 
+// what every table reads of a game, and of what each did at a puzzle
+// (Table/does.js), before its own rules: one without it is none
+const isGame = (g) => Array.isArray(g.players) && Number.isFinite(g.last?.n);
+const isDone = (d) =>
+  Array.isArray(d.list) && d.list.every((m) => m && Number.isFinite(m.n));
+const SHAPES = { game: isGame, does: isDone };
+const whole = (value, key) =>
+  value == null || !SHAPES[key] || SHAPES[key](value) ? value : null;
+
 // The map itself, `get` checked: Okey's keys go by their deal first
 // ("x1y2/hand-1"), a seat's by the seat last
 const maps = new WeakMap();
@@ -156,7 +174,7 @@ export function fair(map, game) {
   if (!maps.has(map)) {
     const get = (key) => {
       const at = key.replace(/^.*\//, "").replace(/-.*$/, "");
-      return checked(map.get(key), at, game) ?? undefined;
+      return whole(checked(map.get(key), at, game), at) ?? undefined;
     };
     maps.set(
       map,

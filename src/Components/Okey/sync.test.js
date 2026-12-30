@@ -21,6 +21,8 @@ const typed = { ...AMERICANO, id: "x1", name: "words of my own" };
 const lobby = (setup, rules = null) =>
   new Map([
     ["lobby/seats", []],
+    ["lobby/turn", { gameState: "start" }],
+    ["lobby/drawPile", []],
     ["lobby/setup", setup],
     ["lobby/rules", rules],
   ]);
@@ -160,12 +162,7 @@ test("a public table's line is one the game writes, of names picked or a bot's, 
   for (const line of lines) expect(said(line)).toBe(line);
   for (const line of words) expect(said(line)).toBe("");
   expect(
-    readState(
-      new Map([
-        ["lobby/seats", []],
-        ["lobby/message", "hi"],
-      ]),
-    ).message,
+    readState(new Map([...lobby(AMERICANO), ["lobby/message", "hi"]])).message,
   ).toBe("");
   vi.stubGlobal("location", { pathname: "/k7qp" });
   for (const line of words) expect(said(line)).toBe(line);
@@ -241,3 +238,22 @@ test.each([
     );
   },
 );
+
+test("at a public table a deal without what every page reads of one is the lobby, or none", () => {
+  vi.stubGlobal("location", { pathname: "/okey" });
+  const map = new Map([
+    ["deal", "x1"],
+    ["x1/seats", [{ id: 1 }]],
+  ]);
+  expect(readState(map)).toBeNull();
+  map.set("x1/turn", { gameState: "play" });
+  expect(readState(map)).toBeNull();
+  map.set("x1/drawPile", []);
+  expect(readState(map)).toMatchObject({ gameState: "play", drawPile: [] });
+  map.set("x1/seats", { id: 1 });
+  expect(readState(map)).toBeNull();
+  // the lobby in its place, once there's one
+  for (const [k, v] of lobby(AMERICANO)) map.set(k, v);
+  expect(readState(map)).toMatchObject({ gameState: "start", deal: "lobby" });
+  vi.unstubAllGlobals();
+});

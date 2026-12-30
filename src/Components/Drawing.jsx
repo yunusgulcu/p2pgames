@@ -32,11 +32,11 @@ const NEAR = 14; // px from a line a right click still rubs out
 function useLines(deal) {
   useMap("drawings"); // re-render on every change
   const map = useDoc().getMap("drawings");
-  const lines = [...map].filter(([, l]) => l.on === deal);
+  const lines = [...map].filter(([, l]) => l?.on === deal);
   const add = (line) =>
     map.doc.transact(() => {
       // those of the deals before
-      for (const [id, l] of [...map]) if (l.on !== deal) map.delete(id);
+      for (const [id, l] of [...map]) if (l?.on !== deal) map.delete(id);
       map.set(Math.random().toString(36).slice(2), { ...line, on: deal });
     });
   const clear = () => map.doc.transact(() => map.clear());

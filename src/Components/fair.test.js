@@ -1,6 +1,8 @@
 import { afterEach, expect, test, vi } from "vitest";
 import hand from "./Mahjong/hand.js?raw";
 import chess from "./Chess/rules.js?raw";
+import { after as cards } from "./PisYedili/rules";
+import { next as walls } from "./WallRace/rules";
 import { newGame as jigsaw } from "./Jigsaw/rules";
 import { newGame as minesweeper } from "./Minesweeper/rules";
 import { newGame as sudoku } from "./Sudoku/rules";
@@ -17,6 +19,8 @@ afterEach(() => vi.unstubAllGlobals());
 const copy = (v) => JSON.parse(JSON.stringify(v));
 const same = (state, game) => {
   const sent = copy(state);
+  vi.stubGlobal("location", { pathname: "/yacht" });
+  expect(fair(new Map([["game", sent]]), game).get("game")).toBe(sent);
   expect(checked(sent, "game", game)).toEqual(sent);
   expect(checked(sent, "game", game)).toBe(sent);
 };
@@ -175,6 +179,41 @@ test("lists inside each other further than any game goes are none, however deep"
     v && typeof v === "object" ? flat(Object.values(v)[0]) : v;
   expect(flat(checked(nested(5000), "game", "yacht"))).toBe(null);
   expect(flat(checked(nested(12), "game", "yacht"))).toBe(7);
+});
+
+test("a game without what every table reads of one is none, and so is what's done at a puzzle", () => {
+  vi.stubGlobal("location", { pathname: "/sudoku" });
+  const read = (key, value) => fair(new Map([[key, value]]), "sudoku").get(key);
+  const game = { players: ["a", null], last: { n: 1, kind: "new" } };
+  expect(read("game", game)).toBe(game);
+  for (const wrong of [5, "words", {}, [], { ...game, players: 5 }])
+    expect(read("game", wrong)).toBe(undefined);
+  expect(read("game", { ...game, last: null })).toBe(undefined);
+  const did = { id: "g", list: [{ n: 1, at: 3 }] };
+  expect(read("does-0", did)).toBe(did);
+  for (const list of [5, [null], [{ n: "words" }], undefined])
+    expect(read("does-0", { id: "g", list })).toBe(undefined);
+});
+
+test("what's drawn one by one is no more than a game has", () => {
+  const checkers = [[-1, 1e5, 15]];
+  expect(checked({ checkers }, "game", "backgammon")).toEqual({
+    checkers: [[0, 30, 15]],
+  });
+  expect(checked({ hand: [1e5, 9] }, "game", "morris").hand).toEqual([500, 9]);
+  expect(checked({ deals: 1e5 }, "game", "batak").deals).toBe(100);
+  const pick = { user: "u1", k: 1e5, at: 1 };
+  expect(checked(pick, "pick", "tombala").k).toBe(100);
+});
+
+test("the turn goes round a table with nobody at it once, and stays", () => {
+  const nobody = { players: [null, null, null], pawns: [null, null, null] };
+  const at = { ...nobody, turn: 1, last: { n: 1 } };
+  expect(cards(at, 1, 1)).toBe(1);
+  expect(cards({ players: [null, null, "a"] }, 1, -1)).toBe(2);
+  expect(cards({ players: ["a", "b", "c"] }, 1, -1)).toBe(0);
+  expect(walls(at)).toBe(1);
+  expect(walls({ ...at, pawns: [null, null, [1, 1]] })).toBe(2);
 });
 
 test("only a public table's map is read so, whatever key it's under", () => {

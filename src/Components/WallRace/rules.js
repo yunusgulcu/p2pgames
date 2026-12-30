@@ -144,11 +144,14 @@ export function whyNot(state, seat, { x, y, on }) {
   if (shut) return "Everyone has to be left a way across";
 }
 
-function next(state) {
+export function next(state) {
   const n = state.pawns.length;
   let to = state.turn;
-  do to = (to + 1) % n;
-  while (!state.pawns[to]);
+  // once round at most: from another page there may be no one (fair.js)
+  for (let i = 0; i < n; i++) {
+    to = (to + 1) % n;
+    if (state.pawns[to]) break;
+  }
   return to;
 }
 const was = ({ pawns, walls, left }) => ({ pawns, walls, left });

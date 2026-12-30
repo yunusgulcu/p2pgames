@@ -593,6 +593,53 @@ test("at a public table what another page writes into the game is read as its ga
   }
 });
 
+test("at a public table a game or a deal written in without what one has leaves the table standing, and playable", async ({
+  browser,
+}, info) => {
+  const crashed = (page) =>
+    page.getByRole("button", { name: /^(Try again|Tekrar dene)$/ });
+  const ayse = await join(browser, info, "sudoku-73", "Ayşe");
+  const bora = await join(browser, info, "sudoku-73", "Bora");
+  const sudoku = (page) => page.evaluate(() => window.sudoku?.map.get("game"));
+  await expect(
+    bora.locator(".tb-table, .tb-lobby, .tb-plate").first(),
+  ).toBeVisible(NET);
+  for (const [key, value] of [
+    ["game", 5],
+    ["game", {}],
+    ["does-0", { list: 5 }],
+    ["seat-3", 5],
+  ])
+    await ayse.evaluate(([k, v]) => window.sudoku.map.set(k, v), [key, value]);
+  await ayse.evaluate(() => window.sudoku.map.set("said", 1));
+  await expect
+    .poll(() => bora.evaluate(() => window.sudoku.map.get("said")), NET)
+    .toBe(1);
+  await drawn(bora);
+  for (const page of [ayse, bora]) await expect(crashed(page)).toHaveCount(0);
+  await bora.getByRole("button", { name: START }).click();
+  await expect
+    .poll(async () => !!(await sudoku(ayse))?.players, NET)
+    .toBe(true);
+
+  const ece = await join(browser, info, "okey-73", "Ece");
+  const can = await join(browser, info, "okey-73", "Can");
+  await expect
+    .poll(async () => (await okey(can))?.players.length, NET)
+    .toBeTruthy();
+  await ece.evaluate(() => {
+    const { map } = window.okey;
+    map.set("x1/seats", [{ id: 1 }]);
+    map.set("deal", "x1");
+  });
+  await expect
+    .poll(() => can.evaluate(() => window.okey.map.get("deal")), NET)
+    .toBe("x1");
+  await drawn(can);
+  for (const page of [ece, can]) await expect(crashed(page)).toHaveCount(0);
+  await expect.poll(async () => (await okey(can))?.deal).toBe("lobby");
+});
+
 test("at a public table a roll of nobody, written in by another page, is none, and the table goes on", async ({
   browser,
 }, info) => {

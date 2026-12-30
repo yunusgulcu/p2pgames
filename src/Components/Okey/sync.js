@@ -182,13 +182,23 @@ function turnOf(turn) {
     : { ...turn, ...read };
 }
 
+// what every page reads of a deal
+const whole = (map, deal) =>
+  typeof map.get(`${deal}/turn`)?.gameState === "string" &&
+  Array.isArray(map.get(`${deal}/drawPile`)) &&
+  Array.isArray(map.get(`${deal}/seats`));
+
 export function readState(map) {
-  const deal = map.get("deal") ?? "lobby";
+  const at = map.get("deal") ?? "lobby";
+  // at a public table another page can point it at anything: at what's no
+  // deal, it's the lobby, where a game can be started, or none, as if empty
+  const deal = !inPublic() || whole(map, at) ? at : "lobby";
+  if (inPublic() && !whole(map, deal)) return null;
   const get = (key) => map.get(`${deal}/${key}`);
   const kept = get("seats");
   // (a seat's number is shown: at a public table, one of the game's)
   const seats = inPublic()
-    ? kept?.filter?.((s) => Number.isInteger(s?.id) && s.id in seatColors)
+    ? kept?.filter((s) => Number.isInteger(s?.id) && s.id in seatColors)
     : kept;
   return (
     seats && {
