@@ -19,8 +19,8 @@ import NewRoom from "./routes/newRoom";
 import { peerOpts, webrtc } from "./constants";
 import { t } from "./i18n";
 import { useAuthStore } from "./hooks/useStore";
-import { closedRoom, publicRoom } from "./publicRooms";
-import { linkedKey, startCloud } from "./cloud";
+import { closedRoom, inPublic, publicRoom } from "./publicRooms";
+import { claim, linkedKey, startCloud } from "./cloud";
 import { offerKey } from "./Components/YourGames";
 
 // a key from another device's QR code, asked about once the page is up
@@ -37,6 +37,8 @@ const relay = fetch("/api/turn")
   })
   .catch(() => false); // the dev server has no /api: STUN only
 
+// this player's id theirs, in a public room before anyone sees it there
+const claimed = claim(!!inPublic());
 startCloud();
 
 // a browser that can't reach anyone (constants.js) says so, till tapped
@@ -114,7 +116,7 @@ function ToRoom() {
 function PublicRoom() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    relay.then((there) => {
+    Promise.all([relay, claimed]).then(([there]) => {
       if (there || !import.meta.env.DEV) {
         peerOpts.config.iceTransportPolicy = "relay";
         if (!there) toast(t("Can't reach other players now, only bots"));

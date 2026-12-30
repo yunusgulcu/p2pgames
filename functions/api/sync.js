@@ -44,6 +44,12 @@ export async function onRequestPost({ request, env }) {
       .all();
     return results.length ? Response.json(results[0]) : bad(403);
   }
+  // `claim`: the id this player's from now on, no name given
+  if (post?.claim) {
+    const { id, secret } = post.player ?? {};
+    if (!isPlayer({ id, secret, name: "" })) return bad(400);
+    return bad((await owns(env, { id, secret })) ? 204 : 403);
+  }
   const { player, since = 0, put = [], drop } = post ?? {};
   const ok =
     isPlayer(player) &&

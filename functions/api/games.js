@@ -21,15 +21,17 @@ export async function hash(secret) {
     .join("");
 }
 
-// whether it's that player, by their secret; the first to come with an id has it
+// whether it's that player, by their secret; the first to come with an id has
+// it, so a page claims its own before a stranger sees it (src/cloud.js)
 export async function owns(env, player) {
   const secret = await hash(player.secret);
   const kept = await env.DB.prepare(
     `INSERT INTO ids (id, name, secret, seen) VALUES (?1, ?2, ?3, ?4)
-     ON CONFLICT (id) DO UPDATE SET name = ?2, secret = ?3, seen = ?4
+     ON CONFLICT (id) DO UPDATE
+     SET name = coalesce(?2, name), secret = ?3, seen = ?4
      WHERE ids.secret IS NULL OR ids.secret = ?3`,
   )
-    .bind(player.id, player.name, secret, Date.now())
+    .bind(player.id, player.name ?? null, secret, Date.now())
     .run();
   return !!kept.meta.changes;
 }

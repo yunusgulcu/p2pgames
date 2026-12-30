@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { withSave } from "./Components/saveCode";
 import { deviceSecret, self, useAuthStore } from "./hooks/useStore";
+import { customNanoid } from "./utils/customNanoid";
 import { add, sent, unsent, useStatsTick } from "./Components/Stats/store";
 
 // Cloud saves (YourGames.jsx): this player's finished games and saves put up
@@ -34,6 +35,35 @@ const post = (body) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+
+// This player's id made theirs on the site, cloud saves on or off: whoever
+// posts with one first has it (functions/api/games.js), and everyone in a room
+// sees it, so before any stranger does (main.jsx). Only the id and the secret
+// go. One somebody else has already is given up in a public room (`anew`), for
+// a new one. The site out of reach: the next time a page opens.
+export async function claim(anew) {
+  if (import.meta.env.DEV) return;
+  try {
+    const { id } = self();
+    if (localStorage.getItem("claimed") === id) return;
+    const { status } = await fetch("/api/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        claim: true,
+        player: { id, secret: deviceSecret() },
+      }),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (status === 204) localStorage.setItem("claimed", id);
+    if (status !== 403 || !anew) return;
+    useAuthStore.getState().login({ ...self(), id: customNanoid() });
+    useCloud.setState({ since: 0, saves: {} });
+    await claim();
+  } catch {
+    // no site, or storage blocked
+  }
+}
 
 const player = () => {
   const { id, name } = self();
