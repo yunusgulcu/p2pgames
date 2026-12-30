@@ -15,4 +15,5 @@
 
 - **The bot buttons covered on a phone upright** (Firefox on a phone; fine on its side). Not reproduced in headless Chromium, WebKit or Firefox at thirteen phone sizes: needs a screenshot or a report from the phone.
 - Sitting down or adding a bot mid-round replaces the table, so a move someone makes in that same moment is lost (their tile snaps back). A version that loses nothing: the joining page only takes the seat, and the page whose turn it is deals them in through their inbox, as out-of-turn takes do. Worth it once players report it.
-- From the README's old list, not seen since: with a bad connection, a tile drawn from the middle shows before it goes back; animations stopped after a long session and Chrome crashed (a memory leak?).
+- From the README's old list, not seen since: with a bad connection, a tile drawn from the middle shows before it goes back.
+- The room's Yjs document grows with every write, some 3 KB an Okey round (134 KB after three matches of 13, the page's heap 1 MB a match with it), till the room's last page closes. A deal's keys in a map of their own (`sync.js`) would let a finished deal's go; worth it once a room is played in for days.
