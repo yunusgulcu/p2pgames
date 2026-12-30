@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { Confirm } from "./Confirm";
 import { SAVES, encodeSave } from "./saveCode";
 import { useEscape } from "../hooks/useKey";
+import { inPublic } from "../publicRooms";
 import "./saves.css";
 import "./saves.float.css";
 
@@ -25,12 +26,13 @@ function readSaves(name) {
 }
 
 // `state` kept a second after it last changes, as the game `id`; none
-// (null) while there's nothing to keep yet
+// (null) while there's nothing to keep yet. Not a public room's: it opens no
+// saves, and strangers there would push out those of the rooms by a link
 export function useAutoSave(name, state, id) {
   const { roomId } = useParams();
   const timer = useRef();
   useEffect(() => {
-    if (!state) return;
+    if (!state || inPublic()) return;
     clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
       const code = await encodeSave(state);

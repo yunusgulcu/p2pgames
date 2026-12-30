@@ -640,6 +640,36 @@ test("at a public table a game or a deal written in without what one has leaves 
   await expect.poll(async () => (await okey(can))?.deal).toBe("lobby");
 });
 
+test("a public table's game takes no place among this device's saves", async ({
+  browser,
+}, info) => {
+  const kept = [{ room: "k7qp", at: 1, game: "g1", code: "x" }];
+  const page = await join(
+    browser,
+    info,
+    "yacht-74",
+    "Ayşe",
+    (saves) => localStorage.setItem("yacht-save", JSON.stringify(saves)),
+    kept,
+  );
+  await plate(page, 1).getByRole("button", { name: BOT }).click();
+  await drawn(page);
+  await page.getByRole("button", { name: START }).click();
+  await expect.poll(() => yacht(page), NET).toBeTruthy();
+  await page.evaluate(() => {
+    const g = window.yacht.get();
+    window.yacht.set({
+      ...g,
+      last: { ...g.last, n: g.last.n + 1, kind: "roll" },
+    });
+  });
+  // kept a second after the last change, where it's kept
+  await page.waitForTimeout(1500);
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("yacht-save"))),
+  ).toEqual(kept);
+});
+
 test("at a public table a roll of nobody, written in by another page, is none, and the table goes on", async ({
   browser,
 }, info) => {
