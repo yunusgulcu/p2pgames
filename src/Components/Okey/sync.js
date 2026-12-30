@@ -229,6 +229,21 @@ export function replaceState(map, next) {
   });
 }
 
+// Mid-round, a seat `next` has played from another page than in `prev`, by
+// someone else than its own player back in it: a bot in place of whoever
+// went silent, their bots taken on, a seat taken over. The page that had it
+// may only be cut off and playing on, two pages writing one hand, so the
+// table goes under a fresh deal (replaceState), where what the other still
+// writes can't mix in. A player back in their own seat (a reload) is the
+// same hand's one writer: the deal stays, their turn's time with it.
+export const handed = (prev, next) =>
+  next.gameState === "play" &&
+  next.players.some((p) => {
+    const was = prev.players.find((q) => q.id === p.id);
+    const back = !p.user?.bot && p.user?.id === (was?.away ?? was?.user?.id);
+    return was && p.userKey && was.userKey !== p.userKey && !back;
+  });
+
 // Writes only the keys `next` changed relative to `prev`, the state it was
 // computed from, into prev's deal, so a stale `prev` can't revert someone
 // else's move or leak into a newer deal.

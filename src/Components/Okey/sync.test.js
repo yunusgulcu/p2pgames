@@ -1,7 +1,18 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { AMERICANO, PRESETS } from "./rulesets";
-import { readState, said, tile, unnamed } from "./sync";
+import * as Y from "yjs";
+import {
+  handed,
+  readState,
+  replaceState,
+  said,
+  tile,
+  unnamed,
+  writeState,
+} from "./sync";
 import { tiles } from "./game";
+import * as okey from "./okey";
+import { seatBot, step } from "./bot";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -159,3 +170,74 @@ test("a public table's line is one the game writes, of names picked or a bot's, 
   vi.stubGlobal("location", { pathname: "/k7qp" });
   for (const line of words) expect(said(line)).toBe(line);
 });
+
+// Two pages, one cut off from the other: hers draws on her turn, the other's
+// seats a bot for her, which plays her turn; then they hear each other again.
+// Whichever page's writes come last (the higher id's), the table is the
+// bot's, every tile in it once.
+test.each([
+  [1, 2],
+  [2, 1],
+])(
+  "a seat handed to another page mid-round goes under a new deal, so what the page cut off wrote can't mix in (hers %i, the other's %i)",
+  (hers, theirs) => {
+    const page = (id) => {
+      const doc = new Y.Doc();
+      doc.clientID = id;
+      return doc.getMap("okey");
+    };
+    const [a, b] = [page(hers), page(theirs)];
+    const pass = (from, to) =>
+      Y.applyUpdate(to.doc, Y.encodeStateAsUpdate(from.doc));
+    let s = okey.initialState;
+    for (const id of [1, 2, 3, 4])
+      s = okey.sit(s, id, { id: `u${id}`, name: `P${id}` }, 22);
+    // the starter's turn played, the next player's begun: hers, her page 11
+    s = okey.startGame(s, undefined, AMERICANO);
+    const starter = s.currentPlayer;
+    while (s.currentPlayer === starter) s = step(s, starter, Infinity, 0);
+    const me = s.currentPlayer;
+    s.players = s.players.map((p) => (p.id === me ? { ...p, userKey: 11 } : p));
+    replaceState(a, s);
+    pass(a, b);
+    const start = readState(a);
+    const draw = (state) =>
+      okey.drawTile(state, me, state.drawPile.at(-1), 29, Infinity);
+    // her page, cut off, draws; the other seats a bot in her place, which
+    // plays her turn
+    writeState(a, start, draw(start));
+    const gone = okey.markGone(readState(b), new Map([[22]]), 22, "u2", true);
+    const seated = seatBot(gone, me, 22);
+    expect(handed(readState(b), seated)).toBe(true);
+    replaceState(b, seated);
+    let turn = readState(b);
+    while (turn.currentPlayer === me) turn = step(turn, me, Infinity, 0);
+    writeState(b, readState(b), turn);
+    const theirsNow = readState(b);
+    pass(a, b);
+    pass(b, a);
+    expect(readState(a)).toEqual(theirsNow);
+    expect(readState(b)).toEqual(theirsNow);
+    const all = [
+      ...theirsNow.drawPile,
+      theirsNow.okeyTile,
+      ...(theirsNow.melds ?? []).flatMap((m) => m.tiles),
+      ...theirsNow.players.flatMap((p) => [
+        ...p.hand.filter(Boolean),
+        ...p.discardPile,
+      ]),
+    ].map((t) => t.id);
+    expect(new Set(all).size).toBe(all.length);
+    expect(all).toHaveLength(okey.tileSet(AMERICANO).length);
+    // a move, a seat that stays its page's, or its own player back in it
+    // on a new page replaces nothing
+    expect(handed(start, draw(start))).toBe(false);
+    expect(handed(start, gone)).toBe(false);
+    const she = okey.seat(start, me).user;
+    expect(handed(gone, okey.sit(gone, me, she, 33))).toBe(false);
+    expect(handed(seated, okey.sit(seated, me, she, 33))).toBe(false);
+    expect(handed(gone, okey.sit(gone, me, { id: "u9", name: "P9" }, 33))).toBe(
+      true,
+    );
+  },
+);

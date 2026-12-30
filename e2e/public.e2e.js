@@ -188,17 +188,20 @@ test("at a public Okey table whoever comes plays a bot's hand on", async ({
   const b = await alias(bora);
   await expect.poll(() => names(ayse), NET).toContain(b);
   await expect.poll(() => names(bora), NET).toContain(b);
-  const { gameState, players } = await okey(bora);
+  const { gameState, players, deal } = await okey(bora);
   expect(gameState).toBe("play");
   const seat = players.findIndex((p) => p.user?.name === b);
   const { hand } = players[seat];
   expect(hand.filter(Boolean).length).toBeGreaterThan(0);
-  // gone, a bot has it, the hand as it was
+  // gone, a bot has it, the hand as it was, the table under a new deal:
+  // what his page writes from then on, only cut off, is no part of it
+  // (sync.js's handed)
   await leave(bora);
   await expect
     .poll(async () => (await okey(ayse)).players[seat].user?.bot, GONE)
     .toBeTruthy();
   expect((await okey(ayse)).players[seat].hand).toEqual(hand);
+  expect((await okey(ayse)).deal).not.toBe(deal);
 });
 
 test("☰ leads to the public table of the room's game, and there to none", async ({

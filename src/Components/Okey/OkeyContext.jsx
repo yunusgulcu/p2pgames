@@ -17,7 +17,7 @@ import Drawing from "../Drawing";
 import { useUpright } from "./constants";
 
 import * as bots from "./bot";
-import { readState, replaceState, unnamed, writeState } from "./sync";
+import { handed, readState, replaceState, unnamed, writeState } from "./sync";
 import { t } from "../../i18n";
 import tile1 from "./assets/tile-1.mp3";
 import finished from "./assets/finish.mp3";
@@ -823,20 +823,22 @@ export function OkeyProvider({ children }) {
   );
 
   // A change of who's in the round mid-round (a seat freed, or sat down in
-  // and dealt in) replaces the whole table, as a deal does, so a move racing
-  // it can't pass the turn to a seat that's gone or skip one that's come
+  // and dealt in), or of the page a seat's played from (sync.js's handed),
+  // replaces the whole table, as a deal does, so a move racing it can't pass
+  // the turn to a seat that's gone or skip one that's come
   const write = useCallback(
     (next) => {
       if (typeof next === "string") toast(t(next));
       else if (!next) return;
       else if (
-        next.gameState === "play" &&
-        next.players.length !== okeyState.players.length
+        (next.gameState === "play" &&
+          next.players.length !== okeyState.players.length) ||
+        handed(okeyState, next)
       ) {
         replaceState(map, next);
       } else setOkeyState(next);
     },
-    [map, okeyState.players.length, setOkeyState],
+    [map, okeyState, setOkeyState],
   );
 
   const sit = useCallback(
@@ -923,9 +925,8 @@ export function OkeyProvider({ children }) {
 
   // seats whose page has gone: away, or a bot played on (okey.markGone)
   React.useEffect(() => {
-    const next = okey.markGone(okeyState, states, localID, currentUser?.id);
-    if (next) setOkeyState(next);
-  }, [states, localID, okeyState, currentUser?.id, setOkeyState]);
+    write(okey.markGone(okeyState, states, localID, currentUser?.id));
+  }, [states, localID, okeyState, currentUser?.id, write]);
 
   // a bot in an empty seat, or in place of one who's gone, played by this
   // page (bot.js)
