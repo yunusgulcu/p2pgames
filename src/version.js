@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+import { inPublic } from "./publicRooms";
 
 // The build this page runs (its time, vite.config.js); in development a
 // test can play a newer one (sessionStorage "build")
 export const BUILD =
-  (import.meta.env.DEV && Number(sessionStorage.getItem("build"))) || __BUILD__;
+  (import.meta.env.DEV &&
+    Number(globalThis.sessionStorage?.getItem("build"))) ||
+  __BUILD__;
 
 // The newest build the site serves, asked on load, whenever you come back
 // to the tab and every 10 minutes (a table left open all evening)
@@ -44,6 +47,17 @@ export async function reloadedForNewer() {
   }
 }
 
+// the newest build a table's pages (`states`) say they run, and whether one of
+// a newer has our `deal`. In a public room (publicRooms.js) a stranger's page
+// can say any, one newer each time: there it's only ever the `site`'s own
+export function newerAt(states, deal, site) {
+  const newer = [...states.values()].filter((s) => s?.build > BUILD);
+  const newest = inPublic()
+    ? newer.length && site
+    : Math.max(0, ...newer.map((s) => s.build));
+  return { newest, kept: newest > BUILD && newer.some((s) => s.deal === deal) };
+}
+
 // Everyone at a table says which build they run, and which `deal` of the
 // game they have (awareness): a newer build there, or on the site, is
 // offered in ⋯, a dot on it (DotsMenu.jsx). While no hand is on (`free`)
@@ -58,11 +72,8 @@ export function useNewVersion({ states, setLocalState, deal, free }) {
       s?.build === BUILD && s?.deal === deal ? s : { ...s, build: BUILD, deal },
     );
   }, [setLocalState, deal]);
-  const builds = [...states.values()].map((s) => s?.build ?? 0);
-  const newest = Math.max(0, ...builds);
-  const kept = [...states.values()].some(
-    (s) => s?.build > BUILD && s.deal === deal,
-  );
+  const site = useSiteBuild();
+  const { newest, kept } = newerAt(states, deal, site);
   useEffect(() => {
     if (!kept || !free) return;
     try {
@@ -73,6 +84,5 @@ export function useNewVersion({ states, setLocalState, deal, free }) {
       // blocked: nothing to stop a loop, so it's left to ⋯
     }
   }, [kept, free, newest]);
-  const site = useSiteBuild();
   return Math.max(newest, site) > BUILD;
 }
