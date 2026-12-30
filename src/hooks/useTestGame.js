@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 
 // For the tests, in development and in builds in e2e mode, never the site's:
-// a table's game as window[name], `get` and `set` (and what `more` adds). A
+// a table's game as window[name], `get` and `set`, its `map` as another page
+// could write it (and what `more` adds). A
 // change, a test's or another page's, is in the game at once and drawn
 // later; window.drawn() waits till every table here shows its game as it
 // is, its keys and drops acting on it (e2e/test.js awaits it).
@@ -35,6 +36,6 @@ export function useTestGame(name, map, get, set, more) {
     table.drawn = shown;
   });
   if (import.meta.env.DEV || import.meta.env.MODE === "e2e") {
-    window[name] = { ...window[name], get, set, ...more };
+    window[name] = { ...window[name], map, get, set, ...more };
   }
 }

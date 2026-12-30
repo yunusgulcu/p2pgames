@@ -593,6 +593,26 @@ test("at a public table what another page writes into the game is read as its ga
   }
 });
 
+test("at a public table a roll of nobody, written in by another page, is none, and the table goes on", async ({
+  browser,
+}, info) => {
+  const ayse = await join(browser, info, "chess-72", "Ayşe");
+  const bora = await join(browser, info, "chess-72", "Bora");
+  const chess = (page) => page.evaluate(() => window.chess?.get());
+  await expect.poll(async () => (await chess(bora))?.turn, NET).toBe(0);
+  await ayse.evaluate(() => {
+    const { map } = window.chess;
+    const who = [0, 1].map((i) => map.get(`seat-${i}`).id).join();
+    map.set("roll", { id: 1, who, seats: [] });
+  });
+  // worked out for ever, neither page would answer
+  for (const page of [bora, ayse])
+    await expect
+      .poll(() => page.evaluate(() => window.chess.map.has("roll")), NET)
+      .toBe(true);
+  await expect.poll(async () => (await chess(bora)).turn).toBe(0);
+});
+
 test("at a public word search the words are the list's, and what's laid between them isn't shown", async ({
   browser,
 }, info) => {

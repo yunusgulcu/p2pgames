@@ -396,6 +396,7 @@ export function useTable(
   const [rolling, begin] = useRoll({
     map,
     who: turns && full ? ids.join() : null,
+    keys: seats.flatMap((u, i) => (u ? [i] : [])),
     mine,
     bots: seats.flatMap((u, i) => (runs(u) ? [i] : [])),
     starts: firstHere >= 0 ? startsHere : dealer,

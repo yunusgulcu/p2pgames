@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { order, standing } from "./useRoll";
+import { diceOf, isRoll, order, standing } from "./useRoll";
 
 // each seat's throws, by its place in `dice`
 const thrown = (dice, ranked) => ({
@@ -57,4 +57,14 @@ test("the order is from the highest so far, clockwise", () => {
   assert.deepEqual(order(thrown([[2], [4], []])), [1, 2, 0]);
   // a tie thrown again: one ahead of the other from their second throw
   assert.deepEqual(order(thrown([[5, 2], [1], [5, 3]])), [2, 0, 1]);
+});
+
+test("a roll of anyone but those at the table is none, nor a throw that's no die's", () => {
+  assert.isTrue(isRoll({ seats: [0, 2, 1] }, [0, 1, 2]));
+  for (const seats of [[], [0], [0, 1], [0, 0, 1], [0, 1, 9], 5, undefined])
+    assert.isFalse(isRoll({ seats }, [0, 1, 2]), `${seats}`);
+  assert.isFalse(isRoll({ seats: [] }, []));
+  assert.deepEqual(diceOf({ dice: [6, 1] }), [6, 1]);
+  for (const dice of [[null], [0], [7], ["6"], 5, undefined])
+    assert.deepEqual(diceOf({ dice }), []);
 });

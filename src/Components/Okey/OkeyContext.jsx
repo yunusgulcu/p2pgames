@@ -334,6 +334,7 @@ export function OkeyProvider({ children }) {
       lobby && inIt.length > 1
         ? inIt.map((p) => `${p.id}:${p.away ?? p.user.id}`).join()
         : null,
+    keys: inIt.map((p) => p.id),
     mine: me ? [me] : [],
     bots: inIt
       .filter((p) => p.user?.bot && p.userKey === localID)

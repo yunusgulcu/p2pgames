@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { groupBy } from "lodash-es";
+import { groupBy, isEqual } from "lodash-es";
 import { botPace } from "../utils/botPace";
 
 // The roll for who starts, before the first deal: everyone throws a die, all
@@ -70,7 +70,20 @@ export function order({ seats, dice, ranked }) {
   return [...seats.slice(at), ...seats.slice(0, at)];
 }
 
-// `who`: everyone at the table now, null while nobody could roll; `mine`,
+// Another page's roll could be anything (publicRooms.js), and one of nobody,
+// or a throw that's no number, would be worked out for ever: a roll's of
+// those at the table, `keys`, each once, and a throw's a die's
+export const isRoll = ({ seats }, keys) =>
+  Array.isArray(seats) &&
+  seats.length > 1 &&
+  isEqual(seats.toSorted(), keys.toSorted());
+export const diceOf = ({ dice }) =>
+  Array.isArray(dice) && dice.every((d) => [1, 2, 3, 4, 5, 6].includes(d))
+    ? dice
+    : [];
+
+// `who`: everyone at the table now, null while nobody could roll, `keys` their
+// seats'; `mine`,
 // `bots`: the keys this page throws for, its bots' by themselves; `starts`:
 // whether this page, the one page, throws for whoever hasn't in time, and
 // deals (`go`, given the roll and who starts) once it's settled; not while
@@ -79,15 +92,15 @@ export function order({ seats, dice, ranked }) {
 // next, press, time }: `next` the one of this page's to throw, by `press`,
 // null when none is, `time` what's left to throw in (TurnTime.jsx); and
 // `begin(seats, ranked)`.
-export function useRoll({ map, who, mine, bots, starts, hold, go }) {
+export function useRoll({ map, who, keys, mine, bots, starts, hold, go }) {
   const kept = map.get("roll");
-  const on = !!who && kept?.who === who;
+  const on = !!who && kept?.who === who && isRoll(kept, keys);
   const throws =
     on &&
     JSON.stringify(
       kept.seats.map((k) => {
         const its = map.get(`roll-${k}`);
-        return [k, its?.id === kept.id ? its.dice : []];
+        return [k, its?.id === kept.id ? diceOf(its) : []];
       }),
     );
   const roll = useMemo(
@@ -108,7 +121,7 @@ export function useRoll({ map, who, mine, bots, starts, hold, go }) {
           const its = map.get(`roll-${k}`);
           const dice = roll.dice[k];
           // thrown since this page last drew
-          if (its?.id === roll.id && its.dice.length > dice.length) continue;
+          if (its?.id === roll.id && diceOf(its).length > dice.length) continue;
           map.set(`roll-${k}`, { id: roll.id, dice: [...dice, d6()] });
         }
       }),
