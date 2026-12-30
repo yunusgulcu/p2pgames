@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
 import { nameFor } from "./botName";
-import { heardOf, picked, plain } from "./Talk";
+import { heardOf, picked, plain, shownWith } from "./Talk";
 
 const heard = (said) => heardOf({ by: 1, from: { name: "Ayşe" }, ...said });
 
@@ -49,4 +49,16 @@ test("in a public room what's heard is under the name picked for its sayer", () 
   });
   // from no one: not heard
   assert.isNull(picked(heard({ text: "👍" }), "Calm Owl"));
+});
+
+test("one page saying it's many fills no screen: the latest twelve are shown", () => {
+  let now = {};
+  for (let i = 0; i < 40; i++) now = shownWith(now, { by: `u${i}`, at: i });
+  assert.lengthOf(Object.keys(now), 12);
+  assert.property(now, "u39");
+  assert.notProperty(now, "u27");
+  // the same one again takes no other's place
+  now = shownWith(now, { by: "u28", at: 40 });
+  assert.lengthOf(Object.keys(now), 12);
+  assert.property(now, "u29");
 });

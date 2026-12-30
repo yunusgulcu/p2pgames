@@ -1,5 +1,5 @@
-import { assert, test } from "vitest";
-import { direct, joining, piecesOf } from "./direct";
+import { assert, test, vi } from "vitest";
+import { direct, joining, letting, piecesOf } from "./direct";
 
 const through = (pieces) => {
   const got = [];
@@ -26,6 +26,7 @@ test("one that never ends is dropped, the next one heard", () => {
 // connected straight to `peers`; `got`: what went down each one's channel
 function roomOf(users, peers) {
   const got = Object.fromEntries(peers.map((p) => [p, []]));
+  const lines = {};
   const states = new Map(
     Object.entries(users).map(([peer, id], i) => [i, { peer, user: { id } }]),
   );
@@ -33,11 +34,12 @@ function roomOf(users, peers) {
     peer: {
       connected: true,
       _pc: {
-        createDataChannel: () => ({
-          readyState: "open",
-          send: (piece) => got[p].push(piece),
-          close() {},
-        }),
+        createDataChannel: () =>
+          (lines[p] = {
+            readyState: "open",
+            send: (piece) => got[p].push(piece),
+            close() {},
+          }),
       },
     },
   });
@@ -55,7 +57,14 @@ function roomOf(users, peers) {
     on() {},
     off() {},
   };
-  return { got, line: direct(provider, () => {}) };
+  const heard = [];
+  const line = direct(provider, (said) => heard.push(said));
+  // what another page sends down its channel to this one
+  const hears = (p, message) =>
+    piecesOf(JSON.stringify(message)).forEach((data) =>
+      lines[p].onmessage({ data }),
+    );
+  return { got, heard, hears, line };
 }
 
 test("what's for one player goes to their pages alone, or not at all", () => {
@@ -72,4 +81,35 @@ test("what's for one player goes to their pages alone, or not at all", () => {
   line.send("all");
   assert.lengthOf(got.b, 1);
   line.close();
+});
+
+test("so many a second are let through, and as many the next", () => {
+  const lets = letting(2);
+  assert.deepEqual([0, 5, 9, 999].map(lets), [true, true, false, false]);
+  assert.deepEqual([1000, 1001, 1002].map(lets), [true, true, false]);
+  assert.isTrue(letting(Infinity)(0));
+});
+
+test("at a public table a long message, or one of a flood, is neither heard nor passed on", () => {
+  const flood = (pathname) => {
+    vi.stubGlobal("location", { pathname });
+    const { got, heard, hears, line } = roomOf({ a: "bora", b: "can" }, [
+      "a",
+      "b",
+    ]);
+    const send = (id, said) => hears("a", { id, reached: ["a"], said });
+    send("long", "x".repeat(5000));
+    send("x".repeat(200), "hi");
+    for (let i = 0; i < 1000; i++) send(`m${i}`, "hi");
+    line.close();
+    return [heard.length, got.b.length];
+  };
+  const [heard, passed] = flood("/yacht");
+  // (the busiest second of it, or two)
+  assert.isAtMost(heard, 400);
+  assert.isAtLeast(heard, 190);
+  assert.equal(passed, heard);
+  // a room by a link takes what its players send
+  assert.deepEqual(flood("/k7qp"), [1001, 1001]);
+  vi.unstubAllGlobals();
 });

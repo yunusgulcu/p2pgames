@@ -1,3 +1,5 @@
+import { inPublic } from "../publicRooms";
+
 // What's sent straight to the pages in the room now, and to no one who comes
 // later: never the room's shared state, which a page that joins is given
 // whole, in one message that has to stay under 256 KB. It goes down a data
@@ -10,6 +12,12 @@ const CHANNEL = 100; // the same on both ends, so neither has to offer it
 const PIECE = 16000;
 const MOST = 400000; // letters: a longer one is dropped
 const KNOWN = 5000; // messages, not to be heard twice
+// In a public room (publicRooms.js) only a reaction or an emote is said, and
+// where one points: short, and no more a second than a table of eight sends
+// (Pointers.jsx, 60 ms apart). What's over is neither heard nor passed on,
+// so one page can't have the others flood the rest
+const SHORT = 4000;
+const A_SECOND = 200;
 
 // `text` in pieces, each led by whether more follow. ASCII alone, so none is
 // cut inside a letter and a letter's a byte.
@@ -25,13 +33,25 @@ export function piecesOf(text) {
   );
 }
 
-// takes pieces as they come, in order, and gives `take` each whole text
-export function joining(take) {
+// whether one more is let through now (`now` in ms), `most` a second
+export function letting(most) {
+  let since = -Infinity;
+  let n = 0;
+  return (now) => {
+    if (now - since >= 1000) [since, n] = [now, 0];
+    n += 1;
+    return n <= most;
+  };
+}
+
+// takes pieces as they come, in order, and gives `take` each whole text, one
+// longer than `most` dropped
+export function joining(take, most = MOST) {
   let got = "";
   let over = false;
   return (piece) => {
     if (typeof piece !== "string") return;
-    over ||= got.length + piece.length > MOST;
+    over ||= got.length + piece.length > most;
     got = over ? "" : got + piece.slice(1);
     if (piece[0] !== ".") return;
     if (!over) take(got);
@@ -82,7 +102,8 @@ export function direct(provider, hear) {
       return;
     }
     const { id, reached, said, only } = message ?? {};
-    if (typeof id !== "string" || !Array.isArray(reached)) return;
+    if (typeof id !== "string" || id.length > 100) return;
+    if (!Array.isArray(reached)) return;
     if (heard.has(id)) return;
     // another tab's, in this browser
     if (only && !only.includes?.(provider.room?.peerId)) return;
@@ -97,10 +118,10 @@ export function direct(provider, hear) {
       negotiated: true,
       id: CHANNEL,
     });
-    line.onmessage = (
-      (piece) => (e) =>
-        piece(e.data)
-    )(joining(take));
+    const open = !!inPublic();
+    const lets = letting(open ? A_SECOND : Infinity);
+    const hears = joining(take, open ? SHORT : MOST);
+    line.onmessage = (e) => lets(performance.now()) && hears(e.data);
     line.onclose = () => lines.delete(conn);
     lines.set(conn, line);
   };

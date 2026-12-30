@@ -57,6 +57,7 @@ import "./talk.float.css";
 const REACTIONS = ["👍", "👏", "😂", "😮", "😭", "⏳"];
 const MOST = 80; // letters
 const KEPT = 100; // messages
+const BUBBLES = 12; // shown at once
 const SHORT = 0.5; // s: a voice message held for less isn't one
 // ms a bubble stays, longer the more there is to read; a voice message long
 // enough to be tapped
@@ -238,11 +239,22 @@ function tune(provider) {
   useTalk.setState({ list: keptIn(provider.roomName), now: {}, draft: null });
 }
 
+// what's shown of what's just been said, by its sayer: the oldest gone where
+// there are too many, as a page saying it's one after another could make
+export function shownWith(now, m) {
+  const all = { ...now, [m.by]: m };
+  const sayers = Object.keys(all);
+  if (sayers.length <= BUBBLES) return all;
+  const at = (k) => all[k].at;
+  delete all[sayers.reduce((a, b) => (at(b) < at(a) ? b : a))];
+  return all;
+}
+
 function add(message) {
   const m = { ...message, at: Date.now() };
   useTalk.setState(({ list, now }) => ({
     list: [...list, m].slice(-KEPT),
-    now: { ...now, [m.by]: m },
+    now: shownWith(now, m),
   }));
   keep(line.provider.roomName, useTalk.getState().list);
   const go = () => {
