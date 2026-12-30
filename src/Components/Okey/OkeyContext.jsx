@@ -1219,7 +1219,7 @@ export function OkeyProvider({ children }) {
           user.id !== currentUser?.id &&
           // one playing another's hand too has two seats
           players.findIndex((p) => p.user?.id === user.id) === i
-            ? [{ id: user.id, name: user.name, tint: id }]
+            ? [{ id: user.id, name: user.name, tint: id, seat: id }]
             : [],
         )}
       />

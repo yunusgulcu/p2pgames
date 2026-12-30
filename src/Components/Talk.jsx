@@ -210,12 +210,22 @@ export const straight = {
   send: (said, to) => line?.send(said, to) ?? false,
   hear: {},
 };
+export const saidBy = (heard, user) => ({
+  ...heard,
+  user,
+  by: around.find((o) => o.id === user)?.seat ?? user,
+  ...(heard?.point && { point: { ...heard.point, user } }),
+});
 function tune(provider) {
   // a lost room's copy (Reconnect.jsx) has no one to talk to: the room's own
   // line waits for it to come back
   if (!provider.on || line?.provider === provider) return;
   line?.close();
-  const hear = (said) => {
+  // `user`: in a public room, whose connection it came over (direct.js), and
+  // so who says it, from their own seat, whatever it says itself
+  const hear = (heard, user) => {
+    if (user === null) return;
+    const said = user === undefined ? heard : saidBy(heard, user);
     if (said?.call) return void heardCall(said.call);
     if (said?.picture) return void straight.hear.picture?.(said.picture);
     if (said?.point) return void straight.hear.point?.(said.point);

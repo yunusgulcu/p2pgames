@@ -500,6 +500,65 @@ test("at a public table two meet through the relay alone, with no voice call, an
   await expect(bora.locator("audio[data-call]")).toHaveCount(0);
 });
 
+test("at a public table a reaction is the player's whose page sent it, whoever it says it's from, and a mute holds", async ({
+  browser,
+}, info) => {
+  const pages = [];
+  for (const name of ["Ayşe", "Bora", "Can"])
+    pages.push(await join(browser, info, "yacht-75", name));
+  const [ayse, bora, can] = pages;
+  for (const page of pages)
+    await expect
+      .poll(
+        async () =>
+          Object.keys(await page.evaluate(() => window.room.peers())).length,
+        NET,
+      )
+      .toBe(2);
+  const me = (page) =>
+    page.evaluate(async () => {
+      const { useAuthStore } = await import("/src/hooks/useStore.js");
+      return useAuthStore.getState().currentUser;
+    });
+  const [a, c] = [await me(ayse), await me(can)];
+  // Can's page, changed to say it's Ayşe's, and from her seat
+  const pose = (text) =>
+    can.evaluate(
+      async ([user, text]) => {
+        const { straight } = await import("/src/Components/Talk.jsx");
+        straight.send({ by: 0, user, from: { name: "merhaba" }, text });
+      },
+      [a.id, text],
+    );
+  const heard = (page) =>
+    page.evaluate(() =>
+      (JSON.parse(sessionStorage.getItem("talk"))?.list ?? []).map((m) => [
+        m.text,
+        m.user,
+        m.from.name,
+      ]),
+    );
+  for (const page of [bora, ayse])
+    await expect(async () => {
+      await pose("👍");
+      expect((await heard(page)).length).toBeGreaterThan(0);
+    }).toPass(NET);
+  for (const page of [bora, ayse])
+    for (const said of await heard(page))
+      expect(said).toEqual(["👍", c.id, c.name]);
+  // muted, he can't be heard as anyone
+  await bora.evaluate(async (id) => {
+    const { useMuted } = await import("/src/hooks/useStore.js");
+    useMuted.getState().toggle(id);
+  }, c.id);
+  const before = (await heard(bora)).length;
+  const hers = (await heard(ayse)).length;
+  await pose("😂");
+  await expect.poll(async () => (await heard(ayse)).length).toBe(hers + 1);
+  await bora.waitForTimeout(300);
+  expect(await heard(bora)).toHaveLength(before);
+});
+
 test("at a public Okey table a name its page wrote in is never shown", async ({
   browser,
 }, info) => {

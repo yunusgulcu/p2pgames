@@ -760,7 +760,7 @@ export function useTable(
       tint: seated ? tint(near) : 0,
       others: seats.flatMap((u, i) =>
         u && !u.bot && u.id !== currentUser.id && here.has(u.id)
-          ? [{ id: u.id, name: u.name, tint: tint(i) }]
+          ? [{ id: u.id, name: u.name, tint: tint(i), seat: i }]
           : [],
       ),
     },

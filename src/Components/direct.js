@@ -1,3 +1,4 @@
+import { playerOf } from "../presence";
 import { inPublic } from "../publicRooms";
 
 // What's sent straight to the pages in the room now, and to no one who comes
@@ -62,7 +63,9 @@ export function joining(take, most = MOST) {
 
 // `hear` gets what the others `send`, each once. A page that hears one passes
 // it on to those its sender isn't connected to: two who can't reach each
-// other hear each other through a third.
+// other hear each other through a third. Not in a public room, where what's
+// heard is the player's whose connection it came over (`hear`'s second,
+// presence.js), null for nobody's; undefined, this browser's own other tab.
 export function direct(provider, hear) {
   const lines = new Map(); // y-webrtc's connection → its channel
   const heard = new Set();
@@ -94,7 +97,7 @@ export function direct(provider, hear) {
     if (beside.length) tabs.postMessage(text);
     return on.length + beside.length > 0;
   };
-  const take = (text) => {
+  const take = (text, peer) => {
     let message;
     try {
       message = JSON.parse(text);
@@ -108,10 +111,12 @@ export function direct(provider, hear) {
     // another tab's, in this browser
     if (only && !only.includes?.(provider.room?.peerId)) return;
     know(id);
+    if (peer !== undefined && inPublic())
+      return hear(said, playerOf(provider.awareness, peer));
     hear(said);
     if (!only) pass({ id, reached, said });
   };
-  const open = (conn) => {
+  const open = (conn, peer) => {
     const { _pc: pc } = conn.peer;
     if (!pc || lines.has(conn)) return;
     const line = pc.createDataChannel("talk", {
@@ -120,7 +125,7 @@ export function direct(provider, hear) {
     });
     const open = !!inPublic();
     const lets = letting(open ? A_SECOND : Infinity);
-    const hears = joining(take, open ? SHORT : MOST);
+    const hears = joining((text) => take(text, peer), open ? SHORT : MOST);
     line.onmessage = (e) => lets(performance.now()) && hears(e.data);
     line.onclose = () => lines.delete(conn);
     lines.set(conn, line);
@@ -131,11 +136,11 @@ export function direct(provider, hear) {
     if (!room) return;
     if (awareness.getLocalState()?.peer !== room.peerId)
       awareness.setLocalStateField("peer", room.peerId);
-    room.webrtcConns.forEach((conn) => {
+    room.webrtcConns.forEach((conn, peer) => {
       if (met.has(conn)) return;
       met.add(conn);
-      if (conn.peer.connected) open(conn);
-      else conn.peer.once("connect", () => open(conn));
+      if (conn.peer.connected) open(conn, peer);
+      else conn.peer.once("connect", () => open(conn, peer));
     });
   };
   tabs.onmessage = (e) => take(e.data);

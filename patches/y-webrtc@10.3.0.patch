@@ -1,8 +1,70 @@
 diff --git a/src/y-webrtc.js b/src/y-webrtc.js
-index 609328a25583f5000571bdec8b3e5ff53b322315..593d5234b04e440623f551cef6eb3aa86a89bb84 100644
+index 609328a25583f5000571bdec8b3e5ff53b322315..b370bd7ed65b1f581fb274a9b3d2086d8cda0185 100644
 --- a/src/y-webrtc.js
 +++ b/src/y-webrtc.js
-@@ -211,6 +211,8 @@ export class WebrtcConn {
+@@ -54,13 +54,42 @@ const checkIsSynced = room => {
+   }
+ }
+ 
++/**
++ * Of a presence update that came over the connection to `from`, the pages
++ * the room's awareness `takes` its word for (p2pgames, src/presence.js);
++ * from this browser's own tabs, all.
++ * @param {Room} room
++ * @param {Uint8Array} update
++ * @param {string} [from]
++ */
++const takenOf = (room, update, from) => {
++  const { takes } = room.awareness
++  if (!takes || from === undefined) return update
++  const decoder = decoding.createDecoder(update)
++  const taken = []
++  for (let n = decoding.readVarUint(decoder); n > 0; n--) {
++    const client = decoding.readVarUint(decoder)
++    const clock = decoding.readVarUint(decoder)
++    const state = decoding.readVarString(decoder)
++    if (takes(room, from, client, JSON.parse(state))) taken.push([client, clock, state])
++  }
++  const encoder = encoding.createEncoder()
++  encoding.writeVarUint(encoder, taken.length)
++  taken.forEach(([client, clock, state]) => {
++    encoding.writeVarUint(encoder, client)
++    encoding.writeVarUint(encoder, clock)
++    encoding.writeVarString(encoder, state)
++  })
++  return encoding.toUint8Array(encoder)
++}
++
+ /**
+  * @param {Room} room
+  * @param {Uint8Array} buf
+  * @param {function} syncedCallback
+  * @return {encoding.Encoder?}
+  */
+-const readMessage = (room, buf, syncedCallback) => {
++const readMessage = (room, buf, syncedCallback, from) => {
+   const decoder = decoding.createDecoder(buf)
+   const encoder = encoding.createEncoder()
+   const messageType = decoding.readVarUint(decoder)
+@@ -88,7 +117,7 @@ const readMessage = (room, buf, syncedCallback) => {
+       sendReply = true
+       break
+     case messageAwareness:
+-      awarenessProtocol.applyAwarenessUpdate(awareness, decoding.readVarUint8Array(decoder), room)
++      awarenessProtocol.applyAwarenessUpdate(awareness, takenOf(room, decoding.readVarUint8Array(decoder), from), room)
+       break
+     case messageBcPeerId: {
+       const add = decoding.readUint8(decoder) === 1
+@@ -136,7 +165,7 @@ const readPeerMessage = (peerConn, buf) => {
+     peerConn.synced = true
+     log('synced ', logging.BOLD, room.name, logging.UNBOLD, ' with ', logging.BOLD, peerConn.remotePeerId)
+     checkIsSynced(room)
+-  })
++  }, peerConn.remotePeerId)
+ }
+ 
+ /**
+@@ -211,6 +240,8 @@ export class WebrtcConn {
      this.peer.on('close', () => {
        this.connected = false
        this.closed = true
@@ -11,7 +73,7 @@ index 609328a25583f5000571bdec8b3e5ff53b322315..593d5234b04e440623f551cef6eb3aa8
        if (room.webrtcConns.has(this.remotePeerId)) {
          room.webrtcConns.delete(this.remotePeerId)
          room.provider.emit('peers', [{
-@@ -223,11 +225,11 @@ export class WebrtcConn {
+@@ -223,11 +254,11 @@ export class WebrtcConn {
        checkIsSynced(room)
        this.peer.destroy()
        log('closed connection to ', logging.BOLD, remotePeerId)
@@ -25,7 +87,7 @@ index 609328a25583f5000571bdec8b3e5ff53b322315..593d5234b04e440623f551cef6eb3aa8
      })
      this.peer.on('data', data => {
        const answer = readPeerMessage(this, data)
-@@ -278,6 +280,23 @@ const announceSignalingInfo = room => {
+@@ -278,6 +309,23 @@ const announceSignalingInfo = room => {
    })
  }
  
@@ -49,7 +111,7 @@ index 609328a25583f5000571bdec8b3e5ff53b322315..593d5234b04e440623f551cef6eb3aa8
  /**
   * @param {Room} room
   */
-@@ -520,6 +539,10 @@ export class SignalingConn extends ws.WebsocketClient {
+@@ -520,6 +568,10 @@ export class SignalingConn extends ws.WebsocketClient {
                  }
                  break
                case 'signal':
@@ -60,7 +122,7 @@ index 609328a25583f5000571bdec8b3e5ff53b322315..593d5234b04e440623f551cef6eb3aa8
                  if (data.signal.type === 'offer') {
                    const existingConn = webrtcConns.get(data.from)
                    if (existingConn) {
-@@ -527,15 +550,29 @@ export class SignalingConn extends ws.WebsocketClient {
+@@ -527,15 +579,29 @@ export class SignalingConn extends ws.WebsocketClient {
                      const localToken = existingConn.glareToken
                      if (localToken && localToken > remoteToken) {
                        log('offer rejected: ', data.from)
