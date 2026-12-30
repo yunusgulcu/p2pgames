@@ -5012,6 +5012,48 @@ test("a connection that keeps failing is tried again ever later", async ({
   expect(errors).toEqual([]);
 });
 
+// Two pages that call each other in the same moment (both back in a room at
+// once: a reload together, the signaling server found again) hear each
+// other: one call gives way to the other, whole (patches/y-webrtc). Each
+// keeping its own, both were connected and deaf to each other for good.
+test("two pages that call each other in the same moment hear each other", async ({
+  page,
+  browser,
+}, info) => {
+  // what a page asks the signaling server to pass on, its call first, held
+  // back till both are there
+  const held = () => {
+    const { send } = WebSocket.prototype;
+    const waiting = [];
+    WebSocket.prototype.send = function (data) {
+      if (window.calls || !String(data).includes('"publish"'))
+        return send.call(this, data);
+      waiting.push(() => send.call(this, data));
+    };
+    window.asked = () => waiting.length;
+    window.call = () => {
+      window.calls = true;
+      waiting.splice(0).forEach((go) => go());
+    };
+  };
+  const { viewport, hasTouch, locale } = info.project.use;
+  const context = await browser.newContext({ viewport, hasTouch, locale });
+  const other = await context.newPage();
+  for (const p of [page, other]) await p.addInitScript(held);
+  const room = await sitDown(page);
+  await sitDown(other, { room, name: "Bora", sit: false });
+  for (const p of [page, other]) {
+    await expect.poll(() => p.evaluate(() => window.asked()), NET).toBe(1);
+  }
+  await Promise.all([page, other].map((p) => p.evaluate(() => window.call())));
+  await arrived(other);
+  for (const p of [page, other]) {
+    await expect
+      .poll(() => p.evaluate(() => Object.values(window.room.presence())), NET)
+      .toHaveLength(2);
+  }
+});
+
 // A browser with WebRTC turned off (Firefox's about:config), following a
 // link into a room someone's in: at the table at once, as there's no one
 // to wait to hear from, saying it can't play with others, till tapped, and

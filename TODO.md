@@ -2,8 +2,7 @@
 
 ## Every table
 
-- **Two players in a room who can't see each other,** at a four-player Okey table, till one reloaded. Next time, before anyone reloads, both send ⋯ → Report a problem (it carries whom the page is connected to and whose presence it has, `connections.json`), then compare the two.
-- **Two who lost their room at once, one left on "Reconnecting…"** for over 30 seconds, the cause unknown. Rare, and only with the whole e2e suite running: "two who lost their room at once find it again in each other" (`e2e/okey.e2e.js`) passes by itself, 52 times of 52. Next time, before a rerun, whether that page was connected to the other one: if it was, look in `lastRoom.js` and `RoomHeard`; if not, in y-webrtc's retries (`patches/`).
+- **Two players in a room who can't see each other,** at a four-player Okey table, till one reloaded. One way to it is closed: two pages that called each other in the same moment ended connected and deaf to each other (`patches/`). Next time, before anyone reloads, both send ⋯ → Report a problem (it carries whom the page is connected to and whose presence it has, `connections.json`), then compare the two.
 - **Two Firefox players in one room.** Headless, they connect. To check on the live site: one room in two real Firefox browsers, both players there.
 - **ESLint 10.** Waits for an `eslint-plugin-react` release that supports it (jsx-eslint/eslint-plugin-react#3977); then `eslint` and `@eslint/js` together. `eslint-plugin-react-hooks` 7's React Compiler rules flag 64 deliberate places: `eslint.config.js` keeps the hooks' own two.
 - **On a real iPhone:** the room opened from the Home Screen (fullscreen's button there says how): nothing under the status bar, its own saves.

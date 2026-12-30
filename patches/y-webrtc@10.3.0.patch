@@ -1,8 +1,17 @@
 diff --git a/src/y-webrtc.js b/src/y-webrtc.js
-index 609328a25583f5000571bdec8b3e5ff53b322315..47ad1a55be89e8198b590ab3dc87f31dc3982e02 100644
+index 609328a25583f5000571bdec8b3e5ff53b322315..593d5234b04e440623f551cef6eb3aa86a89bb84 100644
 --- a/src/y-webrtc.js
 +++ b/src/y-webrtc.js
-@@ -223,11 +223,11 @@ export class WebrtcConn {
+@@ -211,6 +211,8 @@ export class WebrtcConn {
+     this.peer.on('close', () => {
+       this.connected = false
+       this.closed = true
++      // given way to the other's call (p2pgames): the room has that one
++      if (this.gaveWay) return
+       if (room.webrtcConns.has(this.remotePeerId)) {
+         room.webrtcConns.delete(this.remotePeerId)
+         room.provider.emit('peers', [{
+@@ -223,11 +225,11 @@ export class WebrtcConn {
        checkIsSynced(room)
        this.peer.destroy()
        log('closed connection to ', logging.BOLD, remotePeerId)
@@ -16,7 +25,7 @@ index 609328a25583f5000571bdec8b3e5ff53b322315..47ad1a55be89e8198b590ab3dc87f31d
      })
      this.peer.on('data', data => {
        const answer = readPeerMessage(this, data)
-@@ -278,6 +278,23 @@ const announceSignalingInfo = room => {
+@@ -278,6 +280,23 @@ const announceSignalingInfo = room => {
    })
  }
  
@@ -40,7 +49,40 @@ index 609328a25583f5000571bdec8b3e5ff53b322315..47ad1a55be89e8198b590ab3dc87f31d
  /**
   * @param {Room} room
   */
-@@ -536,6 +553,8 @@ export class SignalingConn extends ws.WebsocketClient {
+@@ -520,6 +539,10 @@ export class SignalingConn extends ws.WebsocketClient {
+                 }
+                 break
+               case 'signal':
++                // the rest of a call that gave way to ours (p2pgames)
++                if (data.token !== undefined && webrtcConns.get(data.from)?.rejected === data.token) {
++                  return
++                }
+                 if (data.signal.type === 'offer') {
+                   const existingConn = webrtcConns.get(data.from)
+                   if (existingConn) {
+@@ -527,15 +550,29 @@ export class SignalingConn extends ws.WebsocketClient {
+                     const localToken = existingConn.glareToken
+                     if (localToken && localToken > remoteToken) {
+                       log('offer rejected: ', data.from)
++                      existingConn.rejected = remoteToken
+                       return
+                     }
+                     // if we don't reject the offer, we will be accepting it and answering it
+-                    existingConn.glareToken = undefined
++                    if (existingConn.peer.initiator && !existingConn.connected) {
++                      // Two calls made at once (p2pgames): ours gives way
++                      // whole, the other's answered on a connection of its
++                      // own. Answered on ours, each side keeps the channel
++                      // it made and listens to no other: connected, and
++                      // deaf to each other for good.
++                      existingConn.gaveWay = true
++                      webrtcConns.delete(data.from)
++                      existingConn.peer.destroy()
++                    } else {
++                      existingConn.glareToken = undefined
++                    }
+                   }
+                 }
                  if (data.signal.type === 'answer') {
                    log('offer answered by: ', data.from)
                    const existingConn = webrtcConns.get(data.from)
