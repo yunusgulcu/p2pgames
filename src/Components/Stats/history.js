@@ -760,7 +760,7 @@ export const gameOf = (kind, mode) =>
 
 // the stats a game's summary has, worked out again for every game recorded
 // whenever this changes
-export const VERSION = 10;
+export const VERSION = 11;
 
 // The titles, in the order the full table shows them (Awards.jsx), each
 // for whoever did the most of it at that game's table: `of`, a player's
@@ -1064,6 +1064,8 @@ function people(kind, views) {
     "fall",
     "volley",
     "topmark",
+    "handful",
+    "jackpot",
   ];
   const plus = (k, a = 0, b = 0) => (most.includes(k) ? Math.max(a, b) : a + b);
   const add = (seat, key, by = 1) => {

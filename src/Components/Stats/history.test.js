@@ -989,7 +989,11 @@ test("dominoes: doubles, tiles drawn, turns blocked, the most won at once", () =
   s = go(of(dominoes.play(s, 0, 7, 1)));
   s = go(of(dominoes.draw(s, 1)));
   s = go(of(dominoes.play(s, 0, 8, 1)));
-  go(of(dominoes.play(s, 0, 13, 1)));
+  s = go(of(dominoes.play(s, 0, 13, 1)));
+  // and another round hers, for less: the most is still the first's
+  const row = { by: 0, points: [5, 0] };
+  const last = { n: s.last.n + 1, kind: "play", seat: 0, tile: 1 };
+  go(of({ ...s, last, rows: [...s.rows, row] }));
   const { players } = summarize(
     { id: "dm", kind: "dominoes", mode: "50", me: "a" },
     record("dominoes", states),
