@@ -77,7 +77,8 @@ function Sheet({ ink, draws, guess, children }) {
   const [own, setOwn] = useState(null);
   const [pen, setPen] = useState(INKS[0]);
   const down = (e) => {
-    if (!draws || e.button > 0) return;
+    // one finger draws, a palm beside it nothing
+    if (!draws || own || e.button > 0) return;
     const at = (ev) => {
       const r = paper.current.getBoundingClientRect();
       const n = (v, most) =>
@@ -91,6 +92,7 @@ function Sheet({ ink, draws, guess, children }) {
     let sent = 0;
     setOwn({ ink: pen, points });
     const move = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
       const [x, y] = at(ev);
       if (Math.hypot(x - points.at(-2), y - points.at(-1)) < 0.6) return;
       points = [...points, x, y];
@@ -99,7 +101,8 @@ function Sheet({ ink, draws, guess, children }) {
       sent = Date.now();
       ink.send({ ink: pen, points });
     };
-    const up = () => {
+    const up = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
       removeEventListener("pointermove", move);
       removeEventListener("pointerup", up);
       removeEventListener("pointercancel", up);

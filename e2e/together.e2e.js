@@ -182,8 +182,29 @@ test("draw and guess: a word picked and drawn, a line seen as it goes, found @si
   await ayse.mouse.move(...at(0.5, 0.6), { steps: 6 });
   // before it's let go
   await expect(bora.locator(".dg-paper svg path")).toHaveCount(1, NET);
+  // a palm beside it draws nothing, nor ends the line as it's lifted
+  await ayse.locator(".dg-paper svg").evaluate((svg) => {
+    const { left, top } = svg.getBoundingClientRect();
+    for (const type of ["pointerdown", "pointermove", "pointerup"])
+      svg.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId: 99,
+          bubbles: true,
+          clientX: left + (type === "pointerdown" ? 2 : 9),
+          clientY: top + 2,
+        }),
+      );
+  });
   await ayse.mouse.move(...at(0.7, 0.4), { steps: 6 });
   await ayse.mouse.up();
+  const line = bora.locator(".dg-paper svg path");
+  await expect
+    .poll(async () => {
+      const box = await line.boundingBox();
+      return box && Math.round((box.width / paper.width) * 10);
+    }, NET)
+    .toBe(4);
+  await expect(line).toHaveCount(1);
   await expect(ayse.locator(".dg-word")).toBeVisible();
   // Bora isn't shown the word
   await expect(bora.locator(".dg-word")).toHaveClass(/hidden-word/);
