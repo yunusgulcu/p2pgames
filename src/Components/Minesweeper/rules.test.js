@@ -36,6 +36,17 @@ test("a mine loses it, a flag keeps one from being opened", () => {
   assert.equal(held.flags.get(0), 0);
 });
 
+test("two putting up the same flag at once leave it up", () => {
+  const up = { at: 0, flag: true, up: true };
+  const two = [
+    { ...up, seat: 0 },
+    { ...up, seat: 1 },
+  ];
+  assert.equal(boardOf(game, two).flags.get(0), 0);
+  const down = { ...up, up: false, seat: 1 };
+  assert.isFalse(boardOf(game, [...two, down]).flags.has(0));
+});
+
 test("a number with its flags up opens the rest, a wrong flag's mine too", () => {
   const g = { ...game, mines: [0, 2, 9, 10, 11], from: 80 };
   assert.isFalse(boardOf(g, []).open.has(1));

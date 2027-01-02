@@ -10,7 +10,7 @@ import { newPuzzle } from "../Table/does";
 // usual three (SIZES, the table's mode).
 //
 // The state beside does.js's: `mines`, the squares with one; `from`, the
-// square opened at the start. A move: { at, flag: true } a flag put up or
+// square opened at the start. A move: { at, flag: true, up } a flag put up or
 // taken down, { at } opened, or on a number with all its flags up, the rest
 // round it opened.
 
@@ -69,11 +69,12 @@ export function boardOf({ mode, mines, from, players }, moves) {
     }
   };
   reveal(from, -1);
-  for (const { at, flag, seat } of moves) {
+  for (const { at, flag, up = !flags.has(at), seat } of moves) {
     if (hit) break;
     if (flag) {
-      if (flags.has(at)) flags.delete(at);
-      else if (!open.has(at)) flags.set(at, seat);
+      // `up`: put up or taken down, so that two at once do the same thing
+      if (!up) flags.delete(at);
+      else if (!open.has(at) && !flags.has(at)) flags.set(at, seat);
     } else if (!open.has(at)) reveal(at, seat);
     else {
       const round = near(size, at);

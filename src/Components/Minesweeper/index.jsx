@@ -28,7 +28,7 @@ function Board({ table, board, does }) {
   const flag = (at) => {
     if (board.open.has(at)) return;
     made("flag");
-    add({ at, flag: true });
+    add({ at, flag: true, up: !board.flags.has(at) });
   };
   const press = (at) => {
     if (held.current?.done) return (held.current = null);
