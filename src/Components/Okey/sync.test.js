@@ -146,6 +146,7 @@ test("a public table's line is one the game writes, of names picked or a bot's, 
     "Sly Fox called 🤖 Hemşo: +20",
     "Sly Fox finished round 2 ×4",
     "Sly Fox & 🤖 Abi win with -40",
+    "Sly Fox & 🤖 Abi & Calm Owl win with 7",
     "🤖 Abi wins!",
     "Calm Owl changed the rules",
   ];

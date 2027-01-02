@@ -202,6 +202,24 @@ test("a turn that ran out of time ends itself, whatever was half done", () => {
   assert.isTrue(next.drawn);
 });
 
+test("a bot leaves a discard it would only throw again", () => {
+  // the black 9 makes a run, but nothing opens round 9 yet and it's still the
+  // tile to throw: two bots passed it back and forth for good
+  const p2 =
+    "black2-1 black3-0 black4-1 black5-1 black6-0 black6-1 black7-1 black8-0 yellow10-1 yellow11-0 yellow12-0 blue6-0 blue7-1 blue8-1";
+  const deal = {
+    okeyTile: "blue12-1",
+    hands: [["black9-0", "red1-0"], p2.split(" ")],
+  };
+  let s = { ...okey.startGame(seated(2), deal, AMERICANO), round: 9 };
+  const nine = game.seat(s, 1).hand.find((t) => t?.id === "black9-0");
+  s = okey.discardTile(s, 1, nine);
+  const pile = s.drawPile.length;
+  s = bot.step(s, 2, 1e12, 0, 0);
+  assert.isTrue(s.drawn);
+  assert.equal(s.drawPile.length, pile - 1);
+});
+
 test("a bot takes out of turn for a new meld, not to lengthen one", () => {
   // P1 throws a red 5, which P3, a bot, makes a küt with; then a red 9,
   // which only lengthens its run of 6-7-8

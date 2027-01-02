@@ -1002,6 +1002,7 @@ test("Elden: no opening, finish from hand, lowest total wins the game", () => {
     scores: { 1: Array(elden - 1).fill(20), 2: Array(elden - 1).fill(0) },
   };
   assert.match(okey.openHand(s, 1, [kut5]), /No opening/);
+  const before = s;
   s = okey.finishGame(s, 1, tileIn(s, 1, "yellow2-0"));
 
   const p2Sum = sum(
@@ -1013,6 +1014,16 @@ test("Elden: no opening, finish from hand, lowest total wins the game", () => {
   assert.equal(s.scores[1][elden - 1], AMERICANO.finishScore);
   assert.equal(s.scores[2][elden - 1], p2Sum);
   assert.equal(s.message, `P2 wins with ${p2Sum}`); // P1 has 20 a round
+
+  // level at the end: both are named
+  const low = 20 * (elden - 1) + AMERICANO.finishScore;
+  const level = [low - p2Sum, ...Array(elden - 2).fill(0)];
+  const tied = okey.finishGame(
+    { ...before, scores: { ...before.scores, 2: level } },
+    1,
+    tileIn(before, 1, "yellow2-0"),
+  );
+  assert.equal(tied.message, `P1 & P2 win with ${low}`);
 
   // thrown on the okey, the others' scores double
   s = okey.startGame(seated(2), {

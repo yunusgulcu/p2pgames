@@ -128,7 +128,7 @@ const SAID = [
   "@ put the tile back: \\+N",
   "@ called @: \\+N",
   "@ finished round N( ×N)?",
-  "@( & @)? wins?( with -?N|!)",
+  "@( & @){0,3} wins?( with -?N|!)",
 ].map(
   (line) =>
     new RegExp(

@@ -377,7 +377,11 @@ function draw(state, player, now, mistakes, turnStart) {
     top && (must ? usable(state, player, top) : gain(state, player, top) > 0);
   if (wanted && !slips(state, mistakes, player, "take")) {
     const took = ok(okey.drawTile(state, player, top, slot, now, turnStart));
-    if (took && (!must || uses(took, player, now))) {
+    // not one it would throw again at once: two bots could pass it back and
+    // forth for good, no tile leaving the pile
+    const keeps = () =>
+      build(took, player, 0) || worst(took, player, 0).id !== top.id;
+    if (took && (must ? uses(took, player, now) : keeps())) {
       return took;
     }
   }

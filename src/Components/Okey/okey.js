@@ -1747,16 +1747,16 @@ function endRound(state, finisher, last, inOne = false) {
     };
   }
   const total = (p) => totalOf(s, p.id);
-  const winner = s.players.reduce((a, b) => (total(b) < total(a) ? b : a));
-  const who = rules.partners
-    ? `${name(winner.id)} & ${name(game.partner(s.players, winner.id).id)}`
-    : name(winner.id);
+  const low = Math.min(...s.players.map(total));
+  // partners share a total, and others may be level with them
+  const won = s.players.filter((p) => total(p) === low);
+  const who = won.map((p) => name(p.id)).join(" & ");
   return {
     ...s,
     gameState: "finish",
     // a game of one hand is just won
-    message: `${who} ${rules.partners ? "win" : "wins"}${
-      rules.rounds.length > 1 ? ` with ${total(winner)}` : "!"
+    message: `${who} ${won.length > 1 ? "win" : "wins"}${
+      rules.rounds.length > 1 ? ` with ${low}` : "!"
     }`,
   };
 }
