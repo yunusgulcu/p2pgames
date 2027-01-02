@@ -183,10 +183,13 @@ export function closeSeat(state, seat) {
 export function joinSeat(state, seat, id) {
   const deals = state.phase === "play";
   if (deals && state.yard.length < EACH) return;
-  return {
+  const next = {
     ...seatIn(state, seat, id),
     score: state.score.with(seat, state.score[lastOf(state)]),
     hands: state.hands.with(seat, deals ? state.yard.slice(-EACH) : []),
     yard: deals ? state.yard.slice(0, -EACH) : state.yard,
   };
+  // the yard's last tiles gone with them: whoever had to draw passes
+  const stuck = deals && !next.yard.length && !canPlay(next, next.turn);
+  return stuck ? on(next, next.turn, true) : next;
 }

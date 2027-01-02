@@ -154,7 +154,8 @@ export function closeSeat(state, seat) {
 }
 
 // one more in it, in a quarter nobody has, as far as whoever's last: a piece
-// that would be on someone's waits in the yard
+// that would be on someone's waits in the yard, and so does one on its start,
+// where nobody lands: a die already thrown might have no move left
 export function joinSeat(state, seat, id) {
   const { quarter, pieces, score } = state;
   const free = [seat, 0, 1, 2, 3].find((q) => !quarter.includes(q));
@@ -165,7 +166,8 @@ export function joinSeat(state, seat, id) {
     score: score.with(seat, score[last]),
   };
   const own = pieces[last].map((far) =>
-    far >= 0 && far < TRACK && on(state, squareOf(next, seat, far))
+    far === 0 ||
+    (far > 0 && far < TRACK && on(state, squareOf(next, seat, far)))
       ? YARD
       : far,
   );

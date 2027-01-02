@@ -65,6 +65,28 @@ test("a double is one card at twice the bet; a split two hands", () => {
   assert.equal(stand(stand(two, 0), 0).phase, "over");
 });
 
+test("a seat closed while it's to bet: those who bet all they have are dealt in", () => {
+  let state = newGame(null, ["a", "b", "c", null, null, null]);
+  state = bet(bet(state, 0, 1000), 1, 1000);
+  state = closeSeat(state, 2);
+  assert.equal(state.hands[0][0].bet, 1000);
+  assert.equal(state.hands[1][0].bet, 1000);
+});
+
+test("the last one with chips closed between rounds: the game's over", () => {
+  const state = closeSeat(
+    {
+      ...newGame(null, ["a", "b", "c", null, null, null]),
+      phase: "over",
+      score: [5, 1000, 0, 0, 0, 0],
+      turn: 1,
+    },
+    1,
+  );
+  assert.isNull(state.turn);
+  assert.deepEqual(state.winners, [0]);
+});
+
 test("bots play the rounds out; seats close and join in between", () => {
   for (let game = 0; game < 20; game++) {
     let state = newGame(null, ["a", "b", "c", null, null, null], "10");

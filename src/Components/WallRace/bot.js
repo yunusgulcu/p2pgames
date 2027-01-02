@@ -32,17 +32,17 @@ function play(state, seat) {
       p && s !== seat ? [farOf(state, state.walls, s)] : [],
     ),
   );
+  const moves = steps(state, seat).map((to) => step(state, seat, to));
   const ways = [
-    ...steps(state, seat).map((to) => step(state, seat, to)),
-    // walls once someone's on the way
-    ...(near < 7
+    ...moves,
+    // walls once someone's on the way, or there's nowhere to go
+    ...(near < 7 || !moves.length
       ? PLACES.filter((w) => !whyNot(state, seat, w)).map((w) =>
           build(state, seat, w),
         )
       : []),
   ];
   const behind = race(state, seat) <= 0 ? BEHIND : 0;
-  // nowhere to go and no wall to put up: shut in by pieces, it can't happen
   let best = null;
   let top = -Infinity;
   for (const way of shuffle(ways)) {

@@ -208,7 +208,7 @@ test("what's drawn one by one is no more than a game has", () => {
 
 test("the turn goes round a table with nobody at it once, and stays", () => {
   const nobody = { players: [null, null, null], pawns: [null, null, null] };
-  const at = { ...nobody, turn: 1, last: { n: 1 } };
+  const at = { ...nobody, left: [5, 5, 5], walls: [], turn: 1, last: { n: 1 } };
   expect(cards(at, 1, 1)).toBe(1);
   expect(cards({ players: [null, null, "a"] }, 1, -1)).toBe(2);
   expect(cards({ players: ["a", "b", "c"] }, 1, -1)).toBe(0);

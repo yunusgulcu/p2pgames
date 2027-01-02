@@ -57,6 +57,13 @@ export const isBlackjack = ({ cards, split }) =>
 
 const roundsOf = (mode) => (ROUNDS.includes(Number(mode)) ? Number(mode) : 10);
 const plays = (state) => (id, s) => !!id && state.score[s] >= LEAST;
+// who has the most chips; everyone broke, the dealer's
+function best({ players, score }) {
+  const top = Math.max(...score.filter((_, s) => players[s]));
+  return score.flatMap((v, s) =>
+    players[s] && v === top && top > 0 ? [s] : [],
+  );
+}
 
 export function newGame(prev, ids, mode = "10", rolled) {
   const seat = rolled?.starter ?? ids.findIndex(Boolean);
@@ -194,16 +201,10 @@ function settle(state) {
   };
   const to = after(next.players, state.starter, plays(next));
   const done = state.round >= state.rounds || to === undefined;
-  const top = Math.max(...next.score.filter((_, s) => next.players[s]));
   return {
     ...next,
     turn: done ? null : to,
-    // everyone broke: the dealer's
-    winners: done
-      ? next.score.flatMap((v, s) =>
-          next.players[s] && v === top && top > 0 ? [s] : [],
-        )
-      : null,
+    winners: done ? best(next) : null,
   };
 }
 
@@ -290,15 +291,20 @@ export function closeSeat(state, seat) {
   if (state.turn !== seat) return next;
   if (state.phase === "play") return go(next, seat);
   if (state.phase === "bet") {
-    const to = after(next.players, seat, plays(next));
+    // those who've bet all they have are still in the round
+    const inIt = (id, s) => next.bets[s] !== null || plays(next)(id, s);
+    const to = after(next.players, seat, inIt);
     return to === undefined
-      ? { ...next, turn: null, winners: [] }
+      ? { ...next, turn: null, winners: best(next) }
       : bettingOn(
           { ...next, starter: state.starter === seat ? to : state.starter },
           seat,
         );
   }
-  return { ...next, turn: after(next.players, seat, plays(next)) ?? null };
+  const to = after(next.players, seat, plays(next));
+  return to === undefined
+    ? { ...next, turn: null, winners: best(next) }
+    : { ...next, turn: to };
 }
 
 // one more in it, with as many chips as whoever has the fewest: into this

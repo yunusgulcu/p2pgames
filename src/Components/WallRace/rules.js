@@ -144,13 +144,14 @@ export function whyNot(state, seat, { x, y, on }) {
   if (shut) return "Everyone has to be left a way across";
 }
 
+// (one shut in by pieces and walls, with none left to put up, is passed by)
 export function next(state) {
   const n = state.pawns.length;
   let to = state.turn;
   // once round at most: from another page there may be no one (fair.js)
   for (let i = 0; i < n; i++) {
     to = (to + 1) % n;
-    if (state.pawns[to]) break;
+    if (state.pawns[to] && (state.left[to] || steps(state, to).length)) break;
   }
   return to;
 }
@@ -160,10 +161,11 @@ export function step(state, seat, to) {
   if (state.turn !== seat || !steps(state, seat).some((p) => same(p, to)))
     return;
   const won = across(state.side[seat], to);
+  const pawns = state.pawns.with(seat, to);
   return {
     ...state,
-    pawns: state.pawns.with(seat, to),
-    turn: won ? null : next(state),
+    pawns,
+    turn: won ? null : next({ ...state, pawns }),
     winners: won ? [seat] : null,
     score: won ? state.score.with(seat, state.score[seat] + 1) : state.score,
     back: won ? null : { seat, was: was(state) },
@@ -174,11 +176,12 @@ export function step(state, seat, to) {
 export function build(state, seat, { x, y, on }) {
   if (state.turn !== seat || whyNot(state, seat, { x, y, on })) return;
   if (!(x >= 0 && y >= 0 && x < SIZE - 1 && y < SIZE - 1)) return;
+  const walls = [...state.walls, { x, y, on, seat }];
   return {
     ...state,
-    walls: [...state.walls, { x, y, on, seat }],
+    walls,
     left: state.left.with(seat, state.left[seat] - 1),
-    turn: next(state),
+    turn: next({ ...state, walls }),
     back: { seat, was: was(state) },
     last: { n: state.last.n + 1, kind: "wall", seat },
   };
@@ -196,11 +199,16 @@ export function undo(state, seat) {
 }
 
 // a seat closed: its piece off the board, its walls standing
-export const closeSeat = (state, seat) => ({
-  ...seatOut(state, seat),
-  pawns: state.pawns.with(seat, null),
-  side: state.side.with(seat, null),
-  left: state.left.with(seat, 0),
-  score: state.score.with(seat, 0),
-  back: null,
-});
+export function closeSeat(state, seat) {
+  const out = {
+    ...seatOut(state, seat),
+    pawns: state.pawns.with(seat, null),
+    side: state.side.with(seat, null),
+    left: state.left.with(seat, 0),
+    score: state.score.with(seat, 0),
+    back: null,
+  };
+  return state.turn === seat
+    ? { ...out, turn: next({ ...out, turn: seat }) }
+    : out;
+}

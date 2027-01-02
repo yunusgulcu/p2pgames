@@ -29,6 +29,29 @@ test("a piece in the way is jumped, or with a wall behind it gone round", () => 
   assert.deepInclude(steps(shut, 0), [5, 4]);
 });
 
+test("one shut in by pieces is passed by, but with a wall to put up", () => {
+  // in the corner, a corridor two long its only way, a piece on each square
+  const walls = [
+    { x: 0, y: 7, on: "v" },
+    { x: 0, y: 5, on: "v" },
+  ];
+  const four = { ...newGame(null, ["a", "b", "c", "d"]), walls, turn: 3 };
+  const pawns = [
+    [0, 8],
+    [0, 7],
+    [0, 6],
+    [8, 4],
+  ];
+  const shut = { ...four, pawns, left: [0, 5, 5, 5] };
+  assert.deepEqual(steps(shut, 0), []);
+  assert.equal(step(shut, 3, [7, 4]).turn, 1);
+  // and so too when whoever's turn it is goes
+  assert.equal(closeSeat(shut, 3).turn, 1);
+  const walled = step({ ...shut, left: [5, 5, 5, 5] }, 3, [7, 4]);
+  assert.equal(walled.turn, 0);
+  assert.equal(bot.play(walled, 0).last.kind, "wall");
+});
+
 test("walls don't cross or overlap, and leave everyone a way", () => {
   const state = build(two(), 0, { x: 3, y: 3, on: "h" });
   assert.equal(

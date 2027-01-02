@@ -100,6 +100,18 @@ test("a seat closed gives its tiles back; one more takes seven, or waits", () =>
   assert.deepEqual(joinSeat({ ...s, phase: "over" }, 1, "e").hands[1], []);
 });
 
+test("one more takes the yard's last seven: whoever had to draw passes", () => {
+  const yard = ids([0, 0], [0, 1], [0, 2], [0, 3], [1, 1], [1, 2], [6, 6]);
+  const s = at([ids([2, 2]), ids([5, 5]), ids([3, 3])], yard, {
+    players: ["a", "b", "c", null],
+    score: [0, 0, 0, 0],
+    line: [{ tile: id(5, 6), end: null }],
+    ends: [5, 6],
+  });
+  const next = joinSeat({ ...s, hands: [...s.hands, null] }, 3, "d");
+  assert.deepEqual([next.turn, next.last.passed], [1, [0]]);
+});
+
 test("bots play a game to its end, and the line never lies over itself", () => {
   for (let game = 0; game < 40; game++) {
     let s = newGame(null, ["a", "b", "c", "d"].slice(0, 2 + (game % 3)));

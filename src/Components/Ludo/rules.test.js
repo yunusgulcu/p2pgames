@@ -112,4 +112,14 @@ test("one who joins is as far as whoever's last, in a quarter of their own", () 
   const taken = s.pieces.with(0, [15, 41, 42, 43]);
   const on = joinSeat({ ...s, pieces: taken }, 2, "c");
   assert.deepEqual(on.pieces[2], [40, YARD, 10, YARD]);
+  // and one on its start, which would shut the way of a die thrown
+  const shut = set([
+    [7, 41, 42, 43],
+    [0, 41, 42, 43],
+  ]);
+  const thrown = { ...shut, die: 3 };
+  assert.deepEqual(movable(thrown), [0]);
+  const more = joinSeat(thrown, 2, "c");
+  assert.deepEqual(more.pieces[2], [YARD, 41, 42, 43]);
+  assert.deepEqual(movable(more), [0]);
 });
