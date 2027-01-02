@@ -16,6 +16,7 @@ export default function WallRace() {
   const table = useTable("wallrace", newGame, FOUR, null, bot, {
     lobby: true,
     min: 2,
+    carries: true,
     closeSeat,
   });
   const { game, mine, act } = table;

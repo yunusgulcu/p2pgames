@@ -108,8 +108,14 @@ test("wall race: a wall across the way, a step, and the far side reached @sizes"
   });
   await ayse.locator('[data-square="2-0"]').click();
   await expect.poll(async () => (await race(bora)).winners, NET).toEqual([0]);
+  const { id, start } = await race(ayse);
   await ayse.getByRole("button", { name: NEXT }).click();
-  await expect(ayse.getByRole("button", { name: START })).toBeVisible();
+  // the games won go on into the next one, which the other starts
+  await ayse.getByRole("button", { name: START }).click();
+  await expect.poll(async () => (await race(bora))?.id ?? id, NET).not.toBe(id);
+  const next = await race(bora);
+  expect(next.score.slice(0, 2)).toEqual([1, 0]);
+  expect(next.turn).toBe(1 - start);
 });
 
 test("hangman: a word thought of stays its thinker's, found letter by letter @sizes", async ({

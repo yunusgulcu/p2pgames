@@ -59,8 +59,14 @@ test("sudoku: a digit of each one's on both pages, the last solves it @sizes", a
   await expect
     .poll(async () => (await stateOf(bora, "sudoku")).did, NET)
     .toEqual([2, 1, 0, 0, 0, 0]);
+  const { id } = await stateOf(ayse, "sudoku");
   await ayse.getByRole("button", { name: NEXT }).click();
-  await expect(ayse.getByRole("button", { name: START })).toBeVisible();
+  // what each has done goes on into the next one
+  await ayse.getByRole("button", { name: START }).click();
+  await expect
+    .poll(async () => (await stateOf(bora, "sudoku"))?.id ?? id, NET)
+    .not.toBe(id);
+  expect((await stateOf(bora, "sudoku")).score).toEqual([2, 1, 0, 0, 0, 0]);
 });
 
 test("minesweeper: a flag seen by both, everything opened but the mines @sizes", async ({

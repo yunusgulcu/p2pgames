@@ -123,9 +123,12 @@ const TURN_SECONDS = [0, 30, 60, 90, 120, 180];
 // hands are hidden, whether a seat has one in this game, which someone who
 // hasn't may ask to watch (Watching.jsx). `aside`: what each seat's own page
 // writes beside the game, `<aside>-<seat>` in the map (Tombala's marks), kept
-// with a saved one. `closeSeat(game, seat)`: the game without a seat closed
-// in it (⋯), where more than two play, and `joinSeat(game, seat, id)`, with
-// one more in it, level with whoever's last, or nothing where it can't be.
+// with a saved one. `carries`: at a table that waits to start, the next game
+// carries on from the last one, its score or whose turn it is to start, kept
+// under `done` meanwhile. `closeSeat(game, seat)`: the game without a seat
+// closed in it (⋯), where more than two play, and `joinSeat(game, seat, id)`,
+// with one more in it, level with whoever's last, or nothing where it can't
+// be.
 // `shows(last)`: how long a play goes on on the board, in ms (a die still
 // rolling, a piece on its way): till it's done it's still its player's turn
 // for everyone (`shown`, the game as the table says it), nobody's to play.
@@ -146,6 +149,7 @@ export function useTable(
     holds,
     swaps,
     aside,
+    carries,
     closeSeat,
     joinSeat,
     shows,
@@ -245,11 +249,13 @@ export function useTable(
   const mode = map.get("mode") ?? base;
   // the next match's length
   const length = (sides.length === 2 && map.get("match")) || 0;
+  // the game before the next one dealt
+  const prev = game ?? (carries ? (map.get("done") ?? null) : null);
   const deal = (m = mode, rolled) =>
     map.doc.transact(() => {
       const same =
-        m === (game?.mode ?? base) &&
-        ids.every((id, i) => game?.players?.[i] === id);
+        m === (prev?.mode ?? base) &&
+        ids.every((id, i) => prev?.players?.[i] === id);
       // those in the seats `from`, in that order, in the same seats from the
       // first, and so their colours: who's in each then
       const reseat = (from) => {
@@ -273,24 +279,29 @@ export function useTable(
       } else if (rolled?.order) {
         // the turns go by the seats: sat down as they rolled
         const starter = Math.min(...rolled.order);
-        next = newGame(game, reseat(rolled.order), m, { starter });
-      } else next = newGame(game, ids, m, rolled);
+        next = newGame(prev, reseat(rolled.order), m, { starter });
+      } else next = newGame(prev, ids, m, rolled);
       if (rolled && !rolled.order && next.turn !== rolled.starter)
-        next = newGame(game, swap(), m);
+        next = newGame(prev, swap(), m);
       map.delete("roll");
       next = inMatch(next, game, { length, points: points(m), same });
       map.set("game", { ...next, id: Math.random().toString(36).slice(2) });
     });
   // dealt, or by players new to each other, rolled for first
   const dealFirst = (m) =>
-    turns && begin && !ids.every((id, i) => game?.players?.[i] === id)
+    turns && begin && !ids.every((id, i) => prev?.players?.[i] === id)
       ? begin(
           seats.flatMap((u, i) => (u ? [i] : [])),
           ranks,
         )
       : deal(m);
   // a new game: dealt, or at a table that waits to start, back to waiting
-  const again = () => (lobby ? map.set("game", null) : dealFirst());
+  const toStart = () =>
+    map.doc.transact(() => {
+      if (carries && game) map.set("done", game);
+      map.set("game", null);
+    });
+  const again = () => (lobby ? toStart() : dealFirst());
   // with nobody seated, a game left on the board goes with it
   const empty = !seats.some(Boolean);
   const canMode = (hosts && idle) || empty;
@@ -298,7 +309,7 @@ export function useTable(
   const setMode = (m) => {
     map.set("mode", m);
     if (lobby) {
-      if (game) map.set("game", null);
+      if (game) toStart();
     } else if (full && idle) dealFirst(m);
     else if (empty && game) map.set("game", null);
   };

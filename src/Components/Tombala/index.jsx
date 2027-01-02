@@ -424,7 +424,7 @@ export default function Tombala() {
     null,
     // a bot has no turn to play: it only calls (below)
     { play: () => null },
-    { lobby: true, min: 2, turns: false, aside: "marks" },
+    { lobby: true, min: 2, turns: false, aside: "marks", carries: true },
   );
   const { map, game, seats, mine } = table;
   const me = mine[0];

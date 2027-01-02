@@ -19,6 +19,7 @@ export const TOGETHER = {
   turns: false,
   sits: true,
   aside: "does",
+  carries: true,
 };
 
 export const newPuzzle = (prev, players, mode, more) => ({
