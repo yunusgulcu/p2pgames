@@ -22,7 +22,9 @@ export const useMap = <T extends any = any>(
 
   const forceUpdate = useForceUpdate();
   React.useEffect(() => {
-    map.observe(() => forceUpdate());
+    const changed = () => forceUpdate();
+    map.observe(changed);
+    return () => map.unobserve(changed);
   }, []);
 
   return {
@@ -47,7 +49,9 @@ export const useArray = <T extends any = any>(
 
   const forceUpdate = useForceUpdate();
   React.useEffect(() => {
-    array.observe(() => forceUpdate());
+    const changed = () => forceUpdate();
+    array.observe(changed);
+    return () => array.unobserve(changed);
   }, []);
 
   return {
