@@ -1,6 +1,14 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import * as Y from "yjs";
-import { WINDOW_MS, keepRoom, lastRoom } from "./lastRoom";
+import { WINDOW_MS, keepRoom, lastRoom, useCutOff } from "./lastRoom";
+
+// the hook called as a plain function: its effect runs at once
+const said = vi.hoisted(() => vi.fn());
+vi.mock("react", async (real) => ({
+  ...(await real()),
+  useState: (first) => [first, said],
+  useEffect: (run) => void run(),
+}));
 
 beforeEach(() => {
   const kept = {};
@@ -36,4 +44,23 @@ test("a kept room put back never goes over what the others did since", () => {
   Y.applyUpdate(theirs, Y.encodeStateAsUpdate(back));
   expect(back.getMap("okey").get("turn")).toBe("Can");
   expect(theirs.getMap("okey").get("turn")).toBe("Can");
+});
+
+test("a page that loses the network right after someone came says so, and one that was alone doesn't", () => {
+  vi.useFakeTimers();
+  const on = {};
+  vi.stubGlobal("addEventListener", (name, hear) => (on[name] = hear));
+  const useLost = (...others) => {
+    vi.stubGlobal("navigator", { onLine: true });
+    const webrtcConns = new Map();
+    const signalingConns = [{ connected: true }];
+    useCutOff({ room: { webrtcConns }, signalingConns }, "a", doc(), true);
+    for (const who of others) webrtcConns.set(who, { connected: true });
+    vi.stubGlobal("navigator", { onLine: false });
+    on.offline();
+    return said.mock.lastCall[0];
+  };
+  expect(useLost()).toBe(false);
+  expect(useLost("Ayşe")).toBe(true);
+  vi.useRealTimers();
 });

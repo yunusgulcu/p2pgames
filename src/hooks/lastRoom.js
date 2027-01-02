@@ -59,7 +59,9 @@ export function useCutOff(provider, roomId, doc, known) {
       const peers = [...(webrtcConns?.values() ?? [])].some((c) => c.connected);
       const now = Date.now();
       const off = !navigator.onLine;
-      if (tabs || (peers && !off)) seen = now;
+      // off the network others still look connected for a while: that counts
+      // once, for who came since the last look
+      if (tabs || (peers && !(off && was))) seen = now;
       const server = provider.signalingConns.some((c) => c.connected);
       const alone = !tabs && (off || (!server && !peers));
       was = alone && (was || now - seen < JUST_MS);
