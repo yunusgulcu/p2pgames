@@ -140,24 +140,26 @@ export function SavedGames({
         ))}
       </ul>
       <h4>{t("From another device")}</h4>
-      <p>
-        <button
-          onClick={() =>
-            navigator.clipboard
-              ?.writeText(code)
-              .then(() => toast(t("Copied")))
-              .catch(() => toast(t("Couldn't copy")))
-          }
-        >
-          {t("Copy this game's code")}
-        </button>{" "}
-        <a
-          href={`data:text/plain;charset=utf-8,${encodeURIComponent(code)}`}
-          download={`${name}-${roomId}.txt`}
-        >
-          {t("Download")}
-        </a>
-      </p>
+      {state && (
+        <p>
+          <button
+            onClick={() =>
+              navigator.clipboard
+                ?.writeText(code)
+                .then(() => toast(t("Copied")))
+                .catch(() => toast(t("Couldn't copy")))
+            }
+          >
+            {t("Copy this game's code")}
+          </button>{" "}
+          <a
+            href={`data:text/plain;charset=utf-8,${encodeURIComponent(code)}`}
+            download={`${name}-${roomId}.txt`}
+          >
+            {t("Download")}
+          </a>
+        </p>
+      )}
       <textarea
         rows={2}
         placeholder={t("Paste a save code")}
