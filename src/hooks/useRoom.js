@@ -124,9 +124,11 @@ export function useTogether({
     waits &&
     round != null &&
     ready.length >= needed(always ? "all" : wait, need.length);
-  // once a round: a deal refused (too few players) isn't tried again
+  // once for the same presses: a deal refused (too few players) isn't tried
+  // again till someone takes theirs back
   const went = useRef(null);
   useEffect(() => {
+    if (!all) went.current = null;
     if (!all || !starts || hold || went.current === round) return;
     went.current = round;
     go();

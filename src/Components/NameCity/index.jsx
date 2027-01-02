@@ -158,9 +158,10 @@ export default function NameCity() {
   // the first one done starts the rest's minute
   const done = sheets.filter(Boolean).length;
   const first = useChangedAt(`${game?.id}/${game?.round}/${done > 0}`, live);
-  const left = useClock(writing && done > 0 && !check.open, first, REST_MS);
+  const left = useClock(writing && done > 0, first, REST_MS, check.open);
   const all = seats.every((u, s) => !u || sheets[s]);
-  const late = useClock(writing && done > 0, first, REST_MS + GRACE_MS) === 0;
+  const late =
+    useClock(writing && done > 0, first, REST_MS + GRACE_MS, check.open) === 0;
   const over = writing && done > 0 && (all || late);
   useEffect(() => {
     if (!over || me === undefined) return;

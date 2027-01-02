@@ -46,6 +46,7 @@ import { useKnock, useKnockTaps } from "../knock";
 import Talk, { TalkButton, talks, useTalkTips } from "../Talk";
 import { ScoreSheet } from "../ScoreSheet";
 import { tint } from "./Face";
+import { inTime } from "./inTime";
 import { LENGTHS, inMatch, matchOver, toWin } from "./match";
 import tok from "./assets/tok.mp3";
 import applause from "../Okey/assets/finish.mp3";
@@ -464,12 +465,11 @@ export function useTable(
       : null;
   useEffect(() => {
     if (!rest || !startsHere) return;
-    const timer = setTimeout(() => {
+    return inTime(rest, () => {
       const now = map.get("game");
       if (now?.id === game.id && now.last.n === game.last.n && hand.over(now))
         put({ ...hand.next(now), touched: true });
-    }, rest);
-    return () => clearTimeout(timer);
+    });
   }, [rest, startsHere, game?.id, game?.last?.n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A bot sits in an empty seat, either or both, and plays its turns
@@ -540,7 +540,8 @@ export function useTable(
   useEffect(() => {
     if (!plays || check.open || rolling) return;
     let off = false;
-    const timer = setTimeout(
+    const cancel = inTime(
+      Number(botPace() ?? bot.wait?.(game) ?? 900),
       async () => {
         // as it is now: a score reset since doesn't come back
         const now = map.get("game");
@@ -551,11 +552,10 @@ export function useTable(
           if (next && !off && map.get("game") === now) put(next);
         }
       },
-      Number(botPace() ?? bot.wait?.(game) ?? 900),
     );
     return () => {
       off = true;
-      clearTimeout(timer);
+      cancel();
     };
   }, [plays, game?.id, game?.last.n, together.waits, check.open, !!rolling]); // eslint-disable-line react-hooks/exhaustive-deps
 

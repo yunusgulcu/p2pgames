@@ -813,7 +813,8 @@ export default function Tombala() {
     if (turn.current?.cranked) turn.current = null;
     else if (canDraw) drawIt();
   };
-  const canCall = !!card;
+  // once it's over, only for a share of the tombala
+  const canCall = !!card && (!over || !!call(game, me, records[me].n));
   const shoutWord = t(
     game && aim(game) < PRIZES.length - 1 ? "Line!" : "Tombala!",
   );
@@ -1007,7 +1008,7 @@ export default function Tombala() {
             {next && (
               <NextTap className="tm-next" table={table} onClick={next} />
             )}
-            {card && !over && (
+            {canCall && (
               <button
                 className="tm-shout"
                 aria-label={shoutWord}

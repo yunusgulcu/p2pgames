@@ -224,8 +224,8 @@ export default function DrawGuess() {
   const found = drawing ? foundBy(game, guesses) : [];
   const guessers = seats.filter((u, s) => u && s !== game?.turn).length;
   const all = guessers > 0 && found.length >= guessers;
-  const left = useClock(drawing && !check.open, began, DRAW_MS);
-  const late = useClock(drawing, began, DRAW_MS + GRACE_MS) === 0;
+  const left = useClock(drawing, began, DRAW_MS, check.open);
+  const late = useClock(drawing, began, DRAW_MS + GRACE_MS, check.open) === 0;
   const ended = drawing && (drawer ? all || left === 0 : late);
   useEffect(() => {
     if (ended && me !== undefined) act(close(map.get("game"), guesses));
