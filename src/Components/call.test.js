@@ -16,9 +16,9 @@ const at = (pathname) => (globalThis.location = { pathname });
 const { callIn, canCall, heardCall, joinCall, leaveCall, useCall } =
   await import("./call");
 
-// a room where another page says it's in a call
-const room = () => {
-  const theirs = { call: true, peer: "p2", user: { id: "u2", name: "Bora" } };
+// a room where another page says it's in a call, or doesn't
+const room = (call = true) => {
+  const theirs = { call, peer: "p2", user: { id: "u2", name: "Bora" } };
   const awareness = {
     getStates: () => new Map([[2, theirs]]),
     setLocalStateField: vi.fn(),
@@ -60,4 +60,15 @@ test("a public room has none: not started, not joined, and another page's offer 
   await heardCall(offer);
   expect(made).not.toHaveBeenCalled();
   hangUp();
+});
+
+test("one who isn't said to be in the call isn't let hear it", async () => {
+  at("/k7qp");
+  for (const call of [false, true]) {
+    const hangUp = callIn(room(call), () => true);
+    await joinCall();
+    await heardCall(offer).catch(() => {}); // (no page to play it in here)
+    expect(made).toHaveBeenCalledTimes(call ? 1 : 0);
+    hangUp();
+  }
 });

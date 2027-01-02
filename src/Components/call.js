@@ -87,8 +87,9 @@ export async function heardCall({ from, to, sdp, ice }) {
   const me = room?.provider.room?.peerId;
   if (!own || !canCall()) return;
   if (!me || to !== me || typeof from !== "string") return;
-  const user = pages().find((s) => s?.peer === from)?.user?.id;
-  if (!user || user === myId()) return;
+  // only one who says they're in the call is let hear it: none listens unseen
+  const user = callers().find((s) => s.peer === from)?.user.id;
+  if (!user) return;
   const pc = sdp?.type === "offer" ? open(from, user).pc : lines.get(from)?.pc;
   try {
     if (sdp) {
