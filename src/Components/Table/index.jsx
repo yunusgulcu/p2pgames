@@ -721,14 +721,15 @@ export function useTable(
     else tell(why ?? "Only the players can change the game");
   }, [pick]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // a new name (the sidebar) goes on your seats
+  // a new name (the sidebar) goes on your seats, once: another device of
+  // yours may have another
   useEffect(() => {
     for (const i of mine) {
       if (seats[i].name !== currentUser.name) {
         map.set(`seat-${i}`, { ...seats[i], name: currentUser.name });
       }
     }
-  });
+  }, [currentUser.name, mine.join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useTestGame(
     name,

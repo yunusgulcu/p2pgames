@@ -337,3 +337,41 @@ test("snakes and ladders: a page cut off from the others leaves the bots be, til
   await expect.poll(async () => (await game(ayse)).last.n).not.toBe(last.n);
   await bora.close();
 });
+
+test("snakes and ladders: one player's two devices, named apart, don't rename each other for good", async ({
+  browser,
+}, info) => {
+  const at = room("snakes");
+  const same = (page, name) =>
+    page.evaluate((name) => {
+      const user = JSON.parse(localStorage.getItem("user"));
+      Object.assign(user.state.currentUser, { id: "ayse-1", name });
+      localStorage.setItem("user", JSON.stringify(user));
+      sessionStorage.setItem("player", "1");
+    }, name);
+  const first = await enter(browser, info, at, "snakes", "Ayşe");
+  const second = await enter(browser, info, at, "snakes", "Ayşe 2");
+  for (const [page, name] of [
+    [first, "Ayşe"],
+    [second, "Ayşe 2"],
+  ]) {
+    await same(page, name);
+    await page.evaluate(async () => {
+      const { useAuthStore } = await import("/src/hooks/useStore.js");
+      await useAuthStore.persist.rehydrate();
+    });
+  }
+  await sit(first, 0);
+  await expect(seat(second, 0)).toContainText("Ayşe", NET);
+  await first.waitForTimeout(1000);
+  const changes = await first.evaluate(async () => {
+    let n = 0;
+    const look = new MutationObserver(() => (n += 1));
+    const all = { subtree: true, childList: true, characterData: true };
+    look.observe(document.querySelector(".tb-seat"), all);
+    await new Promise((done) => setTimeout(done, 2000));
+    look.disconnect();
+    return n;
+  });
+  expect(changes).toBe(0);
+});

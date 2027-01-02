@@ -884,11 +884,12 @@ export function OkeyProvider({ children }) {
     sit,
   });
 
-  // a new name (the sidebar) goes on your seat, and nothing else changes
+  // a new name (the sidebar) goes on your seat, once (another device of yours
+  // may have another), and nothing else changes
   React.useEffect(() => {
     const next = currentUser && okey.rename(okeyState, currentUser);
     if (next) setOkeyState(next);
-  }, [currentUser, okeyState, setOkeyState]);
+  }, [currentUser?.name, me]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const newVersion = useNewVersion({
     states,
