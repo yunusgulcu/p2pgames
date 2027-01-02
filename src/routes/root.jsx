@@ -12,7 +12,7 @@ import { RoomHeard } from "../hooks/useAutoSit";
 import Trouble from "../Components/Trouble";
 import { useRoomSync } from "../hooks/useRoom";
 import { useKey } from "../hooks/useKey";
-import { lastRoom, useCutOff } from "../hooks/lastRoom";
+import { lastRoom, RoomCut, useCutOff } from "../hooks/lastRoom";
 import { useLanguage, useSiteButtons } from "../hooks/useStore";
 import { crashed, forget, spent, WELL } from "../crashes";
 import { checkPresence } from "../presence";
@@ -144,8 +144,10 @@ function useKnown() {
         ),
     };
   }, [provider]);
+  const [carried, setCarried] = useState(false); // by a tap
   // older than anything the others have since, so it never goes over it
-  const carryOn = () => {
+  const carryOn = (byHand) => {
+    if (byHand) setCarried(true);
     Y.applyUpdate(room.doc, last.state);
     setHeard(true);
   };
@@ -213,7 +215,8 @@ function useKnown() {
   return {
     known: has || heard,
     last: waiting ? last : null,
-    carryOn,
+    carryOn: () => carryOn(true),
+    carried,
     sure,
   };
 }
@@ -411,7 +414,7 @@ export default function Root() {
   const playing = usePlaying((s) => s.mode);
   // nothing to pick, nor a game shown, till the room's is known: someone
   // joining would see Okey first, or take the room there
-  const { known, last, carryOn, sure } = useKnown();
+  const { known, last, carryOn, carried, sure } = useKnown();
   // the game this tab is at, and how it's played, for a reload alone in
   // the room (useKnown): the room's own, never Okey shown while it's on
   // its way
@@ -466,9 +469,15 @@ export default function Root() {
       <div id="detail">
         <Caught key={game} table={inPublic() && `${location.pathname} ${game}`}>
           <RoomHeard.Provider value={sure}>
-            <Loaded game={game}>
-              {cut && !alone && <Reconnecting onCarry={() => setAlone(true)} />}
-            </Loaded>
+            <RoomCut.Provider
+              value={cut && !alone ? "cut" : cut || carried ? "on" : null}
+            >
+              <Loaded game={game}>
+                {cut && !alone && (
+                  <Reconnecting onCarry={() => setAlone(true)} />
+                )}
+              </Loaded>
+            </RoomCut.Provider>
           </RoomHeard.Provider>
         </Caught>
       </div>

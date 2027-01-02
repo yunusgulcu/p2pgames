@@ -39,7 +39,8 @@ import { gameOf } from "../Stats/history";
 import { useRecord } from "../Stats/store";
 import { decodeSave } from "../saveCode";
 import { t } from "../../i18n";
-import { useNewVersion } from "../../version";
+import { useHeld } from "../../hooks/lastRoom";
+import { atTable, firstAt, useNewVersion } from "../../version";
 import { RoomHeard, useAutoSit } from "../../hooks/useAutoSit";
 import { useKnock, useKnockTaps } from "../knock";
 import Talk, { TalkButton, talks, useTalkTips } from "../Talk";
@@ -360,10 +361,15 @@ export function useTable(
     pick: () => (lent < 0 ? freeSeat : null),
     sit,
   });
+  const alone =
+    states.size <= 1 &&
+    seats.some((u) => u && !u.bot && u.id !== currentUser.id);
+  const held = useHeld(alone);
   const dealer =
-    firstHere >= 0
+    !held &&
+    (firstHere >= 0
       ? mine.includes(firstHere)
-      : bots && localID === Math.min(...states.keys());
+      : bots && localID === firstAt(states));
   useEffect(() => {
     if (!lobby && !game && !rolling && full && hosts && dealer) dealFirst();
   });
@@ -373,6 +379,7 @@ export function useTable(
   // as it stands, so a move since wipes it. Started by one page, the first
   // seated player's here (their first tab, by its key).
   const startsHere =
+    !held &&
     firstHere >= 0 &&
     localID ===
       Math.min(
@@ -390,7 +397,8 @@ export function useTable(
   // the room's first
   const runs = (u) =>
     !!u?.bot &&
-    (states.has(u.runner) ? u.runner : Math.min(...states.keys())) === localID;
+    !held &&
+    (atTable(states.get(u.runner)) ? u.runner : firstAt(states)) === localID;
   const [rollOrder] = useRollOrder();
   const ranks = sides.length > 2 && rollOrder;
   const [rolling, begin] = useRoll({
@@ -554,9 +562,7 @@ export function useTable(
     key: timed ? `${game.id}.${game.since ?? game.last.n}` : null,
     page,
     mine: page !== null && page === localID,
-    alone:
-      states.size <= 1 &&
-      seats.some((u) => u && !u.bot && u.id !== currentUser.id),
+    alone: alone || held,
     paused: check.open || !!rolling || showing,
     move: async () => {
       const now = map.get("game");

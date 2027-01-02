@@ -58,6 +58,12 @@ export function newerAt(states, deal, site) {
   return { newest, kept: newest > BUILD && newer.some((s) => s.deal === deal) };
 }
 
+// the table's first page, which does what one page does for all: none where the
+// game hasn't loaded, or broke off
+export const atTable = (state) => typeof state?.deal === "string";
+export const firstAt = (states) =>
+  Math.min(...[...states].flatMap(([id, s]) => (atTable(s) ? [id] : [])));
+
 // Everyone at a table says which build they run, and which `deal` of the
 // game they have (awareness): a newer build there, or on the site, is
 // offered in ⋯, a dot on it (DotsMenu.jsx). While no hand is on (`free`)
@@ -66,12 +72,17 @@ export function newerAt(states, deal, site) {
 // this page reloads, once a build, so a page the site still serves old
 // can't loop. Never on the site's build alone: the whole table would reload
 // at once, and the game with it. Returns whether there is one.
-export function useNewVersion({ states, setLocalState, deal, free }) {
+export function useNewVersion({ states, setLocalState, deal = "", free }) {
   useEffect(() => {
     setLocalState((s) =>
       s?.build === BUILD && s?.deal === deal ? s : { ...s, build: BUILD, deal },
     );
   }, [setLocalState, deal]);
+  // no longer at the table: another game, or this one broke off
+  useEffect(
+    () => () => setLocalState((s) => s && { ...s, deal: undefined }),
+    [setLocalState],
+  );
   const site = useSiteBuild();
   const { newest, kept } = newerAt(states, deal, site);
   useEffect(() => {

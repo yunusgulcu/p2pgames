@@ -24,6 +24,7 @@ import finished from "./assets/finish.mp3";
 import won from "./assets/won.mp3";
 import { signalingServers, peerOpts } from "../../constants";
 import { RoomHeard, useAutoSit } from "../../hooks/useAutoSit";
+import { useHeld } from "../../hooks/lastRoom";
 import { useGone } from "../../hooks/useGone";
 import { inPublic } from "../../publicRooms";
 import { useNewVersion } from "../../version";
@@ -981,13 +982,21 @@ export function OkeyProvider({ children }) {
     botPace() ?? (okeyState.rules?.outOfTurnTakes ? 1200 : 900),
   );
   const think = botPace() === null ? 2000 : pace;
+  // not on a page cut off from the others (lastRoom.js)
+  const cutOff = useHeld(
+    states.size <= 1 &&
+      okeyState.players.some(
+        (p) => p.user && !p.user.bot && p.user.id !== currentUser?.id,
+      ),
+  );
+  const stopped = paused || cutOff;
   // when this page saw the latest discard (one key a discard)
   const thrown = React.useRef({});
   // the bots this page plays, out of turn: a claim on the discard up for
   // it or a catch of the tile just thrown, and tiles won into the inbox
   // onto the rack (at once), one write a render
   React.useEffect(() => {
-    if (okeyState.gameState !== "play" || paused) return;
+    if (okeyState.gameState !== "play" || stopped) return;
     const key = `${okeyState.deal}.${okeyState.discards ?? 0}`;
     // (the page's own clock, which a change of the wall clock leaves be)
     const now = performance.now();
@@ -1016,14 +1025,14 @@ export function OkeyProvider({ children }) {
       collects ? 0 : Math.max(0, thrown.current.at + think - now),
     );
     return () => clearTimeout(timer);
-  }, [okeyState, localID, setOkeyState, paused, think]);
+  }, [okeyState, localID, setOkeyState, stopped, think]);
   // its turn, on the page that plays it: a move at the pace, and a discard
   // the rules hold back (the others' time to take the one before) the
   // moment they let it go
   const botTurn = React.useRef({});
   React.useEffect(() => {
     const p = okeyState.players.find((x) => x.id === okeyState.currentPlayer);
-    if (okeyState.gameState !== "play" || !p?.user?.bot || paused) return;
+    if (okeyState.gameState !== "play" || !p?.user?.bot || stopped) return;
     if (p.userKey !== localID) return;
     // its turn's first move waits out the others' time to catch the
     // discard, from when the turn reached this page (one key a turn)
@@ -1057,7 +1066,7 @@ export function OkeyProvider({ children }) {
     const due = moved ? moved + pace : since + think + 250;
     timer = setTimeout(move, Math.max(wait * 1000, due - performance.now(), 0));
     return () => clearTimeout(timer);
-  }, [okeyState, localID, pace, think, setOkeyState, paused]);
+  }, [okeyState, localID, pace, think, setOkeyState, stopped]);
   // a ready check over: the others' time to take or catch the discard runs
   // again from now, not from before the break
   const pausedWas = React.useRef(paused);

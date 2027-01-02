@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { BUILD, newerAt } from "./version";
+import { BUILD, firstAt, newerAt } from "./version";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -26,4 +26,13 @@ test("a newer build at the table is reloaded for, at a public one only if it's t
       kept: true,
     });
   expect(at("/yacht", BUILD + 5, ours).kept).toBe(false);
+});
+
+test("the table's first page is one that has its game, not one where it broke off", () => {
+  const pages = new Map([
+    [3, { user: {} }],
+    [5, { deal: "" }], // no game dealt yet
+    [9, { deal: "x1" }],
+  ]);
+  expect(firstAt(pages)).toBe(5);
 });

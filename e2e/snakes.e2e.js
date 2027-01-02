@@ -6,6 +6,7 @@ import {
   NEXT,
   SIT,
   START,
+  around,
   drawn,
   enter,
   join,
@@ -309,4 +310,30 @@ test("everyone sits in the order they rolled, or only the first is picked", asyn
   await expect.poll(() => game(can), NET).toBeTruthy();
   expect((await game(can)).turn).toBe(2);
   expect((await names(can)).join()).toMatch(/Can.*Bora.*Ayşe/);
+});
+
+// (Table/index.jsx: a bot's move there would go over the others' once it's back)
+test("snakes and ladders: a page cut off from the others leaves the bots be, till its player goes on without them", async ({
+  browser,
+}, info) => {
+  const [ayse, bora] = await around(browser, info, "snakes", {
+    others: ["Bora"],
+    bots: 1,
+  });
+  await ayse.context().setOffline(true);
+  await expect(ayse.locator(".reconnecting")).toBeVisible(NET);
+  // the bot's turn, on her page alone
+  await ayse.evaluate(() => {
+    const g = window.snakes.get();
+    const last = { n: g.last.n + 1, kind: "new" };
+    window.snakes.set({ ...g, turn: 2, last });
+  });
+  const { last } = await game(ayse);
+  await ayse.waitForTimeout(3000);
+  expect((await game(ayse)).last).toEqual(last);
+  await ayse
+    .getByRole("button", { name: /^(Play on without them|Onlarsız devam et)$/ })
+    .click(NET);
+  await expect.poll(async () => (await game(ayse)).last.n).not.toBe(last.n);
+  await bora.close();
 });

@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import * as Y from "yjs";
 import { publicRoom } from "../publicRooms";
+import { GONE_MS } from "./useGone";
 
 // The room this device was last in with someone else, for a page that loses
 // it (a reload, a tab the phone dropped, no network): its whole shared state
@@ -82,4 +83,24 @@ export function useCutOff(provider, roomId, doc, known) {
     };
   }, [provider, roomId, doc, known]);
   return cut;
+}
+
+// How this page stands with its room (root.jsx): "cut" off from it, or gone
+// "on" without the others, by a tap
+export const RoomCut = createContext(null);
+
+// Whether what a table does by itself, a bot's move or a deal, waits: on a
+// page cut off it'd be made on an old game, and could go over the others'
+// once it's back. Seeing none of the players seated (`alone`) is that too, as
+// on a phone just woken, till it's been so for a while: then they've left.
+export function useHeld(alone) {
+  const cut = useContext(RoomCut);
+  const [left, setLeft] = useState(false);
+  useEffect(() => {
+    setLeft(false);
+    if (!alone) return;
+    const timer = setTimeout(() => setLeft(true), GONE_MS);
+    return () => clearTimeout(timer);
+  }, [alone]);
+  return cut !== "on" && (cut === "cut" || (alone && !left));
 }
