@@ -1,19 +1,20 @@
 import { countBy, maxBy } from "lodash-es";
 import { JACK, rankOf } from "../Cards/cards";
-import { dealNext, play, worth } from "./rules";
+import { dealNext, play, sideOf, worth } from "./rules";
 
 // A bot (Table's): it takes the pile when it can, with a jack only one worth
 // it; else it lays the card the others are least likely to match, going by
 // those already seen, and gives away as little as it can
 function act(state, seat) {
   if (state.phase === "over") return dealNext(state);
-  const { pile, won, hidden } = state;
+  const { pile, won, hidden, under } = state;
   const hand = state.hands[seat];
   const top = pile.at(-1);
-  const seen = countBy(
-    [...won.flatMap((w) => w ?? []), ...pile.slice(hidden), ...hand],
-    rankOf,
-  );
+  // the three face down are known to the side that took them alone
+  const unseen =
+    under && !sideOf(state, seat).includes(under.seat) ? under.cards : [];
+  const taken = won.flatMap((w) => w ?? []).filter((c) => !unseen.includes(c));
+  const seen = countBy([...taken, ...pile.slice(hidden), ...hand], rankOf);
   const points = pile.slice(hidden).reduce((n, c) => n + worth(c), 0);
   const value = (card) => {
     const rank = rankOf(card);

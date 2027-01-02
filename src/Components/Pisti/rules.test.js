@@ -61,6 +61,26 @@ test("sixteen points a deal but for piştis; bots play to the goal", () => {
   assert.isAtLeast(Math.max(...state.score), 101);
 });
 
+test("a bot doesn't know the face-down cards someone else took", () => {
+  // spades and hearts of a number: a card and the one 13 on
+  const [four, five] = [3, 4];
+  const game = {
+    ...newGame(null, ["a", "b"]),
+    hands: [[four, five], [30]],
+    pile: [],
+    hidden: 0,
+    turn: 0,
+  };
+  const took = (under) => {
+    const won = [[], [...under, 20, 33]];
+    const state = { ...game, won, under: { seat: 1, cards: under } };
+    return bot.play(state, 0).last.card;
+  };
+  // three fours or three fives under it: the same card laid
+  const fours = [four + 13, four + 26, four + 39];
+  assert.equal(took(fours), took(fours.map((c) => c + 1)));
+});
+
 test("three left play on to the deal's end", () => {
   let state = closeSeat(newGame(null, ids), 0);
   assert.equal(state.turn, 1);

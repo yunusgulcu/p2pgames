@@ -23,7 +23,8 @@ import { after, seatOut } from "../Table/midgame";
 // - dealer; hands: each seat's cards, null for one not in it; deck: those to
 //   deal, the next last
 // - pile: the cards on the table, the last on top; hidden: how many of the
-//   deal's first are still face down in it
+//   deal's first are still face down in it; under: { seat, cards }, who took
+//   those, seen by them alone
 // - won: each seat's cards taken; bonus: its piştis' points
 // - taker: who took last; swept: { cards, seat }, the pile last taken
 // - rows: each deal, { points, bonus }; phase: "play" or "over", then `turn`
@@ -87,6 +88,7 @@ function dealt(state, starter) {
     deck: [bottom, ...rest],
     pile,
     hidden: 3,
+    under: null,
     won: state.players.map((id) => id && []),
     bonus: state.players.map(() => 0),
     taker: null,
@@ -141,6 +143,9 @@ export function play(state, seat, card) {
     pile: took ? [] : all,
     ...(took && {
       hidden: 0,
+      ...(state.hidden && {
+        under: { seat, cards: pile.slice(0, state.hidden) },
+      }),
       won: state.won.with(seat, [...state.won[seat], ...all]),
       bonus: state.bonus.with(seat, state.bonus[seat] + bonus),
       taker: seat,
