@@ -20,6 +20,7 @@
     "look": "scripts/quiet.sh e2e/look.sh",
     "bench": "node perf/bench.mjs",
     "words": "node scripts/words.mjs",
+    "feedback": "node scripts/feedback.js",
     "lint": "eslint src e2e functions scripts *.js && stylelint \"src/**/*.css\""
   },
   "dependencies": {

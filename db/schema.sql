@@ -90,3 +90,20 @@ LEFT JOIN (
   SELECT game, kind, mode, max(at) AS at FROM posts GROUP BY game
 ) g ON g.game = p.game
 WHERE p.nth = 1;
+
+-- What people send with ⋯ → Send feedback, and with another app of ours
+-- (`app`; functions/api/feedback.js), read with scripts/feedback.js:
+-- `pictures`, a JSON list of data: URLs, each of which a browser's address
+-- bar opens; `about`, the room, the build and the game's save code; `size`,
+-- all of it in letters
+CREATE TABLE IF NOT EXISTS feedback (
+  n INTEGER PRIMARY KEY AUTOINCREMENT,
+  at INTEGER NOT NULL,
+  app TEXT NOT NULL,
+  who TEXT,
+  words TEXT NOT NULL,
+  pictures TEXT NOT NULL,
+  about TEXT,
+  size INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS feedback_at ON feedback (at, size);

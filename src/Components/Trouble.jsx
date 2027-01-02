@@ -17,12 +17,8 @@ export default function Trouble({ title, says, told, error, state, children }) {
         {says && <p>{t(says)}</p>}
         <div className="trouble-moves">
           {children}
-          {error && window.Sentry && (
-            <button
-              onClick={() =>
-                report({ state, seats: [], tags: { room: roomId } })
-              }
-            >
+          {error && (
+            <button onClick={() => report({ state, seats: [], room: roomId })}>
               {t("Report a problem")}
             </button>
           )}

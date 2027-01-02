@@ -40,7 +40,12 @@ const SUPER = /^(Tic-tac-toe Super|XOX Süper)$/;
 const CLASSIC = /^(Tic-tac-toe Classic|XOX Klasik)$/;
 const NEW_GAME = /^(New Game|Yeni oyun)$/;
 const UPDATE = /^(Update to the new version|Yeni sürüme geç)$/;
-const REPORT = /^(Report a problem|Sorun bildir)$/;
+// a picture of one dot
+const DOT = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
+const FEEDBACK = /^(Send feedback|Geri bildirim gönder)$/;
 
 async function twoPlayers(browser, info) {
   const at = room("ttt");
@@ -1303,23 +1308,50 @@ for (const [how, refuse] of [
 }
 
 // Okey's too (okey.e2e.js), whose reload between hands is the same code
-test("⋯ offers a newer version of the site, and a report of a problem", async ({
+test("⋯ offers a newer version of the site, and a way to send feedback", async ({
   browser,
 }, info) => {
   const { x } = await twoPlayers(browser, info);
   await x.route("**/version.json", (route) =>
     route.fulfill({ json: { build: Date.now() + 60_000 } }),
   );
-  // asked again as you come back to the tab; the report is the live site's,
-  // where Sentry is
-  await x.evaluate(() => {
-    window.Sentry = {};
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
+  // asked again as you come back to the tab
+  await x.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   const menu = x.getByRole("button", { name: MENU });
   await expect(menu).toHaveClass(/news/);
   await menu.click();
-  await expect(x.getByRole("button", { name: REPORT })).toBeVisible();
+  // what's written stays till the site has it
+  const sent = [];
+  await x.route("**/api/feedback", (route) => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ status: sent.length === 1 ? 429 : 204 });
+  });
+  await x.getByRole("button", { name: FEEDBACK }).click();
+  const form = x.locator(".feedback");
+  const send = form.getByRole("button", { name: /^(Send|Gönder)$/ });
+  await expect(send).toBeDisabled();
+  await form.locator("textarea").fill("A darker table");
+  await form
+    .locator("input")
+    .setInputFiles({ name: "a.png", mimeType: "image/png", buffer: DOT });
+  await expect(form.locator("img")).toBeVisible();
+  await send.click();
+  await expect.poll(() => sent.length).toBe(1);
+  await expect(send).toBeEnabled();
+  await x.keyboard.press("Escape");
+  await expect(form).toBeHidden();
+  await menu.click();
+  await x.getByRole("button", { name: FEEDBACK }).click();
+  await expect(form.locator("textarea")).toHaveValue("A darker table");
+  await send.click();
+  await expect(form).toBeHidden();
+  expect(sent[1]).toMatchObject({
+    words: "A darker table",
+    who: expect.any(String),
+    pictures: [expect.stringMatching(/^data:image\/jpeg;base64,/)],
+    about: { room: expect.any(String), save: expect.any(String) },
+  });
+  await menu.click();
   const reloaded = x.waitForEvent("load");
   await x.getByRole("button", { name: UPDATE }).click();
   await reloaded;

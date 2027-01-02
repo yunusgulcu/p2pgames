@@ -1,0 +1,42 @@
+/* Send feedback (Feedback.jsx) */
+
+.feedback textarea {
+  display: block;
+  resize: vertical;
+}
+
+.feedback-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--g4);
+  margin-top: var(--g4);
+}
+
+/* a picture that goes with it: a tap takes it out */
+.feedback-pictures button {
+  display: flex;
+  align-items: center;
+  gap: var(--g3);
+  min-height: var(--tap);
+}
+
+.feedback-pictures img {
+  height: var(--tap);
+  border-radius: var(--round-1);
+}
+
+.feedback-moves {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--g4);
+  margin-top: var(--g6);
+}
+
+.feedback-moves button {
+  min-height: var(--tap);
+}
+
+/* the button opens it */
+.feedback-moves input {
+  display: none;
+}

@@ -2,7 +2,7 @@
 
 ## Every table
 
-- **Two players in a room who can't see each other,** at a four-player Okey table, till one reloaded. One way to it is closed: two pages that called each other in the same moment ended connected and deaf to each other (`patches/`). Next time, before anyone reloads, both send ⋯ → Report a problem (it carries whom the page is connected to and whose presence it has, `connections.json`), then compare the two.
+- **Two players in a room who can't see each other,** at a four-player Okey table, till one reloaded. One way to it is closed: two pages that called each other in the same moment ended connected and deaf to each other (`patches/`). Next time, before anyone reloads, both send ⋯ → Send feedback (it carries whom the page is connected to and whose presence it has, `connections`), then compare the two.
 - **Two Firefox players in one room.** Headless, they connect. To check on the live site: one room in two real Firefox browsers, both players there.
 - **ESLint 10.** Waits for an `eslint-plugin-react` release that supports it (jsx-eslint/eslint-plugin-react#3977); then `eslint` and `@eslint/js` together. `eslint-plugin-react-hooks` 7's React Compiler rules flag 64 deliberate places: `eslint.config.js` keeps the hooks' own two.
 - **On a real iPhone:** the room opened from the Home Screen (fullscreen's button there says how): nothing under the status bar, its own saves.

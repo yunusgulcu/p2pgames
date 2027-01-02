@@ -122,7 +122,7 @@ function useKnown() {
   };
   // whom this page is connected to and whose presence it has, for players
   // in one room who can't see each other (TODO.md): sent with a report
-  // (⋯ → Report a problem), and read from the console on the live
+  // (⋯ → Send feedback), and read from the console on the live
   // site too (window.room.peers())
   useEffect(() => {
     globalThis.room = {
