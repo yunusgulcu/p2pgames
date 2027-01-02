@@ -92,7 +92,7 @@ export function next(state, sheets, players = state.players) {
   const rows = [...state.rows, { letter: state.letter, points }];
   const n = state.last.n + 1;
   if (state.round === ROUNDS) {
-    const best = Math.max(...score);
+    const best = Math.max(...score.filter((_, s) => players[s]));
     return {
       ...state,
       score,

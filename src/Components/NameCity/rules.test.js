@@ -55,3 +55,13 @@ test("so many letters, none twice, and the most points win", () => {
   assert.deepEqual(state.score.slice(0, 2), [50, 150]);
   assert.deepEqual(newGame(state, ["a", "b"], "en").score, [0, 0]);
 });
+
+test("the leader gone before the end: the best of those still here wins", () => {
+  const game = {
+    ...newGame(null, ["a", "b", "c"]),
+    round: ROUNDS,
+    score: [90, 20, 40],
+  };
+  const end = next(game, [null, null, null], [null, "b", "c"]);
+  assert.deepEqual(end.winners, [2]);
+});
