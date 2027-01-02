@@ -30,6 +30,11 @@ export function useKey(key, press) {
       if (e.target.closest?.("input, textarea, select, [contenteditable]")) {
         return;
       }
+      // in an open menu or dialog, the button Tab moved to is pressed
+      const presses = e.key === "Enter" || e.code === "Space";
+      if (presses && opened() && "tabbed" in document.documentElement.dataset) {
+        return;
+      }
       e.preventDefault(); // nor scrolls, nor presses a focused button
       go();
     };

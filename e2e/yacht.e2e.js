@@ -1,14 +1,18 @@
 import { expect, test } from "./test";
 import {
   BOT,
+  LANGUAGE,
+  MENU,
   NET,
   NEXT,
+  SETTINGS,
   SIT,
   START,
   drawn,
   enter,
   room,
   siteMenu,
+  sitDown,
 } from "./seats";
 
 // Yacht: two browsers, or against bots, its dice set through the dev-only
@@ -176,4 +180,40 @@ test("yacht: five bots play round to you, all of it on the screen, a finger's si
       return turn === 0 && cards.every((c) => c.some((v) => v !== null));
     }, NET)
     .toBe(true);
+});
+
+test("yacht: in ⋯ Enter presses the button Tab moved to, and a language picked there names the games", async ({
+  browser,
+}, info) => {
+  const page = await sitDown(browser, info, room("yacht"), "yacht", "Ayşe", 0);
+  await page.evaluate(() => sessionStorage.setItem("botPace", "100"));
+  await page.getByRole("button", { name: BOT }).first().click();
+  await page.getByRole("button", { name: START }).click();
+  await expect(page.getByRole("button", { name: ROLL })).toBeVisible(NET);
+  await page.getByRole("button", { name: MENU }).click();
+  const item = page.getByRole("button", { name: SETTINGS });
+  for (let i = 0; i < 30; i++) {
+    if (await item.evaluate((el) => el === document.activeElement)) break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(item).toBeFocused();
+  await page.keyboard.press("Enter");
+  const language = page.getByRole("combobox", { name: LANGUAGE });
+  await expect(language).toBeVisible();
+  expect((await game(page)).rolls).toBe(0);
+  for (const [lang, chess] of [
+    ["tr", "Satranç"],
+    ["en", "Chess"],
+  ]) {
+    await language.selectOption(lang);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await page.keyboard.press("Escape");
+    await siteMenu(page).click();
+    await expect(
+      page.locator(".games button", { hasText: chess }).first(),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: MENU }).click();
+    await item.click();
+  }
 });

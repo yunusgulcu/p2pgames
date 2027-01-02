@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { countBy, groupBy, maxBy, sortBy, sumBy } from "lodash-es";
 import { Dialog } from "../Saves";
-import { t } from "../../i18n";
+import { locale, t } from "../../i18n";
 import { TITLES, identities } from "./history";
 import { rework, summaries } from "./store";
 import YourGames from "../YourGames";
@@ -25,7 +25,7 @@ const TOP = 5;
 const LEAD_GAMES = 3;
 
 const avg = (n, games) =>
-  (n / games).toLocaleString(undefined, { maximumFractionDigits: 1 });
+  (n / games).toLocaleString(locale(), { maximumFractionDigits: 1 });
 
 function duration(ms) {
   const m = Math.round(ms / 60000);
@@ -158,7 +158,9 @@ function Stats({ all, label }) {
     ["Usually at", `${String(hour).padStart(2, "0")}:00`],
     [
       "Playing since",
-      new Date(Math.min(...all.map((s) => s.start))).toLocaleDateString(),
+      new Date(Math.min(...all.map((s) => s.start))).toLocaleDateString(
+        locale(),
+      ),
     ],
     ["Most played with", top("games")],
     ["Nemesis", top("beat")],
@@ -269,7 +271,7 @@ function Stats({ all, label }) {
                   rows={scores
                     .slice(0, TOP)
                     .map((p, i) => [
-                      `${i + 1}. ${p.name ?? "?"}${p.you ? ` (${t("you")})` : ""}, ${new Date(p.end).toLocaleDateString()}`,
+                      `${i + 1}. ${p.name ?? "?"}${p.you ? ` (${t("you")})` : ""}, ${new Date(p.end).toLocaleDateString(locale())}`,
                       p.score,
                     ])}
                 />

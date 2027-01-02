@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { t } from "../i18n";
+import { locale, t } from "../i18n";
 import { Confirm } from "./Confirm";
 import { SAVES, encodeSave } from "./saveCode";
 import { useEscape } from "../hooks/useKey";
@@ -132,7 +132,7 @@ export function SavedGames({
             <Confirm label={summary(s.state)} onConfirm={() => pick(s.state)}>
               <small>
                 {s.room === roomId ? t("this room") : s.room} ·{" "}
-                {new Date(s.at).toLocaleString()}
+                {new Date(s.at).toLocaleString(locale())}
               </small>
             </Confirm>
             <Seats seats={seats(s.state)} />

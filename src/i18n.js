@@ -10,7 +10,17 @@ export let turkish = device;
 
 // the language picked on this device, "en" or "tr", null for the device's
 // (useLanguage in hooks/useStore.js, which sets it; root.jsx redraws)
-export const speak = (lang) => (turkish = lang ? lang === "tr" : device);
+export const speak = (lang) => {
+  turkish = lang ? lang === "tr" : device;
+  // for a screen reader's voice, and a browser that offers to translate
+  const page = globalThis.document?.documentElement;
+  if (page) page.lang = turkish ? "tr" : "en";
+};
+
+// whose way dates and numbers are written: the device's own, but where the
+// other language is picked
+export const locale = () =>
+  turkish === device ? undefined : turkish ? "tr" : "en";
 
 const COLORS = {
   red: "kırmızı",

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { sortBy } from "lodash-es";
 import { Dialog } from "../Saves";
-import { t } from "../../i18n";
+import { locale, t } from "../../i18n";
 import { seatColors } from "../Okey/constants";
 import { useAuthStore } from "../../hooks/useStore";
 import { useSharedSummary } from "./store";
@@ -140,7 +140,7 @@ function Awards({ all, title, game, onClose }) {
     if (n === null) return "";
     if (!TIMES.includes(k)) return n;
     const digits = { maximumFractionDigits: k === "quick" ? 1 : 0 };
-    return t(`${(n / 1000).toLocaleString(undefined, digits)} s`);
+    return t(`${(n / 1000).toLocaleString(locale(), digits)} s`);
   };
   return (
     <Dialog title={t("Titles")} className="awards" onClose={onClose}>

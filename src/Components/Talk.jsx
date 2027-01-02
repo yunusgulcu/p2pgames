@@ -18,7 +18,7 @@ import {
   useMuted,
   useVolume,
 } from "../hooks/useStore";
-import { t } from "../i18n";
+import { locale, t } from "../i18n";
 import { inPublic } from "../publicRooms";
 import {
   callIn,
@@ -401,7 +401,7 @@ function Said({ list }) {
         <li key={`${m.at} ${m.by}`}>
           {!(m.at - list[i - 1]?.at < LULL) && (
             <time>
-              {new Date(m.at).toLocaleTimeString([], {
+              {new Date(m.at).toLocaleTimeString(locale(), {
                 hour: "2-digit",
                 minute: "2-digit",
               })}

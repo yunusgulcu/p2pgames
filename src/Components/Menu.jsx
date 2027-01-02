@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { uniqBy } from "lodash-es";
 import { useAwareness, useDoc, useMap, useWebRtc } from "../vendor/y-react";
-import { NAME, useAuthStore } from "../hooks/useStore";
+import { NAME, useAuthStore, useLanguage } from "../hooks/useStore";
 import { useEscape } from "../hooks/useKey";
 import { signalingServers, peerOpts } from "../constants";
 import Credits from "./Credits";
@@ -120,7 +120,7 @@ const chip = (cx, cy, fill) => (
 );
 // the ones most likely picked first, a guess. `links`: the addresses that open
 // a new room at it (main.jsx)
-export const PLAYS = [
+const named = () => [
   {
     // its rules picked in its lobby (⋯ → Rules), Americano's till then
     game: "okey",
@@ -1033,6 +1033,8 @@ export const PLAYS = [
     ),
   },
 ];
+export let PLAYS = named();
+useLanguage.subscribe(() => (PLAYS = named()));
 
 // the way of playing `p` (one of PLAYS) says, for its table to take up
 export const pickMode = (p) => {
