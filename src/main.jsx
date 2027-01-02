@@ -29,13 +29,24 @@ const key = linkedKey();
 // a TURN relay login, for players whose networks block a direct connection.
 // y-webrtc reads peerOpts as it connects to someone, after the login page.
 // Whether there's one:
-const relay = fetch("/api/turn")
-  .then((r) => r.json())
-  .then(({ iceServers }) => {
-    if (iceServers) peerOpts.config.iceServers = iceServers;
-    return !!iceServers;
-  })
-  .catch(() => false); // the dev server has no /api: STUN only
+let loggedIn = 0;
+const login = () =>
+  fetch("/api/turn")
+    .then((r) => r.json())
+    .then(({ iceServers }) => {
+      if (!iceServers) return false;
+      peerOpts.config.iceServers = iceServers;
+      loggedIn = Date.now();
+      return true;
+    })
+    .catch(() => false); // the dev server has no /api: STUN only
+const relay = login();
+// it lasts a day (functions/api/turn.js), a page left open longer; and one
+// that couldn't be had is asked for again
+const renew = () => Date.now() - loggedIn > 12 * 60 * 60 * 1000 && login();
+setInterval(renew, 10 * 60 * 1000);
+addEventListener("online", renew);
+document.addEventListener("visibilitychange", renew);
 
 // this player's id theirs, in a public room before anyone sees it there
 const claimed = claim(!!inPublic());
