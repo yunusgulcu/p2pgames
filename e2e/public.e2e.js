@@ -321,10 +321,13 @@ test("at a public Hangman table the word is one the word list has, and one that 
   // letters that are no word aren't one to think of
   const think = ayse.locator(".hm-think input");
   await think.fill("qwxq");
-  await ayse.locator(".hm-think button").click();
-  await expect(
-    ayse.getByText(/QWXQ (isn't in the word list|kelime listesinde yok)/),
-  ).toBeVisible();
+  // again till it's told: the word list may still be on its way
+  await expect(async () => {
+    await ayse.locator(".hm-think button").click();
+    await expect(
+      ayse.getByText(/QWXQ (isn't in the word list|kelime listesinde yok)/),
+    ).toBeVisible({ timeout: 1000 });
+  }).toPass(NET);
   expect((await state(ayse)).word).toBeNull();
   await think.fill("tea");
   await ayse.locator(".hm-think button").click();
