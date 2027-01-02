@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { uniqBy } from "lodash-es";
 import { useAwareness, useDoc, useMap, useWebRtc } from "../vendor/y-react";
-import { useAuthStore } from "../hooks/useStore";
+import { NAME, useAuthStore } from "../hooks/useStore";
 import { useEscape } from "../hooks/useKey";
 import { signalingServers, peerOpts } from "../constants";
 import Credits from "./Credits";
@@ -1107,6 +1107,7 @@ function Here({ children }) {
                 name="username"
                 aria-label={t("Your name")}
                 defaultValue={me.name}
+                maxLength={NAME}
                 autoFocus
                 onFocus={(e) => e.target.select()}
                 onBlur={(e) => e.target.form.requestSubmit()}

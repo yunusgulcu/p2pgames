@@ -29,6 +29,11 @@ const selfOf = ({ currentUser, own }) =>
 
 const colors = ["red", "green", "blue", "orange", "yellow"];
 
+// a name's letters at most: the site takes no longer one
+// (functions/api/games.js)
+export const NAME = 64;
+const short = (user) => user && { ...user, name: user.name?.slice(0, NAME) };
+
 // a new player, this browser's from now on
 export const newUser = (name) => ({
   id: customNanoid(),
@@ -69,7 +74,12 @@ export const useAuthStore = create(
         ...s,
         currentUser: selfOf({ ...s, own }),
       }),
-      merge: (kept, now) => abroad({ ...now, ...kept }),
+      merge: (kept, now) =>
+        abroad({
+          ...now,
+          ...kept,
+          currentUser: short(kept?.currentUser ?? now.currentUser),
+        }),
     },
   ),
 );
