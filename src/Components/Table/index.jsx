@@ -116,7 +116,8 @@ const TURN_SECONDS = [0, 30, 60, 90, 120, 180];
 // its seats not all taken (Tombala's), every seat when not given.
 // `turns`: false where nobody starts (Tombala's), and `sits` where whoever
 // comes sits down by themselves all the same (does.js). For two, the players may
-// play a match (match.js), its length `match` in the map; `points(mode)`:
+// play a match (match.js), its length `match` in the map, but not where
+// the score isn't the games won (`matches`, Carrom's); `points(mode)`:
 // where it's played to points (Backgammon's).
 // `timeOut(game, seat)`: the move made for a turn out of its time (⋯ →
 // Settings, none at first), the game's bot's when not given. `holds(game, seat)`: where
@@ -145,6 +146,7 @@ export function useTable(
     turns = true,
     sits = turns,
     points = () => false,
+    matches = sides.length === 2,
     timeOut = turns ? bot.play : null,
     holds,
     swaps,
@@ -248,7 +250,7 @@ export function useTable(
   };
   const mode = map.get("mode") ?? base;
   // the next match's length
-  const length = (sides.length === 2 && map.get("match")) || 0;
+  const length = (matches && map.get("match")) || 0;
   // the game before the next one dealt
   const prev = game ?? (carries ? (map.get("done") ?? null) : null);
   const deal = (m = mode, rolled) =>
@@ -317,7 +319,7 @@ export function useTable(
   // the match's length: before it starts, between games of none, and once
   // it's over, for the next. A game dealt and not begun is in it at once.
   const canMatch =
-    sides.length === 2 &&
+    matches &&
     canMode &&
     (!game?.match || !game.score.some(Boolean) || matchOver(game));
   const setMatch = (n) =>
@@ -881,6 +883,7 @@ export function useTable(
     },
     mode,
     setMode: canMode && !open ? setMode : null,
+    matches,
     match: canMatch ? length : (game?.match ?? 0),
     setMatch: canMatch ? setMatch : null,
     points: points(game ? (game.mode ?? base) : mode),
@@ -1255,7 +1258,7 @@ export function Table({
                     </label>
                   )}
                   {table.rolls && seats.length > 2 && <RollFor />}
-                  {seats.length === 2 && (
+                  {table.matches && (
                     <label>
                       <span>{t("Match")}</span>
                       <select

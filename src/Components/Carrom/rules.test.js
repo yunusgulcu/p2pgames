@@ -106,8 +106,7 @@ test("the last one doesn't go in before the queen", () => {
 test("two bots play a game to its end", () => {
   let game = newGame(null, ids);
   let n = 0;
-  while (!game.winner && n++ < 1500)
-    game = game.phase === "over" ? next(game) : bot.play(game, game.turn);
+  while (!game.winner && n++ < 1500) game = bot.play(game, game.turn); // the next board's too
   assert.isOk(game.winner, `${n} strikes, ${game.board} boards`);
   assert.isTrue(Math.max(...game.score) >= TO || game.board >= 8);
 }, 60000);

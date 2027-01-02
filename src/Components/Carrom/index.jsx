@@ -144,6 +144,7 @@ export default function Carrom() {
   const table = useTable("carrom", newGame, ["White", "Black"], null, bot, {
     hand: { over: (s) => s.phase === "over" && s.turn !== null, next },
     shows: (last) => last.ms ?? 0,
+    matches: false, // its score is the board's points
   });
   const { game, mine, live, act, showing, across, near, names } = table;
   const state = game ?? { ...newGame(null, []), turn: null };

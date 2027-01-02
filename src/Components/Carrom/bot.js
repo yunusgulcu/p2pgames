@@ -7,6 +7,7 @@ import {
   colorFor,
   colorOf,
   leftOf,
+  next,
   place,
   shoot,
 } from "./rules";
@@ -70,9 +71,10 @@ export function best(state, seat) {
 
 export default {
   play(state, seat) {
+    if (state.phase === "over") return next(state);
     const { put, vx, vy } = best(state, seat);
     return shoot(put, seat, ...shaken([vx, vy], SHAKE));
   },
-  // once the shot before it has stopped
-  wait: ({ last }) => (last.ms ?? 0) + 1000,
+  // once the shot before it has stopped, a board over looked at a while
+  wait: ({ last, phase }) => (last.ms ?? 0) + (phase === "over" ? 6000 : 1000),
 };
