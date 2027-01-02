@@ -86,3 +86,31 @@ test("a save longer than the site keeps stays here, and holds up none of the oth
   await vi.waitFor(() => expect(asked).toEqual([["save:yacht:g2"]]));
   await vi.waitFor(() => expect(useCloud.getState().saves).toEqual({ g2: 5 }));
 });
+
+test("switched off, or deleted, in another tab, nothing more goes up from this one", async () => {
+  const save = JSON.stringify([{ game: "g1", code: "x", at: 5 }]);
+  const storage = Object.defineProperties(
+    { "yacht-save": save },
+    {
+      getItem: { value: (k) => (k === "yacht-save" ? save : kept.get(k)) },
+      setItem: { value: (k, v) => kept.set(k, v) },
+    },
+  );
+  vi.stubGlobal("localStorage", storage);
+  vi.stubGlobal("navigator", {});
+  let left;
+  const addEventListener = (_, go) => (left = go);
+  vi.stubGlobal("document", { hidden: true, addEventListener });
+  vi.stubGlobal("fetch", async () => {
+    asked.push("");
+    return { ok: false };
+  });
+  const { startCloud } = await import("./cloud");
+  startCloud();
+  left();
+  await vi.waitFor(() => expect(asked).toHaveLength(1));
+  kept.set("cloud", JSON.stringify({ state: { on: false }, version: 0 }));
+  left();
+  await new Promise((done) => setTimeout(done, 50));
+  expect(asked).toHaveLength(1);
+});

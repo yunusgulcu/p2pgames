@@ -27,6 +27,11 @@ export const useCloud = create(
   ),
 );
 
+// another tab's: what's switched off or deleted there is here too
+globalThis.addEventListener?.("storage", (e) => {
+  if (e.key === "cloud") useCloud.persist.rehydrate();
+});
+
 const LETTERS = 1024 * 1024; // a post's, about
 const PUTS = 40;
 
@@ -124,6 +129,7 @@ const seen = ({ game, at }) =>
   useCloud.setState(({ saves }) => ({ saves: { ...saves, [game]: at } }));
 
 async function sync(fetching) {
+  useCloud.persist.rehydrate(); // another tab may have switched it off just now
   const { on } = useCloud.getState();
   const { currentUser } = useAuthStore.getState();
   if (!on || !currentUser) return;
@@ -178,16 +184,12 @@ async function sync(fetching) {
   }));
 }
 
-// one at a time, this browser's other tabs' too; the dev server has nowhere
-// to send to
+// one at a time, this browser's other tabs' too
+const inTurn = async (what) =>
+  navigator.locks ? navigator.locks.request("cloud", what) : what();
+// (the dev server has nowhere to send to)
 const go = (fetching) =>
-  import.meta.env.DEV
-    ? null
-    : Promise.resolve(
-        navigator.locks
-          ? navigator.locks.request("cloud", () => sync(fetching))
-          : sync(fetching),
-      ).catch(() => {});
+  import.meta.env.DEV ? null : inTurn(() => sync(fetching)).catch(() => {});
 
 let soon;
 export function startCloud() {
@@ -245,9 +247,10 @@ export async function takeKey(key) {
   useCloud.setState({ on: true, since: 0, saves: {} });
 }
 // everything of theirs up there gone, and nothing more put up
-export async function dropAll() {
-  const res = await post({ player: player(), drop: true }).catch(() => null);
-  if (!res?.ok) return false;
-  useCloud.setState({ on: false, since: 0, saves: {} });
-  return true;
-}
+export const dropAll = () =>
+  inTurn(async () => {
+    const res = await post({ player: player(), drop: true }).catch(() => null);
+    if (!res?.ok) return false;
+    useCloud.setState({ on: false, since: 0, saves: {} });
+    return true;
+  });
